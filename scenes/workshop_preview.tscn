@@ -1,0 +1,69 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/workshop_preview.gd" id="1_preview"]
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0.018, 0.026, 0.044, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.52, 0.68, 1)
+ambient_light_energy = 0.7
+reflected_light_source = 1
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.055, 0.075, 0.105, 1)
+roughness = 0.92
+
+[sub_resource type="PlaneMesh" id="Plane_ground"]
+material = SubResource("Material_ground")
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="Material_pedestal"]
+albedo_color = Color(0.12, 0.17, 0.24, 1)
+metallic = 0.35
+roughness = 0.48
+
+[sub_resource type="CylinderMesh" id="Cylinder_pedestal"]
+material = SubResource("Material_pedestal")
+top_radius = 1.12
+bottom_radius = 1.28
+height = 0.34
+radial_segments = 48
+
+[node name="WorkshopPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_preview")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-52, -32, 0)
+light_energy = 2.0
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+position = Vector3(-4, 3.2, -3)
+light_color = Color(0.42, 0.58, 1, 1)
+light_energy = 0.65
+omni_range = 14.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(5.2, 3.6, 7.2)
+current = true
+fov = 45.0
+near = 0.05
+far = 120.0
+
+[node name="Stage" type="Node3D" parent="."]
+
+[node name="Ground" type="MeshInstance3D" parent="Stage"]
+mesh = SubResource("Plane_ground")
+
+[node name="Pedestal" type="MeshInstance3D" parent="Stage"]
+position = Vector3(0, 0.17, 0)
+mesh = SubResource("Cylinder_pedestal")
+
+[node name="AssetAnchor" type="Marker3D" parent="Stage"]
+position = Vector3(0, 0.36, 0)
