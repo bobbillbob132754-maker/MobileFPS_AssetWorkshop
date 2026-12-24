@@ -5,4 +5,4 @@ extends Node3D
 @onready var preview_camera: Camera3D = $Camera3D
 
 func _ready() -> void:
-	preview_camera.look_at(Vector3(0.0, 0.55, 0.0), Vector3.UP)
+	preview_camera.look_at(Vector3(0.0, 0.82, 0.0), Vector3.UP)
