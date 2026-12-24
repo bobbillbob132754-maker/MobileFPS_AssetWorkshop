@@ -12,12 +12,14 @@
 - Preserve clean names, origins, pivots, transforms, UVs, material assignments, and scale.
 - Keep editable sources separate from engine-ready exports.
 - Use descriptive snake_case names and stable asset IDs.
+- Use docs/ART_DIRECTION.md as the visual authority for every asset category and showcase render.
 
 ## Visual and mobile quality
-- Aim for deliberate, high-quality modelling, materials, lighting, and readable silhouettes.
-- Mobile-conscious does not mean visually simplistic; spend budget where it improves form and shading.
-- Prefer efficient materials, sensible texture sizes, and LODs where useful.
-- Avoid unnecessary objects, shader complexity, and hidden performance costs.
+- The required look is premium high-detail voxel / pixel-block 3D: layered stepped geometry, deliberate mechanical construction, dark graphite materials, and controlled pixel-scale emissive energy details.
+- Do not substitute generic low-poly, smooth photoreal PBR, or comic-book cel-shading styles.
+- The modelling/detail benchmark remains the Emerald Watch showcase: layered construction, mechanical complexity where appropriate, careful material work, lighting, and finish. This benchmark does not require needless object-count inflation.
+- Mobile-conscious does not mean visually simplistic; preserve the target detail through merged meshes, shared materials, atlases, instancing, efficient textures, LODs, and sensible collision.
+- Avoid unnecessary objects, shader complexity, overdraw, and hidden performance costs.
 - Use appropriate simplified collision rather than detailed render meshes by default.
 
 ## Verification
