@@ -10,7 +10,7 @@ A standalone **Godot 4.8 project** for creating, testing, and packaging reusable
 
 The project uses the Mobile renderer and a 1280×720 landscape preview stage with lighting, floor, pedestal, camera, and an asset anchor.
 
-Read the visual target in [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md) before producing assets. It combines an original comic-book presentation with the high-detail 3D modelling and polish benchmark. The preview stage uses a cool/warm lighting split for material checks.
+Read the visual target in [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md) before producing assets. It defines the high-detail voxel / pixel-block 3D look shown in the uploaded vehicle, motorcycle, soldier, and weapon references, including layered mechanical geometry, dark graphite materials, and vivid emissive energy details. The preview stage uses a warm studio backdrop and tiled display platform.
 
 ## Categories
 Weapons, characters, vehicles, props, environments, and VFX live under `assets/`. Blender source and exports are kept under `blender/`.
