@@ -1,0 +1,12 @@
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+/build/
+/export/
+/exports/
+*.blend1
+*.blend2
+*.blendtemp
+.DS_Store
+Thumbs.db
