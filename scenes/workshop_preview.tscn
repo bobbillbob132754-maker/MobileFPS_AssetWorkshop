@@ -1,35 +1,41 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/workshop_preview.gd" id="1_preview"]
 
 [sub_resource type="Environment" id="Environment_preview"]
 background_mode = 1
-background_color = Color(0.008, 0.018, 0.045, 1)
+background_color = Color(0.91, 0.87, 0.80, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.30, 0.42, 0.68, 1)
-ambient_light_energy = 0.7
+ambient_light_color = Color(0.80, 0.76, 0.69, 1)
+ambient_light_energy = 0.85
 reflected_light_source = 1
 tonemap_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="Material_ground"]
-albedo_color = Color(0.018, 0.032, 0.065, 1)
-roughness = 0.92
+albedo_color = Color(0.81, 0.76, 0.69, 1)
+roughness = 0.96
 
 [sub_resource type="PlaneMesh" id="Plane_ground"]
 material = SubResource("Material_ground")
-size = Vector2(40, 40)
+size = Vector2(60, 60)
 
-[sub_resource type="StandardMaterial3D" id="Material_pedestal"]
-albedo_color = Color(0.045, 0.085, 0.16, 1)
-metallic = 0.35
-roughness = 0.48
+[sub_resource type="StandardMaterial3D" id="Material_platform"]
+albedo_color = Color(0.86, 0.82, 0.74, 1)
+roughness = 0.94
 
-[sub_resource type="CylinderMesh" id="Cylinder_pedestal"]
-material = SubResource("Material_pedestal")
-top_radius = 1.12
-bottom_radius = 1.28
-height = 0.34
-radial_segments = 48
+[sub_resource type="BoxMesh" id="Box_platform"]
+material = SubResource("Material_platform")
+size = Vector3(12, 0.45, 9)
+
+[sub_resource type="Shader" id="Shader_platform_grid"]
+code = "shader_type spatial;\n\nuniform vec3 base_color : source_color = vec3(0.88, 0.84, 0.76);\nuniform vec3 line_color : source_color = vec3(0.72, 0.68, 0.61);\nuniform vec2 grid_cells = vec2(12.0, 9.0);\n\nvoid fragment() {\n\tvec2 cell = abs(fract(UV * grid_cells) - vec2(0.5));\n\tfloat edge_factor = max(cell.x, cell.y);\n\tfloat grid_line = 1.0 - smoothstep(0.46, 0.49, edge_factor);\n\tALBEDO = mix(base_color, line_color, grid_line * 0.72);\n\tROUGHNESS = 0.92;\n}\n"
+
+[sub_resource type="ShaderMaterial" id="Material_platform_grid"]
+shader = SubResource("Shader_platform_grid")
+
+[sub_resource type="PlaneMesh" id="Plane_platform_grid"]
+material = SubResource("Material_platform_grid")
+size = Vector2(12, 9)
 
 [node name="WorkshopPreview" type="Node3D"]
 script = ExtResource("1_preview")
@@ -38,39 +44,38 @@ script = ExtResource("1_preview")
 environment = SubResource("Environment_preview")
 
 [node name="KeyLight" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-52, -32, 0)
-light_color = Color(1, 0.78, 0.52, 1)
-light_energy = 1.7
+rotation_degrees = Vector3(-50, -28, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.35
 shadow_enabled = true
-directional_shadow_max_distance = 70.0
+directional_shadow_max_distance = 55.0
 
 [node name="FillLight" type="OmniLight3D" parent="."]
-position = Vector3(-4, 3.2, -3)
-light_color = Color(0.16, 0.42, 1, 1)
-light_energy = 0.8
-omni_range = 14.0
+position = Vector3(-4, 3.5, -3)
+light_color = Color(0.78, 0.84, 1, 1)
+light_energy = 0.38
+omni_range = 16.0
 
 [node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(5.2, 3.6, 7.2)
+position = Vector3(9, 7, 9)
 current = true
-fov = 45.0
+fov = 38.0
 near = 0.05
 far = 120.0
 
 [node name="Stage" type="Node3D" parent="."]
 
 [node name="Ground" type="MeshInstance3D" parent="Stage"]
+position = Vector3(0, -0.02, 0)
 mesh = SubResource("Plane_ground")
 
-[node name="Pedestal" type="MeshInstance3D" parent="Stage"]
-position = Vector3(0, 0.17, 0)
-mesh = SubResource("Cylinder_pedestal")
+[node name="DisplayPlatform" type="MeshInstance3D" parent="Stage"]
+position = Vector3(0, 0.225, 0)
+mesh = SubResource("Box_platform")
+
+[node name="PlatformGrid" type="MeshInstance3D" parent="Stage"]
+position = Vector3(0, 0.451, 0)
+mesh = SubResource("Plane_platform_grid")
 
 [node name="AssetAnchor" type="Marker3D" parent="Stage"]
-position = Vector3(0, 0.36, 0)
-
-[node name="RimLight" type="OmniLight3D" parent="."]
-position = Vector3(3.5, 3.0, -3.5)
-light_color = Color(0.12, 0.62, 1, 1)
-light_energy = 1.1
-omni_range = 12.0
+position = Vector3(0, 0.48, 0)
