@@ -890,8 +890,10 @@ func _update_cornering_dynamics(delta: float, longitudinal_acceleration: float) 
 	var target_roll := deg_to_rad(4.0) * lateral_load
 	var target_pitch := deg_to_rad(1.8) * clampf(longitudinal_acceleration / BRAKING, -1.0, 1.0)
 	var response := 1.0 - exp(-10.0 * delta)
-	_vehicle_visual_root.rotation.z = lerpf(_visual_rest_rotation.z, _visual_rest_rotation.z + target_roll, response)
-	_vehicle_visual_root.rotation.x = lerpf(_visual_rest_rotation.x, _visual_rest_rotation.x + target_pitch, response)
+	# Smooth from the current pose toward the target. Starting each frame at
+	# the rest rotation applies only one fraction of the lean and never converges.
+	_vehicle_visual_root.rotation.z = lerpf(_vehicle_visual_root.rotation.z, _visual_rest_rotation.z + target_roll, response)
+	_vehicle_visual_root.rotation.x = lerpf(_vehicle_visual_root.rotation.x, _visual_rest_rotation.x + target_pitch, response)
 
 	for pivot in _wheel_pivots:
 		var instance_id := pivot.get_instance_id()
