@@ -2,12 +2,12 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
-## 2026-12-25 — Side-profile review added
+## 2026-12-25 — Side-profile review added and validated
 
 - Added `00_reference_left_side_profile.png` to `scripts/emerald_supercar_reference_showcase.gd`, with a camera at `Vector3(-8.8, 2.65, 0.0)` for a true lateral view of side sills and wheel arches.
 - Updated `.github/workflows/validate-vfx.yml` to require this fifth exterior view in addition to the existing front and three-quarter views and four boost states (nine captures total).
-- GitHub validation run `51821404297` started for the new camera/workflow changes. Godot 4.8 result is not recorded yet.
-- Godot validation run `51821204270` passed on the earlier capture set after the registry and audit-memory updates; it did not include the new side-profile frame.
+- First validation run `51821404297` captured all nine images but failed the exact-file assertion because its workflow copy predated the expected-list update. The corrected combined revision passed as run `51821414426`: Godot import/startup, standalone VFX, integrated showcase and drive test, all nine images, VFX audit and artifact upload succeeded.
+- Downloaded and inspected the new left-side profile. It makes the current thin arch lip and fender-to-side transition easier to judge; it also highlights a few detached ambient mint motes above the body. The over-fender addition should address the arch silhouette; mote cleanup is deferred until exterior pass review.
 
 
 ## 2026-12-25 — Over-fender geometry audit failure traced and corrected
