@@ -252,7 +252,7 @@ def cut_wheel_wells(hull):
     for side in (-1.0, 1.0):
         for wheel_z in WHEEL_Z:
             bpy.ops.mesh.primitive_cylinder_add(
-                vertices=40, radius=0.675, depth=1.18,
+                vertices=40, radius=0.735, depth=1.18,
                 location=(side * 1.18, WHEEL_Y, wheel_z),
                 rotation=(0.0, math.pi / 2.0, 0.0),
             )
@@ -351,7 +351,7 @@ def add_arch_overfender(side, z):
     segment_count = 25
     for segment in range(segment_count):
         angle = math.pi * (segment + 0.5) / segment_count
-        radius = 0.715
+        radius = 0.790
         cy = WHEEL_Y + radius * math.sin(angle)
         cz = z + radius * math.cos(angle)
 
@@ -382,7 +382,8 @@ def add_arch_overfender(side, z):
 def add_arch(side, z):
     for segment in range(25):
         angle = math.pi * (segment + 0.5) / 25.0
-        cy, cz = WHEEL_Y + 0.675 * math.sin(angle), z + 0.675 * math.cos(angle)
+        arch_radius = 0.730
+        cy, cz = WHEEL_Y + arch_radius * math.sin(angle), z + arch_radius * math.cos(angle)
         box("Fender_OuterVoxelArch", (0.13, 0.085, 0.13),
             (side * 1.30, cy, cz), "graphite_mid",
             rotation=(angle, 0.0, 0.0), bevel=0.006)
@@ -1300,6 +1301,46 @@ def build_v6_reference_finishing():
         (0.0, 1.072, 2.992), "mint_energy", bevel=0.003)
 
 
+
+def apply_v7_low_coupe_proportions():
+    """Lower the complete static body around the wheel centres; preserve round wheel assemblies."""
+    wheel_pivots = set(WHEEL_PIVOTS)
+    vertical_scale = 0.80
+    centre_y = WHEEL_Y
+    adjusted = 0
+
+    for obj in list(PARTS):
+        if obj.type != "MESH":
+            continue
+
+        ancestor = obj.parent
+        belongs_to_wheel = False
+        while ancestor is not None:
+            if ancestor in wheel_pivots:
+                belongs_to_wheel = True
+                break
+            ancestor = ancestor.parent
+        if belongs_to_wheel:
+            continue
+
+        world_matrix = obj.matrix_world.copy()
+        inverse_world = world_matrix.inverted()
+        for vertex in obj.data.vertices:
+            world_vertex = world_matrix @ vertex.co
+            world_vertex.y = centre_y + (world_vertex.y - centre_y) * vertical_scale
+            vertex.co = inverse_world @ world_vertex
+        obj.data.update()
+        adjusted += 1
+
+    bpy.context.view_layer.update()
+    assert adjusted > 0, "V7 body proportion pass did not process any static mesh parts"
+    print(
+        "V7 LOW COUPE PROPORTIONS: "
+        f"compressed {adjusted} static mesh parts by {vertical_scale:.2f} "
+        f"around wheel centre Y={centre_y:.3f}; wheel meshes and pivots preserved"
+    )
+
+
 def build_lighting_and_badges():
     box("Front_GrilleRecess", (1.18, 0.22, 0.075),
         (0.0, 0.82, -2.94), "carbon_black", bevel=0.010)
@@ -1446,15 +1487,15 @@ def make_preview(car_objects):
         obj.location = location
         obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
-    area_light("Large_warm_key", (-5.5, 8.0, -5.0), 1250, 6.0, (1.0, 0.91, 0.79), (0, 0.8, 0))
-    area_light("Cool_soft_fill", (5.0, 4.5, -1.0), 850, 5.0, (0.72, 0.86, 1.0), (0, 1.0, 0))
-    area_light("Rear_edge_light", (1.0, 5.5, 5.0), 1050, 4.0, (0.75, 1.0, 0.92), (0, 0.8, 0))
+    area_light("Large_warm_key", (-5.5, 8.0, -5.0), 1250, 6.0, (1.0, 0.91, 0.79), (0, 0.72, 0))
+    area_light("Cool_soft_fill", (5.0, 4.5, -1.0), 850, 5.0, (0.72, 0.86, 1.0), (0, 0.84, 0))
+    area_light("Rear_edge_light", (1.0, 5.5, 5.0), 1050, 4.0, (0.75, 1.0, 0.92), (0, 0.72, 0))
 
     camera_data = bpy.data.cameras.new("Reference_three_quarter_camera")
     camera = bpy.data.objects.new("Reference_three_quarter_camera", camera_data)
     STUDIO_COLLECTION.objects.link(camera)
     camera.location = (-6.55, 4.85, -7.55)
-    target = Vector((0.0, 0.98, 0.0))
+    target = Vector((0.0, 0.84, 0.0))
     # Blender's scene is Z-up by default, but this model is authored Y-up.
     # Build the camera basis explicitly so the ground plane stays horizontal
     # and the vehicle's Y axis is vertical in the final review render.
@@ -1582,6 +1623,7 @@ def main():
     build_v5_whole_body_sculpt()
     build_v6_reference_finishing()
     build_lighting_and_badges()
+    apply_v7_low_coupe_proportions()
     car_objects = batch_by_material()
     make_preview(car_objects)
     export_glb(car_objects)
