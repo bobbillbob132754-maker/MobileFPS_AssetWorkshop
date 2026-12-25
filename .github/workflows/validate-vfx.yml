@@ -7,6 +7,9 @@ on:
     paths:
       - assets/vfx/emerald_reactor/**
       - assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn
+      - scripts/vehicles/emerald_supercar_procedural.gd
+      - scripts/emerald_supercar_reference_showcase.gd
+      - scenes/emerald_supercar_reference_showcase.tscn
       - registry/ASSET_REGISTER.csv
       - scenes/emerald_reactor_vfx_showcase.tscn
       - scenes/emerald_reactor_vfx_showcase.gd
@@ -25,6 +28,11 @@ jobs:
         with:
           ref: vfx/emerald-energy-refinement
           fetch-depth: 1
+
+      - name: Install software rendering support
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
 
       - name: Install Godot 4.8 stable
         run: |
@@ -59,6 +67,27 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_drive_test.tscn
 
+      - name: Render five integrated supercar VFX states
+        run: |
+          mkdir -p .ci-vfx-review
+          xvfb-run -a -s "-screen 0 1600x1200x24" env LIBGL_ALWAYS_SOFTWARE=1 \
+            "$GODOT_BIN" --path . --rendering-method gl_compatibility --resolution 1440x900 \
+            res://scenes/emerald_supercar_reference_showcase.tscn -- --capture-vfx-review
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          folder = Path(".ci-vfx-review")
+          frames = sorted(folder.glob("*.png"))
+          expected = {"01_idle.png", "02_charge.png", "03_ignition.png", "04_peak_boost.png", "05_decay.png"}
+          assert {p.name for p in frames} == expected, f"Unexpected VFX review frames: {[p.name for p in frames]}"
+          for path in frames:
+              data = path.read_bytes()
+              assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"{path} is not a PNG"
+              width, height = struct.unpack(">II", data[16:24])
+              assert width >= 1280 and height >= 720 and len(data) > 12000, f"Invalid or blank-sized capture: {path} ({width}x{height}, {len(data)} bytes)"
+              print(f"{path}: {width}x{height}, {len(data)} bytes")
+          PY
+
       - name: Audit reusable VFX package
         run: |
           python3 - <<'PY'
@@ -71,6 +100,9 @@ jobs:
           assert "MultiMeshInstance3D" in script
           assert "func trigger_boost" in script
           assert "func _update_plumes" in script
+          assert "func _capture_vfx_review" in Path("scripts/emerald_supercar_reference_showcase.gd").read_text()
+          scene = Path("assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn").read_text()
+          assert "emerald_circuit_supercar_model.glb" not in scene, "Broken static GLB dependency must not return"
           with Path("registry/ASSET_REGISTER.csv").open(newline="") as handle:
               rows = list(csv.DictReader(handle))
           entry = next((row for row in rows if row["asset_id"] == "VFX-001"), None)
@@ -78,3 +110,11 @@ jobs:
           assert entry["root_scene"] == "res://assets/vfx/emerald_reactor/emerald_reactor_vfx.tscn"
           print("VFX package and registry audit passed.")
           PY
+
+      - name: Upload integrated VFX review renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: emerald-supercar-vfx-review
+          path: .ci-vfx-review/*.png
+          if-no-files-found: error
+          retention-days: 14
