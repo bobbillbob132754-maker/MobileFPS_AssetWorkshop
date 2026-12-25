@@ -384,9 +384,10 @@ func _create_chassis_collision() -> void:
 	var collider := CollisionShape3D.new()
 	collider.name = "ChassisCollision"
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(3.02, 1.60, 5.88)
+	# Match the imported GLB bounds: X +/-1.57, Y -0.0075..2.2025, Z -3.08..2.81.
+	shape.size = Vector3(3.14, 2.21, 5.89)
 	collider.shape = shape
-	collider.position = Vector3(0.0, 0.83, 0.0)
+	collider.position = Vector3(0.0, 1.10, -0.135)
 	add_child(collider)
 
 
