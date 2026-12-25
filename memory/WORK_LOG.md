@@ -2,6 +2,20 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Over-fender and seated hood armor passed Blender and Godot validation
+
+- Corrected source commit `54659e2bde306b9a5608163ad999dda7cf00da9a` rebuilt successfully in Blender workflow `51821080425`. The geometry, GLB hierarchy, studio preview and generated-file commit steps all passed.
+- Final world-space vertex audit: 48,698 vertices; 51,060 faces; 26 material batches; 12 materials; four named wheel pivots; dimensions 3.485 × 1.991 × 6.0465 m. The earlier 5.24 m height failure was an audit bug caused by transforming the corners of a rotated local bounding box; the corrected audit evaluates actual transformed mesh vertices.
+- The generated GLB and editable Blender project were committed as `645671cdb96ad0363bdde36c10f31b5eb0df6632`.
+- Downloaded and inspected the Blender preview. The additional segmented over-fender armor is present around all four wheel arches; the corrected broad V hood armor sits closer to the bonnet.
+- Godot 4.8 validation run `51821414426` passed on the exact over-fender GLB: script import/parse, project startup, standalone VFX, integrated supercar showcase, drive test, all nine captures (front, front three-quarter, left-side profile, rear-left/rear-right three-quarter, and four VFX states), and VFX/package audit.
+- The integrated showcase and drive logs both confirmed `IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4`. No import, pivot, runtime or capture error was reported.
+- Updated the VEH-001 registry validation record in commit `e5d25902039dafda7fd416f50612e1dd9eef5d4d`.
+- Snapdragon 8 Elite Gen 5 on-device profiling has not yet been performed. Continue prioritising visual quality/detail; measure actual device performance before considering any reductions. Exterior-only modelling scope remains active; cockpit/interior work stays parked. `main` remains untouched.
+
+
+Append new entries at the top. Record only confirmed changes and test results.
+
 ## 2026-12-25 — Over-fender model rebuilt, audited and committed
 
 - Corrected source commit `54659e2bde306b9a5608163ad999dda7cf00da9a` rebuilt successfully in workflow `51821080425`. Blender generation, GLB hierarchy/geometry validation, preview validation, artifact upload and generated model commit all passed.
