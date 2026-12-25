@@ -1086,10 +1086,14 @@ def write_audit(car_objects):
     vertices = sum(len(obj.data.vertices) for obj in mesh_objects)
     faces = sum(len(obj.data.polygons) for obj in mesh_objects)
     material_names = sorted({mat.name for obj in mesh_objects for mat in obj.data.materials})
-    bounds = []
-    for obj in mesh_objects:
-        for corner in obj.bound_box:
-            bounds.append(obj.matrix_world @ Vector(corner))
+    # Evaluate actual mesh vertices in world space. A joined material batch can
+    # inherit a rotated active-object transform; transforming its local AABB
+    # corners can overestimate the true world bounds even when the geometry is valid.
+    bounds = [
+        obj.matrix_world @ vertex.co
+        for obj in mesh_objects
+        for vertex in obj.data.vertices
+    ]
     extents = [max(v[i] for v in bounds) - min(v[i] for v in bounds) for i in range(3)]
     result = {
         "asset": "VEH-001",
