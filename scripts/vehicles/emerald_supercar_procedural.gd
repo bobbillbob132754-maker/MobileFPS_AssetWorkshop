@@ -13,7 +13,7 @@ const REVERSE_SPEED := 7.0
 const ACCELERATION := 12.0
 const BRAKING := 25.0
 const GRAVITY := 9.8
-const IMPORTED_MODEL_PATH := "res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb"
+const IMPORTED_MODEL_PATH := "res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb.gz"
 
 var _materials: Dictionary = {}
 var _wheel_pivots: Array[Node3D] = []
@@ -467,16 +467,14 @@ func _torus(parent: Node3D, node_name: String, radius: float, tube: float, posit
 
 
 func _build_vehicle() -> void:
-	if ResourceLoader.exists(IMPORTED_MODEL_PATH):
-		var imported_scene := load(IMPORTED_MODEL_PATH) as PackedScene
-		if imported_scene != null:
-			var imported_model := imported_scene.instantiate()
-			imported_model.name = "ImportedVoxelVehicle"
-			add_child(imported_model)
-			_collect_wheel_pivots(imported_model)
-			if _wheel_pivots.size() != 4:
-				push_warning("Imported vehicle model should expose four named wheel pivots; found %d." % _wheel_pivots.size())
-			return
+	var imported_model := _load_imported_vehicle_model()
+	if imported_model != null:
+		imported_model.name = "ImportedVoxelVehicle"
+		add_child(imported_model)
+		_collect_wheel_pivots(imported_model)
+		if _wheel_pivots.size() != 4:
+			push_warning("Imported vehicle model should expose four named wheel pivots; found %d." % _wheel_pivots.size())
+		return
 
 	var visual := Node3D.new()
 	visual.name = "VehicleVisuals"
@@ -555,6 +553,27 @@ func _build_vehicle() -> void:
 			_box(visual, "ServicePlateMark", Vector3(0.11, 0.025, 0.035), Vector3(side * 0.91, 0.725, -0.45 + float(index) * 0.42), "gold")
 
 
+
+
+func _load_imported_vehicle_model() -> Node3D:
+	if not FileAccess.file_exists(IMPORTED_MODEL_PATH):
+		return null
+	var compressed_bytes := FileAccess.get_file_as_bytes(IMPORTED_MODEL_PATH)
+	if compressed_bytes.is_empty():
+		push_warning("Compressed supercar model file is empty.")
+		return null
+	# The GLB is GZIP-compressed in the repository to keep the mobile asset pack small.
+	var glb_bytes := compressed_bytes.decompress_dynamic(1024 * 1024, FileAccess.COMPRESSION_GZIP)
+	if glb_bytes.is_empty():
+		push_warning("Could not decompress the imported supercar GLB.")
+		return null
+	var gltf_document := GLTFDocument.new()
+	var gltf_state := GLTFState.new()
+	var import_error := gltf_document.append_from_buffer(glb_bytes, "", gltf_state)
+	if import_error != OK:
+		push_warning("Supercar GLB import failed: %s" % error_string(import_error))
+		return null
+	return gltf_document.generate_scene(gltf_state) as Node3D
 
 
 func _collect_wheel_pivots(parent: Node) -> void:
