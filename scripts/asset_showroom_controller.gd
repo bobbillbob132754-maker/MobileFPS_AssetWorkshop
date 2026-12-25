@@ -50,6 +50,7 @@ func _ready() -> void:
 	if not _filtered_indices.is_empty():
 		_select_asset(0)
 	else:
+		_clear_asset_selection()
 		_set_status("No registered assets yet")
 
 
