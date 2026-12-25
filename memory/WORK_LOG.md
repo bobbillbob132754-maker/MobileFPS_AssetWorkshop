@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — V7 final Godot + Android CI green
+
+- Follow-up Godot run `51847643219` completed with success on both jobs after the V7 roof-route correction `96f28eddaf12fb5b2582f67fd7c50ccdefe97ac9`.
+- Godot job passed import/parse, startup, standalone and integrated VFX/showcase, drive test, all 20 deterministic physics checks, device-profile scene, all 13 review frames, VFX package audit and review-artifact upload. Review artifact `17872367789` was inspected; the roof-energy trace now follows the lowered canopy.
+- Android profiler job passed Godot 4.8/Android templates, profile-scene smoke test, temporary export preset, arm64 APK export/verification and artifact upload. Artifact `17872004230` downloaded and inspected.
+- APK details: `emerald_circuit_android_device_profile.apk`; 31,224,958 bytes; package `com.mobilefps.emeraldprofile`; SHA-256 `04dcd020e753bc448bb34e54952182b4305cb3fbd83359a62094dd56195eb763`. ZIP integrity passed. Native libraries present are only `lib/arm64-v8a/libc++_shared.so` and `lib/arm64-v8a/libgodot_android.so`.
+- Latest profile APK is ready for the user's own phone test. No actual handset FPS, frame-time, thermal, throttling or battery results are recorded yet. The diagnostic app does not itself prove target-device performance.
+- Updated `memory/ASSET_STATUS.md` and `memory/NEXT_STEPS.md` with the exact final artifact and hashes. VEH-001 and VFX-001 stay `in_progress` until target-device profiling and user art-direction approval.
+
 ## 2026-12-25 — V7 Godot validation passed; integration issues fixed; final Android rerun active
 
 - Confirmed V7 Blender workflow `51845474179` passed generation, GLB validation, 1920×1080 preview check, artifact upload and generated-file commit `3869e21a5d1e74cb96dfd3746c873b6e0ae7bcbe`. Audit: 55,589 vertices; 58,388 faces; 26 mesh batches; 12 materials; four pivots; bounds 3.485 × 1.6186 × 6.0835 m.
