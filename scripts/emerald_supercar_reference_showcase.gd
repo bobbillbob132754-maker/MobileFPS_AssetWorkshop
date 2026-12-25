@@ -242,7 +242,9 @@ func _capture_vfx_review() -> void:
 	camera.position = Vector3(5.25, 3.15, 5.45)
 	camera.fov = 31.0
 	camera.look_at(target, Vector3.UP)
-	var effect := vehicle.get_node_or_null("EmeraldReactorVFX")
+	# The controller reparents the VFX scene beneath the imported GLB root.
+	# Search recursively so the showcase can trigger the real integrated child.
+	var effect := vehicle.find_child("EmeraldReactorVFX", true, false)
 	if effect == null:
 		push_error("Integrated EmeraldReactorVFX child is missing from the vehicle.")
 		get_tree().quit(2)
