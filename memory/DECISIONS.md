@@ -52,6 +52,15 @@ Before delivery or marking an asset ready, inspect:
 
 Run Godot 4.8 import, editor/headless checks and relevant scene/runtime smoke tests where available. Record exact outcomes and anything not run. Never claim an unrun test passed. Keep assets `in_progress` or `blocked` until the required gates are genuinely complete.
 
+## Whole-asset modelling workflow (explicit user direction)
+
+- Treat each vehicle as one complete, coherent asset. Do not make the normal workflow a chain of isolated tiny upgrades or stop after one local feature looks better.
+- Before a major revision, assess the entire asset from all useful views and at realistic showcase scale: silhouette, stance, proportions, front, side, rear, roof/greenhouse, wheel assemblies, body panel continuity, aero, materials, emissive effects and presentation.
+- Convert those observations into one integrated art-direction / modelling brief. Group related geometry, material, lighting and VFX changes into a cohesive revision that improves the whole vehicle together.
+- Intermediate commits/builds are allowed for source safety and validation, but they are checkpoints—not separate definitions of completion. The user-facing acceptance review is the complete vehicle across all views, not a single new component.
+- Use the Issue #6 four-view vehicle reference and the Issue #5 quality gallery as whole-asset standards. Retain Emerald/graphite identity. Cockpit/interior work stays parked until the user changes scope.
+- Keep engineering discipline: source-to-GLB audit, complete scene/resource checks, Godot 4.8 import/runtime, multi-angle renders, and target-device profiling before calling the full asset finished.
+
 ## Workflow and documentation
 
 - Read `docs/ART_DIRECTION.md`, `docs/ASSET_PIPELINE.md`, `docs/PROJECT_RULES.md` and the relevant asset README before making substantial changes.
