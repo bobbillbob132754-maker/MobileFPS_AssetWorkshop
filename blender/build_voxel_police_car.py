@@ -582,8 +582,12 @@ def make_preview(car_objects):
     bpy.context.scene.camera = camera
 
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = 64
+    scene.eevee.use_gtao = True
+    scene.eevee.gtao_distance = 3.0
+    scene.eevee.gtao_factor = 1.2
+    scene.eevee.use_soft_shadows = True
     scene.render.resolution_x = 1500
     scene.render.resolution_y = 1080
     scene.render.resolution_percentage = 100
