@@ -6,6 +6,15 @@ The CSV registry is the live showroom catalogue. This document provides the full
 
 ## VEH-001 — Emerald Circuit Supercar
 
+### Current V9 whole-asset redesign — 2026-12-25
+
+- User explicitly asked to accelerate visual progress through larger, coordinated changes and reach the Issue #6 quality benchmark faster. Stop treating small cosmetic adjustments as separate milestones; develop the whole exterior as one design system and judge it across all four views.
+- V9 replaces the incremental V5–V8 overlay approach. The new Blender main pipeline retains the existing four wheel assemblies, removes all other previous static exterior meshes, and rebuilds the hull, wheel openings, arch shells, bonnet, fascia, door/side surfacing, canopy, rear haunches, cooling deck, tail bar, diffuser, twin outlets and wing together.
+- Source commits: b957ee7f7b2ebfab60457c223feacec9dc3c4a79 (V9 clean rebuild); 1bbc78b6218136bed2d5f89c569cfcfa643a9848 (correct dark graphite/blue metal palette and rear exhaust orientation); 6e03ebb93ed0296e6870e91b2f53d0664cefe64c (align geometry height guard to lower V9 proportions). Current builder source is on vfx/emerald-energy-refinement.
+- First V9 Blender generation completed inside run 51851236840; audit was 36,110 vertices, 36,182 faces, 25 mesh batches, 11 materials, four wheel pivots, dimensions 3.41 × 1.554 × 6.275 m. GLB generation and hierarchy creation completed; that run failed only the previous 1.6 m minimum-height assertion. The new validator accepts the deliberate low-coupe height range 1.45–2.0 m.
+- Latest rebuild/validation run 51851370325 is the authoritative run for the corrected source and geometry guard. Its Blender preview has not yet been reviewed, and Godot 4.8 validation of V9 is not yet complete. Do not mark V9 approved or replace the in-progress gate status on that basis alone.
+- main and asset/voxel-police-car remain untouched. VEH-001 and VFX-001 remain in_progress pending full visual review, Godot validation, user approval and actual target-device profiling.
+
 - **Status:** `in_progress`
 - **Root scene:** `res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn`
 - **Model:** `assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb`
