@@ -74,7 +74,7 @@ jobs:
           data = image.read_bytes()
           assert data[:8] == b"\x89PNG\r\n\x1a\n", "Preview is not a PNG"
           width, height = struct.unpack(">II", data[16:24])
-          assert (width, height) == (1500, 1080), f"Unexpected preview size: {width}x{height}"
+          assert (width, height) == (1920, 1080), f"Unexpected preview size: {width}x{height}"
           assert len(data) > 80_000, "Preview render is unexpectedly small"
           assert 8 <= audit["mesh_batches"] <= 16, audit
           assert audit["vertices"] > 2_000 and audit["faces"] > 1_000, audit
