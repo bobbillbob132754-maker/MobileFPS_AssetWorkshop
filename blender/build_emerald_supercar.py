@@ -72,10 +72,10 @@ def build_materials():
     material("dark_glass", (0.010, 0.040, 0.038), 0.58, 0.12)
     material("rubber", (0.008, 0.011, 0.013), 0.015, 0.94)
     material("brake_ceramic", (0.13, 0.17, 0.16), 0.62, 0.36)
-    material("emerald_energy", (0.018, 0.48, 0.29), 0.03, 0.19, (0.012, 0.82, 0.42), 2.2)
-    material("mint_energy", (0.20, 0.86, 0.58), 0.04, 0.17, (0.11, 0.92, 0.58), 2.3)
-    material("wheel_energy", (0.025, 0.20, 0.13), 0.34, 0.28, (0.01, 0.12, 0.075), 1.15)
-    material("white_emissive", (0.62, 0.88, 0.78), 0.02, 0.18, (0.25, 0.92, 0.62), 1.8)
+    material("emerald_energy", (0.018, 0.48, 0.29), 0.03, 0.19, (0.012, 0.82, 0.42), 1.75)
+    material("mint_energy", (0.20, 0.86, 0.58), 0.04, 0.17, (0.11, 0.92, 0.58), 1.8)
+    material("wheel_energy", (0.025, 0.20, 0.13), 0.34, 0.28, (0.01, 0.12, 0.075), 1.0)
+    material("white_emissive", (0.62, 0.88, 0.78), 0.02, 0.18, (0.25, 0.92, 0.62), 1.45)
 
 
 def register(obj, name, mat_name, bevel=0.0):
@@ -720,10 +720,18 @@ def build_body_panels():
              (side * 0.84, 1.68, 2.42), 0.032, 0.035, "titanium_edge", 0.003)
         box("Wing_Endplate", (0.12, 0.31, 0.40),
             (side * 1.22, 1.78, 2.44), "carbon_black", bevel=0.012)
-    box("Emerald_GT_RearWing", (2.72, 0.12, 0.27),
-        (0.0, 1.82, 2.44), "graphite_armour", bevel=0.022)
-    box("Wing_EmeraldTrailingPixels", (2.45, 0.032, 0.038),
-        (0.0, 1.90, 2.55), "emerald_energy", bevel=0.003)
+    # Sculpted multi-layer mainplane: carbon core, raised crown, machined
+    # leading edge and a restrained powered trailing lip.
+    box("Wing_MainplaneCarbonCore", (2.72, 0.12, 0.27),
+        (0.0, 1.82, 2.44), "carbon_black", bevel=0.018)
+    box("Wing_MainplaneGraphiteCrown", (2.55, 0.055, 0.19),
+        (0.0, 1.902, 2.43), "graphite_armour", bevel=0.012)
+    box("Wing_LeadingEdgeTitaniumCap", (2.46, 0.028, 0.055),
+        (0.0, 1.925, 2.335), "titanium_edge", bevel=0.004)
+    box("Wing_TrailingEdgeCarbonGurney", (2.50, 0.038, 0.042),
+        (0.0, 1.932, 2.565), "carbon_black", bevel=0.004)
+    box("Wing_EmeraldTrailingPixels", (2.30, 0.020, 0.026),
+        (0.0, 1.957, 2.548), "emerald_energy", bevel=0.002)
 
     box("Front_BumperCarbonCore", (2.40, 0.29, 0.22),
         (0.0, 0.70, -2.82), "carbon_black", bevel=0.025)
@@ -947,6 +955,79 @@ def build_rear_valance_refinement():
         box("Rear_ExhaustPodEmeraldContact", (0.075, 0.032, 0.028),
             (side * 0.60, 0.87, 2.94), "emerald_energy", bevel=0.002)
 
+
+
+def build_full_asset_refinement():
+    """Unify the nose, side surfacing and rear aero as one exterior design pass."""
+    # The front face is intentionally broken into overlapping sculpted planes.
+    # This fills the broad blank fascia without obscuring the existing lamps or grille.
+    box("Front_FasciaCarbonUpperBridge", (1.48, 0.105, 0.075),
+        (0.0, 1.005, -2.955), "carbon_black", bevel=0.014)
+    box("Front_FasciaSculptedCentreShield", (1.20, 0.088, 0.065),
+        (0.0, 1.075, -2.982), "graphite_armour", bevel=0.016)
+    box("Front_FasciaEmeraldCentreKeel", (0.31, 0.050, 0.045),
+        (0.0, 1.092, -3.012), "deep_emerald_armour", bevel=0.008)
+    box("Front_FasciaCentreBadge", (0.105, 0.026, 0.020),
+        (0.0, 1.095, -3.040), "mint_energy", bevel=0.002)
+
+    for side in (-1.0, 1.0):
+        # Diagonal ribs connect the central nose to each headlamp/bumper corner.
+        beam("Front_FasciaOuterShoulderRib",
+             (side * 0.48, 1.12, -2.925),
+             (side * 1.22, 0.84, -2.905),
+             0.090, 0.060, "graphite_mid", 0.009)
+        beam("Front_FasciaLowerJawBlade",
+             (side * 0.56, 0.69, -2.930),
+             (side * 1.18, 0.55, -2.895),
+             0.145, 0.075, "carbon_black", 0.010)
+        beam("Front_FasciaEmeraldJawInset",
+             (side * 0.73, 0.655, -2.968),
+             (side * 1.12, 0.555, -2.935),
+             0.036, 0.026, "deep_emerald_armour", 0.004)
+
+        # Continuous upper and lower side blades link the front and rear
+        # shoulders beneath the door/quarter armour already in place.
+        shoulder = [
+            (-1.46, 1.16), (-1.31, 1.29), (-1.06, 1.32),
+            (-0.84, 1.265), (0.72, 1.255), (1.14, 1.285),
+            (1.48, 1.17), (1.34, 1.105), (0.72, 1.155),
+            (-0.86, 1.155),
+        ]
+        extruded_side("Side_ContinuousShoulderBridge", shoulder,
+                      side * 1.36, 0.055, "graphite_armour", 0.009)
+        shoulder_inset = [
+            (-1.25, 1.185), (-1.06, 1.245), (-0.78, 1.225),
+            (0.70, 1.225), (1.24, 1.25), (1.38, 1.18),
+            (1.28, 1.155), (-0.85, 1.175),
+        ]
+        extruded_side("Side_ContinuousShoulderInset", shoulder_inset,
+                      side * 1.402, 0.022, "deep_emerald_armour", 0.004)
+
+        lower_blade = [
+            (-1.26, 0.62), (-1.08, 0.80), (-0.82, 0.85),
+            (0.70, 0.84), (1.08, 0.78), (1.33, 0.65),
+            (1.14, 0.59), (-0.95, 0.59),
+        ]
+        extruded_side("Side_LowerSillConnectorBlade", lower_blade,
+                      side * 1.355, 0.050, "graphite_mid", 0.008)
+
+        # Sparse machined fasteners make the longer contour panels feel assembled.
+        for index, z in enumerate((-1.02, -0.28, 0.48, 1.20)):
+            box("Side_ShoulderTitaniumFastener", (0.026, 0.030, 0.030),
+                (side * 1.432, 1.205, z),
+                "titanium_edge" if index % 2 == 0 else "emerald_energy",
+                bevel=0.002)
+
+        # The front and rear shoulder caps overlap the arch armour deliberately,
+        # so the side panel line does not appear to stop abruptly at either wheel.
+        beam("Side_FrontArchShoulderTie",
+             (side * 1.34, 1.20, -1.43),
+             (side * 1.39, 1.27, -1.22),
+             0.085, 0.060, "graphite_mid", 0.008)
+        beam("Side_RearArchShoulderTie",
+             (side * 1.39, 1.25, 1.24),
+             (side * 1.38, 1.18, 1.53),
+             0.085, 0.060, "graphite_mid", 0.008)
 
 
 def build_lighting_and_badges():
@@ -1227,6 +1308,7 @@ def main():
     build_cockpit()
     build_exterior_refinement()
     build_rear_valance_refinement()
+    build_full_asset_refinement()
     build_lighting_and_badges()
     car_objects = batch_by_material()
     make_preview(car_objects)
