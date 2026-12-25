@@ -165,62 +165,62 @@ func _make_material(base_color: Color, emission_color: Color, emission_power: fl
 
 
 func _build_core() -> void:
-    # The car's body carries the major visual forms. This compact cassette
-    # adds only live energy inlays and two low rear outlet halos.
-    _core_root = Node3D.new()
-    _core_root.name = "RearDeckEnergyCassette"
-    add_child(_core_root)
+	# The car's body carries the major visual forms. This compact cassette
+	# adds only live energy inlays and two low rear outlet halos.
+	_core_root = Node3D.new()
+	_core_root.name = "RearDeckEnergyCassette"
+	add_child(_core_root)
 
-    _add_box(_core_root, "CassetteCarbonBed", Vector3(1.20, 0.11, 0.48), Vector3(0.0, -0.43, 0.02), _mat_dark)
-    _add_box(_core_root, "CassetteAlloyFrame", Vector3(1.02, 0.055, 0.38), Vector3(0.0, -0.355, 0.06), _mat_alloy)
-    _add_box(_core_root, "CassetteInnerRecess", Vector3(0.72, 0.06, 0.24), Vector3(0.0, -0.31, 0.16), _mat_dark)
-    for side in [-1.0, 1.0]:
-        _add_box(_core_root, "CassetteSideEmeraldRail", Vector3(0.045, 0.12, 0.36), Vector3(side * 0.54, -0.31, 0.07), _mat_emerald)
-        _add_box(_core_root, "CassetteContactBlock", Vector3(0.12, 0.045, 0.09), Vector3(side * 0.36, -0.27, 0.22), _mat_mint)
-    for slat_index in range(7):
-        _add_box(_core_root, "CassettePixelCoolingSlat", Vector3(0.72, 0.028, 0.035), Vector3(0.0, -0.26, -0.12 + float(slat_index) * 0.065), _mat_alloy)
+	_add_box(_core_root, "CassetteCarbonBed", Vector3(1.20, 0.11, 0.48), Vector3(0.0, -0.43, 0.02), _mat_dark)
+	_add_box(_core_root, "CassetteAlloyFrame", Vector3(1.02, 0.055, 0.38), Vector3(0.0, -0.355, 0.06), _mat_alloy)
+	_add_box(_core_root, "CassetteInnerRecess", Vector3(0.72, 0.06, 0.24), Vector3(0.0, -0.31, 0.16), _mat_dark)
+	for side in [-1.0, 1.0]:
+		_add_box(_core_root, "CassetteSideEmeraldRail", Vector3(0.045, 0.12, 0.36), Vector3(side * 0.54, -0.31, 0.07), _mat_emerald)
+		_add_box(_core_root, "CassetteContactBlock", Vector3(0.12, 0.045, 0.09), Vector3(side * 0.36, -0.27, 0.22), _mat_mint)
+	for slat_index in range(7):
+		_add_box(_core_root, "CassettePixelCoolingSlat", Vector3(0.72, 0.028, 0.035), Vector3(0.0, -0.26, -0.12 + float(slat_index) * 0.065), _mat_alloy)
 
-    _core_rotor = Node3D.new()
-    _core_rotor.name = "RearCassetteRotor"
-    _core_rotor.position = Vector3(0.0, -0.28, 0.29)
-    _core_root.add_child(_core_rotor)
-    var rotor_mesh := BoxMesh.new()
-    rotor_mesh.size = Vector3(0.16, 0.035, 0.045)
-    var rotor_batch := _make_multimesh(_core_rotor, "RearRotorPixelBlades", 4, rotor_mesh, _mat_emerald)
-    for index in range(4):
-        var angle := TAU * float(index) / 4.0
-        var position := Vector3(cos(angle) * 0.12, sin(angle) * 0.12, 0.0)
-        rotor_batch.multimesh.set_instance_transform(index, Transform3D(Basis(Vector3.FORWARD, angle), position))
+	_core_rotor = Node3D.new()
+	_core_rotor.name = "RearCassetteRotor"
+	_core_rotor.position = Vector3(0.0, -0.28, 0.29)
+	_core_root.add_child(_core_rotor)
+	var rotor_mesh := BoxMesh.new()
+	rotor_mesh.size = Vector3(0.16, 0.035, 0.045)
+	var rotor_batch := _make_multimesh(_core_rotor, "RearRotorPixelBlades", 4, rotor_mesh, _mat_emerald)
+	for index in range(4):
+		var angle := TAU * float(index) / 4.0
+		var position := Vector3(cos(angle) * 0.12, sin(angle) * 0.12, 0.0)
+		rotor_batch.multimesh.set_instance_transform(index, Transform3D(Basis(Vector3.FORWARD, angle), position))
 
-    _core_crystal = _add_box(_core_root, "EmeraldRearPowerLens", Vector3(0.18, 0.10, 0.045), Vector3(0.0, -0.24, 0.34), _mat_core)
-    _core_light = OmniLight3D.new()
-    _core_light.name = "RearDeckPowerGlow"
-    _core_light.position = Vector3(0.0, -0.20, 0.32)
-    _core_light.light_color = Color(0.14, 1.0, 0.62)
-    _core_light.light_energy = 0.55
-    _core_light.omni_range = 2.2
-    _core_light.shadow_enabled = false
-    _core_root.add_child(_core_light)
+	_core_crystal = _add_box(_core_root, "EmeraldRearPowerLens", Vector3(0.18, 0.10, 0.045), Vector3(0.0, -0.24, 0.34), _mat_core)
+	_core_light = OmniLight3D.new()
+	_core_light.name = "RearDeckPowerGlow"
+	_core_light.position = Vector3(0.0, -0.20, 0.32)
+	_core_light.light_color = Color(0.14, 1.0, 0.62)
+	_core_light.light_energy = 0.55
+	_core_light.omni_range = 2.2
+	_core_light.shadow_enabled = false
+	_core_root.add_child(_core_light)
 
-    for side in [-1.0, 1.0]:
-        var nozzle_root := Node3D.new()
-        nozzle_root.name = "LowRearNozzleEnergy"
-        nozzle_root.position = Vector3(side * 0.58, -1.18, 0.75)
-        add_child(nozzle_root)
-        _nozzle_rings.append(_build_segmented_ring(nozzle_root, "SegmentedEmeraldNozzle", 0.145, 12, Vector3(0.055, 0.028, 0.035), _mat_mint, true))
-        _add_box(nozzle_root, "NozzleEmeraldCore", Vector3(0.105, 0.105, 0.055), Vector3(0.0, 0.0, 0.045), _mat_core)
+	for side in [-1.0, 1.0]:
+		var nozzle_root := Node3D.new()
+		nozzle_root.name = "LowRearNozzleEnergy"
+		nozzle_root.position = Vector3(side * 0.58, -1.18, 0.75)
+		add_child(nozzle_root)
+		_nozzle_rings.append(_build_segmented_ring(nozzle_root, "SegmentedEmeraldNozzle", 0.145, 12, Vector3(0.055, 0.028, 0.035), _mat_mint, true))
+		_add_box(nozzle_root, "NozzleEmeraldCore", Vector3(0.105, 0.105, 0.055), Vector3(0.0, 0.0, 0.045), _mat_core)
 
-    var charge_mesh := BoxMesh.new()
-    charge_mesh.size = Vector3(0.065, 0.045, 0.09)
-    _charge_shards = _make_multimesh(_core_root, "RearCassetteChargePixels", 12, charge_mesh, _mat_mint)
-    _charge_shards.visible = false
+	var charge_mesh := BoxMesh.new()
+	charge_mesh.size = Vector3(0.065, 0.045, 0.09)
+	_charge_shards = _make_multimesh(_core_root, "RearCassetteChargePixels", 12, charge_mesh, _mat_mint)
+	_charge_shards.visible = false
 
 
 func _vehicle_point_to_effect(point: Vector3) -> Vector3:
-    var vehicle_3d := _vehicle as Node3D
-    if is_instance_valid(vehicle_3d):
-        return to_local(vehicle_3d.to_global(point))
-    return point
+	var vehicle_3d := _vehicle as Node3D
+	if is_instance_valid(vehicle_3d):
+		return to_local(vehicle_3d.to_global(point))
+	return point
 
 func _ring_count(maximum: int) -> int:
 	if effects_quality <= 0:
@@ -248,22 +248,22 @@ func _build_segmented_ring(parent: Node3D, node_name: String, radius: float, cou
 
 
 func _build_motes() -> void:
-    if effects_quality <= 0:
-        return
-    var count := 12 if effects_quality == 1 else (18 if effects_quality == 2 else 26)
-    var mote_mesh := BoxMesh.new()
-    mote_mesh.size = Vector3.ONE
-    _ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
-    _ambient_origins.resize(count)
-    for index in range(count):
-        var angle := TAU * float(index) / float(count)
-        var radius_x := 1.34 + 0.09 * sin(angle * 3.0)
-        var radius_z := 2.62 + 0.10 * cos(angle * 2.0)
-        var vehicle_point := Vector3(cos(angle) * radius_x, 1.28 + sin(angle * 2.15) * 0.58, sin(angle) * radius_z)
-        var effect_point := _vehicle_point_to_effect(vehicle_point)
-        _ambient_origins[index] = effect_point
-        var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 3.7))
-        _ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(effect_point, Vector3.ONE * scale_value, angle))
+	if effects_quality <= 0:
+		return
+	var count := 12 if effects_quality == 1 else (18 if effects_quality == 2 else 26)
+	var mote_mesh := BoxMesh.new()
+	mote_mesh.size = Vector3.ONE
+	_ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
+	_ambient_origins.resize(count)
+	for index in range(count):
+		var angle := TAU * float(index) / float(count)
+		var radius_x := 1.34 + 0.09 * sin(angle * 3.0)
+		var radius_z := 2.62 + 0.10 * cos(angle * 2.0)
+		var vehicle_point := Vector3(cos(angle) * radius_x, 1.28 + sin(angle * 2.15) * 0.58, sin(angle) * radius_z)
+		var effect_point := _vehicle_point_to_effect(vehicle_point)
+		_ambient_origins[index] = effect_point
+		var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 3.7))
+		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(effect_point, Vector3.ONE * scale_value, angle))
 
 func _build_base_energy_routes() -> void:
 	# These animated voxels sit just above the vehicle's existing emissive
