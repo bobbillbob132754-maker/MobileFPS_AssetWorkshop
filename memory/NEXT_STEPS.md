@@ -2,7 +2,9 @@
 
 The user wants substantial, bundled visual jumps toward the Issue #6 benchmark, not slow isolated detail passes. The active strategy is a whole-vehicle exterior redesign: silhouette/proportions, bonnet/fascia, integrated arches/doors/sills, fastback glazing, rear haunch/deck, diffuser/wing, materials and emerald details should be designed and reviewed together. Keep cockpit/interior out of scope. Preserve existing wheel pivots and runtime integration. Do not declare a pass finished from Blender generation alone; inspect the preview, then the four-way Godot board and relevant runtime tests.
 
-V9 clean rebuild is complete on vfx/emerald-energy-refinement. Corrected Blender run 51851370325 passed; artifact 17874337348; audit 36,110 vertices, 36,182 faces, 25 batches, 11 materials, four pivots, dimensions 3.41 × 1.554 × 6.1565 m. Its render confirms a cleaner lower wedge but still lacks the dense connected voxel surfacing of Issue #6. The active source is now V10 commit a3400a46e99d8209dbfeb47d2a8962aec454a3ae; build run 51851925191 is in progress. V10 adds major coordinated surface systems across the hood, front fascia/lights, sides/doors, arch crowns, canopy, rear haunches and wing. Inspect the complete V10 Blender artifact; update the registry with its audit; that registry change triggers the Godot 4.8 validation workflow. No V9 or V10 visual approval or target-device profile has been recorded.
+V9 clean rebuild and V10 reference-craft pass are complete on vfx/emerald-energy-refinement. V10 Blender run 51851925191 passed; artifact 17874880866; audit 44,946 vertices, 45,700 faces, 25 batches, 11 materials, four wheel pivots, dimensions 3.41 × 1.554 × 6.1565 m. V10 Godot 4.8 run 51853024898 passed every step: import/parse, startup, VFX showcase, integrated showcase, drive test, deterministic physics, device-profile scene, 13 captures and VFX audit. Godot review artifact 17874962232. Visual inspection shows stronger wedge silhouette, wheels and rear, but hood V, front lamps and door surface still need to move closer to Issue #6.
+
+The active builder is now V11 commit 7b2b1efa88516a072084e7679748652df4aa003d; Blender workflow 51853404710 is queued. V11 adds stronger twin-chevron hood armour, central energy crest, double-row headlamp signature, angled layered door shell, integrated side circuit/sill, arch crown tiers and rear haunch blades. Inspect its Blender artifact; update the registry with the final audit; then validate exact V11 GLB in Godot 4.8 and inspect all four sides. No user visual approval or actual handset performance profile has been recorded.
 
 ---
 
@@ -10,7 +12,7 @@ V9 clean rebuild is complete on vfx/emerald-energy-refinement. Corrected Blender
 
 This is a prioritised queue, not a claim that work has already been performed. Re-check the live branch and registry before starting each item.
 
-## 1. Emerald Circuit Supercar — V7 generated and Godot-validated; Android profile/device review remains
+## 1. Emerald Circuit Supercar — V10 Godot-validated; V11 Blender build pending; target-device/user review remains
 
 - **Current branch and commits:** `vfx/emerald-energy-refinement`; V7 Blender source `52abd5b928b26521429405ac6adcfaa9bb85c677`; generated .blend/GLB `3869e21a5d1e74cb96dfd3746c873b6e0ae7bcbe`; registry metrics `4272e67b98fdb4227812b1a98fe1e72b8da0cfa2`; physics interpolation fix `5388d523f04e7da1598bdb489cb93fdf97f8869f`; integrated VFX lookup fix `e696195a12703b51a78ab1ecfdaf9e2f09b86b63`; V7 roof-route alignment `96f28eddaf12fb5b2582f67fd7c50ccdefe97ac9`.
 - **V7 Blender result:** run `51845474179` passed. Audit: 55,589 vertices, 58,388 faces, 26 mesh batches, 12 materials, four wheel pivots; bounds 3.485 × 1.6186 × 6.0835 m. Artifact `17871229682`. Generated files remain `assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.blend` and `..._model.glb`.
