@@ -1,0 +1,22 @@
+# MobileFPS Work Log
+
+Append new entries at the top. Record only confirmed changes and test results.
+
+## 2026-12-25 — Memory folder established
+
+- Repository: `bobbillbob132754-maker/MobileFPS_AssetWorkshop`
+- Working branch: `vfx/emerald-energy-refinement`
+- Base HEAD before this memory write: `0e62c9c3ad5b2630b763a516eb555add29a0f2d7`
+- Branch comparison verified: VFX branch was 97 commits ahead of main and 54 commits ahead of `asset/voxel-police-car`; the latter was 43 commits ahead of main.
+- Confirmed project configuration: Godot 4.8, Mobile renderer, main scene `res://scenes/asset_showroom.tscn`.
+- Read the root README, project rules, art direction, asset pipeline, showroom guide, asset template, current registry, supercar README, VFX README, Blender README and project configuration.
+- Created the `memory/` continuity folder because neither working branch contained an `AGENT_MEMORY.md` or existing memory/continuity folder.
+- Recorded the current three registered assets, known validation gates, reference links, user priorities and documentation inconsistencies.
+- No existing project files, assets, branches or history were intentionally changed as part of creating these notes.
+- Validation of this memory write: pending until GitHub reports the created file commits and the new folder is read back from the branch.
+
+## Earlier known milestones
+
+- `main` last verified at `cb5c1438dc34bce0c7b1e7f9aa1cb69bec464d17`: documented the Blender studio render script and showcase framing.
+- `asset/voxel-police-car` last verified at `844b84f38d41646db9b73432304fc509b7e95d44`: “Generate rebuilt voxel police interceptor”. Its registry records geometry/render audit and Godot 4.8 import, F5 startup and F6 showcase checks as passed; user approval and device profiling remain.
+- `vfx/emerald-energy-refinement` latest known pre-memory commit: `0e62c9c3ad5b2630b763a516eb555add29a0f2d7`, refining the Emerald coupe roof, hood V, front grille and editable Blender source.
