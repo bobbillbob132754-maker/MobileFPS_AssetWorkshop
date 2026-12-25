@@ -401,8 +401,8 @@ func _create_materials() -> void:
 	_materials["carbon"] = _make_material(Color(0.018, 0.024, 0.028), 0.20, 0.80)
 	_materials["rubber"] = _make_material(Color(0.012, 0.016, 0.018), 0.02, 0.91)
 	_materials["glass"] = _make_material(Color(0.014, 0.060, 0.048), 0.40, 0.16)
-	_materials["emerald"] = _make_material(Color(0.055, 0.70, 0.43), 0.18, 0.24, Color(0.025, 0.82, 0.43), 2.25)
-	_materials["mint"] = _make_material(Color(0.27, 0.92, 0.67), 0.08, 0.19, Color(0.12, 0.90, 0.60), 2.55)
+	_materials["emerald"] = _make_material(Color(0.055, 0.70, 0.43), 0.18, 0.24, Color(0.025, 0.82, 0.43), 1.95)
+	_materials["mint"] = _make_material(Color(0.24, 0.88, 0.60), 0.08, 0.19, Color(0.09, 0.80, 0.48), 2.10)
 	_materials["gold"] = _make_material(Color(0.46, 0.51, 0.46), 0.86, 0.25)
 	_materials["red"] = _make_material(Color(0.035, 0.48, 0.28), 0.12, 0.23, Color(0.08, 0.90, 0.48), 2.3)
 
@@ -552,7 +552,7 @@ func _build_vehicle() -> void:
 	_body_box(visual, "NoseCentralArmourBridge", Vector3(0.48, 0.10, 0.54), Vector3(0.0, 0.99, -2.15), "gunmetal")
 	_body_box(visual, "FrontGrilleRecess", Vector3(1.20, 0.24, 0.075), Vector3(0.0, 0.72, -2.91), "carbon")
 	for slat_index in range(8):
-		_body_box(visual, "FrontGrilleVoxelSlat", Vector3(1.08, 0.025, 0.045), Vector3(0.0, 0.64 + float(slat_index) * 0.028, -2.965), "gunmetal")
+		_body_box(visual, "FrontGrilleVoxelSlat", Vector3(1.08, 0.032, 0.045), Vector3(0.0, 0.64 + float(slat_index) * 0.028, -2.965), "alloy")
 	_body_box(visual, "FrontCentreEmblemBed", Vector3(0.22, 0.14, 0.045), Vector3(0.0, 0.91, -2.96), "carbon")
 	_body_box(visual, "FrontCentreEmeraldEmblem", Vector3(0.105, 0.075, 0.035), Vector3(0.0, 0.92, -2.992), "mint")
 	_body_box(visual, "FrontLowerGrilleBeam", Vector3(2.34, 0.10, 0.10), Vector3(0.0, 0.54, -2.94), "carbon")
@@ -772,7 +772,7 @@ func _add_wheel(position_value: Vector3, axle_name: String, side_name: String) -
 	for rim_pixel in range(16):
 		var angle := TAU * float(rim_pixel) / 16.0
 		var pixel_position := Vector3(outboard_sign * 0.305, cos(angle) * 0.318, sin(angle) * 0.318)
-		_box(pivot, "SegmentedRimPixel", Vector3(0.045, 0.065, 0.105), pixel_position, "mint", Vector3(angle, 0.0, 0.0))
+		_box(pivot, "SegmentedRimPixel", Vector3(0.045, 0.065, 0.105), pixel_position, "emerald", Vector3(angle, 0.0, 0.0))
 
 	for tread_index in range(16):
 		var angle := TAU * float(tread_index) / 16.0

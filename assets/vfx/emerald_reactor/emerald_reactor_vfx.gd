@@ -145,9 +145,9 @@ func _create_materials() -> void:
 	_mat_dark = _make_material(Color(0.012, 0.035, 0.030), Color(0.015, 0.12, 0.075), 0.9, 0.28)
 	_mat_alloy = _make_material(Color(0.30, 0.43, 0.39), Color(0.08, 0.32, 0.22), 1.15, 0.48)
 	_mat_emerald = _make_material(Color(0.035, 0.42, 0.24), Color(0.03, 0.88, 0.40), 2.7, 0.22)
-	_mat_mint = _make_material(Color(0.30, 0.98, 0.69), Color(0.20, 1.0, 0.68), 4.2, 0.16)
-	_mat_core = _make_material(Color(0.78, 1.0, 0.88), Color(0.55, 1.0, 0.80), 6.0, 0.12)
-	_mat_particle = _make_material(Color(0.72, 1.0, 0.84), Color(0.28, 1.0, 0.66), 3.8, 0.12)
+	_mat_mint = _make_material(Color(0.25, 0.92, 0.63), Color(0.12, 0.88, 0.56), 3.0, 0.17)
+	_mat_core = _make_material(Color(0.66, 0.96, 0.78), Color(0.34, 0.92, 0.62), 4.8, 0.13)
+	_mat_particle = _make_material(Color(0.34, 0.92, 0.62), Color(0.08, 0.78, 0.44), 2.9, 0.15)
 	_boost_wave_material = _make_material(Color(0.12, 1.0, 0.65, 0.72), Color(0.12, 1.0, 0.65), 2.4, 0.08)
 	_boost_wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
@@ -468,9 +468,9 @@ func _update_effects(delta: float) -> void:
 	_core_crystal.scale = Vector3.ONE * (1.0 + idle_pulse * 0.045 + energy_intensity * 0.12)
 	_core_light.light_energy = 0.65 + idle_pulse * 0.55 + charge_intensity * 2.0 + boost_intensity * 2.8
 	_boost_light.light_energy = boost_intensity * 3.8 + charge_intensity * 0.9
-	_mat_core.emission_energy_multiplier = 5.4 + idle_pulse * 0.8 + energy_intensity * 3.2
-	_mat_mint.emission_energy_multiplier = 3.8 + idle_pulse * 0.5 + energy_intensity * 2.5
-	_mat_emerald.emission_energy_multiplier = 2.4 + energy_intensity * 2.0
+	_mat_core.emission_energy_multiplier = 4.1 + idle_pulse * 0.7 + energy_intensity * 2.6
+	_mat_mint.emission_energy_multiplier = 2.8 + idle_pulse * 0.35 + energy_intensity * 1.8
+	_mat_emerald.emission_energy_multiplier = 1.9 + energy_intensity * 1.6
 
 	if is_instance_valid(_ambient_motes):
 		for index in range(_ambient_motes.multimesh.instance_count):

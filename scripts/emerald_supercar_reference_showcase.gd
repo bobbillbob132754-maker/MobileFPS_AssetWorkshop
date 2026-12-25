@@ -170,13 +170,13 @@ func _capture_vfx_review() -> void:
 		return
 
 	get_window().size = Vector2i(1280, 853)
-	camera.fov = 30.0
+	camera.fov = 31.0
 	var target := Vector3(0.0, 0.98, 0.0)
 	var hud_layer := get_node_or_null("ReferenceShowcaseHUD") as CanvasLayer
 	if is_instance_valid(hud_layer):
 		hud_layer.visible = false
 	var reference_views := [
-		{"name": "00_reference_front", "position": Vector3(0.0, 2.55, -5.95)},
+		{"name": "00_reference_front", "position": Vector3(0.0, 2.90, -7.10)},
 		{"name": "00_reference_front_three_quarter", "position": Vector3(-5.25, 3.15, -5.45)},
 		{"name": "00_reference_rear_left_three_quarter", "position": Vector3(-5.25, 3.15, 5.45)},
 		{"name": "00_reference_rear_right_three_quarter", "position": Vector3(5.25, 3.15, 5.45)}
@@ -192,7 +192,7 @@ func _capture_vfx_review() -> void:
 
 	# Keep all boost-state captures on the reference's rear three-quarter side.
 	camera.position = Vector3(5.25, 3.15, 5.45)
-	camera.fov = 30.0
+	camera.fov = 31.0
 	camera.look_at(target, Vector3.UP)
 	var effect := vehicle.get_node_or_null("EmeraldReactorVFX")
 	if effect == null:
