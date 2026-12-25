@@ -565,32 +565,35 @@ def build_body_panels():
     right_v = [(1.03, -2.50), (0.84, -2.29), (0.76, -2.05),
                (0.54, -1.81), (0.27, -1.52)]
     left_v_surface = [
-        (-1.03, 1.425, -2.50),
-        (-0.84, 1.438, -2.29),
-        (-0.76, 1.448, -2.05),
-        (-0.54, 1.455, -1.81),
-        (-0.27, 1.462, -1.52),
+        (-1.03, 1.405, -2.50),
+        (-0.84, 1.415, -2.29),
+        (-0.76, 1.425, -2.05),
+        (-0.54, 1.435, -1.81),
+        (-0.27, 1.445, -1.52),
     ]
     right_v_surface = [
-        (1.03, 1.425, -2.50),
-        (0.84, 1.438, -2.29),
-        (0.76, 1.448, -2.05),
-        (0.54, 1.455, -1.81),
-        (0.27, 1.462, -1.52),
+        (1.03, 1.405, -2.50),
+        (0.84, 1.415, -2.29),
+        (0.76, 1.425, -2.05),
+        (0.54, 1.435, -1.81),
+        (0.27, 1.445, -1.52),
     ]
     for surface_path in (left_v_surface, right_v_surface):
+        # The dark backing is partially buried into the hood crown; the
+        # emerald blade and mint inlay sit nearly flush rather than floating.
         stepped_surface_band("Hood_V_CarbonArmourBacking", surface_path, 0.32,
-                             "carbon_black", 0.050, 0.010)
-        emerald_path = [(x, y + 0.034, z) for x, y, z in surface_path]
+                             "carbon_black", 0.030, 0.008)
+        emerald_path = [(x, y + 0.019, z) for x, y, z in surface_path]
         stepped_surface_band("Hood_V_DeepEmeraldArmourBlade", emerald_path, 0.205,
-                             "deep_emerald_armour", 0.034, 0.007)
-        mint_path = [(x, y + 0.060, z) for x, y, z in surface_path]
+                             "deep_emerald_armour", 0.025, 0.006)
+        mint_path = [(x, y + 0.024, z) for x, y, z in surface_path]
         stepped_surface_band("Hood_V_MintInnerInlay", mint_path, 0.075,
-                             "mint_energy", 0.018, 0.003)
-    top_pixel_track("Hood_V_LeftCarbonBacking", left_v, 1.435, "carbon_black", 0.085)
-    top_pixel_track("Hood_V_RightCarbonBacking", right_v, 1.435, "carbon_black", 0.085)
-    top_pixel_track("Hood_V_LeftEmerald", left_v, 1.492, "mint_energy", 0.058)
-    top_pixel_track("Hood_V_RightEmerald", right_v, 1.492, "mint_energy", 0.058)
+                             "mint_energy", 0.012, 0.0025)
+        for pixel_index, (x, y, z) in enumerate(surface_path):
+            box("Hood_V_JunctionPixel", (0.052, 0.020, 0.052),
+                (x, y + 0.030, z),
+                "mint_energy" if pixel_index in (0, 2, 4) else "emerald_energy",
+                bevel=0.0018)
 
     for side in (-1.0, 1.0):
         for index in range(8):
