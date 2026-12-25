@@ -122,6 +122,7 @@ jobs:
               "00_reference_front_three_quarter.png",
               "00_reference_rear_left_three_quarter.png",
               "00_reference_rear_right_three_quarter.png",
+              "00_reference_left_side_profile.png",
               "01_charge.png",
               "02_ignition.png",
               "03_peak_boost.png",
