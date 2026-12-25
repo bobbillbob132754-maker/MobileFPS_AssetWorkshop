@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Exterior bodywork refinement resumed
+
+- User clarified that the current asset-improvement phase should focus on the exterior/bodywork; cockpit and interior additions are parked.
+- Reviewed the existing 1920×1080 Blender review render and the four-view supercar reference in GitHub issue #6.
+- The baseline preview shows the main exterior structure and wheel modules, while the reference emphasises strongly layered front aero, hood shoulders, mirrors, and continuous side/rocker treatment.
+- Commit `f4415536e03da9fc755d3a2f63b7173ca37e309c` removes the cockpit-interior-only sub-builder and restores opaque smoked glass. It adds a deep-emerald armour material, layered hood shoulder rails and pixel inlays, front canards, a second splitter blade with vertical strakes, aero mirrors with emerald repeaters, and deeper rocker armour/pinstripes.
+- Build workflow run `51818021439` was queued for this source revision. Generated GLB, editable Blender file, preview render and audit are not yet verified for the exterior-focused source. Do not mark the pass complete until that run succeeds and its outputs are inspected.
+- Branch remains `vfx/emerald-energy-refinement`. `main` and `asset/voxel-police-car` remain untouched.
+
 ## 2026-12-25 — Memory folder established
 
 - Repository: `bobbillbob132754-maker/MobileFPS_AssetWorkshop`
