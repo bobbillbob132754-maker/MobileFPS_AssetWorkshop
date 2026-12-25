@@ -2,19 +2,17 @@
 
 This is a prioritised queue, not a claim that work has already been performed. Re-check the live branch and registry before starting each item.
 
-## 1. Keep the current supercar pass exterior-only
+## 1. Whole-asset Emerald Circuit Supercar refinement
 
-- Prioritise silhouette and exterior bodywork: hood armour, fender transitions, doors, side sills, front/rear fascias, lighting, vents, wheels and aero.
-- Cockpit/interior modelling is explicitly parked for now; do not add interior systems while this exterior refinement phase is active.
-- The `b37c7ca` build passed and its render/audit were inspected. It adds faceted hood V armour and headlamp brows.
-- The `40d997` flush-hood build passed (run `51819727552`); its render and audit were inspected.
-- Godot 4.8 CI run `51820128773` passed for that generated GLB: project import/parse, startup, integrated showcase, drive test, standalone VFX showcase and eight image captures all succeeded.
-- Follow-up Godot runs `51820567503` and `51821204270` passed on the 40d GLB. The corrected over-fender GLB was generated and committed by run `51821080425` as commit `645671c`; Godot validation run `51821737817` passed on that exact model, including project import, integrated showcase, drive test, side profile, remaining exterior angles, boost-state captures and VFX audit.
-- Added a true left-side profile camera (`00_reference_left_side_profile.png`) to the showcase review and updated the CI expected-frame set from eight to nine captures. The first run `51821404297` captured all nine frames but failed the old eight-frame exact-set assertion; corrected workflow run `51821414426` passed all Godot checks, the nine-frame capture assertion, VFX audit and artifact upload. Downloaded and inspected the side profile.
-- The `27904f` over-fender build `51819822097` completed Blender generation/export but failed the bounds sanity check because the rotated material-batch AABBs reported a false 5.2416 m height; its preview artifact was skipped and its GLB was not accepted.
-- Source commit `54659e2` changes the bounds audit to use actual world-transformed mesh vertices. Rebuild run `51821080425` passed: 48,698 vertices; 51,060 faces; 26 material batches; 12 materials; four wheel pivots; bounds 3.485 × 1.991 × 6.0465. The Blender and Godot previews are inspected; the over-fender pass is accepted.
-- The 40d side-profile view shows the existing arch as a relatively thin segmented lip and the side profile lacks a broad over-fender shoulder; the `27904f` addition directly targets that weakness. The same view shows some ambient mint motes floating visibly clear of the body. After the over-fender build is validated, review the new side angle and decide whether to refine the rear valance/diffuser or constrain those motes and reduce excessive emissive bloom.
-- Preserve the Emerald/graphite identity; use the blue/magenta reference for construction and density, not to replace the established emerald palette.
+- **Working method:** treat the car as one unified asset, not a sequence of isolated small upgrades. Build a complete assessment and a single integrated exterior brief before the next major modelling pass.
+- **Scope:** complete exterior, including silhouette/proportions/stance; front and rear fascia; hood and roof/greenhouse; doors and quarter panels; full side surfacing; arches, wheels and brakes; sills; mirrors; aero; lighting; material balance; emerald energy paths and VFX presentation. Cockpit/interior remains parked.
+- **Visual bar:** Issue #6 four-view supercar reference for silhouette/construction density and Issue #5 gallery for overall polish; retain Emerald/graphite identity.
+- **Accepted baseline:** over-fender GLB source `54659e2`, generated/committed by build `51821080425` as `645671c`; 48,698 vertices, 51,060 faces, 26 material batches, 12 materials, four wheel pivots and bounds 3.485 × 1.991 × 6.0465 m. Blender validation passed and Godot 4.8 run `51821737817` passed on that exact GLB, including the nine-view capture set and VFX/package audit.
+- **Current interim checkpoint:** source `5568664` adds the rear valance/diffuser, framed exhaust surrounds, corner armour and revised tail-lamp pixel balance. Build run `51822258190` is in progress. Treat this as a rear-area checkpoint, not as the next final asset milestone.
+- **Next major pass:** after that build is resolved, review front, side, rear-left/rear-right, top/roof, wheel close-ups and overall three-quarter composition as one board. Write one unified issue list, then implement the bodywork/material/VFX adjustments together in one coherent revision. Avoid one-small-feature-per-build iteration.
+- **Whole-asset completion review:** inspect the full model at showcase and gameplay scale; verify wheel visibility/clearance, consistent panel layering, coherent front-to-rear design language, material separation, controlled emission/bloom, VFX attachment, and balanced visual density from every angle.
+- **Validation:** Blender rebuild + geometry/bounds/material/pivot audit; GLB hierarchy and resource checks; Godot 4.8 project import/startup, vehicle showcase and drive-test smoke checks; five exterior views plus VFX states; final package/manifest audit. Then profile on the Snapdragon 8 Elite Gen 5 device. Do not claim target-device performance until measured.
+- Keep `VEH-001` as `in_progress` until the integrated pass, user visual approval and device validation gates are complete.
 
 ## 2. Complete Emerald Circuit Supercar validation
 
