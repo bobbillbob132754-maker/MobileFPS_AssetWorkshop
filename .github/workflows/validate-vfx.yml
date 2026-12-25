@@ -82,7 +82,7 @@ jobs:
           assert {p.name for p in frames} == expected, f"Unexpected VFX review frames: {[p.name for p in frames]}"
           for path in frames:
               data = path.read_bytes()
-              assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"{path} is not a PNG"
+              assert data[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), f"{path} is not a PNG"
               width, height = struct.unpack(">II", data[16:24])
               assert width >= 1280 and height >= 720 and len(data) > 12000, f"Invalid or blank-sized capture: {path} ({width}x{height}, {len(data)} bytes)"
               print(f"{path}: {width}x{height}, {len(data)} bytes")
