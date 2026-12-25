@@ -82,7 +82,7 @@ func _build_lighting() -> void:
 	environment.background_color = Color(0.74, 0.72, 0.78, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.85, 0.86, 0.95, 1.0)
-	environment.ambient_light_energy = 0.95
+	environment.ambient_light_energy = 1.10
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.95
@@ -99,7 +99,7 @@ func _build_lighting() -> void:
 	key.name = "LargeSoftKey"
 	key.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
 	key.light_color = Color(1.0, 0.97, 0.96, 1.0)
-	key.light_energy = 1.35
+	key.light_energy = 1.48
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 32.0
 	add_child(key)
@@ -108,10 +108,19 @@ func _build_lighting() -> void:
 	fill.name = "CoolFrontFill"
 	fill.position = Vector3(-4.5, 4.2, -3.5)
 	fill.light_color = Color(0.76, 0.84, 1.0, 1.0)
-	fill.light_energy = 1.45
+	fill.light_energy = 1.85
 	fill.omni_range = 9.0
 	fill.shadow_enabled = false
 	add_child(fill)
+
+	var rear_rim := OmniLight3D.new()
+	rear_rim.name = "GraphiteRearRim"
+	rear_rim.position = Vector3(3.8, 3.2, 3.5)
+	rear_rim.light_color = Color(0.72, 0.92, 0.84, 1.0)
+	rear_rim.light_energy = 1.15
+	rear_rim.omni_range = 10.0
+	rear_rim.shadow_enabled = false
+	add_child(rear_rim)
 
 
 func _build_camera() -> void:
