@@ -13,6 +13,8 @@ func _ready() -> void:
 	_build_lighting()
 	_build_camera()
 	_build_hud()
+	if "--capture-vfx-review" in OS.get_cmdline_user_args():
+		call_deferred("_capture_vfx_review")
 
 
 func _build_reference_stage() -> void:
@@ -159,3 +161,70 @@ func _build_hud() -> void:
 			get_tree().change_scene_to_file(DRIVE_TEST_SCENE)
 	)
 	root.add_child(drive_button)
+
+func _capture_vfx_review() -> void:
+	# Frame the rear three-quarter angle so the reactor, twin outlets and full
+	# exhaust silhouette can be judged together on the actual vehicle scene.
+	var camera := get_node_or_null("ReferenceThreeQuarterCamera") as Camera3D
+	if camera == null:
+		push_error("VFX review camera was not created.")
+		get_tree().quit(2)
+		return
+	camera.position = Vector3(5.8, 5.4, 8.4)
+	camera.fov = 35.0
+	camera.look_at(Vector3(0.0, 1.02, 0.0), Vector3.UP)
+	get_window().size = Vector2i(1440, 900)
+	var effect := vehicle.get_node_or_null("EmeraldReactorVFX")
+	if effect == null:
+		push_error("Integrated EmeraldReactorVFX child is missing from the vehicle.")
+		get_tree().quit(2)
+		return
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	await get_tree().create_timer(0.55).timeout
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("01_idle"):
+		get_tree().quit(2)
+		return
+	effect.call("trigger_boost")
+	await get_tree().create_timer(0.14).timeout
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("02_charge"):
+		get_tree().quit(2)
+		return
+	await get_tree().create_timer(0.28).timeout
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("03_ignition"):
+		get_tree().quit(2)
+		return
+	await get_tree().create_timer(0.38).timeout
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("04_peak_boost"):
+		get_tree().quit(2)
+		return
+	await get_tree().create_timer(0.62).timeout
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("05_decay"):
+		get_tree().quit(2)
+		return
+	print("VFX_REVIEW_CAPTURE_COMPLETE: five integrated render states saved.")
+	get_tree().quit()
+
+
+func _save_vfx_review_frame(frame_name: String) -> bool:
+	var output_dir := ProjectSettings.globalize_path("res://.ci-vfx-review")
+	var make_dir_error := DirAccess.make_dir_recursive_absolute(output_dir)
+	if make_dir_error != OK and make_dir_error != ERR_ALREADY_EXISTS:
+		push_error("Could not create VFX review output directory: %s" % error_string(make_dir_error))
+		return false
+	var image := get_viewport().get_texture().get_image()
+	if image.is_empty():
+		push_error("VFX review capture returned an empty viewport image.")
+		return false
+	var output_path := output_dir.path_join(frame_name + ".png")
+	var save_error := image.save_png(output_path)
+	if save_error != OK:
+		push_error("Could not save VFX review frame %s: %s" % [frame_name, error_string(save_error)])
+		return false
+	print("VFX_REVIEW_FRAME: %s (%dx%d)" % [output_path, image.get_width(), image.get_height()])
+	return true
