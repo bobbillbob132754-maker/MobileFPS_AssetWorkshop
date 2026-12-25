@@ -12,8 +12,9 @@ extends Node3D
 const CHARGE_DURATION := 0.34
 const BOOST_DURATION := 1.15
 const COOLDOWN_DURATION := 3.8
-const PLUME_SEGMENTS := 10
-const PLUME_LENGTH := 2.05
+const PLUME_SEGMENTS := 12
+const INNER_PLUME_SEGMENTS := 8
+const PLUME_LENGTH := 2.85
 
 var _vehicle: Node
 var _time := 0.0
@@ -33,6 +34,8 @@ var _nozzle_rings: Array[Node3D] = []
 var _ambient_motes: MultiMeshInstance3D
 var _plume_outer: MultiMeshInstance3D
 var _plume_inner: MultiMeshInstance3D
+var _plume_swirl: MultiMeshInstance3D
+var _charge_shards: MultiMeshInstance3D
 var _boost_embers: MultiMeshInstance3D
 var _boost_wave: MultiMeshInstance3D
 var _boost_wave_root: Node3D
@@ -57,8 +60,9 @@ var _mat_particle: StandardMaterial3D
 func _ready() -> void:
 	var possible_vehicle := get_parent()
 	if is_instance_valid(possible_vehicle) and possible_vehicle.has_method("activate_boost"):
-		if bool(possible_vehicle.get("drive_enabled")):
-			_vehicle = possible_vehicle
+		# Showroom vehicles are intentionally non-drivable, but their boost
+		# controller still owns the timers and must drive this visual child.
+		_vehicle = possible_vehicle
 	_create_materials()
 	_build_core()
 	_build_motes()
@@ -179,6 +183,12 @@ func _build_core() -> void:
 	_rings.append(_build_segmented_ring(_core_root, "TiltedContainmentArc", 0.75, _ring_count(24), Vector3(0.14, 0.035, 0.06), _mat_alloy, false))
 	_rings[2].rotation.x = deg_to_rad(54.0)
 
+	# Twelve compact charge shards converge toward the heart during wind-up.
+	var charge_mesh := BoxMesh.new()
+	charge_mesh.size = Vector3(0.085, 0.065, 0.14)
+	_charge_shards = _make_multimesh(_core_root, "ChargeConvergenceShards", 12, charge_mesh, _mat_mint)
+	_charge_shards.visible = false
+
 	_core_rotor = Node3D.new()
 	_core_rotor.name = "CounterRotatingCoreVanes"
 	_core_root.add_child(_core_rotor)
@@ -253,9 +263,11 @@ func _build_boost_system() -> void:
 	var unit_box := BoxMesh.new()
 	unit_box.size = Vector3.ONE
 	_plume_outer = _make_multimesh(self, "SegmentedBoostPlumeOuter", PLUME_SEGMENTS * 2, unit_box, _mat_emerald)
-	_plume_inner = _make_multimesh(self, "SegmentedBoostPlumeCore", 6 * 2, unit_box, _mat_mint)
+	_plume_inner = _make_multimesh(self, "SegmentedBoostPlumeCore", INNER_PLUME_SEGMENTS * 2, unit_box, _mat_mint)
+	_plume_swirl = _make_multimesh(self, "BoostPlumeSpiralRails", PLUME_SEGMENTS * 2, unit_box, _mat_core)
 	_plume_outer.visible = false
 	_plume_inner.visible = false
+	_plume_swirl.visible = false
 
 	var particle_count := 24 if effects_quality >= 3 else (16 if effects_quality == 2 else (8 if effects_quality == 1 else 0))
 	if particle_count > 0:
@@ -332,6 +344,12 @@ func _scaled_transform(position: Vector3, scale: Vector3, rotation_y: float) -> 
 
 func _start_boost_burst() -> void:
 	_shockwave_time_left = 0.72
+	# The previous shockwave fades its shared material to zero; restore it
+	# before every ignition so repeated boosts remain fully visible.
+	var wave_color := _boost_wave_material.albedo_color
+	wave_color.a = 0.72
+	_boost_wave_material.albedo_color = wave_color
+	_boost_wave_material.emission_energy_multiplier = 2.4
 	if is_instance_valid(_boost_embers):
 		for index in range(_boost_particle_lives.size()):
 			var angle := TAU * float(index) / float(maxi(1, _boost_particle_lives.size()))
@@ -348,7 +366,8 @@ func _start_boost_burst() -> void:
 
 func _update_effects(delta: float) -> void:
 	var boost_intensity := clampf(_current_boost / BOOST_DURATION, 0.0, 1.0)
-	var charge_intensity := clampf(_current_charge / CHARGE_DURATION, 0.0, 1.0)
+	# Charge is progress, not remaining time: it must rise toward ignition.
+	var charge_intensity := 1.0 - clampf(_current_charge / CHARGE_DURATION, 0.0, 1.0) if _current_charge > 0.0 else 0.0
 	var energy_intensity := maxf(boost_intensity, charge_intensity * 0.9)
 	var idle_pulse := 0.5 + 0.5 * sin(_time * 2.8)
 
@@ -375,6 +394,15 @@ func _update_effects(delta: float) -> void:
 			var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 2.4))
 			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3.ONE * scale_value, angle))
 
+	_charge_shards.visible = charge_intensity > 0.015 and effects_enabled
+	for index in range(_charge_shards.multimesh.instance_count):
+		var angle := _time * (1.5 + charge_intensity * 2.4) + TAU * float(index) / float(_charge_shards.multimesh.instance_count)
+		var radius := lerpf(0.98, 0.24, charge_intensity)
+		var vertical := sin(angle * 2.0) * lerpf(0.17, 0.045, charge_intensity)
+		var position := Vector3(cos(angle) * radius, vertical, sin(angle) * radius)
+		var shard_scale := lerpf(0.045, 0.085, charge_intensity)
+		_charge_shards.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3(shard_scale, shard_scale * 0.75, shard_scale * 1.7), angle))
+
 	_update_plumes(boost_intensity)
 	_update_boost_embers(delta)
 	_update_shockwave(delta, boost_intensity)
@@ -387,28 +415,39 @@ func _update_plumes(boost_intensity: float) -> void:
 	var active := boost_intensity > 0.01 and effects_enabled
 	_plume_outer.visible = active
 	_plume_inner.visible = active
+	_plume_swirl.visible = active
 	if not active:
 		return
 	for side_index in range(2):
 		var side := -1.0 if side_index == 0 else 1.0
 		for segment_index in range(PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
-			var pulse := 0.88 + 0.12 * sin(_time * 19.0 - progress * 9.0)
-			var width := lerpf(0.24, 0.055, progress) * pulse * boost_intensity
-			var height := lerpf(0.20, 0.045, progress) * pulse * boost_intensity
-			var length := lerpf(0.29, 0.15, progress)
-			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.045
-			var x := side * 0.55 + sin(_time * 5.5 + progress * 5.0 + side) * 0.035
-			var y := -0.33 + cos(_time * 7.0 - progress * 6.0) * 0.025
-			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, length), sin(_time * 4.0 + progress * 4.0) * 0.045)
+			var pulse := 0.84 + 0.16 * sin(_time * 19.0 - progress * 9.0 + side)
+			var width := lerpf(0.30, 0.025, progress) * pulse * boost_intensity
+			var height := lerpf(0.24, 0.025, progress) * pulse * boost_intensity
+			var length := lerpf(0.34, 0.16, progress)
+			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.055
+			var x := side * 0.55 + sin(_time * 5.5 + progress * 5.0 + side) * 0.04
+			var y := -0.33 + cos(_time * 7.0 - progress * 6.0) * 0.03
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, length), sin(_time * 4.0 + progress * 4.0) * 0.07)
 			_plume_outer.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
-		for segment_index in range(6):
-			var progress := float(segment_index) / 5.0
-			var width := lerpf(0.12, 0.025, progress) * boost_intensity
-			var height := lerpf(0.11, 0.025, progress) * boost_intensity
-			var z := 0.78 + progress * 1.22 + sin(_time * 16.0 - progress * 8.0) * 0.035
-			var transform := _scaled_transform(Vector3(side * 0.55, -0.33, z), Vector3(width, height, 0.22), 0.0)
-			_plume_inner.multimesh.set_instance_transform(side_index * 6 + segment_index, transform)
+		for segment_index in range(INNER_PLUME_SEGMENTS):
+			var progress := float(segment_index) / float(INNER_PLUME_SEGMENTS - 1)
+			var width := lerpf(0.13, 0.012, progress) * boost_intensity
+			var height := lerpf(0.12, 0.012, progress) * boost_intensity
+			var z := 0.78 + progress * (PLUME_LENGTH * 0.78) + sin(_time * 16.0 - progress * 8.0) * 0.035
+			var transform := _scaled_transform(Vector3(side * 0.55, -0.33, z), Vector3(width, height, 0.24), 0.0)
+			_plume_inner.multimesh.set_instance_transform(side_index * INNER_PLUME_SEGMENTS + segment_index, transform)
+		for segment_index in range(PLUME_SEGMENTS):
+			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
+			var angle := _time * 7.5 - progress * 10.0 + side_index * PI
+			var radius := lerpf(0.17, 0.045, progress) * boost_intensity
+			var x := side * 0.55 + cos(angle) * radius
+			var y := -0.33 + sin(angle) * radius
+			var z := 0.79 + progress * (PLUME_LENGTH * 0.90) + sin(angle * 0.6) * 0.025
+			var scale_value := lerpf(0.105, 0.032, progress) * boost_intensity
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(scale_value, scale_value * 0.72, 0.18), angle)
+			_plume_swirl.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
 
 
 func _update_boost_embers(delta: float) -> void:
