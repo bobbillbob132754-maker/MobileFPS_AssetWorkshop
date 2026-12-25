@@ -17,8 +17,9 @@ The CSV registry is the live showroom catalogue. This document provides the full
 - **Design:** low, wide wedge-shaped coupe; graphite/carbon stepped armour; smoked fastback canopy; gold mechanical accents; emerald/mint circuitry; turbine-style wheels with luminous rings; rear wing, diffuser and twin exhausts.
 - **Model metrics recorded in registry:** 42,470 vertices, 44,320 faces, 25 material batches, 11 materials and four named wheel pivots.
 - **Runtime effects:** animated rear power cassette, segmented orbital rings, rising energy helixes, circuit pulses, ambient energy sparks/motes, charge-up lighting, boost exhaust cubes/ribbons and ground shockwave. The README records an Ultra default VFX tier and a `drive_enabled` switch for the drive test.
-- **Latest known refinement:** commit `0e62c9c3ad5b2630b763a516eb555add29a0f2d7` saves an editable `.blend` file and refines door facets/chevron circuitry, hood V channels, canopy height, rear-wing position and grille proportions.
-- **Validation still required:** Godot 4.8 import/runtime checks, four-direction visual review, drive-test interaction and real-device profiling. Registry status remains `in_progress`.
+- **Latest source refinement:** commit `f4415536e03da9fc755d3a2f63b7173ca37e309c` keeps work exterior-focused. It removes the temporary cockpit-interior pass and restores opaque smoked glazing, then adds a deep-emerald armour material, layered hood shoulder rails, front canards, a second splitter blade with strakes, aero mirror housings/repeaters, and deeper rocker armour with interrupted emerald inlays.
+- **Build status:** the exterior-focused Blender build workflow is queued as run `51818021439`; the generated GLB, editable `.blend`, preview and audit have not yet been confirmed for this source revision. The previous source revision's build workflow is not a substitute for this one.
+- **Validation still required:** after the new build passes, perform Godot 4.8 import/runtime checks, four-direction visual review, drive-test interaction and real-device profiling. Registry status remains `in_progress`.
 
 ## VEH-002 — Voxel Police Interceptor
 
