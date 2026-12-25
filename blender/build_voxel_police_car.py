@@ -217,7 +217,26 @@ def loft_hull():
     faces.append(tuple(range(ring_size - 1, -1, -1)))
     last = (len(sections) - 1) * ring_size
     faces.append(tuple(last + i for i in range(ring_size)))
-    mesh_object("Tapered_voxel_armour_hull", verts, faces, "graphite_armour", 0.018)
+    return mesh_object("Tapered_voxel_armour_hull", verts, faces, "graphite_armour", 0.018)
+
+
+def cut_wheel_wells(hull):
+    # Real openings keep the tyres visible instead of burying them in solid hull volume.
+    for side in (-1.0, 1.0):
+        for wheel_z in WHEEL_Z:
+            bpy.ops.mesh.primitive_cylinder_add(
+                vertices=40, radius=0.675, depth=1.18,
+                location=(side * 1.18, WHEEL_Y, wheel_z),
+                rotation=(0.0, math.pi / 2.0, 0.0),
+            )
+            cutter = bpy.context.object
+            boolean = hull.modifiers.new("Wheel_well_cutout", "BOOLEAN")
+            boolean.operation = "DIFFERENCE"
+            boolean.solver = "EXACT"
+            boolean.object = cutter
+            bpy.context.view_layer.objects.active = hull
+            bpy.ops.object.modifier_apply(modifier=boolean.name)
+            bpy.data.objects.remove(cutter, do_unlink=True)
 
 
 def add_wheel(side, z):
@@ -229,31 +248,31 @@ def add_wheel(side, z):
     out = side * 0.245
     torus("Tyre_sidewall_bead", 0.468, 0.027, (x + out, y, z), "gunmetal",
           (0.0, math.pi / 2.0, 0.0))
-    torus("Machined_outer_rim", 0.405, 0.023, (x + side * 0.258, y, z),
+    torus("Machined_outer_rim", 0.405, 0.023, (x + side * 0.20, y, z),
           "titanium_edge", (0.0, math.pi / 2.0, 0.0))
-    cylinder("Brake_rotor", 0.344, 0.055, (x + side * 0.255, y, z),
+    cylinder("Brake_rotor", 0.344, 0.055, (x + side * 0.18, y, z),
              "brake_ceramic", (0.0, math.pi / 2.0, 0.0), 24, 0.006)
-    cylinder("Turbine_rim_face", 0.355, 0.075, (x + side * 0.294, y, z),
+    cylinder("Turbine_rim_face", 0.355, 0.075, (x + side * 0.24, y, z),
              "gunmetal", (0.0, math.pi / 2.0, 0.0), 12, 0.012)
-    torus("Mint_turbine_ring", 0.282, 0.026, (x + side * 0.342, y, z),
+    torus("Mint_turbine_ring", 0.282, 0.026, (x + side * 0.26, y, z),
           "mint_energy", (0.0, math.pi / 2.0, 0.0))
     for spoke in range(8):
         angle = math.tau * spoke / 8.0
         sy = y + math.cos(angle) * 0.205
         sz = z + math.sin(angle) * 0.205
         box("Turbine_spoke", (0.082, 0.072, 0.31),
-            (x + side * 0.352, sy, sz), "titanium_edge",
+            (x + side * 0.265, sy, sz), "titanium_edge",
             rotation=(angle, 0.0, 0.0), bevel=0.012)
-    cylinder("Hub_lock_ring", 0.158, 0.095, (x + side * 0.365, y, z),
+    cylinder("Hub_lock_ring", 0.158, 0.095, (x + side * 0.28, y, z),
              "carbon_black", (0.0, math.pi / 2.0, 0.0), 12, 0.008)
-    cylinder("Mint_hub_core", 0.095, 0.105, (x + side * 0.425, y, z),
+    cylinder("Mint_hub_core", 0.095, 0.105, (x + side * 0.32, y, z),
              "mint_energy", (0.0, math.pi / 2.0, 0.0), 12, 0.008)
     for bolt in range(8):
         angle = math.tau * bolt / 8.0
         by = y + math.cos(angle) * 0.32
         bz = z + math.sin(angle) * 0.32
         cylinder("Rim_fastener", 0.018, 0.025,
-                 (x + side * 0.39, by, bz), "police_ivory",
+                 (x + side * 0.28, by, bz), "police_ivory",
                  (0.0, math.pi / 2.0, 0.0), 8, 0.002)
     # Individual block tread lugs preserve the pixel-built construction language.
     for lug in range(20):
@@ -286,7 +305,8 @@ def add_arch(side, z):
 
 
 def build_body_panels():
-    loft_hull()
+    hull = loft_hull()
+    cut_wheel_wells(hull)
     # Lower chassis, front/rear impact structure and deep side sills.
     box("Underbody_carbon_skate", (1.94, 0.28, 4.58), (0.0, 0.40, 0.0),
         "carbon_black", bevel=0.06)
