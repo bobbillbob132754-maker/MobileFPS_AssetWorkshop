@@ -230,6 +230,17 @@ func _build_vehicle_fx() -> void:
 		_boost_particle_velocities.append(Vector3.ZERO)
 		_boost_particle_lifetimes.append(0.0)
 
+	# FX meshes are emissive and camera-facing; they do not need to cast
+	# dozens of tiny moving shadows across the car and track.
+	_disable_fx_shadows(_fx_root)
+
+
+func _disable_fx_shadows(parent: Node) -> void:
+	for child in parent.get_children():
+		if child is GeometryInstance3D:
+			child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_disable_fx_shadows(child)
+
 
 func _create_segmented_orbit(node_name: String, radius: float, segment_count: int, material_key: String, vertical_plane: bool) -> Node3D:
 	var orbit := Node3D.new()
