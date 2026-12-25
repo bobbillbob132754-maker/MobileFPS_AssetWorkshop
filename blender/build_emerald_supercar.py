@@ -537,6 +537,43 @@ def build_body_panels():
                          side, [(1.10, -0.78), (1.20, -0.55), (1.22, -0.25),
                                 (1.14, -0.02), (1.20, 0.23), (1.12, 0.52),
                                 (1.16, 0.72)], "mint_energy", 0.040)
+        # Connected door and quarter armour: stepped facets bridge the front
+        # and rear arches, with a recessed mechanical intake above the sill.
+        extruded_side("Door_CentralHexArmourPlate",
+                      [(-0.20, 0.79), (-0.04, 1.08), (0.37, 1.09),
+                       (0.66, 0.84), (0.46, 0.76)],
+                      side * 1.408, 0.042, "graphite_mid", 0.010)
+        extruded_side("Door_CentralCarbonInset",
+                      [(0.04, 0.84), (0.16, 1.01), (0.36, 1.015),
+                       (0.52, 0.85), (0.39, 0.81)],
+                      side * 1.438, 0.022, "carbon_black", 0.004)
+        side_pixel_track("Door_CentralEmeraldSeam",
+                         side, [(1.105, -0.14), (1.15, 0.08), (1.11, 0.30),
+                                (1.14, 0.50), (1.11, 0.63)],
+                         "emerald_energy", 0.032)
+        box("RearQuarter_SideIntakeRecess", (0.060, 0.27, 0.50),
+            (side * 1.420, 1.00, 1.10), "carbon_black",
+            rotation=(0.0, side * math.radians(3.0), 0.0), bevel=0.008)
+        for louvre in range(7):
+            box("RearQuarter_SideIntakeLouvre", (0.052, 0.028, 0.43),
+                (side * 1.458, 0.875 + louvre * 0.040, 1.10),
+                "titanium_edge" if louvre in (0, 6) else "gunmetal",
+                rotation=(0.0, side * math.radians(3.0), 0.0), bevel=0.0035)
+        for pixel in range(5):
+            box("RearQuarter_IntakeEmeraldNode", (0.032, 0.045, 0.052),
+                (side * 1.477, 1.18, 0.93 + pixel * 0.085),
+                "mint_energy" if pixel == 2 else "emerald_energy", bevel=0.002)
+        extruded_side("RearQuarter_ContourBridgePlate",
+                      [(0.91, 0.84), (0.99, 1.19), (1.35, 1.27),
+                       (1.55, 1.13), (1.43, 0.91)],
+                      side * 1.375, 0.046, "graphite_armour", 0.009)
+        extruded_side("RearQuarter_ContourBridgeInset",
+                      [(1.04, 0.93), (1.12, 1.12), (1.34, 1.17),
+                       (1.43, 1.09), (1.36, 0.98)],
+                      side * 1.410, 0.024, "deep_emerald_armour", 0.005)
+        side_pixel_track("RearQuarter_ContourMachinedPixels",
+                         side, [(1.18, 0.98), (1.24, 1.11), (1.22, 1.27),
+                                (1.17, 1.38)], "titanium_edge", 0.028)
         side_pixel_track("RearQuarter_MintEnergyTrace", side,
                          [(1.18, 1.00), (1.18, 1.26), (1.10, 1.45),
                           (1.10, 1.82), (1.22, 2.08)], "mint_energy", 0.036)
