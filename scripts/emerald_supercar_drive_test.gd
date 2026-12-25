@@ -78,8 +78,11 @@ func _build_hud() -> void:
 	back.text = "BACK TO SHOWROOM"
 	back.position = Vector2(24.0, 92.0)
 	back.size = Vector2(190.0, 46.0)
+	back.text = "BACK TO PROJECT"
 	back.pressed.connect(func() -> void:
-		get_tree().change_scene_to_file("res://scenes/asset_showroom.tscn")
+		var main_scene := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+		if not main_scene.is_empty() and ResourceLoader.exists(main_scene):
+			get_tree().change_scene_to_file(main_scene)
 	)
 	root.add_child(back)
 
