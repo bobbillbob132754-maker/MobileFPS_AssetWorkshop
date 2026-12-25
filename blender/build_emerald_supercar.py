@@ -2450,6 +2450,276 @@ def build_v9_reference_complete_exterior():
         (0.0, 1.790, 2.535), "emerald_energy", bevel=0.0015)
 
 
+
+def build_v10_reference_surface_craft():
+    """Add a complete, connected pixel-block surface system across the V9 body."""
+    # Darker, cooler metal hierarchy makes the body read as graphite armour rather
+    # than a broad silver slab under the warm studio key.
+    MATERIALS["graphite_armour"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.010, 0.018, 0.034, 1.0)
+    MATERIALS["graphite_armour"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.62
+    MATERIALS["graphite_armour"].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.36
+    MATERIALS["graphite_mid"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.022, 0.036, 0.060, 1.0)
+    MATERIALS["graphite_mid"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.68
+    MATERIALS["graphite_mid"].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.34
+    MATERIALS["gunmetal"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.080, 0.115, 0.160, 1.0)
+    MATERIALS["gunmetal"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.82
+    MATERIALS["gunmetal"].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.28
+    MATERIALS["titanium_edge"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.30, 0.42, 0.58, 1.0)
+    MATERIALS["titanium_edge"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.90
+    MATERIALS["titanium_edge"].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.24
+
+    # BONNET: stepped paired armour shoulders, nested carbon channels, louvres
+    # and crisp pixel traces follow the crown rather than floating above it.
+    for side in (-1.0, 1.0):
+        outer_path = [
+            (side * 1.00, 1.235, -2.58),
+            (side * 1.08, 1.295, -2.31),
+            (side * 1.00, 1.345, -2.02),
+            (side * 0.88, 1.355, -1.75),
+            (side * 0.78, 1.320, -1.49),
+        ]
+        stepped_surface_band("V10_Hood_OuterCarbonShoulder", outer_path,
+                             0.225, "carbon_black", 0.038, 0.006)
+        armour_path = [(x, y + 0.022, z) for x, y, z in outer_path]
+        stepped_surface_band("V10_Hood_OuterGraphiteShoulder", armour_path,
+                             0.155, "graphite_mid", 0.032, 0.005)
+        accent_path = [(x, y + 0.025, z) for x, y, z in armour_path]
+        stepped_surface_band("V10_Hood_EmeraldShoulderInlay", accent_path,
+                             0.038, "deep_emerald_armour", 0.018, 0.002)
+        # Paired recessed cooling banks: individual louvres read as engineered parts.
+        vent_x = side * 0.545
+        box("V10_Hood_CoolingBankCarbonBed", (0.255, 0.022, 0.385),
+            (vent_x, 1.315, -2.175), "carbon_black", bevel=0.004)
+        for slat in range(6):
+            z = -2.325 + slat * 0.060
+            box("V10_Hood_CoolingBankMachinedLouvre", (0.205, 0.018, 0.022),
+                (vent_x, 1.335, z), "titanium_edge", bevel=0.0015)
+        for pixel in range(7):
+            z = -2.48 + pixel * 0.092
+            box("V10_Hood_PixelTraceNode", (0.032, 0.018, 0.035),
+                (side * (0.78 - pixel * 0.012), 1.355 - pixel * 0.006, z),
+                "mint_energy" if pixel in (0, 3, 6) else "emerald_energy",
+                bevel=0.0012)
+
+    stepped_surface_band(
+        "V10_Hood_CentralArmouredSpine",
+        [(0.0, 1.230, -2.74), (0.0, 1.305, -2.46),
+         (0.0, 1.355, -2.17), (0.0, 1.355, -1.88),
+         (0.0, 1.315, -1.57)],
+        0.105, "carbon_black", 0.030, 0.004
+    )
+    stepped_surface_band(
+        "V10_Hood_CentralMachinedSpine",
+        [(0.0, 1.255, -2.69), (0.0, 1.326, -2.43),
+         (0.0, 1.376, -2.16), (0.0, 1.376, -1.90),
+         (0.0, 1.336, -1.62)],
+        0.034, "titanium_edge", 0.014, 0.0018
+    )
+    top_pixel_track(
+        "V10_Hood_CentreEmeraldPixels",
+        [(0.0, -2.61), (0.0, -2.38), (0.0, -2.15),
+         (0.0, -1.92), (0.0, -1.70)],
+        1.355, "emerald_energy", 0.036
+    )
+
+    # FRONT: a more sculpted split-lamp identity with several visible pixel rows,
+    # a layered jaw and corner armour that ties directly into the wheel shoulders.
+    box("V10_Front_CentreNoseShield", (0.64, 0.145, 0.080),
+        (0.0, 1.045, -2.985), "graphite_armour", bevel=0.010)
+    box("V10_Front_CentreNoseCarbonInset", (0.40, 0.080, 0.040),
+        (0.0, 1.105, -3.015), "carbon_black", bevel=0.005)
+    box("V10_Front_CentreNoseEnergyBadge", (0.105, 0.050, 0.024),
+        (0.0, 1.115, -3.042), "mint_energy", bevel=0.002)
+    for side in (-1.0, 1.0):
+        # Lower secondary light row gives the headlamp a stacked pixel matrix.
+        for row in range(2):
+            for pixel in range(6):
+                x = side * (0.625 + pixel * 0.072)
+                y = 0.985 - row * 0.055
+                box("V10_Headlamp_SecondaryPixelMatrix", (0.046, 0.036, 0.028),
+                    (x, y, -2.982),
+                    "mint_energy" if (pixel + row) % 4 == 0 else "emerald_energy",
+                    bevel=0.0015)
+        # Corner return wraps the lamps around the fender rather than leaving a line.
+        for pixel in range(4):
+            box("V10_Headlamp_OuterPixelReturn", (0.038, 0.047, 0.030),
+                (side * (1.115 + pixel * 0.035), 1.015 - pixel * 0.045,
+                 -2.915 + pixel * 0.018),
+                "mint_energy" if pixel == 0 else "emerald_energy",
+                bevel=0.0015)
+        box("V10_Front_CornerArmourBacking", (0.30, 0.145, 0.205),
+            (side * 1.18, 0.690, -2.855), "carbon_black",
+            rotation=(0.0, side * math.radians(12.0), 0.0), bevel=0.010)
+        box("V10_Front_CornerGraphitePlate", (0.245, 0.105, 0.155),
+            (side * 1.19, 0.735, -2.890), "graphite_mid",
+            rotation=(0.0, side * math.radians(12.0), 0.0), bevel=0.008)
+        for node in range(4):
+            box("V10_Front_CornerEmeraldNode", (0.032, 0.027, 0.035),
+                (side * (1.07 + node * 0.065), 0.635, -2.970),
+                "mint_energy" if node == 2 else "emerald_energy",
+                bevel=0.0015)
+
+    # Deepen the lower jaw into two distinct stepped tiers.
+    box("V10_Front_JawCarbonBacking", (2.18, 0.105, 0.115),
+        (0.0, 0.585, -2.985), "carbon_black", bevel=0.009)
+    box("V10_Front_JawGraphiteUpperStep", (1.94, 0.065, 0.075),
+        (0.0, 0.655, -3.010), "graphite_mid", bevel=0.006)
+    for side in (-1.0, 1.0):
+        beam("V10_Front_JawDiagonalMachinedBrace",
+             (side * 0.53, 0.610, -3.035),
+             (side * 1.15, 0.490, -3.010),
+             0.052, 0.045, "titanium_edge", 0.003)
+        box("V10_Front_SplitterCornerEndplate", (0.075, 0.135, 0.285),
+            (side * 1.345, 0.325, -2.970), "graphite_mid",
+            rotation=(0.0, side * math.radians(8.0), 0.0), bevel=0.006)
+
+    # SIDE: the door receives a clearly readable outer armour shell, nested
+    # carbon insert, machined joint line and stepped pixel circuit. The profile
+    # bridges both wheel arches and avoids a broad unbroken side slab.
+    for side in (-1.0, 1.0):
+        door_armour = [
+            (-0.93, 0.795), (-0.79, 1.105), (-0.55, 1.195),
+            (-0.25, 1.215), (0.35, 1.195), (0.71, 1.045),
+            (0.87, 0.865), (0.68, 0.755), (-0.72, 0.745),
+        ]
+        extruded_side("V10_Door_OuterArmourPlate", door_armour,
+                      side * 1.442, 0.045, "graphite_mid", 0.006)
+        door_inner = [
+            (-0.63, 0.845), (-0.48, 1.075), (-0.27, 1.125),
+            (0.29, 1.105), (0.56, 0.955), (0.68, 0.855),
+            (0.51, 0.815), (-0.52, 0.805),
+        ]
+        extruded_side("V10_Door_CarbonInsetPlate", door_inner,
+                      side * 1.470, 0.022, "carbon_black", 0.003)
+        door_inner_step = [
+            (-0.40, 0.885), (-0.29, 1.035), (0.23, 1.030),
+            (0.43, 0.925), (0.30, 0.875), (-0.35, 0.865),
+        ]
+        extruded_side("V10_Door_GraphiteInnerFacet", door_inner_step,
+                      side * 1.486, 0.018, "graphite_armour", 0.002)
+        # Hinge/lock and perimeter blocks use a consistent repeat interval.
+        for index, z in enumerate((-0.78, -0.42, 0.00, 0.40, 0.74)):
+            box("V10_Door_TitaniumFastener", (0.022, 0.030, 0.026),
+                (side * 1.502, 0.865 + (0.035 if index in (1, 3) else 0.0), z),
+                "titanium_edge", bevel=0.0015)
+        box("V10_Door_ArmouredHandle", (0.025, 0.026, 0.145),
+            (side * 1.505, 1.095, 0.50), "titanium_edge", bevel=0.002)
+        # Two integrated shoulder ribs make front and rear haunch transitions explicit.
+        beam("V10_Side_FrontArchShoulderRib",
+             (side * 1.28, 1.255, -1.49),
+             (side * 1.36, 1.300, -1.13),
+             0.095, 0.060, "graphite_armour", 0.006)
+        beam("V10_Side_RearArchShoulderRib",
+             (side * 1.35, 1.325, 1.12),
+             (side * 1.36, 1.300, 1.51),
+             0.105, 0.065, "graphite_armour", 0.007)
+        # Visible side circuit uses separate, individually readable pixels.
+        for index in range(16):
+            z = -0.98 + index * 0.135
+            y = 0.715 + 0.035 * math.sin(index * math.pi / 15.0)
+            box("V10_Side_DoorCircuitPixel", (0.024, 0.038, 0.052),
+                (side * 1.505, y, z),
+                "mint_energy" if index in (0, 5, 10, 15) else "emerald_energy",
+                bevel=0.0015)
+        # Deep quarter vent and layered mechanical grille.
+        box("V10_Side_RearIntakeCarbonWell", (0.032, 0.245, 0.495),
+            (side * 1.460, 0.985, 1.46), "carbon_black", bevel=0.004)
+        box("V10_Side_RearIntakeUpperFrame", (0.035, 0.035, 0.52),
+            (side * 1.484, 1.125, 1.46), "graphite_mid", bevel=0.0025)
+        for slat in range(8):
+            box("V10_Side_RearIntakeLouvre", (0.028, 0.022, 0.430),
+                (side * 1.490, 0.850 + slat * 0.036, 1.46),
+                "titanium_edge" if slat in (0, 7) else "gunmetal",
+                bevel=0.0015)
+        for node in range(5):
+            box("V10_Side_RearIntakeEnergyPixel", (0.020, 0.028, 0.035),
+                (side * 1.510, 1.175, 1.28 + node * 0.090),
+                "mint_energy" if node == 2 else "emerald_energy",
+                bevel=0.0012)
+
+    # WHEEL ARCHES: add tiered crown armour plates which visibly connect the
+    # continuous arch shells to hood shoulders and rear-quarter haunches.
+    for side in (-1.0, 1.0):
+        for wheel_z in WHEEL_Z:
+            for index, angle in enumerate((0.62, 0.98, 1.34, 1.78, 2.14, 2.50)):
+                radius = 0.875
+                z = wheel_z + radius * math.cos(angle)
+                y = WHEEL_Y + radius * math.sin(angle)
+                box("V10_Arch_CrownCarbonPlate", (0.092, 0.070, 0.145),
+                    (side * 1.455, y, z), "carbon_black",
+                    rotation=(angle, 0.0, 0.0), bevel=0.004)
+                box("V10_Arch_CrownGraphiteCap", (0.060, 0.045, 0.105),
+                    (side * 1.490, y + 0.012, z), "graphite_mid",
+                    rotation=(angle, 0.0, 0.0), bevel=0.003)
+                if index in (1, 4):
+                    box("V10_Arch_CrownEmeraldFastener", (0.022, 0.018, 0.028),
+                        (side * 1.525, y + 0.028, z),
+                        "mint_energy", bevel=0.0012)
+
+    # CANOPY/ROOF: layered side rails and pixel top marks frame the smoked glass.
+    for side in (-1.0, 1.0):
+        beam("V10_Canopy_RoofSideCarbonRail",
+             (side * 0.73, 1.565, -0.31),
+             (side * 0.70, 1.520, 0.48),
+             0.070, 0.045, "carbon_black", 0.004)
+        beam("V10_Canopy_RoofSideMachinedRail",
+             (side * 0.77, 1.565, -0.27),
+             (side * 0.74, 1.515, 0.42),
+             0.024, 0.022, "titanium_edge", 0.0015)
+        for index in range(7):
+            z = -0.24 + index * 0.105
+            box("V10_Canopy_RoofPixelNode", (0.036, 0.018, 0.032),
+                (side * 0.36, 1.625 - index * 0.006, z),
+                "mint_energy" if index in (0, 3, 6) else "emerald_energy",
+                bevel=0.0012)
+    # Short segmented spine gives the roof a deliberate stepped top rather than a slab.
+    for index in range(9):
+        z = -0.27 + index * 0.078
+        box("V10_Canopy_CentreSpinePixel", (0.045, 0.018, 0.035),
+            (0.0, 1.648 - index * 0.007, z),
+            "mint_energy" if index in (0, 4, 8) else "emerald_energy",
+            bevel=0.0012)
+
+    # REAR: layered deck louvers, haunch caps and a higher-contrast continuous tail.
+    for side in (-1.0, 1.0):
+        extruded_side(
+            "V10_RearHaunch_UpperArmourCap",
+            [(1.30, 1.315), (1.54, 1.405), (1.95, 1.375),
+             (2.32, 1.265), (2.49, 1.175), (2.20, 1.235),
+             (1.72, 1.315)],
+            side * 1.455, 0.045, "graphite_armour", 0.004
+        )
+        extruded_side(
+            "V10_RearHaunch_MachinedLowerFacet",
+            [(1.45, 1.185), (1.74, 1.245), (2.15, 1.195),
+             (2.42, 1.085), (2.16, 1.105), (1.76, 1.155)],
+            side * 1.480, 0.026, "gunmetal", 0.003
+        )
+        for index in range(6):
+            box("V10_RearHaunch_EmeraldPixelNode", (0.026, 0.028, 0.040),
+                (side * 1.510, 1.205 - index * 0.012, 1.42 + index * 0.155),
+                "mint_energy" if index in (0, 3, 5) else "emerald_energy",
+                bevel=0.0012)
+    for index in range(31):
+        x = -1.02 + index * 0.068
+        box("V10_RearTailbar_SecondPixelRow", (0.050, 0.030, 0.025),
+            (x, 1.010, 2.990),
+            "mint_energy" if index in (0, 10, 20, 30) else "emerald_energy",
+            bevel=0.0012)
+    # Wing root fairings and underside blocks bring the aero into the haunch.
+    for side in (-1.0, 1.0):
+        beam("V10_Wing_RootFairing",
+             (side * 0.78, 1.360, 2.16),
+             (side * 1.12, 1.620, 2.42),
+             0.125, 0.080, "graphite_mid", 0.008)
+        box("V10_Wing_EndplateOuterGraphiteCap", (0.060, 0.105, 0.235),
+            (side * 1.305, 1.680, 2.44), "graphite_mid", bevel=0.006)
+        for index in range(5):
+            box("V10_Wing_EndplatePixelMark", (0.020, 0.024, 0.032),
+                (side * 1.342, 1.615 - index * 0.034, 2.38 + index * 0.022),
+                "mint_energy" if index == 2 else "emerald_energy",
+                bevel=0.0012)
+
 def main():
     global CAR_COLLECTION, CURRENT_PARENT, WHEEL_PIVOTS
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -2466,6 +2736,7 @@ def main():
         for wheel_z in WHEEL_Z:
             add_wheel(side, wheel_z)
     build_v9_reference_complete_exterior()
+    build_v10_reference_surface_craft()
     apply_v7_low_coupe_proportions()
 
     car_objects = batch_by_material()
