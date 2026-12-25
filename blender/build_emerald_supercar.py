@@ -850,6 +850,68 @@ def build_exterior_refinement():
 
 
 
+def build_rear_valance_refinement():
+    """Join the exhaust pods, rear corners and undertray into a layered rear assembly."""
+    # The rear crossmember sits below the pixel tail lamps and bridges both
+    # quarter panels; the raised centre step gives the fascia a clear structure.
+    box("Rear_ValanceCarbonCrossmember", (2.34, 0.18, 0.105),
+        (0.0, 0.70, 2.865), "carbon_black", bevel=0.016)
+    box("Rear_ValanceGraphiteUpperStep", (2.08, 0.105, 0.075),
+        (0.0, 0.825, 2.91), "graphite_armour", bevel=0.010)
+    box("Rear_ValanceCentreLowerArmour", (1.34, 0.105, 0.095),
+        (0.0, 0.515, 2.905), "deep_emerald_armour", bevel=0.010)
+    box("Rear_ValanceCentreMachinedEdge", (1.22, 0.026, 0.032),
+        (0.0, 0.445, 2.947), "titanium_edge", bevel=0.003)
+
+    # A broader lower carbon tray fills the gap behind the old nine diffuser
+    # fins. Its trailing knife edge gives the rear underside a crisp silhouette.
+    box("Rear_DiffuserLowerCarbonTray", (2.30, 0.105, 0.43),
+        (0.0, 0.265, 2.675), "carbon_black", bevel=0.014)
+    box("Rear_DiffuserTrailingKnifeEdge", (2.48, 0.035, 0.075),
+        (0.0, 0.205, 2.90), "titanium_edge", bevel=0.004)
+    box("Rear_DiffuserCentreTunnel", (0.74, 0.07, 0.34),
+        (0.0, 0.335, 2.70), "graphite_armour", bevel=0.010)
+    for vane in range(9):
+        x = -1.02 + float(vane) * 0.255
+        box("Rear_DiffuserVaneMachinedCap", (0.074, 0.026, 0.085),
+            (x, 0.418, 2.815), "titanium_edge", bevel=0.003)
+
+    for side in (-1.0, 1.0):
+        # Faceted outer cheeks connect the rear wing/quarter shoulder down to
+        # the bumper corners without adding a bulky full-width slab.
+        box("Rear_ValanceOuterCornerArmour", (0.34, 0.27, 0.16),
+            (side * 1.09, 0.705, 2.865), "deep_emerald_armour",
+            rotation=(0.0, side * math.radians(10.0), 0.0), bevel=0.014)
+        box("Rear_ValanceOuterCornerGraphiteCap", (0.245, 0.105, 0.092),
+            (side * 1.13, 0.875, 2.91), "graphite_mid",
+            rotation=(0.0, side * math.radians(8.0), 0.0), bevel=0.009)
+        box("Rear_ValanceOuterCornerMachinedTick", (0.18, 0.028, 0.030),
+            (side * 1.13, 0.944, 2.94), "titanium_edge",
+            rotation=(0.0, side * math.radians(8.0), 0.0), bevel=0.003)
+
+        # Deep carbon diffuser endplates and their exposed machined rails.
+        box("Rear_DiffuserOuterEndplate", (0.095, 0.30, 0.49),
+            (side * 1.22, 0.385, 2.675), "carbon_black", bevel=0.010)
+        box("Rear_DiffuserOuterEndplateRail", (0.030, 0.22, 0.405),
+            (side * 1.282, 0.405, 2.68), "titanium_edge", bevel=0.003)
+
+        # Recessed exhaust pods frame the existing circular turbine outlets.
+        # The rails sit outside the openings so the inner cores remain visible.
+        box("Rear_ExhaustPodCarbonBed", (0.46, 0.35, 0.055),
+            (side * 0.60, 0.57, 2.735), "carbon_black", bevel=0.008)
+        box("Rear_ExhaustPodUpperRail", (0.53, 0.036, 0.042),
+            (side * 0.60, 0.805, 2.93), "graphite_armour", bevel=0.004)
+        box("Rear_ExhaustPodLowerRail", (0.53, 0.036, 0.042),
+            (side * 0.60, 0.335, 2.93), "graphite_armour", bevel=0.004)
+        for edge in (-1.0, 1.0):
+            box("Rear_ExhaustPodSideRail", (0.036, 0.44, 0.042),
+                (side * 0.60 + edge * 0.245, 0.57, 2.93),
+                "titanium_edge", bevel=0.004)
+        box("Rear_ExhaustPodEmeraldContact", (0.075, 0.032, 0.028),
+            (side * 0.60, 0.87, 2.94), "emerald_energy", bevel=0.002)
+
+
+
 def build_lighting_and_badges():
     box("Front_GrilleRecess", (1.18, 0.22, 0.075),
         (0.0, 0.82, -2.94), "carbon_black", bevel=0.010)
@@ -898,7 +960,9 @@ def build_lighting_and_badges():
         for pixel in range(9):
             x = side * (0.24 + pixel * 0.105)
             box("Rear_TailLampUpperPixel", (0.085, 0.055, 0.040),
-                (x, 1.095, 2.855), "mint_energy", bevel=0.003)
+                (x, 1.095, 2.855),
+                "mint_energy" if pixel in (0, 4, 8) else "emerald_energy",
+                bevel=0.003)
             box("Rear_TailLampLowerPixel", (0.085, 0.055, 0.040),
                 (x, 0.985, 2.855), "emerald_energy", bevel=0.003)
         box("Rear_ReverseLamp", (0.14, 0.045, 0.035),
@@ -1125,6 +1189,7 @@ def main():
     build_body_panels()
     build_cockpit()
     build_exterior_refinement()
+    build_rear_valance_refinement()
     build_lighting_and_badges()
     car_objects = batch_by_material()
     make_preview(car_objects)
