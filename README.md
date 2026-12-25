@@ -20,6 +20,10 @@ The showroom reads `registry/ASSET_REGISTER.csv` at startup. To add an asset, pl
 
 The first catalogue item is **VEH-001 — Emerald Circuit Supercar**, built from native Godot meshes so the model has no missing external GLB dependencies. It follows the workshop's high-detail voxel / pixel-block target: layered graphite armour, gunmetal and alloy trim, smoked canopy, emerald emissive channels and mechanical wheel detail.
 
+## Showroom guide
+
+See [docs/ASSET_SHOWROOM.md](docs/ASSET_SHOWROOM.md) for the catalogue format, viewing controls and how to register future assets.
+
 ## Art direction and pipeline
 Read [docs/ART_DIRECTION.md](docs/ART_DIRECTION.md) and [docs/ASSET_PIPELINE.md](docs/ASSET_PIPELINE.md) before adding assets. The project uses the Godot Mobile renderer and a dark emerald / gold studio inspired by the Emerald Mechanical Watch showcase.
 
