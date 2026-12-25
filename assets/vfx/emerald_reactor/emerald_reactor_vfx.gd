@@ -182,6 +182,14 @@ func _build_core() -> void:
 		_add_box(_core_root, "CassetteSideInlay", Vector3(0.045, 0.17, 0.36), Vector3(side * 0.39, 0.0, 0.0), _mat_emerald)
 		_add_box(_core_root, "CassetteUpperContact", Vector3(0.18, 0.045, 0.075), Vector3(side * 0.28, 0.25, 0.0), _mat_mint)
 
+	# Four armour-clad risers bolt the containment cage to the rear cassette.
+	# This removes the floating look while leaving the core visible in profile.
+	for side in [-1.0, 1.0]:
+		for fore_aft in [-1.0, 1.0]:
+			var mount_position := Vector3(side * 0.285, -0.105, fore_aft * 0.285)
+			_add_box(_core_root, "ReactorMountPylon", Vector3(0.085, 0.47, 0.085), mount_position, _mat_dark)
+			_add_box(_core_root, "ReactorMountPowerInlay", Vector3(0.028, 0.28, 0.026), mount_position + Vector3(side * 0.048, 0.0, 0.0), _mat_mint)
+
 	_rings.append(_build_segmented_ring(_core_root, "OuterHorizontalContainment", 0.66, _ring_count(24), Vector3(0.15, 0.045, 0.075), _mat_mint, false))
 	_rings.append(_build_segmented_ring(_core_root, "InnerVerticalContainment", 0.48, _ring_count(20), Vector3(0.12, 0.04, 0.065), _mat_emerald, true))
 	_rings.append(_build_segmented_ring(_core_root, "TiltedContainmentArc", 0.75, _ring_count(24), Vector3(0.14, 0.035, 0.06), _mat_alloy, false))
@@ -264,43 +272,49 @@ func _build_motes() -> void:
 
 
 func _build_base_energy_routes() -> void:
-	# These animated pixels sit directly on the vehicle's existing emissive
-	# channels. They are a permanent part of the car's powered idle state;
-	# boost only increases their speed and intensity.
+	# These animated voxels sit just above the vehicle's existing emissive
+	# channels, making the car visibly powered at idle and while driving.
+	# Boost increases pulse speed and scale but never turns this base layer on.
 	var vehicle_3d := _vehicle as Node3D
 	if not is_instance_valid(vehicle_3d):
 		return
 
 	for side in [-1.0, 1.0]:
 		var sill_points := PackedVector3Array()
-		for index in range(9):
-			var progress := float(index) / 8.0
-			sill_points.append(Vector3(side * 1.275, 0.555, lerpf(-0.88, 1.12, progress)))
-		_add_base_route("BaseSillEnergyLeft" if side < 0.0 else "BaseSillEnergyRight", sill_points, _mat_mint, Vector3(0.042, 0.038, 0.115), 0.0 if side < 0.0 else PI)
+		for index in range(12):
+			var progress := float(index) / 11.0
+			sill_points.append(Vector3(side * 1.305, 0.585, lerpf(-1.03, 1.30, progress)))
+		_add_base_route("BaseSillEnergyLeft" if side < 0.0 else "BaseSillEnergyRight", sill_points, _mat_mint, Vector3(0.065, 0.052, 0.15), 0.0 if side < 0.0 else PI)
+
+		var door_points := PackedVector3Array()
+		for index in range(8):
+			var progress := float(index) / 7.0
+			door_points.append(Vector3(side * 1.225, 1.035, lerpf(-0.52, 0.92, progress)))
+		_add_base_route("DoorCircuitFlowLeft" if side < 0.0 else "DoorCircuitFlowRight", door_points, _mat_emerald, Vector3(0.048, 0.052, 0.13), PI if side < 0.0 else 0.0)
 
 		var hood_branch := PackedVector3Array()
-		for index in range(6):
-			var progress := float(index) / 5.0
-			hood_branch.append(Vector3(side * 0.91, 1.172, lerpf(-2.30, -1.72, progress)))
-		_add_base_route("HoodCircuitFeedLeft" if side < 0.0 else "HoodCircuitFeedRight", hood_branch, _mat_emerald, Vector3(0.038, 0.032, 0.085), PI if side < 0.0 else 0.0)
+		for index in range(7):
+			var progress := float(index) / 6.0
+			hood_branch.append(Vector3(side * 0.91, 1.205, lerpf(-2.34, -1.69, progress)))
+		_add_base_route("HoodCircuitFeedLeft" if side < 0.0 else "HoodCircuitFeedRight", hood_branch, _mat_mint, Vector3(0.058, 0.045, 0.11), PI if side < 0.0 else 0.0)
 
 		var rear_feed := PackedVector3Array()
-		for index in range(5):
-			var progress := float(index) / 4.0
-			rear_feed.append(Vector3(side * 0.785, 1.345, lerpf(1.48, 2.18, progress)))
-		_add_base_route("RearPowerFeedLeft" if side < 0.0 else "RearPowerFeedRight", rear_feed, _mat_mint, Vector3(0.045, 0.035, 0.10), 0.65 if side < 0.0 else -0.65)
+		for index in range(6):
+			var progress := float(index) / 5.0
+			rear_feed.append(Vector3(side * 0.80, 1.525, lerpf(1.48, 2.22, progress)))
+		_add_base_route("RearPowerFeedLeft" if side < 0.0 else "RearPowerFeedRight", rear_feed, _mat_mint, Vector3(0.06, 0.045, 0.12), 0.65 if side < 0.0 else -0.65)
 
 	var hood_spine := PackedVector3Array()
-	for index in range(8):
-		var progress := float(index) / 7.0
-		hood_spine.append(Vector3(0.0, 1.285, lerpf(-2.28, -1.22, progress)))
-	_add_base_route("HoodSpineEnergyFlow", hood_spine, _mat_core, Vector3(0.035, 0.025, 0.085), 0.4)
+	for index in range(9):
+		var progress := float(index) / 8.0
+		hood_spine.append(Vector3(0.0, 1.315, lerpf(-2.30, -1.18, progress)))
+	_add_base_route("HoodSpineEnergyFlow", hood_spine, _mat_core, Vector3(0.042, 0.032, 0.10), 0.4)
 
 	var roof_spine := PackedVector3Array()
-	for index in range(6):
-		var progress := float(index) / 5.0
-		roof_spine.append(Vector3(0.0, 1.955, lerpf(-0.57, 0.13, progress)))
-	_add_base_route("RoofSpineEnergyFlow", roof_spine, _mat_mint, Vector3(0.040, 0.025, 0.085), 1.15)
+	for index in range(7):
+		var progress := float(index) / 6.0
+		roof_spine.append(Vector3(0.0, 1.985, lerpf(-0.58, 0.16, progress)))
+	_add_base_route("RoofSpineEnergyFlow", roof_spine, _mat_mint, Vector3(0.05, 0.032, 0.10), 1.15)
 
 
 func _add_base_route(node_name: String, vehicle_points: PackedVector3Array, material: Material, segment_size: Vector3, phase: float) -> void:
