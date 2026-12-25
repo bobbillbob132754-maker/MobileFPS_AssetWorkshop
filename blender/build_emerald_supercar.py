@@ -2720,6 +2720,235 @@ def build_v10_reference_surface_craft():
                 "mint_energy" if index == 2 else "emerald_energy",
                 bevel=0.0012)
 
+
+def build_v11_hero_surface_identity():
+    """Make the hood V, front lamps and door-side armour read like the reference hero vehicle."""
+    # Lift the emerald/mint output slightly so the stepped pixel elements hold their
+    # identity in the in-game mobile renderer without introducing another hue family.
+    for material_name, strength, colour in (
+        ("emerald_energy", 1.65, (0.015, 0.66, 0.38, 1.0)),
+        ("mint_energy", 1.85, (0.26, 1.00, 0.70, 1.0)),
+    ):
+        mat = MATERIALS[material_name]
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        if bsdf is None:
+            continue
+        base = bsdf.inputs.get("Base Color")
+        if base:
+            base.default_value = colour
+        emission = bsdf.inputs.get("Emission Color") or bsdf.inputs.get("Emission")
+        if emission:
+            emission.default_value = colour
+        power = bsdf.inputs.get("Emission Strength")
+        if power:
+            power.default_value = strength
+
+    # HERO BONNET V: two broad, nested stepped rails sweep from the nose corners
+    # toward the rear of the hood, giving the car the reference's distinctive
+    # chevron silhouette instead of thin parallel pinstripes.
+    for side in (-1.0, 1.0):
+        v_path = [
+            (side * 1.07, 1.235, -2.69),
+            (side * 1.00, 1.305, -2.44),
+            (side * 0.86, 1.350, -2.20),
+            (side * 0.65, 1.375, -1.98),
+            (side * 0.42, 1.365, -1.76),
+            (side * 0.30, 1.345, -1.60),
+        ]
+        stepped_surface_band("V11_Hood_ChevronCarbonShadow", v_path,
+                             0.285, "carbon_black", 0.050, 0.007)
+        armour_path = [(x, y + 0.025, z) for x, y, z in v_path]
+        stepped_surface_band("V11_Hood_ChevronGraphiteArmour", armour_path,
+                             0.205, "graphite_mid", 0.040, 0.006)
+        machined_path = [(x, y + 0.027, z) for x, y, z in armour_path]
+        stepped_surface_band("V11_Hood_ChevronMachinedShoulder", machined_path,
+                             0.060, "titanium_edge", 0.018, 0.0025)
+        energy_path = [(x, y + 0.015, z) for x, y, z in machined_path]
+        stepped_surface_band("V11_Hood_ChevronEmeraldCore", energy_path,
+                             0.038, "deep_emerald_armour", 0.014, 0.0018)
+        # The central pixel rail is built from discrete blocks at each change in slope.
+        for index in range(len(v_path) - 1):
+            a = Vector(v_path[index])
+            b = Vector(v_path[index + 1])
+            count = 4
+            for step in range(count + 1):
+                t = step / count
+                p = a.lerp(b, t)
+                box("V11_Hood_ChevronMintPixel",
+                    (0.045, 0.024, 0.052),
+                    (p.x, p.y + 0.078, p.z),
+                    "mint_energy" if step in (0, 4) else "emerald_energy",
+                    bevel=0.0015)
+
+    # A central front energy crest creates a strong focal point between the chevrons.
+    plate("V11_Hood_CentralDiamondCarbon",
+          [(-0.20, 1.355, -2.56), (0.20, 1.355, -2.56),
+           (0.145, 1.385, -2.29), (-0.145, 1.385, -2.29)],
+          0.035, "carbon_black", 0.004)
+    plate("V11_Hood_CentralDiamondGraphite",
+          [(-0.125, 1.382, -2.52), (0.125, 1.382, -2.52),
+           (0.092, 1.410, -2.32), (-0.092, 1.410, -2.32)],
+          0.020, "gunmetal", 0.002)
+    box("V11_Hood_CentralEmeraldCore", (0.090, 0.028, 0.095),
+        (0.0, 1.425, -2.42), "mint_energy", bevel=0.003)
+
+    # FRONT LIGHT SIGNATURE: wider double-height emerald/mint matrix with a
+    # sloped outer return, so the headlights read as a designed face, not grille trim.
+    for side in (-1.0, 1.0):
+        box("V11_Headlamp_DeepCarbonHousing", (0.78, 0.175, 0.105),
+            (side * 0.835, 1.055, -3.000), "carbon_black", bevel=0.010)
+        box("V11_Headlamp_GraphiteUpperBrow", (0.82, 0.052, 0.095),
+            (side * 0.835, 1.175, -2.965),
+            "graphite_mid", rotation=(0.0, side * math.radians(8.0), 0.0),
+            bevel=0.008)
+        box("V11_Headlamp_TitaniumLowerBrow", (0.77, 0.026, 0.048),
+            (side * 0.835, 0.935, -2.985),
+            "titanium_edge", bevel=0.0025)
+        for row in range(2):
+            for pixel in range(10):
+                x = side * (0.49 + pixel * 0.073)
+                y = 1.095 - row * 0.066
+                box("V11_Headlamp_HeroPixelMatrix", (0.060, 0.052, 0.042),
+                    (x, y, -3.055),
+                    "mint_energy" if pixel in (0, 4, 9) else "emerald_energy",
+                    bevel=0.002)
+        for pixel in range(5):
+            box("V11_Headlamp_OuterCornerReturn", (0.043, 0.042, 0.035),
+                (side * (1.225 + pixel * 0.035),
+                 1.025 - pixel * 0.043,
+                 -2.965 + pixel * 0.020),
+                "mint_energy" if pixel == 0 else "emerald_energy",
+                bevel=0.0015)
+        # Outer lamp brow extension flows into the front fender shoulder.
+        beam("V11_Headlamp_OuterBrowBlade",
+             (side * 1.12, 1.165, -2.89),
+             (side * 1.34, 1.255, -2.57),
+             0.078, 0.055, "graphite_armour", 0.006)
+        beam("V11_Headlamp_OuterBrowMintEdge",
+             (side * 1.13, 1.192, -2.90),
+             (side * 1.34, 1.282, -2.58),
+             0.022, 0.018, "mint_energy", 0.0015)
+
+    # SIDE ARMOUR IDENTITY: add a visibly tiered door shell with angled raised
+    # ribs and a continuous pixel slash; this breaks the broad flat door plane.
+    for side in (-1.0, 1.0):
+        door_outer = [
+            (-0.86, 0.795), (-0.72, 1.105), (-0.48, 1.205),
+            (-0.18, 1.225), (0.40, 1.185), (0.76, 1.030),
+            (0.91, 0.845), (0.70, 0.745), (-0.66, 0.735),
+        ]
+        extruded_side("V11_Door_OuterGraphiteShell", door_outer,
+                      side * 1.535, 0.050, "graphite_armour", 0.006)
+        door_shadow = [
+            (-0.65, 0.855), (-0.51, 1.085), (-0.28, 1.145),
+            (0.30, 1.105), (0.62, 0.945), (0.75, 0.850),
+            (0.54, 0.795), (-0.56, 0.795),
+        ]
+        extruded_side("V11_Door_CarbonInset", door_shadow,
+                      side * 1.568, 0.024, "carbon_black", 0.003)
+        door_facet = [
+            (-0.42, 0.885), (-0.30, 1.045), (0.22, 1.025),
+            (0.46, 0.910), (0.29, 0.855), (-0.36, 0.855),
+        ]
+        extruded_side("V11_Door_InnerGraphiteFacet", door_facet,
+                      side * 1.585, 0.018, "graphite_mid", 0.0025)
+
+        # Sculpted diagonal blade, carbon bed and illuminated inlay.
+        beam("V11_Door_DiagonalCarbonBlade",
+             (side * 1.585, 1.145, -0.72),
+             (side * 1.585, 0.895, 0.34),
+             0.105, 0.065, "carbon_black", 0.007)
+        beam("V11_Door_DiagonalGraphiteCap",
+             (side * 1.625, 1.155, -0.70),
+             (side * 1.625, 0.905, 0.32),
+             0.064, 0.040, "graphite_mid", 0.004)
+        beam("V11_Door_DiagonalEmeraldInlay",
+             (side * 1.650, 1.165, -0.68),
+             (side * 1.650, 0.915, 0.30),
+             0.025, 0.020, "emerald_energy", 0.0015)
+
+        # Bright pixels run along the upper shoulder and across the rear quarter.
+        for index in range(18):
+            z = -1.08 + index * 0.135
+            y = 1.205 + 0.035 * math.sin(index * math.pi / 17.0)
+            box("V11_Side_UpperShoulderPixel", (0.028, 0.034, 0.052),
+                (side * 1.585, y, z),
+                "mint_energy" if index in (0, 6, 12, 17) else "emerald_energy",
+                bevel=0.0015)
+        # A set of machined stepped door ribs gives the side a block-constructed cadence.
+        for index in range(5):
+            z = -0.68 + index * 0.31
+            box("V11_Door_StepRibCarbon", (0.046, 0.155, 0.205),
+                (side * 1.615, 0.970, z), "carbon_black",
+                rotation=(0.0, 0.0, math.radians(-12 if index % 2 else 12)),
+                bevel=0.004)
+            box("V11_Door_StepRibMachinedCap", (0.026, 0.120, 0.155),
+                (side * 1.642, 0.970, z), "gunmetal",
+                rotation=(0.0, 0.0, math.radians(-12 if index % 2 else 12)),
+                bevel=0.0025)
+
+        # The sill becomes a connected armour rail, linking front/rear wheel arches.
+        box("V11_Side_SillCarbonOuterRail", (0.085, 0.155, 2.52),
+            (side * 1.520, 0.595, 0.03), "carbon_black", bevel=0.010)
+        box("V11_Side_SillGraphiteStep", (0.055, 0.085, 2.30),
+            (side * 1.570, 0.635, 0.03), "graphite_mid", bevel=0.006)
+        for index in range(20):
+            z = -1.12 + index * 0.118
+            box("V11_Side_SillMintPixel", (0.025, 0.026, 0.050),
+                (side * 1.605, 0.690, z),
+                "mint_energy" if index in (0, 5, 10, 15, 19) else "emerald_energy",
+                bevel=0.0012)
+
+    # Fender crown bridges: replace the scattered top markers with three
+    # nested plates at each arch top and a visible machined edge.
+    for side in (-1.0, 1.0):
+        for wheel_z in WHEEL_Z:
+            for index, angle in enumerate((0.75, 1.20, 1.65, 2.10, 2.55)):
+                radius = 0.875
+                z = wheel_z + radius * math.cos(angle)
+                y = WHEEL_Y + radius * math.sin(angle)
+                box("V11_Fender_CrownCarbonPlate", (0.120, 0.075, 0.165),
+                    (side * 1.520, y, z), "carbon_black",
+                    rotation=(angle, 0.0, 0.0), bevel=0.005)
+                box("V11_Fender_CrownGraphiteCap", (0.080, 0.050, 0.118),
+                    (side * 1.563, y + 0.010, z), "graphite_mid",
+                    rotation=(angle, 0.0, 0.0), bevel=0.0035)
+                if index in (0, 2, 4):
+                    box("V11_Fender_CrownEnergyFastener", (0.024, 0.018, 0.032),
+                        (side * 1.598, y + 0.034, z),
+                        "mint_energy", bevel=0.0012)
+
+    # REAR QUARTER: upper armour fins and paired glow channels integrate the wheel
+    # haunches with the engine deck and keep the rear visually as detailed as the nose.
+    for side in (-1.0, 1.0):
+        rear_path = [
+            (side * 1.22, 1.255, 1.23),
+            (side * 1.40, 1.345, 1.55),
+            (side * 1.42, 1.335, 1.88),
+            (side * 1.27, 1.255, 2.22),
+        ]
+        stepped_surface_band("V11_RearHaunch_OuterCarbonBlade", rear_path,
+                             0.195, "carbon_black", 0.038, 0.005)
+        cap_path = [(x, y + 0.024, z) for x, y, z in rear_path]
+        stepped_surface_band("V11_RearHaunch_GraphiteBlade", cap_path,
+                             0.125, "graphite_mid", 0.030, 0.004)
+        light_path = [(x, y + 0.018, z) for x, y, z in cap_path]
+        stepped_surface_band("V11_RearHaunch_EmeraldBlade", light_path,
+                             0.038, "deep_emerald_armour", 0.014, 0.0018)
+
+    # Rear fascia gets a second machined lower step and brighter pixel end markers.
+    box("V11_RearBumper_LowerCarbonStep", (2.48, 0.115, 0.125),
+        (0.0, 0.490, 2.965), "carbon_black", bevel=0.010)
+    box("V11_RearBumper_MachinedLowerEdge", (2.36, 0.026, 0.040),
+        (0.0, 0.425, 3.010), "titanium_edge", bevel=0.0025)
+    for side in (-1.0, 1.0):
+        for index in range(5):
+            box("V11_RearTailbar_CornerMintMarker", (0.035, 0.040, 0.030),
+                (side * (1.10 + index * 0.045),
+                 1.095 - index * 0.022, 2.995),
+                "mint_energy" if index == 0 else "emerald_energy",
+                bevel=0.0015)
+
 def main():
     global CAR_COLLECTION, CURRENT_PARENT, WHEEL_PIVOTS
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -2737,6 +2966,7 @@ def main():
             add_wheel(side, wheel_z)
     build_v9_reference_complete_exterior()
     build_v10_reference_surface_craft()
+    build_v11_hero_surface_identity()
     apply_v7_low_coupe_proportions()
 
     car_objects = batch_by_material()
