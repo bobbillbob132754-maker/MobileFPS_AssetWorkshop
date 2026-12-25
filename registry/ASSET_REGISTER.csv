@@ -1,2 +1,2 @@
-asset_id,category,status,root_scene,source_file,validation_notes
-VEH-001,vehicle,in_progress,res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn,tools/build_emerald_supercar.py,"GLB structure and references verified; pending Godot 4.8 runtime and target-device testing"
+asset_id,category,status,root_scene,source_file,validation_notes,display_name,description
+VEH-001,vehicle,in_progress,res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn,scripts/vehicles/emerald_supercar_procedural.gd,"Procedural Godot meshes; showroom catalogue entry; pending Godot 4.8 runtime and device testing",Emerald Circuit Supercar,"Graphite voxel supercar with emerald circuit channels, smoked canopy, layered aero and four detailed independent wheel assemblies."
