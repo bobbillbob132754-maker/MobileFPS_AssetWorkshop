@@ -17,7 +17,7 @@ Each catalogue entry can expose file actions through additional CSV columns:
 
 - **OPEN FILE LOCATION** opens the source asset folder using the platform file handler and copies the absolute path to the clipboard.
 - **INSTALL TO GODOT PROJECT** opens a file picker. Select the destination project's root `project.godot`; the showroom copies only the files listed in that asset's `install_files` manifest, preserving their relative paths. Existing destination files are never overwritten; the install stops and reports the conflicting path.
-- **TEST ASSET** launches the registered `test_scene`. A test scene should include clear controls and a route back to the showroom.
+- **TEST ASSET** launches the registered `test_scene`. A test scene should include clear controls and a route back to the destination project's configured main scene.
 - **UNINSTALL FROM PROJECT** removes files from the last tracked install only when their current hashes still match the original installed copies. Modified files are preserved. Install records are stored in `user://asset_installations.cfg`.
 
 The install manifest is a semicolon-separated list of paths relative to the source project root. Include the reusable scene, all scripts, and every required resource. Do not list unrelated files. Use one install root per project and ensure all resource dependencies remain under the listed relative paths.
@@ -39,7 +39,7 @@ New rows with valid root scene paths are discovered at startup or with REFRESH C
 
 `VEH-001` is the Emerald Circuit Supercar. It is generated from native Godot mesh primitives by `scripts/vehicles/emerald_supercar_procedural.gd`, so it does not rely on external GLB files or imported textures. Its body panels, canopy, side circuitry, lights, rear aero, four tyres, tread blocks, alloy rims and emerald wheel hubs are generated under the reusable vehicle scene.
 
-The test scene is `scenes/emerald_supercar_drive_test.tscn`. Desktop controls are WASD / arrow keys and Space to brake. Touchscreen devices receive press-and-hold steering, drive, reverse and brake buttons.
+The test scene is `scenes/emerald_supercar_drive_test.tscn`. Desktop controls are WASD / arrow keys and Space to brake. Touchscreen devices receive press-and-hold steering, drive, reverse and brake buttons. BACK TO PROJECT returns to the destination project's configured main scene.
 
 ## Validation status
 
