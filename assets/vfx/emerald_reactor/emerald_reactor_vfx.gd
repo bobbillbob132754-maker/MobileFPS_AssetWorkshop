@@ -311,7 +311,9 @@ func _build_base_energy_routes() -> void:
 	var roof_spine := PackedVector3Array()
 	for index in range(7):
 		var progress := float(index) / 6.0
-		roof_spine.append(Vector3(0.0, 1.96, lerpf(-0.58, 0.16, progress)))
+		# V7 compresses the static body around the wheel centres; keep this
+		# route on the lowered canopy instead of its pre-V7 floating height.
+		roof_spine.append(Vector3(0.0, 1.42, lerpf(-0.58, 0.16, progress)))
 	_add_base_route("RoofSpineEnergyFlow", roof_spine, _mat_mint, Vector3(0.05, 0.032, 0.10), 1.15)
 
 
