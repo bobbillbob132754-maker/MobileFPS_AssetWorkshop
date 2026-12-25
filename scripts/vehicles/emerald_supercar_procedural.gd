@@ -723,6 +723,49 @@ func _build_vehicle() -> void:
 			_body_box(visual, "LowerChassisServicePanel", Vector3(0.08, 0.10, 0.28), Vector3(side * 1.16, 0.73, panel_z), "gunmetal")
 			_body_box(visual, "ServicePanelFastener", Vector3(0.035, 0.035, 0.035), Vector3(side * 1.21, 0.80, panel_z), "alloy")
 
+	# Sculpted front shoulder transitions: overlapping armour steps create a
+	# tapered bridge from the nose into the wide front wheel arches.
+	for side in [-1.0, 1.0]:
+		_body_box(visual, "FrontShoulderInnerRiser", Vector3(0.30, 0.105, 0.92), Vector3(side * 1.10, 1.16, -1.82), "raised", Vector3(0.0, side * deg_to_rad(5.0), 0.0))
+		_body_box(visual, "FrontShoulderOuterShell", Vector3(0.32, 0.13, 1.12), Vector3(side * 1.39, 1.17, -1.80), "graphite", Vector3(0.0, side * deg_to_rad(7.0), deg_to_rad(-2.0)))
+		_body_box(visual, "FrontShoulderLowerStep", Vector3(0.22, 0.085, 0.96), Vector3(side * 1.51, 1.055, -1.80), "gunmetal", Vector3(0.0, side * deg_to_rad(7.0), 0.0))
+		_body_box(visual, "FrontShoulderTopAlloyRail", Vector3(0.055, 0.040, 0.92), Vector3(side * 1.48, 1.255, -1.82), "alloy", Vector3(0.0, side * deg_to_rad(7.0), 0.0))
+		for segment_index in range(7):
+			var progress := float(segment_index) / 6.0
+			var shoulder_x := side * lerpf(1.43, 1.03, progress)
+			var shoulder_z := lerpf(-2.22, -1.43, progress)
+			var shoulder_y := 1.20 + 0.025 * sin(progress * PI)
+			_body_box(visual, "FrontShoulderChevronBacking", Vector3(0.29, 0.060, 0.19), Vector3(shoulder_x, shoulder_y, shoulder_z), "carbon", Vector3(0.0, -side * deg_to_rad(24.0), 0.0))
+			_body_box(visual, "FrontShoulderChevronMachinedPixel", Vector3(0.19, 0.038, 0.085), Vector3(shoulder_x, shoulder_y + 0.038, shoulder_z), "gunmetal", Vector3(0.0, -side * deg_to_rad(24.0), 0.0))
+
+		# Additional hood-edge facets deepen the V graphic without adding a
+		# continuous neon strip over the graphite bodywork.
+		_body_box(visual, "HoodOuterShoulderCarbonBevel", Vector3(0.11, 0.065, 1.20), Vector3(side * 1.055, 1.17, -1.69), "carbon", Vector3(0.0, side * deg_to_rad(4.0), 0.0))
+		_body_box(visual, "HoodOuterShoulderMachinedEdge", Vector3(0.045, 0.035, 1.08), Vector3(side * 1.105, 1.205, -1.70), "alloy", Vector3(0.0, side * deg_to_rad(4.0), 0.0))
+
+	# Muscular rear-quarter haunches: broad stacked plates sit above the rear
+	# arches and taper into the tail-light housing and rear bumper corners.
+	for side in [-1.0, 1.0]:
+		_body_box(visual, "RearHaunchLowerCarbonFlare", Vector3(0.35, 0.23, 1.48), Vector3(side * 1.34, 1.00, 1.70), "carbon", Vector3(0.0, side * deg_to_rad(-3.0), 0.0))
+		_body_box(visual, "RearHaunchMainArmour", Vector3(0.34, 0.17, 1.36), Vector3(side * 1.42, 1.205, 1.67), "raised", Vector3(0.0, side * deg_to_rad(-4.0), 0.0))
+		_body_box(visual, "RearHaunchUpperCrown", Vector3(0.30, 0.10, 1.17), Vector3(side * 1.39, 1.345, 1.63), "gunmetal", Vector3(0.0, side * deg_to_rad(-4.0), 0.0))
+		_body_box(visual, "RearHaunchOuterBlade", Vector3(0.075, 0.18, 1.22), Vector3(side * 1.61, 1.17, 1.68), "graphite", Vector3(0.0, side * deg_to_rad(-4.0), 0.0))
+		_body_box(visual, "RearHaunchAlloyShoulderRail", Vector3(0.045, 0.045, 1.02), Vector3(side * 1.62, 1.305, 1.61), "alloy", Vector3(0.0, side * deg_to_rad(-4.0), 0.0))
+		for segment_index in range(6):
+			var progress := float(segment_index) / 5.0
+			var haunch_x := side * lerpf(1.56, 1.18, progress)
+			var haunch_z := lerpf(1.35, 2.20, progress)
+			var haunch_y := 1.285 + 0.035 * sin(progress * PI)
+			_body_box(visual, "RearHaunchTaperedStep", Vector3(0.26, 0.105, 0.22), Vector3(haunch_x, haunch_y, haunch_z), "raised", Vector3(0.0, side * deg_to_rad(21.0), 0.0))
+			_body_box(visual, "RearHaunchTaperedAlloyPixel", Vector3(0.16, 0.035, 0.075), Vector3(haunch_x + side * 0.025, haunch_y + 0.060, haunch_z), "alloy", Vector3(0.0, side * deg_to_rad(21.0), 0.0))
+		_body_box(visual, "RearTailCornerArmour", Vector3(0.48, 0.24, 0.22), Vector3(side * 1.12, 0.91, 2.58), "graphite", Vector3(0.0, side * deg_to_rad(5.0), 0.0))
+		_body_box(visual, "RearTailCornerAlloyCap", Vector3(0.32, 0.07, 0.12), Vector3(side * 1.18, 1.06, 2.66), "gunmetal", Vector3(0.0, side * deg_to_rad(5.0), 0.0))
+		_body_box(visual, "RearQuarterEnergyInset", Vector3(0.045, 0.065, 0.62), Vector3(side * 1.635, 1.10, 1.91), "emerald")
+
+	# A layered upper tail brow gives the rear lamp bar a defined overhang.
+	_body_box(visual, "RearTailLampUpperCarbonBrow", Vector3(2.40, 0.10, 0.14), Vector3(0.0, 1.185, 2.62), "carbon")
+	_body_box(visual, "RearTailLampUpperAlloyEdge", Vector3(2.18, 0.035, 0.055), Vector3(0.0, 1.245, 2.64), "gunmetal")
+
 	_flush_body_batches(visual)
 
 
