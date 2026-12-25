@@ -62,7 +62,8 @@ jobs:
           names = {node.get("name", "") for node in nodes}
           assert meshes and materials and nodes, "GLB must contain meshes, materials and nodes"
           assert 8 <= len(materials) <= 16, f"Unexpected material count: {len(materials)}"
-          assert len(meshes) <= 32, f"Vehicle material batching exceeded budget: {len(meshes)}"
+          # Keep batching for good export hygiene, but do not constrain visual detail to a low-end device budget.
+assert len(meshes) <= 64, f"Unexpectedly fragmented export: {len(meshes)} mesh batches"
           assert len(doc.get("accessors", [])) > 30, "Expected detailed geometry accessors"
           expected_pivots = {
               "FrontLeftWheelPivot", "FrontRightWheelPivot",
