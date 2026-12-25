@@ -15,6 +15,10 @@ A standalone **Godot 4.8 project** for creating, previewing and packaging reusab
 - AUTO ROTATE turns the display platform slowly.
 - Press REFRESH CATALOGUE after a new asset has been registered while the showroom is open.
 - The right panel shows the selected asset's name, category, status and description.
+- OPEN FILE LOCATION opens the source folder (and copies its path to the clipboard).
+- INSTALL TO GODOT PROJECT asks you to choose the destination project's `project.godot` and copies the asset's manifest files without overwriting existing files.
+- TEST ASSET launches the asset's test scene. BACK TO PROJECT returns to the destination project's configured main scene.
+- UNINSTALL FROM PROJECT removes unchanged files from the last tracked installation and preserves files you have edited.
 
 ## Adding future assets
 The showroom reads `registry/ASSET_REGISTER.csv` at startup. To add an asset, place its reusable Godot scene under `assets/` and add a row with its category, status, root scene path, display name and description. It will appear in the library automatically. Keep each new asset in its own folder with any scripts and resources it needs.
