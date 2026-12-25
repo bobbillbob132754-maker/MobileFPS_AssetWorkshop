@@ -2,6 +2,17 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Android on-device profiler APK built and verified
+
+- Added a separate device-profile scene and HUD on top of the Emerald supercar drive test. HUD records current and rolling/session FPS, p95/p99 frame-time, estimated 1% low FPS, engine/physics timing, draw calls, object/primitive counts, video memory, renderer, GPU and viewport; includes COPY REPORT and RESET controls.
+- Custom feature `device_profile` starts the separate scene. Package ID `com.mobilefps.emeraldprofile` keeps this test install distinct from the game and existing apps.
+- Aligned drive-test bloom with the approved showroom presentation and added a return-to-showroom guard for the custom profile main scene.
+- Android export workflow corrections: use android-actions/setup-android@v4; use the official Godot 4.8 export-template download URL; enable ETC2/ASTC texture import; leave min/target SDK at Godot defaults for standard Android APK template export; isolate the aapt warning from strict package/ZIP/ABI checks.
+- Final workflow run `51833842540` passed both jobs. Godot 4.8 job passed project import/parsing, startup, standalone VFX showcase, integrated car showcase, drive test, profile scene smoke test, all 13 captures, VFX/package audit and review upload. Android job passed SDK/template setup, debug keystore configuration, profile-scene smoke test, arm64 APK export, signing/package/ABI checks and upload.
+- APK artifact `17867605515` downloaded for local inspection. APK size 31,077,057 bytes; archive test passed; `lib/arm64-v8a/libgodot_android.so` is present and no other ABI folders are present. Package ID `com.mobilefps.emeraldprofile`; target SDK 36; minimum SDK 24. SHA-256 `dcb828511e53072d3f50e58e99acaf7b586d636a92e67eaf8ba0f1372215dcf3`.
+- This is the instrumented package only. The user has not yet installed or run it on the Galaxy Z Fold 8. No real-device FPS, thermal, throttling or battery-drain results are recorded; the HUD does not expose thermal sensors. Next step is user-run 10-minute protocol and review of copied HUD plus external thermal/battery observations.
+- `main` and `asset/voxel-police-car` remain untouched.
+
 ## 2026-12-25 — Whole-vehicle exterior and illumination pass validated
 
 - Followed the user's instruction to work on the supercar as one cohesive exterior asset instead of treating each local improvement as a separate milestone. Cockpit/interior work stayed parked.

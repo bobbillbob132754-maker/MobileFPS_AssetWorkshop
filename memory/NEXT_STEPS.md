@@ -12,7 +12,11 @@ This is a prioritised queue, not a claim that work has already been performed. R
 - **Lighting pass:** commit `57cee0fd64e094d308de596900d05622050f5d3d` reduces static emissive strengths and showcase bloom, hides idle ambient motes, and makes boost particles/plumes smaller and more controlled.
 - **Godot 4.8 result:** run `51825210614` passed on exact source head `57cee0fd64e094d308de596900d05622050f5d3d`: project import/parsing, startup, standalone VFX showcase, integrated supercar showcase, drive test, 13 exterior/detail/boost captures, VFX/package audit and artifact upload. Blender review artifact `17864081974`; final Godot review artifact `17864236506`.
 - **Review outcome:** all main exterior sections read as one coherent vehicle in the 13-view board. Idle energy no longer adds detached mote clutter; body-panel detail is easier to read; emerald boost remains distinctive. Keep this as the latest validated whole-asset pass.
-- **Next action:** on-device performance/thermal profile on the user's Snapdragon 8 Elite Gen 5 and obtain the user's art-direction approval before starting another large exterior revision. Do not claim device performance is validated until measured.
+- **Device-profile app built:** workflow run `51833842540` passed both Godot 4.8 and Android arm64 jobs. APK artifact `17867605515`, package ID `com.mobilefps.emeraldprofile`, SHA-256 `dcb828511e53072d3f50e58e99acaf7b586d636a92e67eaf8ba0f1372215dcf3`. The separate APK does not replace the game or another installed app.
+- **Phone test:** install and open the profile APK on the Snapdragon 8 Elite Gen 5 Fold. Keep refresh-rate and brightness settings fixed and battery saver off. Run 1 minute idle warm-up, 5 minutes driving/steering/braking/acceleration, 2 minutes repeated boost while moving, then 2 minutes idle cool-down. Tap `COPY REPORT` and paste the report into chat.
+- **Captured metrics:** FPS, rolling/session averages, estimated 1% low FPS, p95/p99 frame time, engine/physics timing, draw calls, objects, primitives, video-memory use, GPU/renderer and viewport. The HUD does not read phone or battery temperature; report any Samsung thermal warning and battery/temperature observations separately.
+- No on-device performance, thermal-throttling or battery-drain result is claimed until this test is run and its report reviewed.
+
 - Keep `VEH-001` and `VFX-001` as `in_progress` until device checks and user visual approval are recorded.
 
 
