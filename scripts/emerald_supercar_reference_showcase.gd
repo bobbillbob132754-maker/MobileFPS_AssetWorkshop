@@ -85,13 +85,13 @@ func _build_lighting() -> void:
 	environment.ambient_light_energy = 1.10
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.95
-	environment.glow_strength = 0.62
-	environment.glow_bloom = 0.028
+	environment.glow_intensity = 0.76
+	environment.glow_strength = 0.48
+	environment.glow_bloom = 0.016
 	environment.glow_hdr_threshold = 1.0
-	environment.set_glow_level(1, 0.80)
-	environment.set_glow_level(2, 0.52)
-	environment.set_glow_level(3, 0.20)
+	environment.set_glow_level(1, 0.68)
+	environment.set_glow_level(2, 0.42)
+	environment.set_glow_level(3, 0.14)
 	world.environment = environment
 	add_child(world)
 

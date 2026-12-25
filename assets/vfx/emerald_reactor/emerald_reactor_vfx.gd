@@ -144,10 +144,10 @@ func _sync_local_boost(delta: float) -> void:
 func _create_materials() -> void:
 	_mat_dark = _make_material(Color(0.012, 0.035, 0.030), Color(0.015, 0.12, 0.075), 0.9, 0.28)
 	_mat_alloy = _make_material(Color(0.30, 0.43, 0.39), Color(0.08, 0.32, 0.22), 1.15, 0.48)
-	_mat_emerald = _make_material(Color(0.035, 0.42, 0.24), Color(0.03, 0.88, 0.40), 2.3, 0.22)
-	_mat_mint = _make_material(Color(0.25, 0.92, 0.63), Color(0.12, 0.88, 0.56), 2.5, 0.17)
-	_mat_core = _make_material(Color(0.66, 0.96, 0.78), Color(0.34, 0.92, 0.62), 4.1, 0.13)
-	_mat_particle = _make_material(Color(0.34, 0.92, 0.62), Color(0.08, 0.78, 0.44), 2.1, 0.15)
+	_mat_emerald = _make_material(Color(0.035, 0.42, 0.24), Color(0.03, 0.88, 0.40), 1.65, 0.22)
+	_mat_mint = _make_material(Color(0.25, 0.92, 0.63), Color(0.12, 0.88, 0.56), 1.85, 0.17)
+	_mat_core = _make_material(Color(0.66, 0.96, 0.78), Color(0.34, 0.92, 0.62), 3.2, 0.13)
+	_mat_particle = _make_material(Color(0.34, 0.92, 0.62), Color(0.08, 0.78, 0.44), 1.45, 0.15)
 	_boost_wave_material = _make_material(Color(0.12, 1.0, 0.65, 0.72), Color(0.12, 1.0, 0.65), 2.4, 0.08)
 	_boost_wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
@@ -251,21 +251,23 @@ func _build_motes() -> void:
 	if effects_quality <= 0:
 		return
 	# Keep the ambient power field readable but close to the vehicle silhouette.
-	var count := 14 if effects_quality == 1 else (18 if effects_quality == 2 else 22)
+	# Perimeter motes are reserved for active charge/boost, not the idle silhouette.
+	var count := 6 if effects_quality == 1 else (8 if effects_quality == 2 else 10)
 	var mote_mesh := BoxMesh.new()
 	mote_mesh.size = Vector3.ONE
 	_ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
 	_ambient_origins.resize(count)
 	for index in range(count):
 		var angle := TAU * float(index) / float(count)
-		var radius_x := 1.36 + 0.07 * sin(angle * 3.0)
-		var radius_z := 2.68 + 0.07 * cos(angle * 2.0)
-		var height_wave := sin(angle * 2.15) * 0.46 + cos(angle * 4.0) * 0.08
-		var vehicle_point := Vector3(cos(angle) * radius_x, 1.32 + height_wave, sin(angle) * radius_z)
+		var radius_x := 1.32 + 0.04 * sin(angle * 3.0)
+		var radius_z := 2.58 + 0.04 * cos(angle * 2.0)
+		var height_wave := sin(angle * 2.15) * 0.28 + cos(angle * 4.0) * 0.05
+		var vehicle_point := Vector3(cos(angle) * radius_x, 1.26 + height_wave, sin(angle) * radius_z)
 		var effect_point := _vehicle_point_to_effect(vehicle_point)
 		_ambient_origins[index] = effect_point
-		var scale_value := 0.046 + 0.040 * (0.5 + 0.5 * sin(angle * 3.7))
+		var scale_value := 0.016 + 0.012 * (0.5 + 0.5 * sin(angle * 3.7))
 		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(effect_point, Vector3.ONE * scale_value, angle))
+	_ambient_motes.visible = false
 
 func _build_base_energy_routes() -> void:
 	# These animated voxels sit just above the vehicle's existing emissive
@@ -437,19 +439,19 @@ func _start_boost_burst() -> void:
 	var wave_color := _boost_wave_material.albedo_color
 	wave_color.a = 0.72
 	_boost_wave_material.albedo_color = wave_color
-	_boost_wave_material.emission_energy_multiplier = 2.4
+	_boost_wave_material.emission_energy_multiplier = 1.7
 	if is_instance_valid(_boost_embers):
 		for index in range(_boost_particle_lives.size()):
 			var angle := TAU * float(index) / float(maxi(1, _boost_particle_lives.size()))
 			var side := -1.0 if index % 2 == 0 else 1.0
-			var start := Vector3(side * 0.58 + cos(angle) * 0.08, -1.08 + sin(angle) * 0.08, 0.77)
-			var velocity := Vector3(cos(angle) * 0.66, sin(angle) * 0.82, 2.5 + float(index % 4) * 0.34)
-			var life := 0.48 + float(index % 5) * 0.055
+			var start := Vector3(side * 0.58 + cos(angle) * 0.05, -1.08 + sin(angle) * 0.05, 0.77)
+			var velocity := Vector3(cos(angle) * 0.42, sin(angle) * 0.48, 1.85 + float(index % 4) * 0.22)
+			var life := 0.38 + float(index % 5) * 0.045
 			_boost_particle_positions[index] = start
 			_boost_particle_velocities[index] = velocity
 			_boost_particle_lives[index] = life
 			_boost_particle_max_lives[index] = life
-			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(start, Vector3.ONE * 0.085, angle))
+			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(start, Vector3.ONE * 0.042, angle))
 
 
 func _update_effects(delta: float) -> void:
@@ -468,18 +470,20 @@ func _update_effects(delta: float) -> void:
 		_nozzle_rings[index].rotation.z += delta * (0.45 + idle_pulse * 0.30 + energy_intensity * 2.2)
 
 	_core_crystal.scale = Vector3.ONE * (1.0 + idle_pulse * 0.045 + energy_intensity * 0.12)
-	_core_light.light_energy = 0.65 + idle_pulse * 0.55 + charge_intensity * 2.0 + boost_intensity * 2.8
-	_boost_light.light_energy = boost_intensity * 3.8 + charge_intensity * 0.9
-	_mat_core.emission_energy_multiplier = 3.5 + idle_pulse * 0.45 + energy_intensity * 2.0
-	_mat_mint.emission_energy_multiplier = 2.3 + idle_pulse * 0.25 + energy_intensity * 1.4
-	_mat_emerald.emission_energy_multiplier = 1.55 + energy_intensity * 1.25
+	_core_light.light_energy = 0.38 + idle_pulse * 0.30 + charge_intensity * 1.55 + boost_intensity * 2.5
+	_boost_light.light_energy = boost_intensity * 3.2 + charge_intensity * 0.7
+	_mat_core.emission_energy_multiplier = 2.65 + idle_pulse * 0.35 + energy_intensity * 1.8
+	_mat_mint.emission_energy_multiplier = 1.60 + idle_pulse * 0.20 + energy_intensity * 1.5
+	_mat_emerald.emission_energy_multiplier = 1.15 + energy_intensity * 1.4
+	_mat_particle.emission_energy_multiplier = 1.20 + energy_intensity * 1.8
 
 	if is_instance_valid(_ambient_motes):
+		_ambient_motes.visible = effects_enabled and energy_intensity > 0.18
 		for index in range(_ambient_motes.multimesh.instance_count):
 			var phase := _time * (0.85 + float(index % 4) * 0.12) + float(index) * 0.91
 			var origin := _ambient_origins[index]
-			var drift := Vector3(sin(phase) * 0.05, cos(phase * 1.3) * 0.07, sin(phase * 0.72) * 0.05)
-			var scale_value := 0.040 + 0.030 * (0.5 + 0.5 * sin(phase * 2.1))
+			var drift := Vector3(sin(phase) * 0.018, cos(phase * 1.3) * 0.024, sin(phase * 0.72) * 0.018)
+			var scale_value := 0.014 + 0.012 * (0.5 + 0.5 * sin(phase * 2.1))
 			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(origin + drift, Vector3.ONE * scale_value, phase))
 
 	_update_base_energy_routes(energy_intensity)
@@ -513,8 +517,8 @@ func _update_plumes(boost_intensity: float) -> void:
 		for segment_index in range(PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
 			var pulse := 0.78 + 0.22 * sin(_time * 19.0 - progress * 9.0 + side)
-			var width := lerpf(0.37, 0.018, progress) * pulse * boost_intensity
-			var height := lerpf(0.29, 0.018, progress) * pulse * boost_intensity
+			var width := lerpf(0.27, 0.016, progress) * pulse * boost_intensity
+			var height := lerpf(0.21, 0.016, progress) * pulse * boost_intensity
 			var length := lerpf(0.34, 0.16, progress)
 			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.055
 			var x := side * 0.58 + sin(_time * 5.5 + progress * 5.0 + side) * 0.085
@@ -523,8 +527,8 @@ func _update_plumes(boost_intensity: float) -> void:
 			_plume_outer.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
 		for segment_index in range(INNER_PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(INNER_PLUME_SEGMENTS - 1)
-			var width := lerpf(0.13, 0.012, progress) * boost_intensity
-			var height := lerpf(0.12, 0.012, progress) * boost_intensity
+			var width := lerpf(0.09, 0.010, progress) * boost_intensity
+			var height := lerpf(0.075, 0.010, progress) * boost_intensity
 			var z := 0.78 + progress * (PLUME_LENGTH * 0.78) + sin(_time * 16.0 - progress * 8.0) * 0.035
 			var transform := _scaled_transform(Vector3(side * 0.58, -1.08, z), Vector3(width, height, 0.24), 0.0)
 			_plume_inner.multimesh.set_instance_transform(side_index * INNER_PLUME_SEGMENTS + segment_index, transform)
@@ -535,7 +539,7 @@ func _update_plumes(boost_intensity: float) -> void:
 			var x := side * 0.55 + cos(angle) * radius
 			var y := -1.08 + sin(angle) * radius
 			var z := 0.79 + progress * (PLUME_LENGTH * 0.90) + sin(angle * 0.6) * 0.025
-			var scale_value := lerpf(0.105, 0.032, progress) * boost_intensity
+			var scale_value := lerpf(0.072, 0.024, progress) * boost_intensity
 			var transform := _scaled_transform(Vector3(x, y, z), Vector3(scale_value, scale_value * 0.72, 0.18), angle)
 			_plume_swirl.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
 
@@ -555,7 +559,7 @@ func _update_boost_embers(delta: float) -> void:
 		remaining = maxf(0.0, remaining - delta)
 		_boost_particle_lives[index] = remaining
 		var fade := remaining / maxf(0.001, _boost_particle_max_lives[index])
-		var size := 0.025 + 0.065 * fade
+		var size := 0.012 + 0.030 * fade
 		_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3.ONE * size, _time * 2.0 + float(index)))
 	_boost_embers.visible = alive and effects_enabled
 
@@ -572,5 +576,5 @@ func _update_shockwave(delta: float, boost_intensity: float) -> void:
 	var wave_color := _boost_wave_material.albedo_color
 	wave_color.a = 0.72 * fade
 	_boost_wave_material.albedo_color = wave_color
-	_boost_wave_material.emission_energy_multiplier = 2.4 * fade
+	_boost_wave_material.emission_energy_multiplier = 1.7 * fade
 	_boost_wave_root.visible = effects_enabled and _shockwave_time_left > 0.0
