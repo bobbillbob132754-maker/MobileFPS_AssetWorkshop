@@ -4,9 +4,9 @@
 [ext_resource type="PackedScene" path="res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn" id="2_vehicle"]
 
 [sub_resource type="StandardMaterial3D" id="TrackMaterial"]
-albedo_color = Color(0.025, 0.038, 0.042, 1)
-metallic = 0.22
-roughness = 0.42
+albedo_color = Color(0.64, 0.59, 0.50, 1)
+metallic = 0.04
+roughness = 0.88
 
 [sub_resource type="BoxShape3D" id="TrackCollision"]
 size = Vector3(120, 0.5, 120)
