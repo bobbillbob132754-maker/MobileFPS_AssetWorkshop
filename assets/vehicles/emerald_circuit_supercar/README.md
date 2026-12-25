@@ -1,29 +1,47 @@
 # Emerald Circuit Supercar
 
-A reusable, reference-led voxel supercar for Godot 4.8 Mobile.
+A reusable, reference-led high-detail voxel / pixel-block supercar for Godot 4.8 Mobile.
 
 ## Asset files
 
 - Root scene: `emerald_circuit_supercar.tscn` — `CharacterBody3D`.
-- Model: `emerald_circuit_supercar_model.glb` — glTF 2.0 binary statically referenced by the vehicle root scene.
-- Runtime builder/controller/VFX: `scripts/vehicles/emerald_supercar_procedural.gd`.
-- Model source: `generate_emerald_circuit_supercar.py` is supplied in the separate model-overlay ZIP (Python mesh generator; requires `numpy` and `trimesh`). The generated GLB can be opened and edited in Blender.
-- Blender presentation: `render_emerald_circuit_supercar_reference.py` is supplied in the overlay. Run it with Blender 4.x to create an editable studio scene and 16:9 Cycles render.
+- Engine-ready model: `emerald_circuit_supercar_model.glb` — glTF 2.0 binary loaded at runtime by the vehicle controller.
+- Editable Blender project: `emerald_circuit_supercar.blend`.
+- Authoritative model builder: `blender/build_emerald_supercar.py` at the repository root.
+- Generated review outputs: `previews/emerald_circuit_supercar.png` and `previews/emerald_circuit_supercar_audit.json`.
+- Runtime controller: `scripts/vehicles/emerald_supercar_procedural.gd`.
+- Integrated effects child: `assets/vfx/emerald_reactor/emerald_reactor_vfx.tscn` and `assets/vfx/emerald_reactor/emerald_reactor_vfx.gd`.
 - Reference showcase: `scenes/emerald_supercar_reference_showcase.tscn` — front three-quarter camera, warm cream tiled plinth and soft warm/cool studio lighting.
 - Drive test: `scenes/emerald_supercar_drive_test.tscn` — touch/keyboard controls and chase camera.
 
-## Visual construction
+## Authoring and build
 
-The imported model uses a low, tapered stepped hull, layered carbon and graphite armour, a sloping smoked canopy, raised roof and hood plates, gold mechanical gears and dial motifs, mint pixel-circuit paths, detailed turbine-style wheels with emissive concentric rings, rear power cassette, spoiler, diffuser and twin thrust outlets. Meshes are grouped by material to avoid an unnecessarily high draw-call count while retaining distinct wheel pivots.
+The Blender Python builder is the source of truth for the exterior model. From the repository root, run:
 
-The Godot controller preserves four named wheel pivots for wheel spin and front steering. It adds the animated rear power cassette, segmented orbital rings, rising energy helixes, circuit pulses, ambient energy sparks, charge-up lighting, boost exhaust cubes and ground shockwave. The reference showcase uses a tighter isometric three-quarter crop and warm ceramic plinth; use its `OPEN DRIVE TEST` button for gameplay controls.
+```bash
+blender --background --python blender/build_emerald_supercar.py
+```
 
-## Controls
+The builder regenerates the GLB, the editable `.blend`, the studio preview and the geometry audit. The GitHub Actions workflow `.github/workflows/build-emerald-supercar.yml` runs this pipeline and checks the GLB header, hierarchy, wheel pivots, material count, geometry bounds and preview dimensions before committing generated model files to the active feature branch.
 
-Set `drive_enabled = true` to enable arcade driving. Keyboard: WASD / arrows to drive and steer, Space to brake, Shift to boost. The drive test scene provides on-screen touch controls.
+The GLB is loaded dynamically through `GLTFDocument.append_from_file(IMPORTED_MODEL_PATH, gltf_state)`; it is not a static `PackedScene` external resource in the root `.tscn`. Keep the GLB at `assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb`.
 
-## Integration
+## Exterior construction
 
-Instance the root scene directly. Extract the companion model-overlay ZIP into the project root first; it supplies the `.glb` and the Python generator. Keep the `.glb` in the same asset folder as the root scene; the root scene references it as a `PackedScene` resource so Godot can track it as an export dependency. A `GLTFDocument.append_from_file()` fallback remains in the controller for standalone instancing. If the compressed model is missing or cannot be imported, the script falls back to the earlier procedural body and emits a warning.
+The model has a low, wide tapered hull, layered carbon and graphite armour, smoked fastback canopy, raised roof modules, faceted hood V armour seated close to the bonnet, sculpted headlamp brows, front canards and a multi-layer splitter. Aerodynamic mirrors carry emerald repeaters. The sides use stepped door armour, cooling vents and layered rocker blades. Four detailed turbine-style wheels retain independent named pivots, while the rear carries a broad wing, cooling deck, tail-light bar, diffuser and twin exhausts.
 
-The asset remains `in_progress` until import, visual review and performance checks have been completed in Godot 4.8 on the target Android device.
+Static exterior meshes are batched by material for a compact exported hierarchy while wheel pivots remain separate. The Emerald / mint energy palette is integrated into the body panels rather than applied as one continuous neon outline.
+
+## Runtime and controls
+
+The controller requires exactly four imported nodes whose names end in `WheelPivot`; these are used for wheel spin and front steering. `drive_enabled = true` enables arcade driving. Keyboard: WASD / arrows to drive and steer, Space to brake, Shift to boost. The drive test scene provides on-screen touch controls.
+
+The root scene instances the Emerald Reactor VFX child. It reads the vehicle's boost state and owns visual effects only; gameplay acceleration remains controlled by the vehicle. Set the child scene's `effects_quality` to adjust effect density.
+
+The scene enables `prefer_imported_model`. If the GLB is missing or fails to import, the current controller reports an error and does not automatically build the legacy procedural fallback. Keep the GLB and the VFX scene/script in the install manifest.
+
+## Integration manifest
+
+VEH-001's registry `install_files` list includes the vehicle root scene, GLB, Blender source, controller, showcase and drive-test scenes/scripts, plus the VFX child scene and its script. Include all these paths when installing the asset into another Godot project; do not extract a separate model-overlay ZIP.
+
+The asset remains `in_progress` until Godot 4.8 import, visual review, drive-test interaction and target Android performance checks have been completed.
