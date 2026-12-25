@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 @export var drive_enabled: bool = false
 @export var showroom_wheel_idle: bool = false
+@export var effects_enabled: bool = true
+@export_range(0, 2, 1) var effects_quality: int = 2
 
 const MAX_SPEED := 24.0
 const REVERSE_SPEED := 7.0
@@ -18,18 +20,36 @@ var _speed := 0.0
 var _steering := 0.0
 var _wheel_spin := 0.0
 var _idle_clock := 0.0
+var _fx_root: Node3D
+var _core_rotor: Node3D
+var _core_light: OmniLight3D
+var _orbit_rings: Array[Node3D] = []
+var _side_pulse_nodes: Array[MeshInstance3D] = []
+var _ambient_sparks: Array[MeshInstance3D] = []
+var _ambient_spark_origins: Array[Vector3] = []
+var _exhaust_nodes: Array[MeshInstance3D] = []
+var _boost_particles: Array[MeshInstance3D] = []
+var _boost_particle_velocities: Array[Vector3] = []
+var _boost_particle_lifetimes: Array[float] = []
+var _boost_shockwave: MeshInstance3D
+var _boost_light: OmniLight3D
+var _fx_clock := 0.0
+var _boost_time_left := 0.0
+var _boost_cooldown_left := 0.0
 
 
 func _ready() -> void:
 	_create_materials()
 	_create_chassis_collision()
 	_build_vehicle()
+	_build_vehicle_fx()
 	if drive_enabled:
 		_configure_input()
 	set_physics_process(drive_enabled)
 
 
 func _process(delta: float) -> void:
+	_update_vehicle_fx(delta)
 	if showroom_wheel_idle and not drive_enabled:
 		_idle_clock += delta
 		_update_wheel_spin(0.10 * delta)
@@ -38,6 +58,8 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not drive_enabled:
 		return
+	if Input.is_action_just_pressed("vehicle_boost"):
+		activate_boost()
 	var throttle := Input.get_axis("vehicle_reverse", "vehicle_accelerate")
 	var steer_input := Input.get_axis("vehicle_steer_left", "vehicle_steer_right")
 	var braking := Input.is_action_pressed("vehicle_brake")
@@ -46,8 +68,9 @@ func _physics_process(delta: float) -> void:
 	if braking:
 		response = BRAKING
 	elif absf(throttle) > 0.02:
-		target_speed = MAX_SPEED * throttle if throttle > 0.0 else REVERSE_SPEED * throttle
-		response = ACCELERATION
+		var forward_limit := MAX_SPEED + (8.0 if _boost_time_left > 0.0 else 0.0)
+		target_speed = forward_limit * throttle if throttle > 0.0 else REVERSE_SPEED * throttle
+		response = ACCELERATION * (1.45 if _boost_time_left > 0.0 else 1.0)
 	_speed = move_toward(_speed, target_speed, response * delta)
 	_steering = move_toward(_steering, steer_input, 5.0 * delta)
 	if absf(_speed) > 0.08:
@@ -63,6 +86,218 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_wheel_spin(-(_speed / 0.55) * delta)
 	_steer_front_wheels()
+
+
+
+
+func _build_vehicle_fx() -> void:
+	if not effects_enabled:
+		return
+	_fx_root = Node3D.new()
+	_fx_root.name = "VehicleEnergyEffects"
+	add_child(_fx_root)
+
+	# A layered rear power cassette: block-built core, rotating vanes and two
+	# segmented orbital tracks. No screen-space post effects are required.
+	_box(_fx_root, "PowerCassetteLowerArmour", Vector3(1.32, 0.13, 0.82), Vector3(0.0, 1.48, 1.86), "carbon")
+	_box(_fx_root, "PowerCassetteAlloyCollar", Vector3(0.98, 0.07, 0.60), Vector3(0.0, 1.57, 1.86), "alloy")
+	_box(_fx_root, "ReactorCoreHousing", Vector3(0.48, 0.31, 0.48), Vector3(0.0, 1.70, 1.86), "gunmetal")
+	_box(_fx_root, "ReactorCoreCrystal", Vector3(0.28, 0.20, 0.31), Vector3(0.0, 1.72, 1.86), "mint")
+
+	_core_rotor = Node3D.new()
+	_core_rotor.name = "RotatingCoreVanes"
+	_core_rotor.position = Vector3(0.0, 1.72, 1.86)
+	_fx_root.add_child(_core_rotor)
+	for vane_index in range(8):
+		var vane_angle := TAU * float(vane_index) / 8.0
+		var vane_position := Vector3(cos(vane_angle) * 0.39, 0.0, sin(vane_angle) * 0.39)
+		_box(_core_rotor, "CoreRotorVane", Vector3(0.11, 0.045, 0.22), vane_position, "emerald", Vector3(0.0, -vane_angle, 0.0))
+
+	_orbit_rings.append(_create_segmented_orbit("OuterPowerOrbit", 0.78, 16, "mint", false))
+	_orbit_rings[0].position = Vector3(0.0, 1.64, 1.86)
+	_orbit_rings.append(_create_segmented_orbit("VerticalPowerOrbit", 0.53, 12, "emerald", true))
+	_orbit_rings[1].position = Vector3(0.0, 1.72, 1.86)
+
+	_core_light = OmniLight3D.new()
+	_core_light.name = "PowerCoreGlow"
+	_core_light.position = Vector3(0.0, 1.78, 1.86)
+	_core_light.light_color = Color(0.08, 1.0, 0.58, 1.0)
+	_core_light.light_energy = 0.8
+	_core_light.omni_range = 5.5
+	_fx_root.add_child(_core_light)
+
+	# Twin turbine outlets are layered with a dark casing, an emissive throat,
+	# a bright rim and block vanes so the rear reads as a mechanical power unit.
+	for side in [-1.0, 1.0]:
+		var nozzle_position := Vector3(side * 0.55, 1.37, 2.53)
+		var nozzle := _cylinder(_fx_root, "ThrustNozzleCasing", 0.235, 0.28, nozzle_position, "carbon")
+		nozzle.rotation.x = PI * 0.5
+		var nozzle_inner := _cylinder(_fx_root, "ThrustNozzleInner", 0.155, 0.10, nozzle_position + Vector3(0.0, 0.0, 0.16), "emerald")
+		nozzle_inner.rotation.x = PI * 0.5
+		var nozzle_lip := _torus(_fx_root, "ThrustNozzleAlloyRim", 0.205, 0.026, nozzle_position + Vector3(0.0, 0.0, 0.18), "alloy")
+		nozzle_lip.rotation.x = PI * 0.5
+		for blade_index in range(6):
+			var blade_angle := TAU * float(blade_index) / 6.0
+			var blade_position := nozzle_position + Vector3(cos(blade_angle) * 0.095, sin(blade_angle) * 0.095, 0.225)
+			_box(_fx_root, "TurbineOutletBlade", Vector3(0.045, 0.13, 0.045), blade_position, "mint", Vector3(0.0, 0.0, blade_angle))
+
+	# Travelling rectangular pulses break the long side conduits into animated
+	# circuit segments rather than relying on one continuous glow strip.
+	for side in [-1.0, 1.0]:
+		for pulse_index in range(5):
+			var pulse_position := Vector3(side * 1.275, 0.56, -0.68 + float(pulse_index) * 0.43)
+			var pulse_node := _box(_fx_root, "SideCircuitPulse", Vector3(0.052, 0.055, 0.18), pulse_position, "mint")
+			_side_pulse_nodes.append(pulse_node)
+
+	# Small low-count cube sparks float around the cassette at idle.
+	var spark_origins := [
+		Vector3(-0.84, 1.34, 1.82), Vector3(0.84, 1.34, 1.82),
+		Vector3(-0.72, 1.92, 2.02), Vector3(0.72, 1.92, 2.02),
+		Vector3(-0.96, 1.58, 2.38), Vector3(0.96, 1.58, 2.38),
+		Vector3(-0.42, 2.05, 1.58), Vector3(0.42, 2.05, 1.58)
+	]
+	for spark_index in range(spark_origins.size()):
+		var spark := _box(_fx_root, "AmbientEnergySpark", Vector3(0.065, 0.065, 0.065), spark_origins[spark_index], "mint")
+		_ambient_sparks.append(spark)
+		_ambient_spark_origins.append(spark_origins[spark_index])
+
+	# Short segmented exhaust ribbons are only shown during a boost burst.
+	for side in [-1.0, 1.0]:
+		for segment_index in range(6):
+			var segment_size := Vector3(0.16 - float(segment_index) * 0.012, 0.12 - float(segment_index) * 0.008, 0.30)
+			var segment_position := Vector3(side * 0.55, 1.37, 2.86 + float(segment_index) * 0.31)
+			var exhaust_segment := _box(_fx_root, "SegmentedBoostExhaust", segment_size, segment_position, "emerald")
+			exhaust_segment.visible = false
+			_exhaust_nodes.append(exhaust_segment)
+
+	# A single expanding ground ring and a compact spark burst keep the effect
+	# readable and mobile-friendly without a heavy particle simulation.
+	var shockwave_mesh := TorusMesh.new()
+	shockwave_mesh.inner_radius = 1.12
+	shockwave_mesh.outer_radius = 1.19
+	shockwave_mesh.rings = 28
+	shockwave_mesh.ring_segments = 8
+	var shockwave_material := StandardMaterial3D.new()
+	shockwave_material.albedo_color = Color(0.10, 1.0, 0.64, 0.42)
+	shockwave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shockwave_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shockwave_material.emission_enabled = true
+	shockwave_material.emission = Color(0.10, 1.0, 0.64, 1.0)
+	shockwave_material.emission_energy_multiplier = 2.2
+	shockwave_mesh.material = shockwave_material
+	_boost_shockwave = MeshInstance3D.new()
+	_boost_shockwave.name = "BoostGroundShockwave"
+	_boost_shockwave.mesh = shockwave_mesh
+	_boost_shockwave.position = Vector3(0.0, 0.20, 0.0)
+	_boost_shockwave.visible = false
+	_fx_root.add_child(_boost_shockwave)
+
+	_boost_light = OmniLight3D.new()
+	_boost_light.name = "BoostFlashLight"
+	_boost_light.position = Vector3(0.0, 1.35, 1.95)
+	_boost_light.light_color = Color(0.12, 1.0, 0.62, 1.0)
+	_boost_light.light_energy = 0.0
+	_boost_light.omni_range = 7.0
+	_fx_root.add_child(_boost_light)
+
+	var particle_count := 12 if effects_quality >= 2 else (6 if effects_quality == 1 else 0)
+	for particle_index in range(particle_count):
+		var particle_material := "mint" if particle_index % 3 == 0 else "emerald"
+		var particle := _box(_fx_root, "BoostBurstCube", Vector3(0.12, 0.12, 0.12), Vector3.ZERO, particle_material)
+		particle.visible = false
+		_boost_particles.append(particle)
+		_boost_particle_velocities.append(Vector3.ZERO)
+		_boost_particle_lifetimes.append(0.0)
+
+
+func _create_segmented_orbit(node_name: String, radius: float, segment_count: int, material_key: String, vertical_plane: bool) -> Node3D:
+	var orbit := Node3D.new()
+	orbit.name = node_name
+	_fx_root.add_child(orbit)
+	for segment_index in range(segment_count):
+		var angle := TAU * float(segment_index) / float(segment_count)
+		var segment_position := Vector3(cos(angle) * radius, sin(angle) * radius, 0.0) if vertical_plane else Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		var segment_rotation := Vector3(0.0, 0.0, angle) if vertical_plane else Vector3(0.0, -angle, 0.0)
+		_box(orbit, "OrbitSegment", Vector3(0.16, 0.045, 0.09), segment_position, material_key, segment_rotation)
+	return orbit
+
+
+func activate_boost() -> void:
+	if _boost_cooldown_left > 0.0:
+		return
+	_boost_time_left = 1.15
+	_boost_cooldown_left = 3.6
+	for particle_index in range(_boost_particles.size()):
+		var angle := TAU * float(particle_index) / float(maxi(1, _boost_particles.size()))
+		var side := -1.0 if particle_index % 2 == 0 else 1.0
+		_boost_particles[particle_index].position = Vector3(side * 0.52 + cos(angle) * 0.12, 1.36 + sin(angle) * 0.15, 2.66)
+		_boost_particles[particle_index].scale = Vector3.ONE
+		_boost_particles[particle_index].visible = true
+		_boost_particle_velocities[particle_index] = Vector3(cos(angle) * 1.65, sin(angle) * 1.9, 3.8 + float(particle_index % 3) * 0.55)
+		_boost_particle_lifetimes[particle_index] = 0.58 + float(particle_index % 4) * 0.06
+
+
+func set_effects_enabled(enabled: bool) -> void:
+	effects_enabled = enabled
+	if is_instance_valid(_fx_root):
+		_fx_root.visible = enabled
+
+
+func _update_vehicle_fx(delta: float) -> void:
+	if not is_instance_valid(_fx_root):
+		return
+	_fx_clock += delta
+	_boost_time_left = maxf(0.0, _boost_time_left - delta)
+	_boost_cooldown_left = maxf(0.0, _boost_cooldown_left - delta)
+	if not effects_enabled:
+		_fx_root.visible = false
+		_boost_light.light_energy = 0.0
+		return
+	_fx_root.visible = true
+
+	var boost_intensity := clampf(_boost_time_left / 1.15, 0.0, 1.0)
+	var idle_pulse := 0.5 + 0.5 * sin(_fx_clock * 3.1)
+	_core_rotor.rotation.y += delta * (0.7 + boost_intensity * 5.0)
+	_orbit_rings[0].rotation.y += delta * (0.42 + boost_intensity * 3.0)
+	_orbit_rings[1].rotation.z -= delta * (0.58 + boost_intensity * 4.2)
+	_core_light.light_energy = 0.65 + idle_pulse * 0.75 + boost_intensity * 3.5
+	_boost_light.light_energy = boost_intensity * 3.8
+
+	for pulse_index in range(_side_pulse_nodes.size()):
+		var pulse_phase := _fx_clock * 5.0 - float(pulse_index) * 0.82
+		var pulse_value := 0.5 + 0.5 * sin(pulse_phase)
+		_side_pulse_nodes[pulse_index].scale.y = 0.65 + pulse_value * 0.75
+
+	for spark_index in range(_ambient_sparks.size()):
+		var phase := _fx_clock * (1.35 + float(spark_index % 3) * 0.18) + float(spark_index) * 0.9
+		var origin := _ambient_spark_origins[spark_index]
+		_ambient_sparks[spark_index].position = origin + Vector3(sin(phase) * 0.12, cos(phase * 1.3) * 0.10, sin(phase * 0.7) * 0.11)
+		var spark_scale := 0.65 + 0.45 * (0.5 + 0.5 * sin(phase * 2.0))
+		_ambient_sparks[spark_index].scale = Vector3.ONE * spark_scale
+
+	for exhaust_index in range(_exhaust_nodes.size()):
+		var exhaust := _exhaust_nodes[exhaust_index]
+		exhaust.visible = boost_intensity > 0.02
+		if exhaust.visible:
+			var exhaust_phase := _fx_clock * 18.0 - float(exhaust_index) * 0.8
+			exhaust.scale.y = 0.72 + 0.55 * (0.5 + 0.5 * sin(exhaust_phase))
+			exhaust.scale.z = 0.68 + boost_intensity * 0.8
+
+	_boost_shockwave.visible = boost_intensity > 0.02
+	if _boost_shockwave.visible:
+		var shockwave_scale := 0.55 + (1.0 - boost_intensity) * 1.35
+		_boost_shockwave.scale = Vector3(shockwave_scale, 1.0, shockwave_scale)
+
+	for particle_index in range(_boost_particles.size()):
+		var remaining := _boost_particle_lifetimes[particle_index]
+		if remaining <= 0.0:
+			_boost_particles[particle_index].visible = false
+			continue
+		_boost_particles[particle_index].position += _boost_particle_velocities[particle_index] * delta
+		remaining = maxf(0.0, remaining - delta)
+		_boost_particle_lifetimes[particle_index] = remaining
+		_boost_particles[particle_index].scale = Vector3.ONE * (0.08 + remaining * 0.16)
+		_boost_particles[particle_index].visible = remaining > 0.0
 
 
 func _create_chassis_collision() -> void:
@@ -272,6 +507,7 @@ func _configure_input() -> void:
 	_add_key("vehicle_steer_right", KEY_D)
 	_add_key("vehicle_steer_right", KEY_RIGHT)
 	_add_key("vehicle_brake", KEY_SPACE)
+	_add_key("vehicle_boost", KEY_SHIFT)
 
 
 func _add_key(action: StringName, key_code: Key) -> void:
