@@ -99,13 +99,13 @@ func _build_gallery() -> void:
 	environment.ambient_light_color = Color(0.28, 0.34, 0.32, 1.0)
 	environment.ambient_light_energy = 0.72
 	environment.glow_enabled = true
-	environment.glow_intensity = 1.05
-	environment.glow_strength = 0.70
-	environment.glow_bloom = 0.04
-	environment.glow_hdr_threshold = 0.82
-	environment.set_glow_level(1, 0.72)
-	environment.set_glow_level(2, 0.38)
-	environment.set_glow_level(3, 0.14)
+	environment.glow_intensity = 1.38
+	environment.glow_strength = 0.78
+	environment.glow_bloom = 0.075
+	environment.glow_hdr_threshold = 0.88
+	environment.set_glow_level(1, 0.82)
+	environment.set_glow_level(2, 0.52)
+	environment.set_glow_level(3, 0.22)
 	environment_node.environment = environment
 	add_child(environment_node)
 
