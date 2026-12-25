@@ -428,7 +428,11 @@ func _box(parent: Node3D, node_name: String, size: Vector3, position: Vector3, m
 	instance.mesh = mesh
 	instance.position = position
 	instance.rotation = rotation_value
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Keep major armour panels and structural pieces in the shadow pass,
+	# but skip tiny pixel/rim/vent details to keep the dense voxel shell
+	# practical under mobile and software-rendered showcase pipelines.
+	var voxel_detail_volume := size.x * size.y * size.z
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if voxel_detail_volume < 0.012 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(instance)
 	return instance
 
