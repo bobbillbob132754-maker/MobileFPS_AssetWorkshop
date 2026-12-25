@@ -424,6 +424,24 @@ def top_pixel_track(name, points, y, mat_name, block=0.040):
 
 
 
+def stepped_surface_band(name, points, band_width, mat_name, thickness=0.035, bevel=0.004):
+    """Build a segmented faceted strip over a 3D surface path."""
+    for index in range(len(points) - 1):
+        start = Vector(points[index])
+        end = Vector(points[index + 1])
+        direction = end - start
+        planar = Vector((direction.x, 0.0, direction.z)).normalized()
+        perpendicular = Vector((planar.z, 0.0, -planar.x))
+        half = perpendicular * (band_width * 0.5)
+        corners = [
+            tuple(start - half),
+            tuple(start + half),
+            tuple(end + half),
+            tuple(end - half),
+        ]
+        plate(name, corners, thickness, mat_name, bevel)
+
+
 def build_body_panels():
     hull = loft_hull()
     cut_wheel_wells(hull)
@@ -546,6 +564,29 @@ def build_body_panels():
               (-0.54, -1.81), (-0.27, -1.52)]
     right_v = [(1.03, -2.50), (0.84, -2.29), (0.76, -2.05),
                (0.54, -1.81), (0.27, -1.52)]
+    left_v_surface = [
+        (-1.03, 1.425, -2.50),
+        (-0.84, 1.438, -2.29),
+        (-0.76, 1.448, -2.05),
+        (-0.54, 1.455, -1.81),
+        (-0.27, 1.462, -1.52),
+    ]
+    right_v_surface = [
+        (1.03, 1.425, -2.50),
+        (0.84, 1.438, -2.29),
+        (0.76, 1.448, -2.05),
+        (0.54, 1.455, -1.81),
+        (0.27, 1.462, -1.52),
+    ]
+    for surface_path in (left_v_surface, right_v_surface):
+        stepped_surface_band("Hood_V_CarbonArmourBacking", surface_path, 0.32,
+                             "carbon_black", 0.050, 0.010)
+        emerald_path = [(x, y + 0.034, z) for x, y, z in surface_path]
+        stepped_surface_band("Hood_V_DeepEmeraldArmourBlade", emerald_path, 0.205,
+                             "deep_emerald_armour", 0.034, 0.007)
+        mint_path = [(x, y + 0.060, z) for x, y, z in surface_path]
+        stepped_surface_band("Hood_V_MintInnerInlay", mint_path, 0.075,
+                             "mint_energy", 0.018, 0.003)
     top_pixel_track("Hood_V_LeftCarbonBacking", left_v, 1.435, "carbon_black", 0.085)
     top_pixel_track("Hood_V_RightCarbonBacking", right_v, 1.435, "carbon_black", 0.085)
     top_pixel_track("Hood_V_LeftEmerald", left_v, 1.492, "mint_energy", 0.058)
@@ -787,6 +828,17 @@ def build_lighting_and_badges():
             (side * 0.84, 1.055, -2.87), "gunmetal", bevel=0.016)
         box("Headlamp_CarbonSocket", (0.49, 0.12, 0.060),
             (side * 0.84, 1.065, -2.945), "carbon_black", bevel=0.006)
+        box("Headlamp_UpperEmeraldBrow", (0.62, 0.075, 0.13),
+            (side * 0.84, 1.165, -2.855), "deep_emerald_armour",
+            rotation=(0.0, side * math.radians(8.0), side * math.radians(-3.0)),
+            bevel=0.012)
+        box("Headlamp_UpperMachinedLip", (0.54, 0.032, 0.052),
+            (side * 0.84, 1.215, -2.895), "titanium_edge",
+            rotation=(0.0, side * math.radians(8.0), 0.0), bevel=0.004)
+        box("Headlamp_OuterShoulderFacet", (0.24, 0.12, 0.22),
+            (side * 1.24, 1.175, -2.66), "graphite_mid",
+            rotation=(0.0, side * math.radians(18.0), side * math.radians(-4.0)),
+            bevel=0.012)
         for optic in range(5):
             box("Headlamp_EmeraldPixel", (0.078, 0.068, 0.040),
                 (side * 0.84 + (optic - 2.0) * 0.095, 1.07, -2.985),
