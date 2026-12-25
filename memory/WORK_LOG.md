@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Whole-vehicle review findings consolidated
+
+- Reviewed the five Godot exterior angles as a single board (front, front three-quarter, left side, rear-left and rear-right three-quarter) rather than reviewing isolated feature crops.
+- Strengths to preserve: low/wide wedge silhouette, stance/wheelbase, turbine wheel construction, layered hood V, and new over-fender shoulder treatment.
+- Whole-car improvements to plan together: tie the broad dark front fascia more clearly into the grille/headlamp geometry; add connected sculpted panel depth through doors and rear quarters; make rear lamps, exhaust pods, corner armour and diffuser one coherent assembly; retain the fastback/roof transition; control detached ambient motes and strong continuous emissive bloom.
+- Branch source `f63932851d0ffe0e9f9b1fade2803b0fdbad4917` adds a central door armour plate, recessed rear-quarter intake/louvres and connected contour bridge plates. Build run `51822379083` is queued for this newer source alongside the rear-valance run `51822258190`.
+- Standing workflow now groups these observations into one integrated future exterior revision; don't keep making one small feature the completion target. Current individual builds are intermediate source checkpoints only.
+
+
 ## 2026-12-25 — Switch to whole-asset refinement workflow
 
 - User requested that work focus on the complete vehicle rather than one small improvement at a time.
