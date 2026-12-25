@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/emerald_supercar_physics_test.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn" id="2_vehicle"]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(120, 0.5, 120)
+
+[node name="EmeraldSupercarPhysicsRegression" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.25, 0)
+shape = SubResource("FloorShape")
+
+[node name="Vehicle" parent="." instance=ExtResource("2_vehicle")]
+position = Vector3(0, 0.06, 0)
+drive_enabled = true

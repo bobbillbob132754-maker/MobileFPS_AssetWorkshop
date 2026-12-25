@@ -19,6 +19,10 @@ const IMPORTED_MODEL_PATH := "res://assets/vehicles/emerald_circuit_supercar/eme
 var _materials: Dictionary = {}
 var _static_voxel_batches: Dictionary = {}
 var _wheel_pivots: Array[Node3D] = []
+var _wheel_rest_positions: Dictionary = {}
+var _wheel_rest_rotations: Dictionary = {}
+var _vehicle_visual_root: Node3D
+var _visual_rest_rotation := Vector3.ZERO
 var _speed := 0.0
 var _steering := 0.0
 var _wheel_spin := 0.0
@@ -48,6 +52,9 @@ func _ready() -> void:
 	_create_materials()
 	_create_chassis_collision()
 	_build_vehicle()
+	if is_instance_valid(_vehicle_visual_root):
+		_visual_rest_rotation = _vehicle_visual_root.rotation
+		_reparent_attached_visual_effects()
 	_build_vehicle_fx()
 	if drive_enabled:
 		_configure_input()
@@ -77,11 +84,15 @@ func _physics_process(delta: float) -> void:
 		var forward_limit := MAX_SPEED + (8.0 if _boost_time_left > 0.0 else 0.0)
 		target_speed = forward_limit * throttle if throttle > 0.0 else REVERSE_SPEED * throttle
 		response = ACCELERATION * (1.45 if _boost_time_left > 0.0 else 1.0)
+	var previous_speed := _speed
 	_speed = move_toward(_speed, target_speed, response * delta)
+	var longitudinal_acceleration := (_speed - previous_speed) / maxf(delta, 0.0001)
 	_steering = move_toward(_steering, steer_input, 5.0 * delta)
 	if absf(_speed) > 0.08:
 		var speed_factor := clampf(absf(_speed) / MAX_SPEED, 0.0, 1.0)
-		rotation.y += deg_to_rad(28.0) * _steering * speed_factor * signf(_speed) * delta * 2.0
+		# Input axis is negative for left. Subtracting it turns the forward -Z
+		# vector left (towards -X), rather than steering opposite to the input.
+		rotation.y -= deg_to_rad(28.0) * _steering * speed_factor * signf(_speed) * delta * 2.0
 	var forward := -global_transform.basis.z
 	velocity.x = forward.x * _speed
 	velocity.z = forward.z * _speed
@@ -92,7 +103,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_wheel_spin(-(_speed / 0.55) * delta)
 	_steer_front_wheels()
-
+	_update_cornering_dynamics(delta, longitudinal_acceleration)
 
 
 
@@ -101,7 +112,10 @@ func _build_vehicle_fx() -> void:
 		return
 	_fx_root = Node3D.new()
 	_fx_root.name = "VehicleEnergyEffects"
-	add_child(_fx_root)
+	if is_instance_valid(_vehicle_visual_root):
+		_vehicle_visual_root.add_child(_fx_root)
+	else:
+		add_child(_fx_root)
 
 	# A layered rear power cassette: block-built core, rotating vanes and two
 	# segmented orbital tracks. No screen-space post effects are required.
@@ -526,6 +540,7 @@ func _build_vehicle() -> void:
 		if imported_model.get_parent() != self:
 			imported_model.name = "ImportedVoxelVehicle"
 			add_child(imported_model)
+		_vehicle_visual_root = imported_model
 		_collect_wheel_pivots(imported_model)
 		if _wheel_pivots.size() != 4:
 			push_error("Imported Blender model must expose exactly four named wheel pivots; found %d." % _wheel_pivots.size())
@@ -536,6 +551,7 @@ func _build_vehicle() -> void:
 	var visual := Node3D.new()
 	visual.name = "VehicleVisuals"
 	add_child(visual)
+	_vehicle_visual_root = visual
 
 	# Low carbon floor and broad central tub.
 	_body_box(visual, "FullLengthCarbonUndertray", Vector3(2.55, 0.18, 5.55), Vector3(0.0, 0.36, -0.02), "carbon")
@@ -790,16 +806,38 @@ func _load_imported_vehicle_model() -> Node3D:
 func _collect_wheel_pivots(parent: Node) -> void:
 	for child in parent.get_children():
 		if child is Node3D and str(child.name).ends_with("WheelPivot"):
-			_wheel_pivots.append(child as Node3D)
+			_register_wheel_pivot(child as Node3D)
 		_collect_wheel_pivots(child)
+
+
+func _register_wheel_pivot(pivot: Node3D) -> void:
+	if _wheel_pivots.has(pivot):
+		return
+	_wheel_pivots.append(pivot)
+	var instance_id := pivot.get_instance_id()
+	_wheel_rest_positions[instance_id] = pivot.position
+	_wheel_rest_rotations[instance_id] = pivot.rotation
+
+
+func _reparent_attached_visual_effects() -> void:
+	if not is_instance_valid(_vehicle_visual_root):
+		return
+	var attached_effects := get_node_or_null("EmeraldReactorVFX")
+	if attached_effects == null or attached_effects.get_parent() != self:
+		return
+	var original_transform := attached_effects.global_transform
+	remove_child(attached_effects)
+	_vehicle_visual_root.add_child(attached_effects)
+	attached_effects.global_transform = original_transform
 
 
 func _add_wheel(position_value: Vector3, axle_name: String, side_name: String) -> void:
 	var pivot := Node3D.new()
 	pivot.name = axle_name + side_name + "WheelPivot"
 	pivot.position = position_value
-	add_child(pivot)
-	_wheel_pivots.append(pivot)
+	var wheel_parent: Node3D = _vehicle_visual_root if is_instance_valid(_vehicle_visual_root) else self
+	wheel_parent.add_child(pivot)
+	_register_wheel_pivot(pivot)
 
 	var outboard_sign := -1.0 if side_name == "Left" else 1.0
 	_cylinder(pivot, "WideLowProfileTyre", 0.565, 0.52, Vector3.ZERO, "rubber", true)
@@ -834,8 +872,66 @@ func _update_wheel_spin(amount: float) -> void:
 
 func _steer_front_wheels() -> void:
 	for pivot in _wheel_pivots:
-		if pivot.name.begins_with("Front"):
-			pivot.rotation.y = _steering * deg_to_rad(26.0)
+		if not pivot.name.begins_with("Front"):
+			continue
+		var inside_turn := (_steering < 0.0 and pivot.name.contains("Left")) or (_steering > 0.0 and pivot.name.contains("Right"))
+		var steering_angle := deg_to_rad(27.0 if inside_turn else 22.0)
+		var instance_id := pivot.get_instance_id()
+		var rest_rotation: Vector3 = _wheel_rest_rotations.get(instance_id, pivot.rotation)
+		# The inner front tyre turns a little farther than the outer tyre.
+		pivot.rotation.y = rest_rotation.y - _steering * steering_angle
+
+
+func _update_cornering_dynamics(delta: float, longitudinal_acceleration: float) -> void:
+	if not is_instance_valid(_vehicle_visual_root):
+		return
+	var speed_factor := clampf(absf(_speed) / MAX_SPEED, 0.0, 1.0)
+	var lateral_load := clampf(_steering * speed_factor, -1.0, 1.0)
+	var target_roll := deg_to_rad(4.0) * lateral_load
+	var target_pitch := deg_to_rad(1.8) * clampf(longitudinal_acceleration / BRAKING, -1.0, 1.0)
+	var response := 1.0 - exp(-10.0 * delta)
+	_vehicle_visual_root.rotation.z = lerpf(_visual_rest_rotation.z, _visual_rest_rotation.z + target_roll, response)
+	_vehicle_visual_root.rotation.x = lerpf(_visual_rest_rotation.x, _visual_rest_rotation.x + target_pitch, response)
+
+	for pivot in _wheel_pivots:
+		var instance_id := pivot.get_instance_id()
+		var rest_position: Vector3 = _wheel_rest_positions.get(instance_id, pivot.position)
+		var side_sign := -1.0 if pivot.name.contains("Left") else 1.0
+		# During a left turn the right pair is outside; during a right turn
+		# the left pair is outside. The outside suspension compresses upward
+		# into the arch while the inside wheel extends slightly.
+		var wheel_load := lateral_load * -side_sign
+		var travel := wheel_load * (0.105 if wheel_load >= 0.0 else 0.060)
+		var target_position := rest_position
+		target_position.y += travel
+		var current_position := pivot.position
+		current_position.y = lerpf(current_position.y, target_position.y, response)
+		pivot.position = current_position
+
+
+func get_drive_test_snapshot() -> Dictionary:
+	var wheel_states: Array[Dictionary] = []
+	for pivot in _wheel_pivots:
+		var instance_id := pivot.get_instance_id()
+		var rest_position: Vector3 = _wheel_rest_positions.get(instance_id, pivot.position)
+		var rest_rotation: Vector3 = _wheel_rest_rotations.get(instance_id, pivot.rotation)
+		wheel_states.append({
+			"name": str(pivot.name),
+			"side": "Left" if pivot.name.contains("Left") else "Right",
+			"axle": "Front" if pivot.name.begins_with("Front") else "Rear",
+			"position_y": pivot.position.y,
+			"position_y_delta": pivot.position.y - rest_position.y,
+			"steer_degrees": rad_to_deg(pivot.rotation.y - rest_rotation.y),
+			"spin_radians": pivot.rotation.x,
+		})
+	return {
+		"speed": _speed,
+		"steering": _steering,
+		"yaw_degrees": rad_to_deg(rotation.y),
+		"body_roll_degrees": rad_to_deg(_vehicle_visual_root.rotation.z - _visual_rest_rotation.z) if is_instance_valid(_vehicle_visual_root) else 0.0,
+		"body_pitch_degrees": rad_to_deg(_vehicle_visual_root.rotation.x - _visual_rest_rotation.x) if is_instance_valid(_vehicle_visual_root) else 0.0,
+		"wheels": wheel_states,
+	}
 
 
 func _configure_input() -> void:
