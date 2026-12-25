@@ -236,12 +236,13 @@ func _add_wheel(position_value: Vector3, axle_name: String, side_name: String) -
 	add_child(pivot)
 	_wheel_pivots.append(pivot)
 
+	var outboard_sign := -1.0 if side_name == "Left" else 1.0
 	_cylinder(pivot, "CarbonRubberTire", 0.55, 0.48, Vector3.ZERO, "rubber", true)
-	_cylinder(pivot, "AlloyOuterRim", 0.355, 0.085, Vector3(0.0, 0.0, 0.0), "alloy", true)
-	_torus(pivot, "EmeraldHubRing", 0.285, 0.026, Vector3(0.255, 0.0, 0.0), "emerald", true)
-	_torus(pivot, "OuterMachinedRing", 0.39, 0.025, Vector3(0.252, 0.0, 0.0), "gunmetal", true)
-	_cylinder(pivot, "HubCap", 0.19, 0.11, Vector3(0.29, 0.0, 0.0), "graphite", true)
-	_cylinder(pivot, "HubCore", 0.095, 0.12, Vector3(0.35, 0.0, 0.0), "mint", true)
+	_cylinder(pivot, "AlloyOuterRim", 0.355, 0.085, Vector3.ZERO, "alloy", true)
+	_torus(pivot, "EmeraldHubRing", 0.285, 0.026, Vector3(outboard_sign * 0.255, 0.0, 0.0), "emerald", true)
+	_torus(pivot, "OuterMachinedRing", 0.39, 0.025, Vector3(outboard_sign * 0.252, 0.0, 0.0), "gunmetal", true)
+	_cylinder(pivot, "HubCap", 0.19, 0.11, Vector3(outboard_sign * 0.29, 0.0, 0.0), "graphite", true)
+	_cylinder(pivot, "HubCore", 0.095, 0.12, Vector3(outboard_sign * 0.35, 0.0, 0.0), "mint", true)
 	for spoke in range(6):
 		var angle := TAU * float(spoke) / 6.0
 		_box(pivot, "RimSpoke", Vector3(0.075, 0.34, 0.075), Vector3(0.285, cos(angle) * 0.17, sin(angle) * 0.17), "gunmetal", Vector3(angle, 0.0, 0.0))
