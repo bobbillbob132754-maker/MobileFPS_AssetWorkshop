@@ -6,7 +6,7 @@ V9–V11 whole-asset redesign is complete and V11 is Godot 4.8 validated. V11 Bl
 
 V12 and V13 boost-effect changes are now implemented in assets/vfx/emerald_reactor/emerald_reactor_vfx.gd. V12 commit 82b21a7eb8750fa5cdc30156608f7bb4b48ba218 passed Godot run 51854393257 and Android arm64 diagnostic build (artifact 17875243381). V13 commit 22007922cf2deebbbe0a95828178b609a74dd3f3 adds separate MultiMesh voxel-wake and hot-core pixels per nozzle, more plume dispersion, a longer ember trail and larger segmented ground shockwave. V13 Godot run 51854704511 passed every check and uploaded review artifact 17875721415. Peak/ignition frames now show separated voxel fragments rather than two continuous exhaust beams.
 
-Next gate: finish the V13 Android diagnostic APK build, then the user can install it on the Galaxy Z Fold 8 and share actual performance/thermal/battery measurements. Obtain explicit visual approval against Issue #6 before changing asset status. Keep cockpit/interior out of scope and preserve current gameplay boost/acceleration authority. No V13 handset performance has been measured yet.
+Next gate: the V13 Android diagnostic APK build is complete and ready for the user to install on the Galaxy Z Fold 8. The APK is 31,093,886 bytes, package com.mobilefps.emeraldprofile, SHA-256 122647a23e53f49fbbfdf2a5d164716c985fd99e9c8e47aa41407b71f4ca3337; artifact 17875022409. The user still needs to run it and share actual FPS/frame-time/thermal/battery measurements. Obtain explicit visual approval against Issue #6 before changing asset status. Keep cockpit/interior out of scope and preserve current gameplay boost/acceleration authority. No V13 handset performance has been measured yet.
 
 ---
 
