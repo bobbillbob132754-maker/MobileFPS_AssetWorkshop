@@ -5,7 +5,7 @@ A reusable, reference-led voxel supercar for Godot 4.8 Mobile.
 ## Asset files
 
 - Root scene: `emerald_circuit_supercar.tscn` — `CharacterBody3D`.
-- Model: `emerald_circuit_supercar_model.glb.br` — Brotli-compressed glTF 2.0 binary, decompressed and imported at runtime by the vehicle script.
+- Model: `emerald_circuit_supercar_model.glb` — glTF 2.0 binary loaded at runtime by the vehicle script.
 - Runtime builder/controller/VFX: `scripts/vehicles/emerald_supercar_procedural.gd`.
 - Model source: `generate_emerald_circuit_supercar.py` is supplied in the separate model-overlay ZIP (Python mesh generator; requires `numpy` and `trimesh`). The generated GLB can be opened and edited in Blender.
 - Test scene: `scenes/emerald_supercar_drive_test.tscn`.
@@ -22,6 +22,6 @@ Set `drive_enabled = true` to enable arcade driving. Keyboard: WASD / arrows to 
 
 ## Integration
 
-Instance the root scene directly. Extract the companion model-overlay ZIP into the project root first; it supplies `.glb.br`, the uncompressed `.glb`, and the Python generator. Keep `.glb.br` in the same asset folder as the root scene; the script loads it using Godot 4.8's `FileAccess` Brotli decompression and `GLTFDocument.append_from_buffer()`. If the compressed model is missing or cannot be imported, the script falls back to the earlier procedural body and emits a warning.
+Instance the root scene directly. Extract the companion model-overlay ZIP into the project root first; it supplies the `.glb` and the Python generator. Keep the `.glb` in the same asset folder as the root scene; the script loads it through Godot 4.8's `GLTFDocument.append_from_file()`. If the compressed model is missing or cannot be imported, the script falls back to the earlier procedural body and emits a warning.
 
 The asset remains `in_progress` until import, visual review and performance checks have been completed in Godot 4.8 on the target Android device.
