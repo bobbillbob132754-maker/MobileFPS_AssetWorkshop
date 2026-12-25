@@ -16,7 +16,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(vehicle) or not is_instance_valid(_camera):
 		return
-	var target_position := vehicle.global_position + Vector3(0.0, 4.8, 8.4)
+	var target_position := vehicle.global_position + Vector3(0.0, 3.7, 6.6)
 	_camera.global_position = _camera.global_position.lerp(target_position, minf(1.0, delta * 5.5))
 	_camera.look_at(vehicle.global_position + Vector3(0.0, 0.85, 0.0), Vector3.UP)
 
@@ -24,8 +24,8 @@ func _process(delta: float) -> void:
 func _build_camera() -> void:
 	_camera = Camera3D.new()
 	_camera.name = "DriveTestCamera"
-	_camera.position = Vector3(0.0, 5.0, 10.0)
-	_camera.fov = 66.0
+	_camera.position = Vector3(0.0, 3.9, 7.2)
+	_camera.fov = 54.0
 	_camera.near = 0.05
 	_camera.far = 180.0
 	add_child(_camera)
@@ -37,16 +37,16 @@ func _build_lighting() -> void:
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.78, 0.82, 0.80, 1.0)
+	environment.background_color = Color(0.012, 0.020, 0.024, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.78, 0.83, 0.80, 1.0)
-	environment.ambient_light_energy = 0.9
+	environment.ambient_light_color = Color(0.28, 0.38, 0.34, 1.0)
+	environment.ambient_light_energy = 0.62
 	# Mobile renderer has a lower HDR range; lower the glow threshold and
 	# raise intensity so the car's emerald emission blooms without washing out.
 	environment.glow_enabled = true
-	environment.glow_intensity = 1.5
-	environment.glow_strength = 0.82
-	environment.glow_bloom = 0.08
+	environment.glow_intensity = 1.32
+	environment.glow_strength = 0.76
+	environment.glow_bloom = 0.055
 	environment.glow_hdr_threshold = 0.88
 	environment.set_glow_level(1, 0.82)
 	environment.set_glow_level(2, 0.54)
@@ -56,7 +56,7 @@ func _build_lighting() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48.0, -30.0, 0.0)
 	sun.light_color = Color(1.0, 0.94, 0.82, 1.0)
-	sun.light_energy = 1.35
+	sun.light_energy = 1.05
 	sun.shadow_enabled = true
 	add_child(sun)
 
