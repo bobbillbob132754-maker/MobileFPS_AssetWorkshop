@@ -93,10 +93,13 @@ jobs:
           "$GODOT_BIN" --version
 
       - name: Import project and parse GDScript
-        run: "$GODOT_BIN" --headless --editor --path . --import --quit
+        run: |
+          "$GODOT_BIN" --headless --editor --path . --import --quit
 
       - name: Run configured F5 startup scene headlessly
-        run: "$GODOT_BIN" --headless --path . --quit-after 3
+        run: |
+          "$GODOT_BIN" --headless --path . --quit-after 3
 
       - name: Run police-car F6 stage scene headlessly
-        run: "$GODOT_BIN" --headless --path . --quit-after 3 res://godot/scenes/main.tscn
+        run: |
+          "$GODOT_BIN" --headless --path . --quit-after 3 res://godot/scenes/main.tscn
