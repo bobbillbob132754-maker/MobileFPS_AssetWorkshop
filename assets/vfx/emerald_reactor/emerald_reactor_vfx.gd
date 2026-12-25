@@ -1,0 +1,445 @@
+extends Node3D
+
+## Reusable, voxel-styled emerald reactor and boost effect.
+## When instanced beneath the supercar, this controller reads the vehicle's
+## existing boost timers and owns only the visual presentation. As a standalone
+## showcase asset it can run an automatic demo and accept Space as a trigger.
+
+@export_range(0, 3, 1) var effects_quality: int = 3
+@export var effects_enabled: bool = true
+@export var auto_demo: bool = true
+
+const CHARGE_DURATION := 0.34
+const BOOST_DURATION := 1.15
+const COOLDOWN_DURATION := 3.8
+const PLUME_SEGMENTS := 10
+const PLUME_LENGTH := 2.05
+
+var _vehicle: Node
+var _time := 0.0
+var _local_charge_left := 0.0
+var _local_boost_left := 0.0
+var _local_cooldown_left := 0.0
+var _local_demo_delay := 1.0
+var _space_was_down := false
+
+var _core_root: Node3D
+var _core_rotor: Node3D
+var _core_crystal: MeshInstance3D
+var _core_light: OmniLight3D
+var _boost_light: OmniLight3D
+var _rings: Array[Node3D] = []
+var _nozzle_rings: Array[Node3D] = []
+var _ambient_motes: MultiMeshInstance3D
+var _plume_outer: MultiMeshInstance3D
+var _plume_inner: MultiMeshInstance3D
+var _boost_embers: MultiMeshInstance3D
+var _boost_wave: MultiMeshInstance3D
+var _boost_wave_root: Node3D
+var _boost_wave_material: StandardMaterial3D
+
+var _boost_particle_lives: PackedFloat32Array = PackedFloat32Array()
+var _boost_particle_max_lives: PackedFloat32Array = PackedFloat32Array()
+var _boost_particle_velocities: Array[Vector3] = []
+var _boost_particle_positions: Array[Vector3] = []
+var _shockwave_time_left := 0.0
+var _current_charge := 0.0
+var _current_boost := 0.0
+
+var _mat_dark: StandardMaterial3D
+var _mat_alloy: StandardMaterial3D
+var _mat_emerald: StandardMaterial3D
+var _mat_mint: StandardMaterial3D
+var _mat_core: StandardMaterial3D
+var _mat_particle: StandardMaterial3D
+
+
+func _ready() -> void:
+	var possible_vehicle := get_parent()
+	if is_instance_valid(possible_vehicle) and possible_vehicle.has_method("activate_boost"):
+		if bool(possible_vehicle.get("drive_enabled")):
+			_vehicle = possible_vehicle
+	_create_materials()
+	_build_core()
+	_build_motes()
+	_build_boost_system()
+	visible = effects_enabled
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if is_instance_valid(_vehicle):
+		_sync_vehicle_boost(delta)
+	else:
+		_sync_local_boost(delta)
+	_update_effects(delta)
+	visible = effects_enabled
+
+
+func trigger_boost() -> void:
+	if is_instance_valid(_vehicle):
+		_vehicle.call("activate_boost")
+		return
+	if _local_cooldown_left > 0.0 or _local_charge_left > 0.0 or _local_boost_left > 0.0:
+		return
+	_local_charge_left = CHARGE_DURATION
+	_local_cooldown_left = COOLDOWN_DURATION
+
+
+func _sync_vehicle_boost(delta: float) -> void:
+	# The vehicle keeps ownership of the gameplay boost and acceleration.
+	# This child advances the same timers because the legacy visual builder is
+	# disabled on the packaged vehicle scene.
+	var charge_left := float(_vehicle.get("_boost_charge_left"))
+	var boost_left := float(_vehicle.get("_boost_time_left"))
+	var cooldown_left := float(_vehicle.get("_boost_cooldown_left"))
+	if charge_left > 0.0:
+		charge_left = maxf(0.0, charge_left - delta)
+		if charge_left == 0.0:
+			boost_left = BOOST_DURATION
+			_start_boost_burst()
+	if boost_left > 0.0:
+		boost_left = maxf(0.0, boost_left - delta)
+	if cooldown_left > 0.0:
+		cooldown_left = maxf(0.0, cooldown_left - delta)
+	_vehicle.set("_boost_charge_left", charge_left)
+	_vehicle.set("_boost_time_left", boost_left)
+	_vehicle.set("_boost_cooldown_left", cooldown_left)
+	_current_charge = charge_left
+	_current_boost = boost_left
+
+
+func _sync_local_boost(delta: float) -> void:
+	var space_down := Input.is_key_pressed(KEY_SPACE)
+	if space_down and not _space_was_down:
+		trigger_boost()
+	_space_was_down = space_down
+	if auto_demo:
+		_local_demo_delay -= delta
+		if _local_demo_delay <= 0.0 and _local_cooldown_left <= 0.0 and _local_charge_left <= 0.0 and _local_boost_left <= 0.0:
+			trigger_boost()
+			_local_demo_delay = 4.2
+	if _local_charge_left > 0.0:
+		_local_charge_left = maxf(0.0, _local_charge_left - delta)
+		if _local_charge_left == 0.0:
+			_local_boost_left = BOOST_DURATION
+			_start_boost_burst()
+	if _local_boost_left > 0.0:
+		_local_boost_left = maxf(0.0, _local_boost_left - delta)
+	if _local_cooldown_left > 0.0:
+		_local_cooldown_left = maxf(0.0, _local_cooldown_left - delta)
+	_current_charge = _local_charge_left
+	_current_boost = _local_boost_left
+
+
+func _create_materials() -> void:
+	_mat_dark = _make_material(Color(0.012, 0.035, 0.030), Color(0.015, 0.12, 0.075), 0.9, 0.28)
+	_mat_alloy = _make_material(Color(0.30, 0.43, 0.39), Color(0.08, 0.32, 0.22), 1.15, 0.48)
+	_mat_emerald = _make_material(Color(0.035, 0.42, 0.24), Color(0.03, 0.88, 0.40), 2.7, 0.22)
+	_mat_mint = _make_material(Color(0.30, 0.98, 0.69), Color(0.20, 1.0, 0.68), 4.2, 0.16)
+	_mat_core = _make_material(Color(0.78, 1.0, 0.88), Color(0.55, 1.0, 0.80), 6.0, 0.12)
+	_mat_particle = _make_material(Color(0.72, 1.0, 0.84), Color(0.28, 1.0, 0.66), 3.8, 0.12)
+	_boost_wave_material = _make_material(Color(0.12, 1.0, 0.65, 0.72), Color(0.12, 1.0, 0.65), 2.4, 0.08)
+	_boost_wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+
+func _make_material(base_color: Color, emission_color: Color, emission_power: float, roughness_value: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = base_color
+	material.roughness = roughness_value
+	material.metallic = 0.18
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.emission_enabled = true
+	material.emission = emission_color
+	material.emission_energy_multiplier = emission_power
+	return material
+
+
+func _build_core() -> void:
+	_core_root = Node3D.new()
+	_core_root.name = "ReactorContainment"
+	add_child(_core_root)
+
+	# Compact layered cassette: the bright heart remains visible through four
+	# armour windows instead of hiding inside one oversized glowing cube.
+	_add_box(_core_root, "LowerAlloyCassette", Vector3(0.76, 0.10, 0.76), Vector3(0.0, -0.34, 0.0), _mat_alloy)
+	_add_box(_core_root, "UpperAlloyCassette", Vector3(0.66, 0.075, 0.66), Vector3(0.0, 0.34, 0.0), _mat_alloy)
+	_add_box(_core_root, "CoreFrontArmour", Vector3(0.12, 0.36, 0.46), Vector3(0.0, 0.0, -0.23), _mat_dark)
+	_add_box(_core_root, "CoreRearArmour", Vector3(0.12, 0.36, 0.46), Vector3(0.0, 0.0, 0.23), _mat_dark)
+	_add_box(_core_root, "CoreLeftArmour", Vector3(0.34, 0.36, 0.12), Vector3(-0.23, 0.0, 0.0), _mat_dark)
+	_add_box(_core_root, "CoreRightArmour", Vector3(0.34, 0.36, 0.12), Vector3(0.23, 0.0, 0.0), _mat_dark)
+	_core_crystal = _add_box(_core_root, "BrightReactorHeart", Vector3(0.19, 0.19, 0.19), Vector3.ZERO, _mat_core)
+	_add_box(_core_root, "HeartLowerPixel", Vector3(0.11, 0.07, 0.11), Vector3(0.0, -0.15, 0.0), _mat_mint)
+	for side in [-1.0, 1.0]:
+		_add_box(_core_root, "CassetteSideInlay", Vector3(0.045, 0.17, 0.36), Vector3(side * 0.39, 0.0, 0.0), _mat_emerald)
+		_add_box(_core_root, "CassetteUpperContact", Vector3(0.18, 0.045, 0.075), Vector3(side * 0.28, 0.25, 0.0), _mat_mint)
+
+	_rings.append(_build_segmented_ring(_core_root, "OuterHorizontalContainment", 0.66, _ring_count(24), Vector3(0.15, 0.045, 0.075), _mat_mint, false))
+	_rings.append(_build_segmented_ring(_core_root, "InnerVerticalContainment", 0.48, _ring_count(20), Vector3(0.12, 0.04, 0.065), _mat_emerald, true))
+	_rings.append(_build_segmented_ring(_core_root, "TiltedContainmentArc", 0.75, _ring_count(24), Vector3(0.14, 0.035, 0.06), _mat_alloy, false))
+	_rings[2].rotation.x = deg_to_rad(54.0)
+
+	_core_rotor = Node3D.new()
+	_core_rotor.name = "CounterRotatingCoreVanes"
+	_core_root.add_child(_core_rotor)
+	var rotor_mesh := BoxMesh.new()
+	rotor_mesh.size = Vector3(0.18, 0.045, 0.065)
+	var rotor_mm := _make_multimesh(_core_rotor, "RotorVaneBatch", 8, rotor_mesh, _mat_emerald)
+	for index in range(8):
+		var angle := TAU * float(index) / 8.0
+		var position := Vector3(cos(angle) * 0.34, 0.0, sin(angle) * 0.34)
+		rotor_mm.multimesh.set_instance_transform(index, Transform3D(Basis(Vector3.UP, angle + PI * 0.5), position))
+
+	_core_light = OmniLight3D.new()
+	_core_light.name = "ReactorCoreLight"
+	_core_light.position = Vector3(0.0, 0.12, 0.0)
+	_core_light.light_color = Color(0.14, 1.0, 0.62)
+	_core_light.light_energy = 0.85
+	_core_light.omni_range = 3.4
+	_core_light.shadow_enabled = false
+	_core_root.add_child(_core_light)
+
+	for side in [-1.0, 1.0]:
+		var nozzle_root := Node3D.new()
+		nozzle_root.name = "NozzleEnergyHalo"
+		nozzle_root.position = Vector3(side * 0.55, -0.33, 0.67)
+		add_child(nozzle_root)
+		var nozzle_ring := _build_segmented_ring(nozzle_root, "SegmentedNozzleHalo", 0.17, 12, Vector3(0.082, 0.035, 0.045), _mat_mint, true)
+		nozzle_ring.rotation.z = 0.0
+		_nozzle_rings.append(nozzle_ring)
+		_add_box(nozzle_root, "NozzleHotCentre", Vector3(0.13, 0.13, 0.045), Vector3(0.0, 0.0, 0.04), _mat_core)
+
+
+func _ring_count(maximum: int) -> int:
+	if effects_quality <= 0:
+		return maxi(10, int(maximum * 0.55))
+	if effects_quality == 1:
+		return int(maximum * 0.70)
+	if effects_quality == 2:
+		return int(maximum * 0.85)
+	return maximum
+
+
+func _build_segmented_ring(parent: Node3D, node_name: String, radius: float, count: int, segment_size: Vector3, material: Material, vertical_plane: bool) -> Node3D:
+	var ring_root := Node3D.new()
+	ring_root.name = node_name
+	parent.add_child(ring_root)
+	var segment_mesh := BoxMesh.new()
+	segment_mesh.size = segment_size
+	var batch := _make_multimesh(ring_root, node_name + "Segments", count, segment_mesh, material)
+	for index in range(count):
+		var angle := TAU * float(index) / float(count)
+		var position := Vector3(cos(angle) * radius, sin(angle) * radius, 0.0) if vertical_plane else Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		var rotation := Basis(Vector3.FORWARD, angle + PI * 0.5) if vertical_plane else Basis(Vector3.UP, angle + PI * 0.5)
+		batch.multimesh.set_instance_transform(index, Transform3D(rotation, position))
+	return ring_root
+
+
+func _build_motes() -> void:
+	if effects_quality <= 0:
+		return
+	var count := 8 if effects_quality == 1 else (10 if effects_quality == 2 else 12)
+	var mote_mesh := BoxMesh.new()
+	mote_mesh.size = Vector3.ONE
+	_ambient_motes = _make_multimesh(self, "ReactorAmbientPixelMotes", count, mote_mesh, _mat_particle)
+	for index in range(count):
+		var angle := TAU * float(index) / float(count)
+		var position := Vector3(cos(angle) * 0.82, sin(angle * 1.7) * 0.16, sin(angle) * 0.82)
+		var scale := Vector3.ONE * 0.045
+		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(position, scale, angle))
+
+
+func _build_boost_system() -> void:
+	var unit_box := BoxMesh.new()
+	unit_box.size = Vector3.ONE
+	_plume_outer = _make_multimesh(self, "SegmentedBoostPlumeOuter", PLUME_SEGMENTS * 2, unit_box, _mat_emerald)
+	_plume_inner = _make_multimesh(self, "SegmentedBoostPlumeCore", 6 * 2, unit_box, _mat_mint)
+	_plume_outer.visible = false
+	_plume_inner.visible = false
+
+	var particle_count := 24 if effects_quality >= 3 else (16 if effects_quality == 2 else (8 if effects_quality == 1 else 0))
+	if particle_count > 0:
+		_boost_embers = _make_multimesh(self, "BoostPixelEmbers", particle_count, unit_box, _mat_particle)
+		_boost_particle_lives.resize(particle_count)
+		_boost_particle_max_lives.resize(particle_count)
+		for index in range(particle_count):
+			_boost_particle_lives[index] = 0.0
+			_boost_particle_max_lives[index] = 1.0
+			_boost_particle_velocities.append(Vector3.ZERO)
+			_boost_particle_positions.append(Vector3.ZERO)
+			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(Vector3.ZERO, Vector3.ONE * 0.001, 0.0))
+		_boost_embers.visible = false
+
+	_boost_wave_root = Node3D.new()
+	_boost_wave_root.name = "GroundPixelShockwave"
+	_boost_wave_root.position = Vector3(0.0, -1.72, -1.86)
+	add_child(_boost_wave_root)
+	var wave_mesh := BoxMesh.new()
+	wave_mesh.size = Vector3.ONE
+	_boost_wave = _make_multimesh(_boost_wave_root, "SegmentedGroundWave", 24, wave_mesh, _boost_wave_material)
+	for index in range(24):
+		var angle := TAU * float(index) / 24.0
+		var position := Vector3(cos(angle) * 1.05, 0.0, sin(angle) * 1.05)
+		var basis := Basis(Vector3.UP, angle + PI * 0.5) * _scale_basis(Vector3(0.18, 0.035, 0.07))
+		_boost_wave.multimesh.set_instance_transform(index, Transform3D(basis, position))
+	_boost_wave_root.visible = false
+
+	_boost_light = OmniLight3D.new()
+	_boost_light.name = "BoostFlashLight"
+	_boost_light.position = Vector3(0.0, -0.23, 0.42)
+	_boost_light.light_color = Color(0.10, 1.0, 0.58)
+	_boost_light.light_energy = 0.0
+	_boost_light.omni_range = 4.4
+	_boost_light.shadow_enabled = false
+	add_child(_boost_light)
+
+
+func _make_multimesh(parent: Node3D, node_name: String, count: int, mesh: Mesh, material: Material) -> MultiMeshInstance3D:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = count
+	var instance := MultiMeshInstance3D.new()
+	instance.name = node_name
+	instance.multimesh = multimesh
+	instance.material_override = material
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance)
+	return instance
+
+
+func _add_box(parent: Node3D, node_name: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.material_override = material
+	instance.position = position
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(instance)
+	return instance
+
+
+func _scale_basis(scale: Vector3) -> Basis:
+	return Basis(Vector3(scale.x, 0.0, 0.0), Vector3(0.0, scale.y, 0.0), Vector3(0.0, 0.0, scale.z))
+
+
+func _scaled_transform(position: Vector3, scale: Vector3, rotation_y: float) -> Transform3D:
+	var basis := Basis(Vector3.UP, rotation_y) * _scale_basis(scale)
+	return Transform3D(basis, position)
+
+
+func _start_boost_burst() -> void:
+	_shockwave_time_left = 0.72
+	if is_instance_valid(_boost_embers):
+		for index in range(_boost_particle_lives.size()):
+			var angle := TAU * float(index) / float(maxi(1, _boost_particle_lives.size()))
+			var side := -1.0 if index % 2 == 0 else 1.0
+			var start := Vector3(side * 0.55 + cos(angle) * 0.08, -0.33 + sin(angle) * 0.08, 0.77)
+			var velocity := Vector3(cos(angle) * 0.66, sin(angle) * 0.82, 2.5 + float(index % 4) * 0.34)
+			var life := 0.48 + float(index % 5) * 0.055
+			_boost_particle_positions[index] = start
+			_boost_particle_velocities[index] = velocity
+			_boost_particle_lives[index] = life
+			_boost_particle_max_lives[index] = life
+			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(start, Vector3.ONE * 0.085, angle))
+
+
+func _update_effects(delta: float) -> void:
+	var boost_intensity := clampf(_current_boost / BOOST_DURATION, 0.0, 1.0)
+	var charge_intensity := clampf(_current_charge / CHARGE_DURATION, 0.0, 1.0)
+	var energy_intensity := maxf(boost_intensity, charge_intensity * 0.9)
+	var idle_pulse := 0.5 + 0.5 * sin(_time * 2.8)
+
+	_core_rotor.rotation.y += delta * (0.55 + energy_intensity * 6.0)
+	if _rings.size() >= 3:
+		_rings[0].rotation.y += delta * (0.36 + energy_intensity * 3.1)
+		_rings[1].rotation.z -= delta * (0.48 + energy_intensity * 3.8)
+		_rings[2].rotation.y += delta * (0.22 + energy_intensity * 2.6)
+	for index in range(_nozzle_rings.size()):
+		_nozzle_rings[index].rotation.z += delta * (0.45 + idle_pulse * 0.30 + energy_intensity * 2.2)
+
+	_core_crystal.scale = Vector3.ONE * (1.0 + idle_pulse * 0.045 + energy_intensity * 0.12)
+	_core_light.light_energy = 0.65 + idle_pulse * 0.55 + charge_intensity * 2.0 + boost_intensity * 2.8
+	_boost_light.light_energy = boost_intensity * 3.8 + charge_intensity * 0.9
+	_mat_core.emission_energy_multiplier = 5.4 + idle_pulse * 0.8 + energy_intensity * 3.2
+	_mat_mint.emission_energy_multiplier = 3.8 + idle_pulse * 0.5 + energy_intensity * 2.5
+	_mat_emerald.emission_energy_multiplier = 2.4 + energy_intensity * 2.0
+
+	if is_instance_valid(_ambient_motes):
+		for index in range(_ambient_motes.multimesh.instance_count):
+			var angle := _time * (0.58 + float(index % 3) * 0.11) + TAU * float(index) / float(_ambient_motes.multimesh.instance_count)
+			var radius := 0.78 + 0.05 * sin(angle * 2.0)
+			var position := Vector3(cos(angle) * radius, sin(angle * 1.65) * 0.17, sin(angle) * radius)
+			var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 2.4))
+			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3.ONE * scale_value, angle))
+
+	_update_plumes(boost_intensity)
+	_update_boost_embers(delta)
+	_update_shockwave(delta, boost_intensity)
+	if not effects_enabled:
+		_core_light.light_energy = 0.0
+		_boost_light.light_energy = 0.0
+
+
+func _update_plumes(boost_intensity: float) -> void:
+	var active := boost_intensity > 0.01 and effects_enabled
+	_plume_outer.visible = active
+	_plume_inner.visible = active
+	if not active:
+		return
+	for side_index in range(2):
+		var side := -1.0 if side_index == 0 else 1.0
+		for segment_index in range(PLUME_SEGMENTS):
+			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
+			var pulse := 0.88 + 0.12 * sin(_time * 19.0 - progress * 9.0)
+			var width := lerpf(0.24, 0.055, progress) * pulse * boost_intensity
+			var height := lerpf(0.20, 0.045, progress) * pulse * boost_intensity
+			var length := lerpf(0.29, 0.15, progress)
+			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.045
+			var x := side * 0.55 + sin(_time * 5.5 + progress * 5.0 + side) * 0.035
+			var y := -0.33 + cos(_time * 7.0 - progress * 6.0) * 0.025
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, length), sin(_time * 4.0 + progress * 4.0) * 0.045)
+			_plume_outer.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
+		for segment_index in range(6):
+			var progress := float(segment_index) / 5.0
+			var width := lerpf(0.12, 0.025, progress) * boost_intensity
+			var height := lerpf(0.11, 0.025, progress) * boost_intensity
+			var z := 0.78 + progress * 1.22 + sin(_time * 16.0 - progress * 8.0) * 0.035
+			var transform := _scaled_transform(Vector3(side * 0.55, -0.33, z), Vector3(width, height, 0.22), 0.0)
+			_plume_inner.multimesh.set_instance_transform(side_index * 6 + segment_index, transform)
+
+
+func _update_boost_embers(delta: float) -> void:
+	if not is_instance_valid(_boost_embers):
+		return
+	var alive := false
+	for index in range(_boost_particle_lives.size()):
+		var remaining := _boost_particle_lives[index]
+		if remaining <= 0.0:
+			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(Vector3.ZERO, Vector3.ONE * 0.001, 0.0))
+			continue
+		alive = true
+		var position := _boost_particle_positions[index] + _boost_particle_velocities[index] * delta
+		_boost_particle_positions[index] = position
+		remaining = maxf(0.0, remaining - delta)
+		_boost_particle_lives[index] = remaining
+		var fade := remaining / maxf(0.001, _boost_particle_max_lives[index])
+		var size := 0.025 + 0.065 * fade
+		_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3.ONE * size, _time * 2.0 + float(index)))
+	_boost_embers.visible = alive and effects_enabled
+
+
+func _update_shockwave(delta: float, boost_intensity: float) -> void:
+	if _shockwave_time_left <= 0.0:
+		_boost_wave_root.visible = false
+		return
+	_shockwave_time_left = maxf(0.0, _shockwave_time_left - delta)
+	var progress := 1.0 - _shockwave_time_left / 0.72
+	var radius_scale := lerpf(0.62, 2.55, smoothstep(0.0, 1.0, progress))
+	_boost_wave_root.scale = Vector3(radius_scale, 1.0, radius_scale)
+	var fade := 1.0 - progress
+	_boost_wave_material.albedo_color.a = 0.72 * fade
+	_boost_wave_material.emission_energy_multiplier = 2.4 * fade
+	_boost_wave_root.visible = effects_enabled and _shockwave_time_left > 0.0
