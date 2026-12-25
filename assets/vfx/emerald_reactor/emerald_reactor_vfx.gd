@@ -250,19 +250,20 @@ func _build_segmented_ring(parent: Node3D, node_name: String, radius: float, cou
 func _build_motes() -> void:
 	if effects_quality <= 0:
 		return
-	var count := 12 if effects_quality == 1 else (16 if effects_quality == 2 else 22)
+	var count := 18 if effects_quality == 1 else (24 if effects_quality == 2 else 32)
 	var mote_mesh := BoxMesh.new()
 	mote_mesh.size = Vector3.ONE
 	_ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
 	_ambient_origins.resize(count)
 	for index in range(count):
 		var angle := TAU * float(index) / float(count)
-		var radius_x := 1.34 + 0.09 * sin(angle * 3.0)
-		var radius_z := 2.62 + 0.10 * cos(angle * 2.0)
-		var vehicle_point := Vector3(cos(angle) * radius_x, 1.28 + sin(angle * 2.15) * 0.58, sin(angle) * radius_z)
+		var radius_x := 1.44 + 0.13 * sin(angle * 3.0)
+		var radius_z := 2.82 + 0.14 * cos(angle * 2.0)
+		var height_wave := sin(angle * 2.15) * 0.72 + cos(angle * 4.0) * 0.12
+		var vehicle_point := Vector3(cos(angle) * radius_x, 1.36 + height_wave, sin(angle) * radius_z)
 		var effect_point := _vehicle_point_to_effect(vehicle_point)
 		_ambient_origins[index] = effect_point
-		var scale_value := 0.060 + 0.045 * (0.5 + 0.5 * sin(angle * 3.7))
+		var scale_value := 0.072 + 0.070 * (0.5 + 0.5 * sin(angle * 3.7))
 		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(effect_point, Vector3.ONE * scale_value, angle))
 
 func _build_base_energy_routes() -> void:
