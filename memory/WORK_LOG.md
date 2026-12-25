@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Godot V7 physics regression diagnosed and corrected
+
+- V7 Godot workflow run `51847006586` reached the deterministic physics regression. GLB loading, the four-wheel-pivot marker, project import/startup, standalone and integrated showcases, and drive-test smoke test all passed.
+- Physics regression failed exactly two symmetric checks: body roll onto the outside wheels during left and right turns. Suspension compression/extension, steering direction, yaw, roll recovery, braking, reverse and top-speed checks passed.
+- Root cause was in `scripts/vehicles/emerald_supercar_procedural.gd`: cornering roll/pitch interpolation used the saved rest rotation as the interpolation start on every physics frame, so it applied only one fraction of the target and did not converge. Corrected both axes to interpolate from the current visual rotation toward the target.
+- Fix committed as `5388d523f04e7da1598bdb489cb93fdf97f8869f` (one controller file only). Follow-up Godot workflow run `51847152476` has started. Its final physics result, 13 captures, package audit and dependent Android profile build remain to be checked.
+- Godot import also prints a non-fatal Blender-path warning while scanning the retained editable `.blend` source; it still imports the engine-ready GLB and continues through the showcase/drive checks. This warning is not the cause of the failed job.
+- Keep VEH-001 `in_progress`; do not claim current V7 validation or device profiling until the follow-up completes and the phone profile is actually run.
+
 ## 2026-12-25 — V7 whole-body Blender build passed; revalidation pending
 
 - V7 source commit `52abd5b928b26521429405ac6adcfaa9bb85c677` completed Blender workflow run `51845474179`. Generation, GLB hierarchy/geometry checks, 1920×1080 preview validation and artifact upload all passed.
