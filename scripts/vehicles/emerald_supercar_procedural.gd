@@ -184,10 +184,12 @@ func _build_vehicle_fx() -> void:
 
 	# Short segmented exhaust ribbons are only shown during a boost burst.
 	for side in [-1.0, 1.0]:
-		for segment_index in range(6):
-			var segment_size := Vector3(0.16 - float(segment_index) * 0.012, 0.12 - float(segment_index) * 0.008, 0.30)
-			var segment_position := Vector3(side * 0.55, 1.37, 2.86 + float(segment_index) * 0.31)
-			var exhaust_segment := _box(_fx_root, "SegmentedBoostExhaust", segment_size, segment_position, "emerald")
+		for segment_index in range(8):
+			var taper := 1.0 - float(segment_index) * 0.075
+			var segment_size := Vector3(0.30 * taper, 0.22 * taper, 0.38)
+			var segment_position := Vector3(side * 0.55, 1.37, 2.86 + float(segment_index) * 0.34)
+			var exhaust_material := "mint" if segment_index < 2 else "emerald"
+			var exhaust_segment := _box(_fx_root, "SegmentedBoostExhaust", segment_size, segment_position, exhaust_material)
 			exhaust_segment.visible = false
 			_exhaust_nodes.append(exhaust_segment)
 
@@ -259,13 +261,18 @@ func _create_energy_column(node_name: String, center: Vector3, radius: float, ma
 	column.name = node_name
 	column.position = center
 	_fx_root.add_child(column)
-	# Three staggered rings of block segments form a rising, rotating energy helix.
-	for level in range(3):
-		for segment_index in range(8):
-			var angle := TAU * float(segment_index) / 8.0 + float(level) * 0.48
-			var segment_position := Vector3(cos(angle) * radius, (float(level) - 1.0) * 0.25, sin(angle) * radius)
-			var segment := _box(column, "HelixEnergySegment", Vector3(0.095, 0.19, 0.105), segment_position, material_key, Vector3(0.0, -angle, 0.0))
-			segment.scale = Vector3(1.0, 0.88, 1.0)
+	# Six rising tiers of offset, tapered blocks create a taller animated helix.
+	# Alternating emissive colours make the twist legible instead of reading as
+	# one solid stack of cubes when viewed from the driving camera.
+	for level in range(6):
+		var tier_radius := radius * (1.0 - float(level) * 0.045)
+		for segment_index in range(10):
+			var angle := TAU * float(segment_index) / 10.0 + float(level) * 0.40
+			var segment_position := Vector3(cos(angle) * tier_radius, (float(level) - 2.5) * 0.23, sin(angle) * tier_radius)
+			var segment_material := material_key if (level + segment_index) % 2 == 0 else "emerald"
+			var segment_size := Vector3(0.085, 0.17, 0.095)
+			var segment := _box(column, "HelixEnergySegment", segment_size, segment_position, segment_material, Vector3(0.0, -angle, 0.0))
+			segment.scale = Vector3(1.0, 0.92, 1.0)
 	return column
 
 
