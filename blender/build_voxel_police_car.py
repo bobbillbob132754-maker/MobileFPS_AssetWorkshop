@@ -528,23 +528,28 @@ def make_preview(car_objects):
         move_to_collection(obj, STUDIO_COLLECTION)
         return obj
 
-    # Warm ivory studio with a subtly gridded raised ceramic plinth.
-    material("Preview_grout", (0.70, 0.66, 0.59), 0.0, 0.94)
-    studio_obj(box("Preview_plinth_cream", (7.15, 0.18, 5.35),
-                   (0.0, -0.09, 0.0), "police_ivory", bevel=0.035))
-    for i in range(-7, 8):
-        studio_obj(box("Preview_grout_x", (0.012, 0.006, 5.25),
-                       (i * 0.5, 0.003, 0.0), "Preview_grout", bevel=0.001))
-    for i in range(-5, 6):
-        studio_obj(box("Preview_grout_z", (7.05, 0.006, 0.012),
-                       (0.0, 0.003, i * 0.5), "titanium_edge", bevel=0.001))
+    # Match the Emerald Circuit reference stage exactly: square warm ceramic,
+    # dark recessed undercut and a fine 0.5 m grout grid.
+    material("Preview_grout", (0.48, 0.44, 0.37), 0.0, 1.0)
+    material("Preview_ceramic", (0.72, 0.68, 0.59), 0.035, 0.88)
+    material("Preview_undercut", (0.16, 0.15, 0.13), 0.20, 0.52)
+    studio_obj(box("Preview_plinth_cream", (10.8, 0.56, 10.8),
+                   (0.0, -0.28, 0.0), "Preview_ceramic", bevel=0.035))
+    studio_obj(box("Preview_plinth_undercut", (10.98, 0.16, 10.98),
+                   (0.0, -0.58, 0.0), "Preview_undercut", bevel=0.012))
+    for i in range(-10, 11):
+        offset = i * 0.5
+        studio_obj(box("Preview_grout_x", (0.010, 0.004, 10.78),
+                       (offset, 0.004, 0.0), "Preview_grout", bevel=0.001))
+        studio_obj(box("Preview_grout_z", (10.78, 0.004, 0.010),
+                       (0.0, 0.004, offset), "Preview_grout", bevel=0.001))
     floor_mat = bpy.data.materials.new("Preview_warm_ivory_background")
     floor_mat.diffuse_color = (0.87, 0.83, 0.76, 1.0)
     floor_mat.use_nodes = True
     floor_bsdf = floor_mat.node_tree.nodes.get("Principled BSDF")
     floor_bsdf.inputs["Base Color"].default_value = (0.87, 0.83, 0.76, 1.0)
     floor_bsdf.inputs["Roughness"].default_value = 0.92
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0.0, -0.185, 0.0))
+    bpy.ops.mesh.primitive_plane_add(size=200, location=(0.0, -0.72, 0.0))
     bpy.context.object.rotation_euler = (math.radians(90.0), 0.0, 0.0)
     studio_obj(bpy.context.object)
     bpy.context.object.name = "Preview_floor"
@@ -574,11 +579,11 @@ def make_preview(car_objects):
     camera_data = bpy.data.cameras.new("Reference_three_quarter_camera")
     camera = bpy.data.objects.new("Reference_three_quarter_camera", camera_data)
     STUDIO_COLLECTION.objects.link(camera)
-    camera.location = (-7.8, 4.5, -5.8)
-    target = Vector((0.0, 0.90, 0.0))
+    camera.location = (-5.0, 6.2, -5.9)
+    target = Vector((0.0, 0.98, 0.0))
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
-    camera_data.type = "ORTHO"
-    camera_data.ortho_scale = 7.25
+    camera_data.type = "PERSP"
+    camera_data.lens = 50.0
     bpy.context.scene.camera = camera
 
     scene = bpy.context.scene
