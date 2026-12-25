@@ -85,3 +85,28 @@ Keep the complete asset in frame, centred, with enough negative space to read it
 5. Do emissive pixels/channels have a clear role and controlled glow?
 6. Does the asset match the warm studio / tiled-platform presentation?
 7. Has it been merged and optimised appropriately for mobile?
+
+## Reference quality benchmark — GitHub issue #5
+
+The 12-image reference gallery at [MobileFPS AssetWorkshop issue #5](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/issues/5) is the end-state quality and refinement benchmark for this project. It is a more specific standard than simply using block-shaped geometry.
+
+### Police vehicle benchmark
+
+The black/white police muscle-car render in issue #5 establishes the police-vehicle target:
+- Wide, recognisable muscle-coupe proportions with a long hood, defined cabin, broad haunches and purposeful rear wing.
+- Dense, connected voxel layering along the hood, front/rear bumpers, fenders, wheel arches, door panels, roof and rear deck. Large surfaces must have designed panel breaks and secondary geometry; avoid broad, smooth slabs.
+- Deep, multi-part front fascia with a recessed grille, individual louvres, layered bumper beam, splitter, pixel headlamps and small red/blue emergency modules.
+- Real door construction with inset light-coloured police livery, readable pixel lettering, shield/number markings, door seams, handles, hinges, mirrors and lower rocker armour.
+- Individually articulated-looking wheels with chunky block tread, sidewall detail, multi-step alloy rims, visible brake hardware, spokes and luminous segmented rings.
+- Smoked windows framed by thick stepped pillars; a pale roof stripe and compact segmented red/blue lightbar; rear deck vents, tail lamps and a structurally supported wing.
+- Pixel circuits and emissive patterns should trace actual panel contours in blue and red, with restrained cyan/white lamps. They should appear embedded into the vehicle's construction, not scattered as decoration.
+
+### Refinement standard across all assets
+
+- The main silhouette, medium-scale assemblies and micro-detail must all be deliberately designed. Add detail in connected systems: panel seams lead into vents, circuits follow panel edges, fender layers meet the wheel arches, and trim terminates cleanly at bumpers and body breaks.
+- Use consistent voxel increments and repeated stepped contours. Vary block size by hierarchy: large armour steps, medium mechanical plates, and small readable pixels. Do not use random cubes to simulate detail.
+- Give every major surface material breakup: graphite armour, carbon recesses, gunmetal frames, machined alloy, smoked glass, rubber and asset-specific emissive materials.
+- Preserve crisp polygon edges and carefully controlled bevels. Avoid oversized bevels, soft generic low-poly planes, flat unbroken side slabs and excessive bloom.
+- A showcase render is part of the quality bar: full asset in frame, 16:9 composition, warm ivory tiled platform, soft contact shadows, controlled reflections, a clear three-quarter view and enough resolution to inspect the small surface detail.
+- Mobile optimisation is achieved by merging static geometry by material, keeping only genuinely articulated pieces separate, and profiling texture/material overdraw. Do not reduce detail to a blockout merely to minimise source-object count.
+
