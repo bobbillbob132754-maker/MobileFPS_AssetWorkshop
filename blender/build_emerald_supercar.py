@@ -855,6 +855,11 @@ def export_glb(car_objects):
         if source.type == "MESH":
             obj.data = source.data.copy()
         export_collection.objects.link(obj)
+        # Blender requires globally unique object names while the authoring
+        # objects still exist. Keep exported pivot names ending in WheelPivot
+        # so Godot's articulated-wheel discovery finds them after GLB import.
+        if source in WHEEL_PIVOTS:
+            obj.name = source.name.replace("WheelPivot", "_WheelPivot")
         copied[source] = obj
 
     for source in originals:
