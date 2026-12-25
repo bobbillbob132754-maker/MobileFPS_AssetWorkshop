@@ -6,7 +6,7 @@ extends CharacterBody3D
 @export var drive_enabled: bool = false
 @export var showroom_wheel_idle: bool = false
 @export var effects_enabled: bool = true
-@export_range(0, 2, 1) var effects_quality: int = 2
+@export_range(0, 3, 1) var effects_quality: int = 3
 
 const MAX_SPEED := 24.0
 const REVERSE_SPEED := 7.0
@@ -25,6 +25,7 @@ var _core_rotor: Node3D
 var _core_light: OmniLight3D
 var _orbit_rings: Array[Node3D] = []
 var _side_pulse_nodes: Array[MeshInstance3D] = []
+var _hood_pulse_nodes: Array[MeshInstance3D] = []
 var _ambient_sparks: Array[MeshInstance3D] = []
 var _ambient_spark_origins: Array[Vector3] = []
 var _exhaust_nodes: Array[MeshInstance3D] = []
@@ -35,6 +36,7 @@ var _boost_shockwave: MeshInstance3D
 var _boost_light: OmniLight3D
 var _fx_clock := 0.0
 var _boost_time_left := 0.0
+var _boost_charge_left := 0.0
 var _boost_cooldown_left := 0.0
 
 
@@ -115,8 +117,11 @@ func _build_vehicle_fx() -> void:
 
 	_orbit_rings.append(_create_segmented_orbit("OuterPowerOrbit", 0.78, 16, "mint", false))
 	_orbit_rings[0].position = Vector3(0.0, 1.64, 1.86)
-	_orbit_rings.append(_create_segmented_orbit("VerticalPowerOrbit", 0.53, 12, "emerald", true))
+	_orbit_rings.append(_create_segmented_orbit("VerticalPowerOrbit", 0.53, 16, "emerald", true))
 	_orbit_rings[1].position = Vector3(0.0, 1.72, 1.86)
+	_orbit_rings.append(_create_segmented_orbit("AngledPowerOrbit", 0.67, 20, "alloy", true))
+	_orbit_rings[2].position = Vector3(0.0, 1.70, 1.86)
+	_orbit_rings[2].rotation.x = deg_to_rad(54.0)
 
 	_core_light = OmniLight3D.new()
 	_core_light.name = "PowerCoreGlow"
@@ -141,6 +146,12 @@ func _build_vehicle_fx() -> void:
 			var blade_position := nozzle_position + Vector3(cos(blade_angle) * 0.095, sin(blade_angle) * 0.095, 0.225)
 			_box(_fx_root, "TurbineOutletBlade", Vector3(0.045, 0.13, 0.045), blade_position, "mint", Vector3(0.0, 0.0, blade_angle))
 
+	# Hood and roof pulses bring the energy network across the entire vehicle.
+	for side in [-1.0, 1.0]:
+		for pulse_index in range(4):
+			var hood_pulse := _box(_fx_root, "HoodCircuitPulse", Vector3(0.055, 0.035, 0.15), Vector3(side * 0.48, 1.295, -2.10 + float(pulse_index) * 0.25), "mint")
+			_hood_pulse_nodes.append(hood_pulse)
+
 	# Travelling rectangular pulses break the long side conduits into animated
 	# circuit segments rather than relying on one continuous glow strip.
 	for side in [-1.0, 1.0]:
@@ -160,6 +171,13 @@ func _build_vehicle_fx() -> void:
 		var spark := _box(_fx_root, "AmbientEnergySpark", Vector3(0.065, 0.065, 0.065), spark_origins[spark_index], "mint")
 		_ambient_sparks.append(spark)
 		_ambient_spark_origins.append(spark_origins[spark_index])
+	if effects_quality >= 3:
+		for spark_index in range(16):
+			var angle := TAU * float(spark_index) / 16.0
+			var spark_origin := Vector3(cos(angle) * 0.96, 1.56 + sin(angle * 2.0) * 0.22, 1.86 + sin(angle) * 0.58)
+			var spark := _box(_fx_root, "HighDetailOrbitSpark", Vector3(0.055, 0.055, 0.055), spark_origin, "mint")
+			_ambient_sparks.append(spark)
+			_ambient_spark_origins.append(spark_origin)
 
 	# Short segmented exhaust ribbons are only shown during a boost burst.
 	for side in [-1.0, 1.0]:
@@ -200,7 +218,7 @@ func _build_vehicle_fx() -> void:
 	_boost_light.omni_range = 7.0
 	_fx_root.add_child(_boost_light)
 
-	var particle_count := 12 if effects_quality >= 2 else (6 if effects_quality == 1 else 0)
+	var particle_count := 32 if effects_quality >= 3 else (18 if effects_quality == 2 else (10 if effects_quality == 1 else 0))
 	for particle_index in range(particle_count):
 		var particle_material := "mint" if particle_index % 3 == 0 else "emerald"
 		var particle := _box(_fx_root, "BoostBurstCube", Vector3(0.12, 0.12, 0.12), Vector3.ZERO, particle_material)
@@ -223,10 +241,15 @@ func _create_segmented_orbit(node_name: String, radius: float, segment_count: in
 
 
 func activate_boost() -> void:
-	if _boost_cooldown_left > 0.0:
+	if _boost_cooldown_left > 0.0 or _boost_charge_left > 0.0 or _boost_time_left > 0.0:
 		return
+	# A short energy wind-up makes the burst feel deliberate instead of instant.
+	_boost_charge_left = 0.34
+	_boost_cooldown_left = 3.8
+
+
+func _start_boost_burst() -> void:
 	_boost_time_left = 1.15
-	_boost_cooldown_left = 3.6
 	for particle_index in range(_boost_particles.size()):
 		var angle := TAU * float(particle_index) / float(maxi(1, _boost_particles.size()))
 		var side := -1.0 if particle_index % 2 == 0 else 1.0
@@ -249,6 +272,10 @@ func _update_vehicle_fx(delta: float) -> void:
 	_fx_clock += delta
 	_boost_time_left = maxf(0.0, _boost_time_left - delta)
 	_boost_cooldown_left = maxf(0.0, _boost_cooldown_left - delta)
+	if _boost_charge_left > 0.0:
+		_boost_charge_left = maxf(0.0, _boost_charge_left - delta)
+		if _boost_charge_left == 0.0:
+			_start_boost_burst()
 	if not effects_enabled:
 		_fx_root.visible = false
 		_boost_light.light_energy = 0.0
@@ -256,17 +283,28 @@ func _update_vehicle_fx(delta: float) -> void:
 	_fx_root.visible = true
 
 	var boost_intensity := clampf(_boost_time_left / 1.15, 0.0, 1.0)
+	var charge_intensity := 1.0 - clampf(_boost_charge_left / 0.34, 0.0, 1.0)
+	var energy_intensity := maxf(boost_intensity, charge_intensity * 0.82)
 	var idle_pulse := 0.5 + 0.5 * sin(_fx_clock * 3.1)
-	_core_rotor.rotation.y += delta * (0.7 + boost_intensity * 5.0)
-	_orbit_rings[0].rotation.y += delta * (0.42 + boost_intensity * 3.0)
-	_orbit_rings[1].rotation.z -= delta * (0.58 + boost_intensity * 4.2)
-	_core_light.light_energy = 0.65 + idle_pulse * 0.75 + boost_intensity * 3.5
-	_boost_light.light_energy = boost_intensity * 3.8
+	_core_rotor.rotation.y += delta * (0.7 + energy_intensity * 7.0)
+	_orbit_rings[0].rotation.y += delta * (0.42 + energy_intensity * 4.2)
+	_orbit_rings[1].rotation.z -= delta * (0.58 + energy_intensity * 5.0)
+	_orbit_rings[2].rotation.y += delta * (0.28 + energy_intensity * 3.2)
+	_core_light.light_energy = 0.65 + idle_pulse * 0.75 + energy_intensity * 4.6
+	_boost_light.light_energy = boost_intensity * 4.8 + charge_intensity * 1.1
+	var emerald_material := _materials["emerald"] as StandardMaterial3D
+	var mint_material := _materials["mint"] as StandardMaterial3D
+	emerald_material.emission_energy_multiplier = 2.8 + energy_intensity * 2.2
+	mint_material.emission_energy_multiplier = 3.6 + energy_intensity * 2.8
 
 	for pulse_index in range(_side_pulse_nodes.size()):
 		var pulse_phase := _fx_clock * 5.0 - float(pulse_index) * 0.82
 		var pulse_value := 0.5 + 0.5 * sin(pulse_phase)
-		_side_pulse_nodes[pulse_index].scale.y = 0.65 + pulse_value * 0.75
+		_side_pulse_nodes[pulse_index].scale.y = 0.65 + pulse_value * (0.75 + energy_intensity * 0.55)
+	for pulse_index in range(_hood_pulse_nodes.size()):
+		var hood_phase := _fx_clock * 4.2 - float(pulse_index) * 0.9
+		var hood_value := 0.5 + 0.5 * sin(hood_phase)
+		_hood_pulse_nodes[pulse_index].scale.z = 0.65 + hood_value * 0.72
 
 	for spark_index in range(_ambient_sparks.size()):
 		var phase := _fx_clock * (1.35 + float(spark_index % 3) * 0.18) + float(spark_index) * 0.9
