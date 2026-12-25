@@ -6,8 +6,10 @@ This is a prioritised queue, not a claim that work has already been performed. R
 
 - Prioritise silhouette and exterior bodywork: hood armour, fender transitions, doors, side sills, front/rear fascias, lighting, vents, wheels and aero.
 - Cockpit/interior modelling is explicitly parked for now; do not add interior systems while this exterior refinement phase is active.
-- The `f441553` exterior render has been generated and inspected. Next inspect the newer `b37c7ca` build after run `51819159110` finishes; its additions include a faceted layered hood V and raised headlamp brows.
-- Compare front, side and rear against Issue #6 before deciding on another exterior-only improvement. Avoid adding detail that doesn't improve connected construction or silhouette.
+- The `b37c7ca` build passed and its render/audit were inspected. It adds faceted hood V armour and headlamp brows.
+- Inspect the `40d997` flush-hood build after run `51819727552` completes.
+- Then inspect the queued `27904f` build for the second over-fender layer around all four wheel arches.
+- Review the resulting front, side and rear views against Issue #6 before adding more details. The next likely exterior area after the arches is the rear valance/diffuser, but decide from the refreshed four-view evidence rather than adding detail blindly.
 - Preserve the Emerald/graphite identity; use the blue/magenta reference for construction and density, not to replace the established emerald palette.
 
 ## 2. Reconcile supercar source and package documentation
