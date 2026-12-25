@@ -330,8 +330,8 @@ func _update_base_energy_routes(energy_intensity: float) -> void:
 			var wave := 0.5 + 0.5 * sin(_time * flow_speed - float(segment_index) * 1.12 + phase)
 			var base_scale := 0.58 + wave * 0.50
 			var boost_scale := 1.0 + energy_intensity * 0.45
-			var scale := Vector3(base_scale * boost_scale, base_scale * boost_scale, 0.82 + wave * 0.42)
-			batch.multimesh.set_instance_transform(segment_index, _scaled_transform(points[segment_index], scale, 0.0))
+			var pulse_scale := Vector3(base_scale * boost_scale, base_scale * boost_scale, 0.82 + wave * 0.42)
+			batch.multimesh.set_instance_transform(segment_index, _scaled_transform(points[segment_index], pulse_scale, 0.0))
 
 
 func _build_boost_system() -> void:
