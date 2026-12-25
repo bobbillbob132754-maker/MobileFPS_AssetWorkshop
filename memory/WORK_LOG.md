@@ -2,6 +2,18 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Whole-vehicle exterior and illumination pass validated
+
+- Followed the user's instruction to work on the supercar as one cohesive exterior asset instead of treating each local improvement as a separate milestone. Cockpit/interior work stayed parked.
+- Unified exterior source `d7b9f3732237f49f8063ef2fd353aa2901306f4e` added sculpted front fascia planes and ribs, connected upper shoulder and lower sill surfacing, front/rear wheel-arch transition ties, and a layered rear wing. Earlier rear valance/diffuser, framed exhaust surrounds, door armour and rear-quarter intake remain part of the full design.
+- Blender build `51823603798` passed geometry/bounds, GLB hierarchy and preview validation. It committed generated GLB/Blender source at `feaedfc6d17f06492e2a46d1476c6e1d1c28e042`. Audit: 52,938 vertices; 55,602 faces; 26 material batches; 12 materials; four wheel pivots; bounds 3.485 × 2.023 × 6.0479 m.
+- Full-body emissive material pass `f30705a8b29ccfbbbb99324ad47557a5b5511beb` rebuilt successfully in Blender run `51824640492`; emerald, mint, wheel and white emission levels were balanced without changing geometry or the established proportions.
+- Godot VFX/presentation commit `57cee0fd64e094d308de596900d05622050f5d3d` reduced idle light output and bloom, hides the perimeter motes when idle, reduces particle scale/drift, and narrows the boost plume.
+- First expanded Godot capture attempt `51824145332` failed in the workflow's Python exact-frame validator due to an extra closing brace after the expected filenames; all 13 images themselves were rendered. The validator was corrected in commit `5ce5910ff2ae28c5fe7c39084a37deaed5760a82`. Corrected run `51824277273` passed, then final illumination-specific run `51825210614` passed against the updated GLB and VFX source.
+- Final Godot run `51825210614` passed project import/GDScript parsing, startup, standalone VFX showcase, integrated car showcase, drive-test smoke test, all 13 captures (five overall views, roof/top, wheel/side/rear details, four boost states), VFX/package audit and review-artifact upload. Final artifact: `17864236506`; Blender artifact: `17864081974`.
+- Inspected the final 13-view board. The front fascia, body sides, fender armour, roof, diffuser and wing read as one coherent Emerald/graphite vehicle. Ambient mote clutter is removed at idle and the lower bloom improves panel legibility while retaining strong emerald boost.
+- `main` and `asset/voxel-police-car` remained untouched. No Snapdragon 8 Elite Gen 5 phone profiling or user art-direction sign-off has been performed; VEH-001 and VFX-001 remain `in_progress`.
+
 ## 2026-12-25 — Whole-vehicle review findings consolidated
 
 - Reviewed the five Godot exterior angles as a single board (front, front three-quarter, left side, rear-left and rear-right three-quarter) rather than reviewing isolated feature crops.
