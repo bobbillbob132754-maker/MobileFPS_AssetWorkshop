@@ -2,6 +2,16 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Flush hood build and Godot 4.8 validation passed
+
+- Blender build run `51819727552` completed successfully for source `40d9972e55b57ad66a0bc8fb1f2c8b4b104f7735`. The GLB hierarchy/geometry audit, studio preview validation, artifact upload and generated GLB/`.blend` commit passed.
+- Audit for this build: 44,282 vertices; 46,276 faces; 26 mesh batches; 12 materials; four named wheel pivots; dimensions 3.485 × 1.991 × 6.0465. Inspected the 1920×1080 render; the hood V backing, emerald blade and mint inlay sit closer to the bonnet surface than the prior source.
+- Godot 4.8 validation run `51820128773` completed successfully on the branch state with the `40d997` GLB: project import/GDScript parsing, project startup, standalone Emerald VFX showcase, integrated car showcase, drive test, four exterior reference views, four boost-state frames, and VFX package audit all passed.
+- Inspected all four Godot CI exterior views. The car silhouette and side/rear details are coherent. The emissive V channels and tail lamps bloom strongly in the head-on view, and the VFX mote layer shows some detached bright cubes around the vehicle; these are visual-review observations for a later polish pass, not build failures. Device performance profiling has not been performed.
+- New source commit `27904f6d3fa3f0ab9f9ff2969bf494af328a628a` adds layered over-fender armour around all four wheel openings. Its build run `51819822097` is in progress; generated model validation and review render are pending.
+- Exterior-only scope remains active; cockpit/interior modelling remains parked. VEH-001 remains `in_progress`.
+
+
 ## 2026-12-25 — Hood integration refined; wheel-arch armour added
 
 - Build run `51819159110` completed successfully for source commit `b37c7ca7260722a265d31b1257aadd18e222842d`. Blender generation, GLB hierarchy/geometry checks, preview validation, artifact upload and GLB/Blender source commit all passed.
