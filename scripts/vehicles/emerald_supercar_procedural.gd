@@ -24,6 +24,7 @@ var _fx_root: Node3D
 var _core_rotor: Node3D
 var _core_light: OmniLight3D
 var _orbit_rings: Array[Node3D] = []
+var _energy_columns: Array[Node3D] = []
 var _side_pulse_nodes: Array[MeshInstance3D] = []
 var _hood_pulse_nodes: Array[MeshInstance3D] = []
 var _ambient_sparks: Array[MeshInstance3D] = []
@@ -122,6 +123,8 @@ func _build_vehicle_fx() -> void:
 	_orbit_rings.append(_create_segmented_orbit("AngledPowerOrbit", 0.67, 20, "alloy", true))
 	_orbit_rings[2].position = Vector3(0.0, 1.70, 1.86)
 	_orbit_rings[2].rotation.x = deg_to_rad(54.0)
+	_energy_columns.append(_create_energy_column("LeftEnergyColumn", Vector3(-0.68, 1.88, 1.86), 0.25, "mint"))
+	_energy_columns.append(_create_energy_column("RightEnergyColumn", Vector3(0.68, 1.88, 1.86), 0.25, "emerald"))
 
 	_core_light = OmniLight3D.new()
 	_core_light.name = "PowerCoreGlow"
@@ -240,6 +243,21 @@ func _create_segmented_orbit(node_name: String, radius: float, segment_count: in
 	return orbit
 
 
+func _create_energy_column(node_name: String, center: Vector3, radius: float, material_key: String) -> Node3D:
+	var column := Node3D.new()
+	column.name = node_name
+	column.position = center
+	_fx_root.add_child(column)
+	# Three staggered rings of block segments form a rising, rotating energy helix.
+	for level in range(3):
+		for segment_index in range(8):
+			var angle := TAU * float(segment_index) / 8.0 + float(level) * 0.48
+			var segment_position := Vector3(cos(angle) * radius, (float(level) - 1.0) * 0.25, sin(angle) * radius)
+			var segment := _box(column, "HelixEnergySegment", Vector3(0.095, 0.19, 0.105), segment_position, material_key, Vector3(0.0, -angle, 0.0))
+			segment.scale = Vector3(1.0, 0.88, 1.0)
+	return column
+
+
 func activate_boost() -> void:
 	if _boost_cooldown_left > 0.0 or _boost_charge_left > 0.0 or _boost_time_left > 0.0:
 		return
@@ -290,6 +308,11 @@ func _update_vehicle_fx(delta: float) -> void:
 	_orbit_rings[0].rotation.y += delta * (0.42 + energy_intensity * 4.2)
 	_orbit_rings[1].rotation.z -= delta * (0.58 + energy_intensity * 5.0)
 	_orbit_rings[2].rotation.y += delta * (0.28 + energy_intensity * 3.2)
+	for column_index in range(_energy_columns.size()):
+		var direction := 1.0 if column_index == 0 else -1.0
+		var column := _energy_columns[column_index]
+		column.rotation.y += delta * direction * (0.72 + energy_intensity * 4.8)
+		column.scale.y = 0.92 + energy_intensity * (0.24 if _boost_charge_left > 0.0 else 0.42)
 	_core_light.light_energy = 0.65 + idle_pulse * 0.75 + energy_intensity * 4.6
 	_boost_light.light_energy = boost_intensity * 4.8 + charge_intensity * 1.1
 	var emerald_material := _materials["emerald"] as StandardMaterial3D
