@@ -595,10 +595,27 @@ def make_preview(car_objects):
 
 
 def export_glb(car_objects):
+    # The model is authored with Y as its convenient vertical axis for the
+    # preview. Convert a copy to Blender's Z-up before glTF's Y-up conversion,
+    # keeping the exported Godot model upright with its long axis along Z.
+    export_collection = bpy.data.collections.new("TEMP_GLTF_EXPORT")
+    bpy.context.scene.collection.children.link(export_collection)
+    z_up_rotation = __import__("mathutils").Matrix.Rotation(math.radians(90.0), 4, "X")
+    export_objects = []
+    for source in car_objects:
+        obj = source.copy()
+        obj.data = source.data.copy()
+        export_collection.objects.link(obj)
+        obj.data.transform(source.matrix_world)
+        obj.data.transform(z_up_rotation)
+        obj.matrix_world.identity()
+        obj.name = source.name + "_Export"
+        export_objects.append(obj)
+
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in car_objects:
+    for obj in export_objects:
         obj.select_set(True)
-    bpy.context.view_layer.objects.active = car_objects[0]
+    bpy.context.view_layer.objects.active = export_objects[0]
     GLB_PATH.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(GLB_PATH),
@@ -608,6 +625,9 @@ def export_glb(car_objects):
         export_materials="EXPORT",
         export_yup=True,
     )
+    for obj in export_objects:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    bpy.data.collections.remove(export_collection)
 
 
 def write_audit(car_objects):
