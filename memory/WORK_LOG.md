@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Exterior build passed; next hood/headlamp revision queued
+
+- Exterior build workflow `51818021439` completed successfully for source commit `f4415536e03da9fc755d3a2f63b7173ca37e309c`.
+- Successful steps: Blender-authored vehicle generation; GLB hierarchy/geometry validation; studio preview image validation; review artifact upload; generated GLB commit.
+- Downloaded and inspected the review package. Audit: 44,906 vertices; 46,952 faces; 26 mesh batches; 12 materials; four wheel pivots; dimensions 3.6248 × 1.991 × 6.0679. The render was inspected against Issue #6. These metrics belong to the f441553 build only.
+- Newer source commit `b37c7ca7260722a265d31b1257aadd18e222842d` adds segmented faceted emerald armour following the hood V plus sculpted headlamp brows. Its build `51819159110` is in progress; the refreshed output must be inspected before additional modelling.
+- Exterior remains the active scope; cockpit/interior work remains parked.
+- Godot 4.8 import/runtime and target-phone testing have not yet been performed for these outputs. VEH-001 remains `in_progress`.
+
 ## 2026-12-25 — Exterior bodywork refinement resumed
 
 - User clarified that the current asset-improvement phase should focus on the exterior/bodywork; cockpit and interior additions are parked.
