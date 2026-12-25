@@ -163,53 +163,64 @@ func _build_hud() -> void:
 	root.add_child(drive_button)
 
 func _capture_vfx_review() -> void:
-	# Frame the rear three-quarter angle so the reactor, twin outlets and full
-	# exhaust silhouette can be judged together on the actual vehicle scene.
-	var camera := get_node_or_null("ReferenceThreeQuarterCamera") as Camera3D
-	if camera == null:
-		push_error("VFX review camera was not created.")
-		get_tree().quit(2)
-		return
-	camera.position = Vector3(5.8, 5.4, 8.4)
-	camera.fov = 35.0
-	camera.look_at(Vector3(0.0, 1.02, 0.0), Vector3.UP)
-	get_window().size = Vector2i(1440, 900)
-	var effect := vehicle.get_node_or_null("EmeraldReactorVFX")
-	if effect == null:
-		push_error("Integrated EmeraldReactorVFX child is missing from the vehicle.")
-		get_tree().quit(2)
-		return
-	await get_tree().process_frame
-	await RenderingServer.frame_post_draw
-	await get_tree().create_timer(0.55).timeout
-	await RenderingServer.frame_post_draw
-	if not _save_vfx_review_frame("01_idle"):
-		get_tree().quit(2)
-		return
-	effect.call("trigger_boost")
-	await get_tree().create_timer(0.14).timeout
-	await RenderingServer.frame_post_draw
-	if not _save_vfx_review_frame("02_charge"):
-		get_tree().quit(2)
-		return
-	await get_tree().create_timer(0.28).timeout
-	await RenderingServer.frame_post_draw
-	if not _save_vfx_review_frame("03_ignition"):
-		get_tree().quit(2)
-		return
-	await get_tree().create_timer(0.38).timeout
-	await RenderingServer.frame_post_draw
-	if not _save_vfx_review_frame("04_peak_boost"):
-		get_tree().quit(2)
-		return
-	await get_tree().create_timer(0.62).timeout
-	await RenderingServer.frame_post_draw
-	if not _save_vfx_review_frame("05_decay"):
-		get_tree().quit(2)
-		return
-	print("VFX_REVIEW_CAPTURE_COMPLETE: five integrated render states saved.")
-	get_tree().quit()
+    var camera := get_node_or_null("ReferenceThreeQuarterCamera") as Camera3D
+    if camera == null:
+        push_error("VFX review camera was not created.")
+        get_tree().quit(2)
+        return
 
+    get_window().size = Vector2i(1280, 720)
+    camera.fov = 39.0
+    var target := Vector3(0.0, 0.98, 0.0)
+    var reference_views := [
+        {"name": "00_reference_front", "position": Vector3(0.0, 3.0, -9.2)},
+        {"name": "00_reference_front_three_quarter", "position": Vector3(-7.0, 4.0, -7.2)},
+        {"name": "00_reference_rear_left_three_quarter", "position": Vector3(-7.0, 4.0, 7.2)},
+        {"name": "00_reference_rear_right_three_quarter", "position": Vector3(7.0, 4.0, 7.2)}
+    ]
+    for view in reference_views:
+        camera.position = view["position"]
+        camera.look_at(target, Vector3.UP)
+        await get_tree().process_frame
+        await RenderingServer.frame_post_draw
+        if not _save_vfx_review_frame(view["name"]):
+            get_tree().quit(2)
+            return
+
+    # Keep all boost-state captures on the reference's rear three-quarter side.
+    camera.position = Vector3(7.0, 4.0, 7.2)
+    camera.fov = 38.0
+    camera.look_at(target, Vector3.UP)
+    var effect := vehicle.get_node_or_null("EmeraldReactorVFX")
+    if effect == null:
+        push_error("Integrated EmeraldReactorVFX child is missing from the vehicle.")
+        get_tree().quit(2)
+        return
+    await get_tree().process_frame
+    await RenderingServer.frame_post_draw
+    effect.call("trigger_boost")
+    await get_tree().create_timer(0.12).timeout
+    await RenderingServer.frame_post_draw
+    if not _save_vfx_review_frame("01_charge"):
+        get_tree().quit(2)
+        return
+    await get_tree().create_timer(0.27).timeout
+    await RenderingServer.frame_post_draw
+    if not _save_vfx_review_frame("02_ignition"):
+        get_tree().quit(2)
+        return
+    await get_tree().create_timer(0.36).timeout
+    await RenderingServer.frame_post_draw
+    if not _save_vfx_review_frame("03_peak_boost"):
+        get_tree().quit(2)
+        return
+    await get_tree().create_timer(0.62).timeout
+    await RenderingServer.frame_post_draw
+    if not _save_vfx_review_frame("04_decay"):
+        get_tree().quit(2)
+        return
+    print("VFX_REVIEW_CAPTURE_COMPLETE: four body-reference angles and four boost states saved.")
+    get_tree().quit()
 
 func _save_vfx_review_frame(frame_name: String) -> bool:
 	var output_dir := ProjectSettings.globalize_path("res://artifacts/vfx-review")

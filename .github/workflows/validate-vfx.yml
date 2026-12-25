@@ -78,7 +78,16 @@ jobs:
           import struct
           folder = Path("artifacts/vfx-review")
           frames = sorted(folder.glob("*.png"))
-          expected = {"01_idle.png", "02_charge.png", "03_ignition.png", "04_peak_boost.png", "05_decay.png"}
+          expected = {
+              "00_reference_front.png",
+              "00_reference_front_three_quarter.png",
+              "00_reference_rear_left_three_quarter.png",
+              "00_reference_rear_right_three_quarter.png",
+              "01_charge.png",
+              "02_ignition.png",
+              "03_peak_boost.png",
+              "04_decay.png",
+          }
           assert {p.name for p in frames} == expected, f"Unexpected VFX review frames: {[p.name for p in frames]}"
           for path in frames:
               data = path.read_bytes()
@@ -98,6 +107,9 @@ jobs:
           assert (root / "emerald_reactor_vfx.tscn").is_file()
           script = (root / "emerald_reactor_vfx.gd").read_text()
           assert "MultiMeshInstance3D" in script
+          assert "RearDeckEnergyCassette" in script
+          assert "LowRearNozzleEnergy" in script
+          assert "VehiclePerimeterEnergyMotes" in script
           assert "func trigger_boost" in script
           assert "func _update_plumes" in script
           assert "func _build_base_energy_routes" in script
@@ -111,11 +123,13 @@ jobs:
           assert "VehiclePerimeterEnergyMotes" in script
           assert "ReactorMountPylon" not in script, "Floating reactor pylons should not return to the reference-matched car"
           vehicle_script = Path("scripts/vehicles/emerald_supercar_procedural.gd").read_text()
+          assert "func _body_box" in vehicle_script and "func _flush_body_batches" in vehicle_script
           for marker in (
               "SteppedFenderArchSegment",
               "SegmentedRimPixel",
+              "HoodChevronPixel",
               "RearWingUpperBlade",
-              "FullWidthEmeraldTailLightBar",
+              "TailLightUpperEmeraldPixel",
               "RearCarbonDiffuser",
           ):
               assert marker in vehicle_script, f"Reference vehicle assembly missing: {marker}"
