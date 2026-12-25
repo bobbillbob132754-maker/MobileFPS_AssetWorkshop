@@ -50,18 +50,6 @@ def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=
     bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Roughness"].default_value = roughness
-    if name == "dark_glass":
-        # Keep the fastback glazing dark and reflective, but let the authored
-        # cockpit read through it in the studio render and the exported GLB.
-        alpha = bsdf.inputs.get("Alpha")
-        if alpha is not None:
-            alpha.default_value = 0.46
-        transmission = bsdf.inputs.get("Transmission Weight") or bsdf.inputs.get("Transmission")
-        if transmission is not None:
-            transmission.default_value = 0.18
-        if hasattr(mat, "surface_render_method"):
-            mat.surface_render_method = "DITHERED"
-        mat.diffuse_color = (*colour, 0.46)
     if emission is not None:
         socket = bsdf.inputs.get("Emission Color") or bsdf.inputs.get("Emission")
         if socket:
@@ -79,6 +67,7 @@ def build_materials():
     material("graphite_mid", (0.075, 0.092, 0.100), 0.78, 0.29)
     material("carbon_black", (0.006, 0.010, 0.013), 0.24, 0.56)
     material("gunmetal", (0.19, 0.24, 0.23), 0.84, 0.27)
+    material("deep_emerald_armour", (0.008, 0.145, 0.072), 0.62, 0.34)
     material("titanium_edge", (0.48, 0.56, 0.52), 0.90, 0.22)
     material("dark_glass", (0.010, 0.040, 0.038), 0.58, 0.12)
     material("rubber", (0.008, 0.011, 0.013), 0.015, 0.94)
@@ -693,188 +682,93 @@ def build_cockpit():
 
 
 
-def build_cockpit_interior():
-    """Add a readable, engineered two-seat cockpit beneath the smoked canopy."""
-    # The tub, rear bulkhead and centre spine make the cabin feel constructed,
-    # not like loose props floating inside a dark glass shell.
-    box("Cabin_CarbonFloorTub", (1.78, 0.105, 2.02),
-        (0.0, 0.835, 0.24), "carbon_black", bevel=0.024)
-    box("Cabin_RearBulkhead", (1.70, 0.48, 0.12),
-        (0.0, 1.105, 1.13), "graphite_armour", bevel=0.018)
-    box("Cabin_RearBulkheadInset", (1.30, 0.25, 0.035),
-        (0.0, 1.16, 1.058), "carbon_black", bevel=0.006)
-    box("Cabin_CentreTransmissionTunnel", (0.34, 0.20, 1.22),
-        (0.0, 0.965, 0.20), "graphite_armour", bevel=0.018)
-    box("Cabin_CentreTunnelAlloyRail", (0.055, 0.035, 1.04),
-        (0.0, 1.075, 0.22), "titanium_edge", bevel=0.004)
 
-    # Twin sculpted bucket seats: carbon shells, stepped cushions, bolsters,
-    # adjustable headrests and restrained multi-point harness hardware.
+def build_exterior_refinement():
+    """Add coherent, functional-looking exterior layers to the supercar."""
+    # Hood shoulder rails sit outside the existing V channels. They create a
+    # second armour tier, with recessed dark beds and short pixel inlays.
     for side in (-1.0, 1.0):
-        x = side * 0.435
-        seat_rotation = (math.radians(11.0), 0.0, 0.0)
-        box("Seat_CarbonOuterShell", (0.66, 0.64, 0.15),
-            (x, 1.185, 0.53), "carbon_black",
-            rotation=seat_rotation, bevel=0.022)
-        box("Seat_BackrestGraphiteCushion", (0.535, 0.54, 0.095),
-            (x, 1.185, 0.515), "graphite_mid",
-            rotation=seat_rotation, bevel=0.030)
-        box("Seat_LumbarInset", (0.34, 0.25, 0.035),
-            (x, 1.155, 0.442), "graphite_armour",
-            rotation=seat_rotation, bevel=0.010)
-        box("Seat_BaseCarbonPan", (0.65, 0.13, 0.74),
-            (x, 0.945, 0.18), "carbon_black", bevel=0.018)
-        box("Seat_BaseCushion", (0.54, 0.105, 0.63),
-            (x, 0.995, 0.16), "graphite_mid", bevel=0.022)
-        for bolster_side in (-1.0, 1.0):
-            box("Seat_BaseSideBolster", (0.095, 0.18, 0.62),
-                (x + bolster_side * 0.245, 1.035, 0.17),
-                "graphite_armour", bevel=0.016)
-            box("Seat_BackSideBolster", (0.105, 0.38, 0.48),
-                (x + bolster_side * 0.235, 1.205, 0.535),
-                "graphite_armour", rotation=seat_rotation, bevel=0.016)
-        box("Seat_HeadrestCarbonShell", (0.45, 0.17, 0.15),
-            (x, 1.405, 0.79), "carbon_black", bevel=0.018)
-        box("Seat_HeadrestCushion", (0.34, 0.105, 0.065),
-            (x, 1.405, 0.705), "graphite_mid", bevel=0.012)
-        # A small, consistent shoulder-slot motif makes the seats read as
-        # purposeful performance components without adding logos or text.
-        box("Seat_ShoulderSlot", (0.18, 0.045, 0.025),
-            (x, 1.325, 0.603), "carbon_black",
-            rotation=seat_rotation, bevel=0.004)
-        for harness_side in (-1.0, 1.0):
-            beam("Seat_HarnessShoulderStrap",
-                 (x + harness_side * 0.145, 1.345, 0.45),
-                 (x + harness_side * 0.045, 1.035, 0.08),
-                 0.034, 0.018, "gunmetal", 0.003)
-        box("Seat_CentralHarnessLatch", (0.105, 0.055, 0.055),
-            (x, 1.055, 0.07), "mint_energy", bevel=0.006)
-        box("Seat_OuterMount", (0.065, 0.09, 0.34),
-            (x + side * 0.33, 0.89, 0.28), "titanium_edge", bevel=0.006)
+        box("Hood_OuterShoulderEmeraldArmour", (0.205, 0.052, 0.86),
+            (side * 0.995, 1.452, -1.94), "deep_emerald_armour",
+            rotation=(0.0, side * math.radians(4.0), 0.0), bevel=0.012)
+        box("Hood_OuterShoulderCarbonInset", (0.105, 0.026, 0.70),
+            (side * 0.995, 1.484, -1.94), "carbon_black",
+            rotation=(0.0, side * math.radians(4.0), 0.0), bevel=0.005)
+        for pixel in range(7):
+            z = -2.22 + float(pixel) * 0.092
+            box("Hood_OuterShoulderEmeraldPixel", (0.042, 0.022, 0.048),
+                (side * 0.995, 1.501, z),
+                "mint_energy" if pixel in (0, 3, 6) else "emerald_energy",
+                bevel=0.0018)
 
-    # The upper dash follows the low windscreen line. Separate binnacles and
-    # recessed displays give the driver and passenger distinct interfaces.
-    box("Dashboard_CarbonMainShell", (1.88, 0.16, 0.43),
-        (0.0, 1.155, -0.79), "carbon_black", bevel=0.026)
-    box("Dashboard_GraphiteUpperSkin", (1.78, 0.075, 0.30),
-        (0.0, 1.265, -0.765), "graphite_mid", bevel=0.016)
-    box("Dashboard_AlloyLeadingRail", (1.68, 0.035, 0.045),
-        (0.0, 1.305, -0.895), "titanium_edge", bevel=0.004)
-    for vent_x in (-0.69, -0.34, 0.34, 0.69):
-        box("Dashboard_AirVentSocket", (0.22, 0.072, 0.035),
-            (vent_x, 1.295, -0.585), "carbon_black", bevel=0.004)
-        for slat in range(3):
-            box("Dashboard_AirVentSlat", (0.17, 0.012, 0.018),
-                (vent_x, 1.295 + (slat - 1) * 0.022, -0.608),
-                "gunmetal", bevel=0.002)
+        # Lower front corner canards are attached to the splitter structure;
+        # each has a carbon base, raised alloy step and a restrained energy edge.
+        canard_position = Vector((side * 1.205, 0.455, -2.905))
+        box("Front_CanardCarbonBase", (0.40, 0.070, 0.245),
+            tuple(canard_position), "carbon_black",
+            rotation=(0.0, side * math.radians(17.0), 0.0), bevel=0.014)
+        box("Front_CanardGraphiteUpperStep", (0.32, 0.040, 0.18),
+            tuple(canard_position + Vector((0.0, 0.052, -0.012))),
+            "graphite_mid",
+            rotation=(0.0, side * math.radians(17.0), 0.0), bevel=0.008)
+        box("Front_CanardEmeraldEdge", (0.31, 0.024, 0.032),
+            tuple(canard_position + Vector((0.0, -0.044, -0.075))),
+            "emerald_energy",
+            rotation=(0.0, side * math.radians(17.0), 0.0), bevel=0.0025)
+        box("Front_SplitterEndplate", (0.075, 0.17, 0.30),
+            (side * 1.325, 0.355, -2.865), "gunmetal",
+            rotation=(0.0, side * math.radians(9.0), 0.0), bevel=0.008)
 
-    # Driver instrument cluster and two centre-stack displays face the cabin.
-    box("Dashboard_DriverDisplayHousing", (0.64, 0.19, 0.055),
-        (-0.49, 1.355, -0.535), "graphite_armour", bevel=0.012)
-    box("Dashboard_DriverDisplayGlass", (0.54, 0.125, 0.025),
-        (-0.49, 1.36, -0.493), "dark_glass", bevel=0.004)
-    for pixel in range(7):
-        box("Dashboard_ClusterPixel", (0.045, 0.018, 0.012),
-            (-0.68 + pixel * 0.063, 1.355 + (0.018 if pixel % 2 == 0 else -0.012), -0.477),
-            "mint_energy" if pixel in (0, 3, 6) else "emerald_energy",
-            bevel=0.0015)
-    box("Dashboard_CentralDisplayHousing", (0.39, 0.28, 0.065),
-        (0.0, 1.39, -0.535), "carbon_black", bevel=0.012)
-    box("Dashboard_CentralDisplayGlass", (0.32, 0.215, 0.022),
-        (0.0, 1.39, -0.492), "dark_glass", bevel=0.003)
-    for row in range(3):
-        for column in range(4):
-            box("Dashboard_CentralDisplayPixel", (0.035, 0.018, 0.010),
-                (-0.105 + column * 0.070, 1.445 - row * 0.050, -0.478),
-                "mint_energy" if (row + column) % 3 == 0 else "emerald_energy",
-                bevel=0.001)
-    box("Dashboard_PassengerStatusPanel", (0.35, 0.105, 0.040),
-        (0.58, 1.345, -0.535), "carbon_black", bevel=0.006)
-    for pixel in range(5):
-        box("Dashboard_PassengerStatusPixel", (0.035, 0.025, 0.012),
-            (0.45 + pixel * 0.065, 1.345, -0.508),
-            "emerald_energy", bevel=0.001)
+        # Aerodynamic mirrors: a braced mount, faceted shell, smoked mirror
+        # face and slim emerald repeater. These sit outside the window pillars.
+        beam("Mirror_StructuralArm",
+             (side * 1.015, 1.315, -1.075),
+             (side * 1.315, 1.445, -1.105),
+             0.048, 0.052, "gunmetal", 0.006)
+        box("Mirror_CarbonHousing", (0.30, 0.17, 0.28),
+            (side * 1.365, 1.475, -1.105), "carbon_black",
+            rotation=(0.0, side * math.radians(8.0), 0.0), bevel=0.024)
+        box("Mirror_GraphiteOuterShell", (0.245, 0.125, 0.225),
+            (side * 1.385, 1.485, -1.105), "graphite_mid",
+            rotation=(0.0, side * math.radians(8.0), 0.0), bevel=0.020)
+        box("Mirror_SmokedReflector", (0.035, 0.092, 0.17),
+            (side * 1.515, 1.485, -1.105), "dark_glass", bevel=0.006)
+        box("Mirror_EmeraldRepeater", (0.035, 0.024, 0.13),
+            (side * 1.535, 1.425, -1.105), "mint_energy", bevel=0.003)
 
-    # A compact three-spoke steering wheel, hub and column sit in front of
-    # the driver's display. Its ring plane is vertical in the Y-up vehicle.
-    beam("Steering_Column", (-0.49, 1.30, -0.575),
-         (-0.49, 1.315, -0.365), 0.060, 0.060, "gunmetal", 0.008)
-    torus("Steering_ThreeSpokeRim", 0.178, 0.020,
-          (-0.49, 1.335, -0.345), "titanium_edge")
-    cylinder("Steering_CentreHub", 0.068, 0.045,
-             (-0.49, 1.335, -0.345), "graphite_armour",
-             vertices=16, bevel=0.004)
-    beam("Steering_LeftSpoke", (-0.49, 1.335, -0.345),
-         (-0.645, 1.335, -0.345), 0.032, 0.026, "gunmetal", 0.003)
-    beam("Steering_RightSpoke", (-0.49, 1.335, -0.345),
-         (-0.335, 1.335, -0.345), 0.032, 0.026, "gunmetal", 0.003)
-    beam("Steering_LowerSpoke", (-0.49, 1.335, -0.345),
-         (-0.49, 1.19, -0.345), 0.032, 0.026, "gunmetal", 0.003)
-    box("Steering_EmeraldHubBadge", (0.055, 0.055, 0.018),
-        (-0.49, 1.335, -0.315), "mint_energy", bevel=0.002)
+        # Connected rocker armour fills the transition between wheel arches.
+        box("Rocker_OuterCarbonAeroBlade", (0.125, 0.16, 2.82),
+            (side * 1.485, 0.485, 0.02), "carbon_black", bevel=0.018)
+        box("Rocker_UpperGraphiteStep", (0.085, 0.085, 2.58),
+            (side * 1.535, 0.575, 0.02), "deep_emerald_armour", bevel=0.012)
+        box("Rocker_MachinedOuterPinstripe", (0.028, 0.026, 2.22),
+            (side * 1.585, 0.528, 0.02), "titanium_edge", bevel=0.003)
+        for pixel in range(9):
+            z = -1.00 + float(pixel) * 0.25
+            box("Rocker_InterruptedEmeraldInlay", (0.025, 0.032, 0.11),
+                (side * 1.591, 0.565, z),
+                "mint_energy" if pixel % 4 == 0 else "emerald_energy",
+                bevel=0.0018)
 
-    # Centre controls: stepped switch bank, selector and two covered sockets.
-    box("Console_UpperControlBridge", (0.42, 0.09, 0.42),
-        (0.0, 1.105, -0.095), "graphite_armour", bevel=0.012)
-    box("Console_CarbonSwitchRecess", (0.32, 0.025, 0.30),
-        (0.0, 1.158, -0.095), "carbon_black", bevel=0.004)
-    for switch in range(5):
-        x = -0.12 + switch * 0.060
-        box("Console_MachinedToggle", (0.028, 0.045, 0.060),
-            (x, 1.188, -0.15), "titanium_edge", bevel=0.003)
-        box("Console_SwitchStatusPixel", (0.018, 0.012, 0.018),
-            (x, 1.213, -0.15), "mint_energy" if switch == 2 else "emerald_energy",
-            bevel=0.001)
-    box("Console_GearSelectorSocket", (0.18, 0.055, 0.21),
-        (0.0, 1.085, 0.32), "carbon_black", bevel=0.010)
-    beam("Console_GearSelectorStem", (0.0, 1.105, 0.34),
-         (0.0, 1.245, 0.42), 0.035, 0.035, "gunmetal", 0.004)
-    box("Console_GearSelectorGrip", (0.12, 0.075, 0.12),
-        (0.0, 1.245, 0.42), "titanium_edge", bevel=0.010)
+    # A second, lower splitter blade gives the nose a deeper layered profile.
+    # Its edge and vertical strakes remain separate design features but are
+    # merged by material by the build/export stage.
+    box("Front_SplitterLowerCarbonBlade", (2.76, 0.062, 0.34),
+        (0.0, 0.265, -2.905), "carbon_black", bevel=0.014)
+    box("Front_SplitterLowerMachinedEdge", (2.62, 0.028, 0.038),
+        (0.0, 0.232, -3.055), "titanium_edge", bevel=0.004)
+    for fin in range(7):
+        x = -0.90 + float(fin) * 0.30
+        box("Front_SplitterVerticalStrake", (0.045, 0.105, 0.24),
+            (x, 0.315, -2.91), "gunmetal", bevel=0.004)
     for side in (-1.0, 1.0):
-        box("Console_CoveredControlSocket", (0.10, 0.035, 0.12),
-            (side * 0.13, 1.11, 0.52), "carbon_black", bevel=0.006)
-        cylinder("Console_SocketCap", 0.032, 0.028,
-                 (side * 0.13, 1.135, 0.52), "emerald_energy",
-                 vertices=12, bevel=0.002)
+        box("Front_BumperLowerCornerStep", (0.30, 0.12, 0.19),
+            (side * 1.10, 0.535, -2.79), "deep_emerald_armour",
+            rotation=(0.0, side * math.radians(12.0), 0.0), bevel=0.012)
+        box("Front_BumperCornerAlloyRail", (0.24, 0.035, 0.055),
+            (side * 1.105, 0.610, -2.855), "titanium_edge",
+            rotation=(0.0, side * math.radians(12.0), 0.0), bevel=0.004)
 
-    # Under-dash pedal box and two machined pedal faces complete the driver's
-    # footwell without intruding into the front wheel or chassis envelope.
-    box("Footwell_PedalHousing", (0.55, 0.12, 0.32),
-        (-0.46, 0.91, -1.015), "carbon_black", bevel=0.012)
-    for pedal_index in range(2):
-        pedal_x = -0.61 + pedal_index * 0.17
-        box("Footwell_MachinedPedal", (0.095, 0.035, 0.16),
-            (pedal_x, 0.945, -1.16), "titanium_edge",
-            rotation=(math.radians(-12.0), 0.0, 0.0), bevel=0.006)
-        for grip in range(3):
-            box("Footwell_PedalGrip", (0.060, 0.012, 0.018),
-                (pedal_x, 0.968, -1.19 + grip * 0.045),
-                "carbon_black", bevel=0.0015)
-
-    # Door cards are inset under the side glazing, with an armrest and pixel
-    # switch strip on each side. Keep them below the window line.
-    for side in (-1.0, 1.0):
-        box("DoorCard_InnerArmour", (0.075, 0.23, 1.13),
-            (side * 0.925, 1.055, 0.18), "graphite_armour", bevel=0.012)
-        box("DoorCard_CarbonArmrest", (0.13, 0.075, 0.72),
-            (side * 0.835, 1.105, 0.20), "carbon_black", bevel=0.010)
-        box("DoorCard_MachinedArmrestEdge", (0.035, 0.025, 0.64),
-            (side * 0.765, 1.145, 0.20), "titanium_edge", bevel=0.003)
-        for control in range(4):
-            box("DoorCard_WindowControlPixel", (0.025, 0.018, 0.035),
-                (side * 0.79, 1.16, -0.06 + control * 0.095),
-                "mint_energy" if control == 0 else "emerald_energy",
-                bevel=0.0015)
-
-    # A low, braced rear cross-member ties the shoulder area together beneath
-    # the fastback glass and finishes the cabin transition into the rear deck.
-    beam("Cabin_RearBraceLeft", (-0.78, 1.32, 0.96),
-         (-0.72, 1.48, 1.13), 0.045, 0.045, "gunmetal", 0.006)
-    beam("Cabin_RearBraceRight", (0.78, 1.32, 0.96),
-         (0.72, 1.48, 1.13), 0.045, 0.045, "gunmetal", 0.006)
-    beam("Cabin_RearBraceCrossbar", (-0.72, 1.48, 1.13),
-         (0.72, 1.48, 1.13), 0.045, 0.045, "titanium_edge", 0.006)
 
 
 def build_lighting_and_badges():
@@ -1136,7 +1030,7 @@ def main():
     build_materials()
     build_body_panels()
     build_cockpit()
-    build_cockpit_interior()
+    build_exterior_refinement()
     build_lighting_and_badges()
     car_objects = batch_by_material()
     make_preview(car_objects)
