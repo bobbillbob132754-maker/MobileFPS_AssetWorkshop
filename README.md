@@ -13,6 +13,7 @@ A standalone **Godot 4.8 project** for creating, previewing and packaging reusab
 - Pinch to zoom on touchscreens, or use the zoom slider / mouse wheel.
 - FRONT, SHOWCASE, REAR and RESET provide camera presets.
 - AUTO ROTATE turns the display platform slowly.
+- Press REFRESH CATALOGUE after a new asset has been registered while the showroom is open.
 - The right panel shows the selected asset's name, category, status and description.
 
 ## Adding future assets
