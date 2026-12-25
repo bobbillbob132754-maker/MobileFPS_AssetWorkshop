@@ -2,7 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
-## 2026-12-25 — Exterior build passed; next hood/headlamp revision queued
+## 2026-12-25 — Hood integration refined; wheel-arch armour added
+
+- Build run `51819159110` completed successfully for source commit `b37c7ca7260722a265d31b1257aadd18e222842d`. Blender generation, GLB hierarchy/geometry checks, preview validation, artifact upload and GLB/Blender source commit all passed.
+- Downloaded and inspected that build's review image. Audit: 45,626 vertices; 47,732 faces; 26 mesh batches; 12 materials; four wheel pivots; bounds 3.485 × 1.991 × 6.0465. This output contains the layered hood V armour and headlamp brows.
+- Commit `40d9972e55b57ad66a0bc8fb1f2c8b4b104f7735` seats the hood V backing, deep-emerald blade and mint inlay closer to the bonnet surface. Build run `51819727552` was in progress at last check, with Blender generation still running.
+- Commit `27904f6d3fa3f0ab9f9ff2969bf494af328a628a` adds segmented over-fender carbon backing, raised graphite/deep-emerald plates, machined caps and mint fasteners around all four wheel openings. Its build is queued behind run `51819727552`.
+- Exterior-only scope remains active; cockpit/interior work stays parked. No Godot 4.8 import/runtime test or target-device profiling has yet been performed for the latest source revisions. VEH-001 remains `in_progress`.
+
+## 2026-12-25 — Earlier exterior build passed
 
 - Exterior build workflow `51818021439` completed successfully for source commit `f4415536e03da9fc755d3a2f63b7173ca37e309c`.
 - Successful steps: Blender-authored vehicle generation; GLB hierarchy/geometry validation; studio preview image validation; review artifact upload; generated GLB commit.
