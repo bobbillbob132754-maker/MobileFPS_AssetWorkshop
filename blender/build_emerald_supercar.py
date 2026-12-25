@@ -20,6 +20,7 @@ from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parent.parent
 GLB_PATH = ROOT / "assets" / "vehicles" / "emerald_circuit_supercar" / "emerald_circuit_supercar_model.glb"
+BLEND_PATH = ROOT / "assets" / "vehicles" / "emerald_circuit_supercar" / "emerald_circuit_supercar.blend"
 PREVIEW_PATH = ROOT / "previews" / "emerald_circuit_supercar.png"
 AUDIT_PATH = ROOT / "previews" / "emerald_circuit_supercar_audit.json"
 
@@ -471,6 +472,18 @@ def build_body_panels():
         side_pixel_track("Door_EmeraldCircuit", side,
                          [(1.19, -0.98), (1.19, -0.78), (1.25, -0.62),
                           (1.25, -0.29), (1.18, -0.14)], "emerald_energy", 0.034)
+        extruded_side("Door_FrontAngularFacet",
+                      [(-0.82, 0.82), (-0.60, 1.11), (-0.08, 1.12),
+                       (-0.26, 0.88), (-0.53, 0.78)],
+                      side * 1.370, 0.038, "graphite_mid", 0.007)
+        extruded_side("Door_RearAngularFacet",
+                      [(0.08, 0.88), (0.26, 1.11), (0.63, 1.10),
+                       (0.78, 0.82), (0.50, 0.77)],
+                      side * 1.370, 0.038, "graphite_mid", 0.007)
+        side_pixel_track("Door_EmeraldChevronCircuit",
+                         side, [(1.10, -0.78), (1.20, -0.55), (1.22, -0.25),
+                                (1.14, -0.02), (1.20, 0.23), (1.12, 0.52),
+                                (1.16, 0.72)], "mint_energy", 0.040)
         side_pixel_track("RearQuarter_MintEnergyTrace", side,
                          [(1.18, 1.00), (1.18, 1.26), (1.10, 1.45),
                           (1.10, 1.82), (1.22, 2.08)], "mint_energy", 0.036)
@@ -532,10 +545,10 @@ def build_body_panels():
               (-0.54, -1.81), (-0.27, -1.52)]
     right_v = [(1.03, -2.50), (0.84, -2.29), (0.76, -2.05),
                (0.54, -1.81), (0.27, -1.52)]
-    top_pixel_track("Hood_V_LeftCarbonBacking", left_v, 1.435, "carbon_black", 0.055)
-    top_pixel_track("Hood_V_RightCarbonBacking", right_v, 1.435, "carbon_black", 0.055)
-    top_pixel_track("Hood_V_LeftEmerald", left_v, 1.474, "mint_energy", 0.034)
-    top_pixel_track("Hood_V_RightEmerald", right_v, 1.474, "mint_energy", 0.034)
+    top_pixel_track("Hood_V_LeftCarbonBacking", left_v, 1.435, "carbon_black", 0.085)
+    top_pixel_track("Hood_V_RightCarbonBacking", right_v, 1.435, "carbon_black", 0.085)
+    top_pixel_track("Hood_V_LeftEmerald", left_v, 1.492, "mint_energy", 0.058)
+    top_pixel_track("Hood_V_RightEmerald", right_v, 1.492, "mint_energy", 0.058)
 
     for side in (-1.0, 1.0):
         for index in range(8):
@@ -585,15 +598,15 @@ def build_body_panels():
 
     for side in (-1.0, 1.0):
         beam("Wing_SupportArm", (side * 0.76, 1.35, 2.08),
-             (side * 0.82, 1.84, 2.43), 0.09, 0.10, "gunmetal", 0.010)
+             (side * 0.82, 1.70, 2.43), 0.09, 0.10, "gunmetal", 0.010)
         beam("Wing_SupportHighlight", (side * 0.78, 1.46, 2.15),
-             (side * 0.84, 1.82, 2.42), 0.032, 0.035, "titanium_edge", 0.003)
+             (side * 0.84, 1.68, 2.42), 0.032, 0.035, "titanium_edge", 0.003)
         box("Wing_Endplate", (0.12, 0.31, 0.40),
-            (side * 1.22, 1.92, 2.44), "carbon_black", bevel=0.012)
+            (side * 1.22, 1.78, 2.44), "carbon_black", bevel=0.012)
     box("Emerald_GT_RearWing", (2.72, 0.12, 0.27),
-        (0.0, 1.98, 2.44), "graphite_armour", bevel=0.022)
+        (0.0, 1.82, 2.44), "graphite_armour", bevel=0.022)
     box("Wing_EmeraldTrailingPixels", (2.45, 0.032, 0.038),
-        (0.0, 2.055, 2.55), "emerald_energy", bevel=0.003)
+        (0.0, 1.90, 2.55), "emerald_energy", bevel=0.003)
 
     box("Front_BumperCarbonCore", (2.40, 0.29, 0.22),
         (0.0, 0.70, -2.82), "carbon_black", bevel=0.025)
@@ -615,25 +628,25 @@ def build_body_panels():
 def build_cockpit():
     plate("Front_WindshieldGlass",
           [(-0.96, 1.30, -1.18), (0.96, 1.30, -1.18),
-           (0.77, 1.70, -0.43), (-0.77, 1.70, -0.43)],
+           (0.77, 1.59, -0.43), (-0.77, 1.59, -0.43)],
           0.045, "dark_glass", 0.010)
     plate("Rear_FastbackGlass",
-          [(-0.77, 1.70, -0.43), (0.77, 1.70, -0.43),
+          [(-0.77, 1.59, -0.43), (0.77, 1.59, -0.43),
            (0.99, 1.31, 1.23), (-0.99, 1.31, 1.23)],
           0.045, "dark_glass", 0.010)
     for side in (-1.0, 1.0):
         extruded_side("Cockpit_SideGlass",
-                      [(-1.12, 1.27), (-0.48, 1.69), (0.36, 1.69),
+                      [(-1.12, 1.27), (-0.48, 1.59), (0.36, 1.59),
                        (1.14, 1.28)],
                       side * 1.025, 0.040, "dark_glass", 0.008)
         beam("Canopy_A_Pillar", (side * 1.02, 1.24, -1.18),
-             (side * 0.79, 1.73, -0.44), 0.115, 0.13, "titanium_edge", 0.010)
+             (side * 0.79, 1.63, -0.44), 0.115, 0.13, "titanium_edge", 0.010)
         beam("Canopy_C_Pillar", (side * 1.04, 1.28, 1.20),
-             (side * 0.79, 1.73, -0.43), 0.12, 0.14, "gunmetal", 0.010)
+             (side * 0.79, 1.63, -0.43), 0.12, 0.14, "gunmetal", 0.010)
         beam("Canopy_Beltline", (side * 1.08, 1.28, -1.08),
              (side * 1.08, 1.28, 1.10), 0.038, 0.046, "titanium_edge", 0.004)
         box("Canopy_RoofSideArmour", (0.13, 0.085, 1.05),
-            (side * 0.82, 1.72, 0.04), "graphite_mid", bevel=0.012)
+            (side * 0.82, 1.62, 0.04), "graphite_mid", bevel=0.012)
         box("Canopy_WindowLowerTrim", (0.055, 0.045, 1.95),
             (side * 1.095, 1.245, 0.03), "titanium_edge", bevel=0.005)
         for index in range(5):
@@ -641,26 +654,26 @@ def build_cockpit():
                 (side * 1.11, 1.30, -0.78 + index * 0.39),
                 "gunmetal", bevel=0.002)
     box("Canopy_RoofShell", (1.62, 0.105, 0.94),
-        (0.0, 1.735, -0.02), "graphite_armour", bevel=0.020)
+        (0.0, 1.635, -0.02), "graphite_armour", bevel=0.020)
     box("Canopy_RoofInset", (1.34, 0.048, 0.73),
-        (0.0, 1.817, -0.02), "graphite_mid", bevel=0.012)
+        (0.0, 1.715, -0.02), "graphite_mid", bevel=0.012)
     box("Canopy_EmeraldSpineBed", (0.17, 0.025, 0.70),
-        (0.0, 1.852, -0.02), "carbon_black", bevel=0.004)
+        (0.0, 1.748, -0.02), "carbon_black", bevel=0.004)
     for index in range(9):
         box("Canopy_EmeraldRoofPixels", (0.060, 0.025, 0.045),
-            (0.0, 1.872, -0.34 + index * 0.080),
+            (0.0, 1.778, -0.34 + index * 0.080),
             "mint_energy" if index % 3 == 0 else "emerald_energy",
             bevel=0.002)
     for side in (-1.0, 1.0):
         box("Roof_ReactorPodBase", (0.25, 0.07, 0.31),
-            (side * 0.54, 1.80, 0.08), "carbon_black", bevel=0.008)
+            (side * 0.54, 1.70, 0.08), "carbon_black", bevel=0.008)
         box("Roof_ReactorPodArmour", (0.19, 0.055, 0.24),
-            (side * 0.54, 1.855, 0.08), "gunmetal", bevel=0.007)
+            (side * 0.54, 1.75, 0.08), "gunmetal", bevel=0.007)
         box("Roof_ReactorPodLens", (0.095, 0.028, 0.14),
-            (side * 0.54, 1.889, 0.08), "emerald_energy", bevel=0.004)
+            (side * 0.54, 1.785, 0.08), "emerald_energy", bevel=0.004)
     for index in range(10):
         z = 0.28 + index * 0.105
-        y = 1.62 - index * 0.018
+        y = 1.54 - index * 0.014
         box("Fastback_RearCoolingStep", (1.18, 0.032, 0.065),
             (0.0, y, z), "carbon_black", bevel=0.003)
         box("Fastback_RearCoolingFin", (1.08, 0.032, 0.025),
@@ -668,16 +681,16 @@ def build_cockpit():
 
 
 def build_lighting_and_badges():
-    box("Front_GrilleRecess", (1.34, 0.31, 0.075),
-        (0.0, 0.88, -2.94), "carbon_black", bevel=0.010)
-    box("Front_GrilleUpperFrame", (1.48, 0.055, 0.08),
-        (0.0, 1.055, -2.95), "titanium_edge", bevel=0.006)
-    box("Front_GrilleLowerFrame", (1.48, 0.055, 0.08),
-        (0.0, 0.705, -2.95), "gunmetal", bevel=0.006)
-    for index in range(13):
-        x = -0.59 + index * 0.098
-        box("Front_GrilleMachinedSlat", (0.034, 0.26, 0.045),
-            (x, 0.88, -2.982), "titanium_edge", bevel=0.003)
+    box("Front_GrilleRecess", (1.18, 0.22, 0.075),
+        (0.0, 0.82, -2.94), "carbon_black", bevel=0.010)
+    box("Front_GrilleUpperFrame", (1.30, 0.050, 0.08),
+        (0.0, 0.945, -2.95), "titanium_edge", bevel=0.006)
+    box("Front_GrilleLowerFrame", (1.30, 0.050, 0.08),
+        (0.0, 0.695, -2.95), "gunmetal", bevel=0.006)
+    for index in range(11):
+        x = -0.47 + index * 0.094
+        box("Front_GrilleMachinedSlat", (0.028, 0.18, 0.045),
+            (x, 0.82, -2.982), "titanium_edge", bevel=0.003)
     for side in (-1.0, 1.0):
         box("Headlamp_GunmetalHousing", (0.58, 0.19, 0.13),
             (side * 0.84, 1.055, -2.87), "gunmetal", bevel=0.016)
@@ -932,6 +945,9 @@ def main():
     export_glb(car_objects)
     write_audit(car_objects)
     assert len(WHEEL_PIVOTS) == 4, f"Expected four wheel pivots, found {len(WHEEL_PIVOTS)}"
+    BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), check_existing=False)
+    print("Saved editable Blender project:", BLEND_PATH)
     print("Exported Emerald Circuit Supercar:", GLB_PATH)
     print("Rendered Emerald Circuit preview:", PREVIEW_PATH)
 
