@@ -440,6 +440,8 @@ func _update_shockwave(delta: float, boost_intensity: float) -> void:
 	var radius_scale := lerpf(0.62, 2.55, smoothstep(0.0, 1.0, progress))
 	_boost_wave_root.scale = Vector3(radius_scale, 1.0, radius_scale)
 	var fade := 1.0 - progress
-	_boost_wave_material.albedo_color.a = 0.72 * fade
+	var wave_color := _boost_wave_material.albedo_color
+	wave_color.a = 0.72 * fade
+	_boost_wave_material.albedo_color = wave_color
 	_boost_wave_material.emission_energy_multiplier = 2.4 * fade
 	_boost_wave_root.visible = effects_enabled and _shockwave_time_left > 0.0
