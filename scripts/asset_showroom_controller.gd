@@ -614,4 +614,6 @@ func _current_pinch_distance() -> float:
 	if _touches.size() < 2:
 		return 0.0
 	var keys := _touches.keys()
-	return Vector2(_touches[keys[0]]).distance_to(Vector2(_touches[keys[1]]))
+	var first: Vector2 = _touches[keys[0]]
+	var second: Vector2 = _touches[keys[1]]
+	return first.distance_to(second)
