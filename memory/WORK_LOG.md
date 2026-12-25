@@ -2,6 +2,16 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Over-fender model rebuilt, audited and committed
+
+- Corrected source commit `54659e2bde306b9a5608163ad999dda7cf00da9a` rebuilt successfully in workflow `51821080425`. Blender generation, GLB hierarchy/geometry validation, preview validation, artifact upload and generated model commit all passed.
+- Latest audit: 48,698 vertices; 51,060 faces; 26 material batches; 12 materials; four named wheel pivots; dimensions 3.485 × 1.991 × 6.0465 m.
+- Preview visually inspected. The new segmented carbon/graphite/deep-emerald over-fenders are visible around all four wheel openings; the previous side-body dimensions and broad silhouette remain inside the same audited bounds.
+- Generated `.blend` and `.glb` committed by Actions as `645671cdb96ad0363bdde36c10f31b5eb0df6632`.
+- Updated VEH-001 registry metrics in commit `95416c0617dc2fe3825af58b9ead1c9c1f7c0001`. This registry push should trigger Godot 4.8 validation of the exact new GLB; result is pending.
+- Godot side-profile review framework is now in place and passed as run `51821414426` for the previous 40d GLB. Need review the over-fender side capture after its new Godot validation.
+
+
 ## 2026-12-25 — Side-profile review added and validated
 
 - Added `00_reference_left_side_profile.png` to `scripts/emerald_supercar_reference_showcase.gd`, with a camera at `Vector3(-8.8, 2.65, 0.0)` for a true lateral view of side sills and wheel arches.
