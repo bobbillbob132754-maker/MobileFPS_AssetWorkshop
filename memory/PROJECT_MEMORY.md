@@ -19,9 +19,10 @@ _Last verified: 2026-12-25_
 The current working baseline is **`vfx/emerald-energy-refinement`**.
 
 - Branch URL: [vfx/emerald-energy-refinement](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/vfx/emerald-energy-refinement)
-- Latest verified working source commit: `27904f6d3fa3f0ab9f9ff2969bf494af328a628a` — adds layered stepped armour over all four wheel arches.
-- Recent source refinements also include `40d9972e55b57ad66a0bc8fb1f2c8b4b104f7735` (seat faceted hood V armour flush into the bonnet) and `b37c7ca7260722a265d31b1257aadd18e222842d` (faceted emerald hood V armour and sculpted headlamp brows).
-- The generated model currently on the branch may lag the latest source while its queued Blender build runs. See `ASSET_STATUS.md` for the exact build state.
+- Latest exterior geometry source commit: `27904f6d3fa3f0ab9f9ff2969bf494af328a628a` — adds layered stepped armour over all four wheel arches.
+- Latest builder/audit correction: `54659e2bde306b9a5608163ad999dda7cf00da9a` — measures world bounds using actual transformed mesh vertices after the previous over-fender build failed its old AABB-based height check.
+- Recent refinements also include `40d9972e55b57ad66a0bc8fb1f2c8b4b104f7735` (seats the hood V armour flush into the bonnet) and `b37c7ca7260722a265d31b1257aadd18e222842d` (faceted emerald hood V armour and sculpted headlamp brows).
+- The latest over-fender source has not yet produced an accepted generated model; see `ASSET_STATUS.md` for the current rebuild and validation state.
 - Default branch: `main`, last verified at `cb5c1438dc34bce0c7b1e7f9aa1cb69bec464d17`.
 - Other working branch: `asset/voxel-police-car`, last verified at `844b84f38d41646db9b73432304fc509b7e95d44`.
 - At the last comparison, the police-car branch was 43 commits ahead of main. The VFX branch was 97 commits ahead of main and 54 commits ahead of the police-car branch. The merge base of VFX and police-car was the police-car branch HEAD, so VFX carries that work plus subsequent refinements and VFX/supercar additions.
