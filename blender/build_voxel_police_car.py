@@ -59,19 +59,23 @@ def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=
 
 
 def build_materials():
-    material("graphite_armour", (0.027, 0.034, 0.043), 0.62, 0.30)
-    material("carbon_black", (0.008, 0.012, 0.017), 0.25, 0.48)
-    material("gunmetal", (0.105, 0.125, 0.145), 0.78, 0.30)
-    material("titanium_edge", (0.34, 0.39, 0.42), 0.86, 0.23)
-    material("police_ivory", (0.82, 0.84, 0.81), 0.22, 0.31)
-    material("dark_glass", (0.018, 0.058, 0.082), 0.48, 0.14)
-    material("rubber", (0.012, 0.015, 0.019), 0.02, 0.88)
-    material("brake_ceramic", (0.19, 0.22, 0.24), 0.58, 0.38)
-    material("mint_energy", (0.025, 0.82, 0.62), 0.05, 0.20, (0.025, 0.95, 0.70), 3.8)
-    material("cyan_lamp", (0.12, 0.72, 1.0), 0.02, 0.18, (0.08, 0.68, 1.0), 5.2)
-    material("police_blue", (0.015, 0.16, 1.0), 0.02, 0.16, (0.01, 0.12, 1.0), 6.0)
-    material("police_red", (1.0, 0.025, 0.035), 0.02, 0.16, (1.0, 0.012, 0.02), 6.0)
-    material("amber_detail", (1.0, 0.37, 0.045), 0.10, 0.22, (1.0, 0.18, 0.015), 2.0)
+    # Reference palette: near-black graphite and charcoal metal, cool police
+    # ivory panels, smoked glazing, blue/red emergency light and cyan wheel energy.
+    material("graphite_armour", (0.018, 0.025, 0.034), 0.72, 0.27)
+    material("carbon_black", (0.006, 0.009, 0.013), 0.28, 0.52)
+    material("gunmetal", (0.105, 0.125, 0.15), 0.82, 0.27)
+    material("titanium_edge", (0.43, 0.49, 0.54), 0.90, 0.22)
+    material("police_ivory", (0.88, 0.89, 0.85), 0.24, 0.30)
+    material("dark_glass", (0.006, 0.024, 0.039), 0.62, 0.12)
+    material("rubber", (0.008, 0.010, 0.013), 0.015, 0.94)
+    material("brake_ceramic", (0.16, 0.19, 0.22), 0.62, 0.36)
+    material("mint_energy", (0.025, 0.48, 0.61), 0.02, 0.18, (0.015, 0.44, 0.70), 2.5)
+    material("cyan_lamp", (0.16, 0.78, 1.0), 0.02, 0.16, (0.10, 0.74, 1.0), 5.5)
+    material("police_blue", (0.012, 0.12, 1.0), 0.02, 0.15, (0.008, 0.10, 1.0), 6.0)
+    material("police_red", (1.0, 0.025, 0.035), 0.02, 0.15, (1.0, 0.012, 0.02), 6.0)
+    material("amber_detail", (1.0, 0.36, 0.045), 0.12, 0.23, (1.0, 0.19, 0.018), 2.0)
+    material("white_emissive", (0.92, 0.97, 1.0), 0.02, 0.14, (0.78, 0.91, 1.0), 4.2)
+
 
 
 def register(obj, name, mat_name, bevel=0.0):
@@ -184,28 +188,45 @@ def beam(name, start, end, width, depth, mat, bevel=0.018):
 
 
 def loft_hull():
-    # Cross-sections deliberately change width and height to form a low wedge.
+    # Wide, muscular police coupe shell. Each longitudinal station changes
+    # width, shoulder height and crown height to make a stepped silhouette.
     sections = [
-        (-2.68, 0.90, 0.43, 0.77, 0.91),
-        (-2.43, 1.05, 0.43, 0.91, 1.05),
-        (-1.95, 1.20, 0.43, 1.02, 1.18),
-        (-1.20, 1.27, 0.43, 1.01, 1.15),
-        ( 0.80, 1.28, 0.43, 1.03, 1.16),
-        ( 1.55, 1.22, 0.43, 1.00, 1.12),
-        ( 2.28, 1.10, 0.43, 0.89, 1.00),
-        ( 2.64, 0.94, 0.43, 0.79, 0.89),
+        (-2.92, 0.88, 0.54, 0.80, 0.91, 1.02),
+        (-2.76, 1.04, 0.50, 0.75, 1.02, 1.18),
+        (-2.48, 1.17, 0.47, 0.71, 1.12, 1.31),
+        (-2.10, 1.24, 0.45, 0.69, 1.17, 1.36),
+        (-1.72, 1.27, 0.44, 0.68, 1.19, 1.36),
+        (-1.20, 1.29, 0.43, 0.68, 1.17, 1.31),
+        (-0.62, 1.30, 0.43, 0.69, 1.15, 1.28),
+        ( 0.18, 1.30, 0.43, 0.70, 1.15, 1.28),
+        ( 0.92, 1.29, 0.44, 0.71, 1.17, 1.30),
+        ( 1.52, 1.27, 0.46, 0.72, 1.18, 1.31),
+        ( 2.06, 1.23, 0.48, 0.74, 1.14, 1.25),
+        ( 2.48, 1.13, 0.51, 0.77, 1.05, 1.16),
+        ( 2.76, 0.98, 0.54, 0.80, 0.93, 1.02),
+        ( 2.90, 0.84, 0.56, 0.82, 0.87, 0.93),
     ]
     verts = []
-    for z, w, bottom, shoulder, top in sections:
+    for z, width, bottom, lower, shoulder, crown in sections:
+        # Twelve-sided stepped cross-section: undercut, sill, door side,
+        # shoulder chamfer, flat hood/deck top and mirrored far side.
         ring = [
-            (-w * 0.82, bottom), (-w, bottom + 0.12),
-            (-w, shoulder), (-w * 0.80, top),
-            ( w * 0.80, top), ( w, shoulder),
-            ( w, bottom + 0.12), ( w * 0.82, bottom),
+            (-width * 0.84, bottom),
+            (-width, bottom + 0.11),
+            (-width, lower),
+            (-width, shoulder),
+            (-width * 0.94, crown - 0.12),
+            (-width * 0.72, crown),
+            ( width * 0.72, crown),
+            ( width * 0.94, crown - 0.12),
+            ( width, shoulder),
+            ( width, lower),
+            ( width, bottom + 0.11),
+            ( width * 0.84, bottom),
         ]
         verts.extend((x, y, z) for x, y in ring)
     faces = []
-    ring_size = 8
+    ring_size = 12
     for section in range(len(sections) - 1):
         for i in range(ring_size):
             j = (i + 1) % ring_size
@@ -217,7 +238,9 @@ def loft_hull():
     faces.append(tuple(range(ring_size - 1, -1, -1)))
     last = (len(sections) - 1) * ring_size
     faces.append(tuple(last + i for i in range(ring_size)))
-    return mesh_object("Tapered_voxel_armour_hull", verts, faces, "graphite_armour", 0.018)
+    return mesh_object("PoliceMuscleCar_SculptedVoxelHull", verts, faces,
+                       "graphite_armour", 0.018)
+
 
 
 def cut_wheel_wells(hull):
@@ -242,257 +265,509 @@ def cut_wheel_wells(hull):
 def add_wheel(side, z):
     x = side * WHEEL_X
     y = WHEEL_Y
-    # Carbon-rubber tyre, machined rim, stepped rings and luminous turbine hub.
-    cylinder("Tyre_core", 0.545, 0.43, (x, y, z), "rubber",
-             (0.0, math.pi / 2.0, 0.0), 28, 0.025)
-    out = side * 0.245
-    torus("Tyre_sidewall_bead", 0.468, 0.027, (x + out, y, z), "gunmetal",
-          (0.0, math.pi / 2.0, 0.0))
-    torus("Machined_outer_rim", 0.405, 0.023, (x + side * 0.20, y, z),
-          "titanium_edge", (0.0, math.pi / 2.0, 0.0))
-    cylinder("Brake_rotor", 0.344, 0.055, (x + side * 0.18, y, z),
-             "brake_ceramic", (0.0, math.pi / 2.0, 0.0), 24, 0.006)
-    cylinder("Turbine_rim_face", 0.355, 0.075, (x + side * 0.24, y, z),
-             "gunmetal", (0.0, math.pi / 2.0, 0.0), 12, 0.012)
-    torus("Mint_turbine_ring", 0.282, 0.026, (x + side * 0.26, y, z),
-          "mint_energy", (0.0, math.pi / 2.0, 0.0))
-    for spoke in range(8):
-        angle = math.tau * spoke / 8.0
-        sy = y + math.cos(angle) * 0.205
-        sz = z + math.sin(angle) * 0.205
-        box("Turbine_spoke", (0.082, 0.072, 0.31),
-            (x + side * 0.265, sy, sz), "titanium_edge",
+    axle = (0.0, math.pi / 2.0, 0.0)
+
+    # Wide rubber carcass with two staggered rows of raised block tread.
+    cylinder("Tyre_Carcass", 0.535, 0.47, (x, y, z), "rubber", axle, 32, 0.022)
+    for row in (-1.0, 1.0):
+        tread_x = x + row * 0.095
+        for lug in range(28):
+            angle = math.tau * lug / 28.0
+            lug_y = y + math.cos(angle) * 0.535
+            lug_z = z + math.sin(angle) * 0.535
+            box("Tyre_SteppedTreadBlock", (0.205, 0.075, 0.115),
+                (tread_x, lug_y, lug_z), "rubber",
+                rotation=(angle, 0.0, 0.0), bevel=0.007)
+
+    # Sidewall ring, raised lettering-like pads and rim shoulder.
+    visible_x = x + side * 0.255
+    torus("Tyre_SidewallBead", 0.462, 0.025, (visible_x, y, z),
+          "gunmetal", axle)
+    torus("Tyre_OuterShoulder", 0.414, 0.018, (x + side * 0.265, y, z),
+          "carbon_black", axle)
+    for mark in range(16):
+        angle = math.tau * mark / 16.0
+        my = y + math.cos(angle) * 0.485
+        mz = z + math.sin(angle) * 0.485
+        box("Tyre_SidewallPixel", (0.018, 0.045, 0.052),
+            (x + side * 0.269, my, mz), "titanium_edge",
+            rotation=(angle, 0.0, 0.0), bevel=0.003)
+
+    # Layered machined rim, rotor, turbine hub and chunky six-spoke geometry.
+    cylinder("Rim_OuterBarrel", 0.394, 0.10, (x + side * 0.267, y, z),
+             "gunmetal", axle, 16, 0.012)
+    torus("Rim_PolishedLip", 0.378, 0.025, (x + side * 0.325, y, z),
+          "titanium_edge", axle)
+    cylinder("Brake_Rotor", 0.330, 0.045, (x + side * 0.292, y, z),
+             "brake_ceramic", axle, 32, 0.006)
+    torus("Rim_CyanEnergyTrack", 0.305, 0.022,
+          (x + side * 0.345, y, z), "cyan_lamp", axle)
+
+    for spoke in range(6):
+        angle = math.tau * spoke / 6.0 + 0.16
+        spoke_y = y + math.cos(angle) * 0.205
+        spoke_z = z + math.sin(angle) * 0.205
+        box("Rim_TurbineSpoke", (0.085, 0.075, 0.285),
+            (x + side * 0.348, spoke_y, spoke_z), "titanium_edge",
             rotation=(angle, 0.0, 0.0), bevel=0.012)
-    cylinder("Hub_lock_ring", 0.158, 0.095, (x + side * 0.28, y, z),
-             "carbon_black", (0.0, math.pi / 2.0, 0.0), 12, 0.008)
-    cylinder("Mint_hub_core", 0.095, 0.105, (x + side * 0.32, y, z),
-             "mint_energy", (0.0, math.pi / 2.0, 0.0), 12, 0.008)
-    for bolt in range(8):
-        angle = math.tau * bolt / 8.0
-        by = y + math.cos(angle) * 0.32
-        bz = z + math.sin(angle) * 0.32
-        cylinder("Rim_fastener", 0.018, 0.025,
-                 (x + side * 0.28, by, bz), "police_ivory",
-                 (0.0, math.pi / 2.0, 0.0), 8, 0.002)
-    # Individual block tread lugs preserve the pixel-built construction language.
-    for lug in range(20):
-        angle = math.tau * lug / 20.0
-        ly = y + math.cos(angle) * 0.537
-        lz = z + math.sin(angle) * 0.537
-        box("Tread_pixel", (0.30, 0.075, 0.105),
-            (x, ly, lz), "rubber", rotation=(angle, 0.0, 0.0), bevel=0.008)
-    # Visible inboard suspension and the brake caliper add functional depth.
-    box("Brake_caliper", (0.10, 0.20, 0.15),
-        (x + side * 0.20, y + 0.20, z + 0.20), "amber_detail")
-    beam("Suspension_upper_link", (side * 0.90, y + 0.48, z - 0.20),
-         (side * 0.62, y + 0.15, z - 0.38), 0.055, 0.055, "titanium_edge")
-    beam("Suspension_lower_link", (side * 0.92, y - 0.18, z + 0.18),
-         (side * 0.62, y - 0.05, z + 0.32), 0.055, 0.055, "gunmetal")
+        # Segmented light pixels are embedded in the spoke ends, not floating.
+        for offset in (-0.055, 0.055):
+            sy = y + math.cos(angle) * (0.345 + offset)
+            sz = z + math.sin(angle) * (0.345 + offset)
+            box("Rim_EmitterPixel", (0.045, 0.045, 0.055),
+                (x + side * 0.365, sy, sz), "cyan_lamp", bevel=0.004)
+
+    cylinder("Rim_CentralLock", 0.175, 0.10,
+             (x + side * 0.365, y, z), "carbon_black", axle, 16, 0.008)
+    cylinder("Rim_CentreCap", 0.105, 0.11,
+             (x + side * 0.425, y, z), "cyan_lamp", axle, 16, 0.008)
+    torus("Rim_HubRetainer", 0.132, 0.012,
+          (x + side * 0.425, y, z), "titanium_edge", axle)
+    for bolt in range(10):
+        angle = math.tau * bolt / 10.0
+        by = y + math.cos(angle) * 0.265
+        bz = z + math.sin(angle) * 0.265
+        cylinder("Rim_LockBolt", 0.016, 0.028,
+                 (x + side * 0.382, by, bz), "police_ivory", axle, 8, 0.002)
+
+    # Brake caliper and visible suspension arms behind the wheel face.
+    box("Brake_Caliper", (0.12, 0.22, 0.18),
+        (x + side * 0.18, y + 0.18, z - 0.22), "amber_detail", bevel=0.012)
+    beam("Suspension_UpperControlArm",
+         (side * 0.89, y + 0.47, z - 0.20),
+         (side * 0.70, y + 0.16, z - 0.35),
+         0.060, 0.065, "titanium_edge")
+    beam("Suspension_LowerControlArm",
+         (side * 0.92, y - 0.18, z + 0.20),
+         (side * 0.70, y - 0.04, z + 0.34),
+         0.060, 0.065, "gunmetal")
 
 
 def add_arch(side, z):
-    # Segmented fender crown follows a stepped polygonal semicircle.
-    for segment in range(11):
-        angle = math.pi * (segment + 0.5) / 11.0
-        cy = WHEEL_Y + 0.68 * math.sin(angle)
-        cz = z + 0.68 * math.cos(angle)
-        box("Stepped_fender_arch", (0.16, 0.12, 0.27),
-            (side * 1.30, cy, cz), "gunmetal",
-            rotation=(angle, 0.0, 0.0), bevel=0.018)
-        if segment in (2, 5, 8):
-            box("Fender_pixel_marker", (0.04, 0.05, 0.055),
-                (side * 1.392, cy + 0.04, cz), "mint_energy", bevel=0.008)
+    # Two nested stepped arch rails make the wheel opening read as designed
+    # bodywork, rather than isolated blocks around a cylinder.
+    for segment in range(15):
+        angle = math.pi * (segment + 0.5) / 15.0
+        cy = WHEEL_Y + 0.675 * math.sin(angle)
+        cz = z + 0.675 * math.cos(angle)
+        box("Fender_OuterVoxelArch", (0.18, 0.125, 0.205),
+            (side * 1.285, cy, cz), "graphite_armour",
+            rotation=(angle, 0.0, 0.0), bevel=0.012)
+        box("Fender_InnerGunmetalLip", (0.055, 0.085, 0.165),
+            (side * 1.385, cy, cz), "gunmetal",
+            rotation=(angle, 0.0, 0.0), bevel=0.007)
+        if segment % 3 == 1:
+            box("Fender_RedBlueFastener", (0.04, 0.045, 0.052),
+                (side * 1.425, cy + 0.025, cz),
+                "police_blue" if segment % 2 else "police_red", bevel=0.004)
+
+
+def pixel_word(word, side, y_top, z_center, mat_name, cell=0.041):
+    # 3x5 pixel lettering is geometry, so it remains crisp in the GLB.
+    glyphs = {
+        "P": ("110", "101", "110", "100", "100"),
+        "O": ("111", "101", "101", "101", "111"),
+        "L": ("100", "100", "100", "100", "111"),
+        "I": ("111", "010", "010", "010", "111"),
+        "C": ("111", "100", "100", "100", "111"),
+        "E": ("111", "100", "110", "100", "111"),
+        "U": ("101", "101", "101", "101", "111"),
+        "N": ("101", "111", "111", "111", "101"),
+        "T": ("111", "010", "010", "010", "010"),
+        "0": ("111", "101", "101", "101", "111"),
+        "7": ("111", "001", "010", "010", "010"),
+        " ": ("000", "000", "000", "000", "000"),
+    }
+    gap = cell * 0.54
+    advance = cell * 3.0 + gap
+    total = len(word) * advance - gap
+    z_start = z_center - total * 0.5
+    z_direction = -1.0 if side > 0.0 else 1.0
+    for letter_index, character in enumerate(word):
+        pattern = glyphs.get(character, glyphs[" "])
+        for row, line in enumerate(pattern):
+            for column, filled in enumerate(line):
+                if filled != "1":
+                    continue
+                z = z_start + z_direction * (letter_index * advance + column * cell)
+                y = y_top - row * cell
+                box("VoxelLetter_" + character, (0.018, cell * 0.86, cell * 0.86),
+                    (side * 1.354, y, z), mat_name, bevel=0.0015)
+
+
+def side_pixel_track(name, side, points, mat_name, block=0.060, y_offset=0.0):
+    # Interpolated stepped light runs follow panel edges and body creases.
+    for index in range(len(points) - 1):
+        y0, z0 = points[index]
+        y1, z1 = points[index + 1]
+        distance = math.hypot(y1 - y0, z1 - z0)
+        count = max(1, int(distance / (block * 1.30)))
+        for step in range(count + 1):
+            t = step / count
+            y = y0 + (y1 - y0) * t + y_offset
+            z = z0 + (z1 - z0) * t
+            box(name, (0.030, block * 0.72, block),
+                (side * 1.374, y, z), mat_name, bevel=0.002)
+
+
+def top_pixel_track(name, points, y, mat_name, block=0.060):
+    # Top-surface pixel paths are made from evenly spaced, connected blocks.
+    for index in range(len(points) - 1):
+        x0, z0 = points[index]
+        x1, z1 = points[index + 1]
+        distance = math.hypot(x1 - x0, z1 - z0)
+        count = max(1, int(distance / (block * 1.25)))
+        for step in range(count + 1):
+            t = step / count
+            x = x0 + (x1 - x0) * t
+            z = z0 + (z1 - z0) * t
+            box(name, (block, 0.026, block),
+                (x, y, z), mat_name, bevel=0.002)
+
 
 
 def build_body_panels():
     hull = loft_hull()
     cut_wheel_wells(hull)
-    # Lower chassis, front/rear impact structure and deep side sills.
-    box("Underbody_carbon_skate", (1.94, 0.28, 4.58), (0.0, 0.40, 0.0),
-        "carbon_black", bevel=0.06)
+
+    # Deep lower chassis and stepped rocker protection.
+    box("Carbon_Floorpan", (2.20, 0.28, 4.92), (0.0, 0.42, 0.0),
+        "carbon_black", bevel=0.035)
+    box("Lower_SillCrossMember", (2.42, 0.16, 4.10), (0.0, 0.48, 0.08),
+        "gunmetal", bevel=0.025)
+
     for side in (-1.0, 1.0):
-        box("Layered_side_sill", (0.18, 0.21, 3.62),
-            (side * 1.25, 0.57, 0.02), "gunmetal")
-        box("Ivory_sill_edge", (0.045, 0.055, 2.95),
-            (side * 1.345, 0.52, 0.02), "police_ivory", bevel=0.012)
-        # Door armour is a trapezoid, not a featureless vertical slab.
-        door = [(-0.72, 0.67), (-0.58, 1.12), (0.70, 1.11),
-                (0.88, 0.73), (0.55, 0.62), (-0.48, 0.62)]
-        extruded_side("Ivory_police_door_armour", door, side * 1.275, 0.075,
+        box("Rocker_Armour", (0.18, 0.22, 3.58),
+            (side * 1.265, 0.58, 0.04), "carbon_black", bevel=0.035)
+        box("Rocker_TitaniumEdge", (0.055, 0.055, 3.34),
+            (side * 1.365, 0.51, 0.04), "titanium_edge", bevel=0.008)
+        box("Rocker_WhitePoliceStripe", (0.035, 0.075, 2.65),
+            (side * 1.372, 0.68, 0.10), "police_ivory", bevel=0.005)
+
+        # Central white police door armour is inset between graphite body seams.
+        door = [(-0.98, 0.75), (-0.88, 1.13), (0.72, 1.13),
+                (0.98, 0.78), (0.75, 0.66), (-0.79, 0.66)]
+        extruded_side("Police_DoorIvoryArmour", door, side * 1.285, 0.075,
                       "police_ivory", 0.018)
-        # Black beltline and mint circuitry are deliberately aligned with panel edges.
-        box("Door_upper_beltline", (0.035, 0.045, 1.10),
-            (side * 1.326, 1.12, 0.08), "carbon_black", bevel=0.008)
-        box("Door_energy_channel", (0.035, 0.045, 1.28),
-            (side * 1.333, 0.71, 0.03), "mint_energy", bevel=0.008)
-        for z_mark in (-0.38, -0.08, 0.22, 0.52):
-            box("Door_circuit_node", (0.048, 0.075, 0.075),
-                (side * 1.36, 0.72, z_mark), "cyan_lamp", bevel=0.01)
-        # Police identity is a compact geometric crest and blue/white signal strip.
-        extruded_side("Police_shield_badge",
-                      [(-0.12, 1.02), (0.20, 1.02), (0.25, 0.84),
-                       (0.04, 0.72), (-0.17, 0.84)],
-                      side * 1.327, 0.035, "graphite_armour", 0.008)
-        box("Police_badge_core", (0.04, 0.095, 0.13),
-            (side * 1.355, 0.87, 0.04), "police_blue", bevel=0.008)
-        box("Blue_livery_pixel", (0.035, 0.065, 0.82),
-            (side * 1.355, 1.00, 0.08), "police_blue", bevel=0.006)
-        for z_lamp in (-0.55, 0.62):
-            box("Side_warning_strobe", (0.07, 0.12, 0.12),
-                (side * 1.36, 1.01, z_lamp),
-                "police_blue" if z_lamp < 0.0 else "police_red", bevel=0.01)
-        # Layered front and rear haunches make the silhouette read as a supercar.
-        box("Front_fender_cap", (0.17, 0.18, 1.02),
-            (side * 1.25, 1.17, -1.63), "graphite_armour")
-        box("Rear_fender_cap", (0.17, 0.18, 1.02),
-            (side * 1.24, 1.12, 1.62), "graphite_armour")
-        box("Front_fender_edge", (0.045, 0.06, 0.80),
-            (side * 1.36, 1.24, -1.63), "titanium_edge", bevel=0.008)
-        box("Rear_fender_edge", (0.045, 0.06, 0.80),
-            (side * 1.35, 1.18, 1.62), "titanium_edge", bevel=0.008)
+        # Individual front/rear door seams and raised beltline trims.
+        box("Door_FrontSeam", (0.035, 0.36, 0.045),
+            (side * 1.333, 0.88, -0.82), "gunmetal", bevel=0.004)
+        box("Door_RearSeam", (0.035, 0.36, 0.045),
+            (side * 1.333, 0.88, 0.73), "gunmetal", bevel=0.004)
+        box("Door_UpperBeltline", (0.035, 0.040, 1.62),
+            (side * 1.337, 1.15, -0.08), "carbon_black", bevel=0.004)
+        box("Door_LowerBead", (0.035, 0.035, 1.42),
+            (side * 1.337, 0.69, -0.02), "titanium_edge", bevel=0.004)
+
+        # Readable POLICE wordmark and a smaller unit code are voxel geometry.
+        pixel_word("POLICE", side, 1.055, 0.03, "graphite_armour", 0.041)
+        pixel_word("UNIT 07", side, 0.775, 0.03, "gunmetal", 0.024)
+
+        # Shield crest, handles, hinge blocks and inset door-mounted equipment.
+        extruded_side("Police_ShieldBadge",
+                      [(-0.73, 1.08), (-0.48, 1.08), (-0.43, 0.91),
+                       (-0.60, 0.80), (-0.78, 0.91)],
+                      side * 1.345, 0.030, "graphite_armour", 0.006)
+        box("Police_ShieldBlueCore", (0.028, 0.085, 0.10),
+            (side * 1.366, 0.945, -0.605), "police_blue", bevel=0.005)
+        box("Door_HandleHousing", (0.045, 0.055, 0.18),
+            (side * 1.366, 1.075, 0.53), "carbon_black", bevel=0.008)
+        box("Door_HandleAlloy", (0.030, 0.025, 0.13),
+            (side * 1.393, 1.085, 0.53), "titanium_edge", bevel=0.004)
+        for hinge_z in (-0.72, 0.58):
+            for hinge_y in (0.76, 1.05):
+                box("Door_HingeBlock", (0.035, 0.070, 0.055),
+                    (side * 1.36, hinge_y, hinge_z), "gunmetal", bevel=0.004)
+
+        # Side circuits alternate red/blue in short, deliberate stepped runs.
+        side_pixel_track("Door_BlueCircuit", side,
+                         [(1.20, -1.02), (1.20, -0.80), (1.26, -0.63),
+                          (1.26, -0.30), (1.20, -0.17)], "police_blue", 0.050)
+        side_pixel_track("Door_RedCircuit", side,
+                         [(1.18, 0.98), (1.18, 0.76), (1.26, 0.61),
+                          (1.26, 0.35), (1.20, 0.20)], "police_red", 0.050)
+        side_pixel_track("RearQuarterBlueTrace", side,
+                         [(1.22, 1.02), (1.22, 1.25), (1.12, 1.42),
+                          (1.12, 1.82), (1.19, 2.04)], "police_blue", 0.052)
+        side_pixel_track("FrontFenderRedTrace", side,
+                         [(1.19, -2.18), (1.19, -1.98), (1.27, -1.82),
+                          (1.27, -1.52), (1.19, -1.35)], "police_red", 0.052)
+
+        # Stepped fender caps sit over the wheel openings and connect into
+        # the shoulder line, with separate dark and alloy edge layers.
+        box("Front_FenderCrown", (0.18, 0.16, 1.10),
+            (side * 1.245, 1.265, -1.68), "graphite_armour", bevel=0.025)
+        box("Front_FenderTopInset", (0.10, 0.055, 0.82),
+            (side * 1.34, 1.365, -1.68), "gunmetal", bevel=0.012)
+        box("Rear_FenderCrown", (0.18, 0.16, 1.12),
+            (side * 1.235, 1.245, 1.68), "graphite_armour", bevel=0.025)
+        box("Rear_FenderTopInset", (0.10, 0.055, 0.82),
+            (side * 1.33, 1.345, 1.68), "gunmetal", bevel=0.012)
         for wheel_z in WHEEL_Z:
             add_arch(side, wheel_z)
             add_wheel(side, wheel_z)
-    # Hood: stepped plates, paired vents, central power channel and pixel marks.
-    box("Hood_main_armour", (1.84, 0.105, 1.28), (0.0, 1.205, -1.93),
-        "graphite_armour", bevel=0.055)
-    box("Hood_centre_spine", (0.36, 0.075, 1.18), (0.0, 1.285, -1.91),
-        "gunmetal", bevel=0.03)
-    box("Hood_mint_conduit", (0.065, 0.026, 1.06), (0.0, 1.335, -1.91),
-        "mint_energy", bevel=0.008)
-    for side in (-1.0, 1.0):
-        box("Hood_vent_bed", (0.31, 0.035, 0.52),
-            (side * 0.67, 1.285, -1.90), "carbon_black")
-        for i in range(5):
-            box("Hood_vent_fin", (0.27, 0.04, 0.055),
-                (side * 0.67, 1.315, -2.09 + i * 0.095),
-                "titanium_edge", bevel=0.008)
-        for i in range(6):
-            box("Hood_pixel_circuit", (0.045, 0.025, 0.09),
-                (side * (0.93 - i * 0.035), 1.275, -2.34 + i * 0.16),
-                "mint_energy", bevel=0.006)
-    # Rear deck and an articulated-looking GT aero wing.
-    box("Rear_deck_armour", (1.94, 0.11, 0.96), (0.0, 1.145, 1.93),
+
+        # Fender side vents and small fastener rows add assembly depth.
+        for vent in range(5):
+            box("FrontHaunch_VentBed", (0.038, 0.17, 0.30),
+                (side * 1.345, 0.91, -2.27), "carbon_black", bevel=0.006)
+            box("FrontHaunch_VentSlat", (0.045, 0.028, 0.25),
+                (side * 1.37, 0.82 + vent * 0.045, -2.27),
+                "titanium_edge", bevel=0.004)
+        for fastener in range(8):
+            box("QuarterPanel_Fastener", (0.025, 0.030, 0.030),
+                (side * 1.30, 1.04, 1.02 + fastener * 0.15),
+                "titanium_edge", bevel=0.003)
+
+    # Hood is a stack of large panels with smaller vent bridges and pixel tracks.
+    box("Hood_MainPanel", (2.05, 0.105, 1.45), (0.0, 1.355, -2.00),
         "graphite_armour", bevel=0.045)
-    box("Rear_power_cassette", (1.26, 0.19, 0.60), (0.0, 1.30, 1.94),
-        "gunmetal")
+    box("Hood_CentreSpine", (0.30, 0.075, 1.23),
+        (0.0, 1.445, -1.98), "gunmetal", bevel=0.022)
+    box("Hood_CentreReflectiveRidge", (0.065, 0.030, 1.13),
+        (0.0, 1.495, -1.98), "titanium_edge", bevel=0.008)
     for side in (-1.0, 1.0):
-        box("Rear_cassette_energy_slot", (0.05, 0.14, 0.44),
-            (side * 0.66, 1.32, 1.94), "mint_energy", bevel=0.01)
-        beam("Rear_wing_support", (side * 0.70, 1.30, 2.05),
-             (side * 0.78, 1.74, 2.43), 0.095, 0.11, "titanium_edge")
-        beam("Rear_wing_support_glow", (side * 0.70, 1.35, 2.12),
-             (side * 0.78, 1.70, 2.40), 0.026, 0.035, "mint_energy", 0.004)
-    box("GT_rear_wing", (2.52, 0.13, 0.35), (0.0, 1.78, 2.43),
-        "graphite_armour", bevel=0.035)
-    box("GT_wing_mint_edge", (2.42, 0.035, 0.055),
-        (0.0, 1.84, 2.43), "mint_energy", bevel=0.008)
-    # Front splitter, rear diffuser and layered bumpers.
-    box("Front_carbon_splitter", (2.30, 0.12, 0.48), (0.0, 0.42, -2.55),
-        "carbon_black", bevel=0.025)
-    box("Front_splitter_titanium_lip", (2.17, 0.035, 0.055),
-        (0.0, 0.39, -2.78), "titanium_edge", bevel=0.01)
-    box("Front_impact_beam", (1.88, 0.24, 0.18), (0.0, 0.68, -2.61),
-        "gunmetal")
-    box("Rear_diffuser", (1.95, 0.22, 0.43), (0.0, 0.43, 2.47),
-        "carbon_black")
-    for i in range(7):
-        box("Rear_diffuser_fin", (0.05, 0.17, 0.32),
-            (-0.78 + i * 0.26, 0.33, 2.52), "titanium_edge", bevel=0.008)
+        box("Hood_VentRecess", (0.34, 0.035, 0.52),
+            (side * 0.69, 1.425, -1.96), "carbon_black", bevel=0.012)
+        for slat in range(6):
+            box("Hood_VentLouvre", (0.285, 0.045, 0.050),
+                (side * 0.69, 1.463, -2.19 + slat * 0.092),
+                "titanium_edge", bevel=0.006)
+        box("Hood_AuxiliaryVent", (0.20, 0.035, 0.42),
+            (side * 0.91, 1.405, -2.42), "gunmetal", bevel=0.012)
+        for slat in range(4):
+            box("Hood_AuxiliaryVentSlat", (0.16, 0.025, 0.045),
+                (side * 0.91, 1.432, -2.55 + slat * 0.09),
+                "titanium_edge", bevel=0.004)
+
+    # Blue and red pixel routes travel across the bonnet and meet the light units.
+    top_pixel_track("Hood_BlueCircuit", [(-0.96, -2.58), (-0.82, -2.45),
+                    (-0.82, -2.22), (-0.58, -2.02), (-0.58, -1.50),
+                    (-0.42, -1.34)], 1.432, "police_blue", 0.054)
+    top_pixel_track("Hood_RedCircuit", [(0.96, -2.58), (0.82, -2.45),
+                    (0.82, -2.22), (0.58, -2.02), (0.58, -1.50),
+                    (0.42, -1.34)], 1.432, "police_red", 0.054)
+    top_pixel_track("Hood_BlueInnerTrace", [(-0.32, -2.52), (-0.24, -2.37),
+                    (-0.24, -1.72), (-0.12, -1.50)], 1.503, "cyan_lamp", 0.044)
+    top_pixel_track("Hood_RedInnerTrace", [(0.32, -2.52), (0.24, -2.37),
+                    (0.24, -1.72), (0.12, -1.50)], 1.503, "police_red", 0.044)
+
+    # Rear deck equipment, cooling slots and a tall but compact police aero wing.
+    box("Rear_DeckArmour", (2.02, 0.12, 0.92),
+        (0.0, 1.285, 1.96), "graphite_armour", bevel=0.038)
+    box("Rear_DeckInset", (1.38, 0.09, 0.63),
+        (0.0, 1.37, 1.98), "gunmetal", bevel=0.022)
+    for side in (-1.0, 1.0):
+        box("RearDeck_VentBed", (0.34, 0.025, 0.45),
+            (side * 0.69, 1.425, 1.93), "carbon_black", bevel=0.008)
+        for slat in range(5):
+            box("RearDeck_CoolingFin", (0.29, 0.026, 0.045),
+                (side * 0.69, 1.446, 1.77 + slat * 0.08),
+                "titanium_edge", bevel=0.004)
+        beam("Wing_SupportArm", (side * 0.77, 1.35, 2.16),
+             (side * 0.88, 2.02, 2.46), 0.12, 0.14, "gunmetal", 0.012)
+        beam("Wing_SupportHighlight", (side * 0.79, 1.48, 2.20),
+             (side * 0.89, 1.98, 2.45), 0.035, 0.045, "titanium_edge", 0.004)
+    box("Police_GT_RearWing", (2.62, 0.15, 0.38),
+        (0.0, 2.08, 2.48), "graphite_armour", bevel=0.028)
+    box("Wing_BlueSignalStrip", (0.62, 0.045, 0.045),
+        (-0.88, 2.165, 2.48), "police_blue", bevel=0.006)
+    box("Wing_RedSignalStrip", (0.62, 0.045, 0.045),
+        (0.88, 2.165, 2.48), "police_red", bevel=0.006)
+    for side in (-1.0, 1.0):
+        for pixel in range(7):
+            box("Wing_EndplatePixel", (0.035, 0.045, 0.055),
+                (side * 1.29, 2.10 + pixel * 0.045, 2.48),
+                "police_blue" if pixel % 2 == 0 else "police_red", bevel=0.004)
+
+    # Front and rear underbody hardware: layered bumpers, impact bars and diffuser.
+    box("Front_BumperCarbonCore", (2.34, 0.29, 0.20),
+        (0.0, 0.70, -2.80), "carbon_black", bevel=0.028)
+    box("Front_BumperIvoryBeam", (2.20, 0.105, 0.10),
+        (0.0, 0.79, -2.91), "police_ivory", bevel=0.015)
+    box("Front_Splitter", (2.48, 0.105, 0.46),
+        (0.0, 0.405, -2.79), "carbon_black", bevel=0.020)
+    box("Front_SplitterEdge", (2.36, 0.035, 0.045),
+        (0.0, 0.365, -3.005), "titanium_edge", bevel=0.006)
+    box("Rear_BumperCarbon", (2.15, 0.28, 0.19),
+        (0.0, 0.67, 2.78), "carbon_black", bevel=0.025)
+    box("Rear_Diffuser", (2.05, 0.23, 0.46),
+        (0.0, 0.43, 2.67), "carbon_black", bevel=0.020)
+    for fin in range(9):
+        box("Rear_DiffuserFin", (0.045, 0.16, 0.36),
+            (-0.90 + fin * 0.225, 0.31, 2.74), "titanium_edge", bevel=0.006)
+    for side in (-1.0, 1.0):
+        cylinder("Rear_ExhaustOuter", 0.105, 0.16,
+                 (side * 0.78, 0.59, 2.82), "gunmetal",
+                 (math.pi / 2.0, 0.0, 0.0), 12, 0.008)
+        cylinder("Rear_ExhaustInner", 0.067, 0.17,
+                 (side * 0.78, 0.59, 2.84), "carbon_black",
+                 (math.pi / 2.0, 0.0, 0.0), 12, 0.004)
+
 
 
 def build_cockpit():
-    # Deep, sloped, smoked canopy with crisp structural pillars.
-    plate("Front_smoked_windscreen",
-          [(-0.94, 1.17, -0.94), (0.94, 1.17, -0.94),
-           (0.76, 1.69, -0.25), (-0.76, 1.69, -0.25)],
-          0.045, "dark_glass", 0.012)
-    plate("Rear_smoked_windscreen",
-          [(-0.76, 1.69, 0.50), (0.76, 1.69, 0.50),
-           (0.98, 1.17, 1.16), (-0.98, 1.17, 1.16)],
-          0.045, "dark_glass", 0.012)
+    # Separate smoked windshield and rear glass planes with wide stepped framing.
+    plate("Front_WindshieldGlass",
+          [(-0.98, 1.30, -1.18), (0.98, 1.30, -1.18),
+           (0.79, 1.96, -0.47), (-0.79, 1.96, -0.47)],
+          0.050, "dark_glass", 0.012)
+    plate("Rear_WindscreenGlass",
+          [(-0.79, 1.96, 0.62), (0.79, 1.96, 0.62),
+           (0.99, 1.31, 1.27), (-0.99, 1.31, 1.27)],
+          0.050, "dark_glass", 0.012)
+
     for side in (-1.0, 1.0):
-        # Two separate panes per side and a substantial pixel-block B-pillar.
-        extruded_side("Forward_canopy_glass",
-                      [(-0.86, 1.20), (-0.22, 1.68), (0.16, 1.68),
-                       (0.16, 1.20)],
-                      side * 1.045, 0.035, "dark_glass", 0.012)
-        extruded_side("Rear_canopy_glass",
-                      [(0.31, 1.20), (0.31, 1.68), (0.50, 1.68),
-                       (1.09, 1.20)],
-                      side * 1.045, 0.035, "dark_glass", 0.012)
-        beam("A_pillar_armour", (side * 1.02, 1.16, -0.99),
-             (side * 0.80, 1.72, -0.25), 0.105, 0.12, "gunmetal")
-        beam("B_pillar_armour", (side * 1.05, 1.18, 0.20),
-             (side * 0.82, 1.73, 0.20), 0.12, 0.12, "graphite_armour")
-        beam("C_pillar_armour", (side * 1.03, 1.18, 1.12),
-             (side * 0.78, 1.72, 0.52), 0.11, 0.12, "gunmetal")
-    box("Canopy_roof_armour", (1.50, 0.14, 0.78),
-        (0.0, 1.77, 0.12), "graphite_armour", bevel=0.055)
-    box("Canopy_roof_raised_cassette", (0.72, 0.085, 0.54),
-        (0.0, 1.88, 0.12), "gunmetal", bevel=0.035)
-    box("Roof_mint_spine", (0.10, 0.03, 0.52),
-        (0.0, 1.94, 0.12), "mint_energy", bevel=0.01)
+        extruded_side("Front_DoorGlass",
+                      [(-1.08, 1.29), (-0.48, 1.90), (0.06, 1.90),
+                       (0.06, 1.29)],
+                      side * 1.035, 0.045, "dark_glass", 0.010)
+        extruded_side("Rear_QuarterGlass",
+                      [(0.18, 1.29), (0.18, 1.90), (0.60, 1.90),
+                       (1.20, 1.29)],
+                      side * 1.035, 0.045, "dark_glass", 0.010)
+
+        beam("A_PillarArmour", (side * 1.08, 1.25, -1.21),
+             (side * 0.82, 1.99, -0.46), 0.13, 0.15, "gunmetal", 0.012)
+        beam("B_PillarArmour", (side * 1.08, 1.28, 0.10),
+             (side * 0.84, 1.99, 0.10), 0.14, 0.15, "graphite_armour", 0.012)
+        beam("C_PillarArmour", (side * 1.07, 1.29, 1.26),
+             (side * 0.82, 1.98, 0.62), 0.13, 0.15, "gunmetal", 0.012)
+        beam("Window_BeltlineAlloy", (side * 1.10, 1.31, -1.08),
+             (side * 1.10, 1.31, 1.15), 0.045, 0.055, "titanium_edge", 0.006)
+        # Raised rain gutters and pixel-fastener details.
+        box("Roof_RainGutter", (0.055, 0.060, 1.55),
+            (side * 0.92, 1.995, 0.10), "titanium_edge", bevel=0.006)
+        for index in range(5):
+            box("Window_FrameFastener", (0.028, 0.032, 0.035),
+                (side * 1.13, 1.34, -0.75 + index * 0.39),
+                "police_ivory", bevel=0.003)
+
+    # The roof wears an ivory police stripe, dark roof cassette and instrument rails.
+    box("Police_RoofIvoryPanel", (1.72, 0.13, 1.18),
+        (0.0, 1.985, 0.08), "police_ivory", bevel=0.032)
+    box("Roof_CarbonCentrePanel", (0.88, 0.07, 0.91),
+        (0.0, 2.085, 0.10), "carbon_black", bevel=0.018)
+    box("Roof_CyanCentreTrace", (0.055, 0.025, 0.78),
+        (0.0, 2.13, 0.10), "cyan_lamp", bevel=0.004)
     for side in (-1.0, 1.0):
-        box("Roof_sensor_pod", (0.20, 0.065, 0.30),
-            (side * 0.48, 1.91, 0.12), "titanium_edge")
-    # Low-profile police lightbar with separate, inset red and blue modules.
-    box("Police_lightbar_base", (1.24, 0.09, 0.23),
-        (0.0, 1.99, -0.02), "carbon_black", bevel=0.035)
-    for i in range(7):
-        x = -0.51 + i * 0.17
-        mat = "police_blue" if i < 3 else "police_red" if i > 3 else "cyan_lamp"
-        box("Segmented_roof_strobe", (0.135, 0.085, 0.19),
-            (x, 2.055, -0.02), mat, bevel=0.018)
-    box("Roof_lightbar_centre_bridge", (0.13, 0.11, 0.27),
-        (0.0, 2.065, -0.02), "titanium_edge")
-    beam("Antenna_base", (0.0, 1.93, 0.57), (0.0, 2.00, 0.60),
-         0.07, 0.07, "gunmetal")
-    beam("Antenna_whip", (0.0, 2.00, 0.60), (0.0, 2.15, 0.70),
-         0.018, 0.018, "titanium_edge", 0.003)
+        box("Roof_SensorHousing", (0.20, 0.085, 0.35),
+            (side * 0.62, 2.08, 0.10), "gunmetal", bevel=0.018)
+        for pixel in range(4):
+            box("Roof_SensorPixel", (0.055, 0.025, 0.06),
+                (side * (0.55 + pixel * 0.045), 2.13, -0.02 + pixel * 0.075),
+                "police_blue" if pixel % 2 == 0 else "police_red", bevel=0.004)
+
+    # Segmented red/blue emergency lightbar is inset on a low roof plinth.
+    box("Police_LightbarBase", (1.42, 0.105, 0.25),
+        (0.0, 2.15, -0.30), "carbon_black", bevel=0.025)
+    for index in range(8):
+        x = -0.60 + index * 0.17
+        material_name = "police_blue" if index < 4 else "police_red"
+        box("Police_LightbarOptic", (0.145, 0.085, 0.18),
+            (x, 2.235, -0.30), material_name, bevel=0.014)
+        box("Police_LightbarLensRim", (0.155, 0.035, 0.19),
+            (x, 2.19, -0.30), "titanium_edge", bevel=0.008)
+
+    # Short aerial and two rear roof antenna stubs.
+    beam("Police_AntennaBase", (0.0, 2.06, 0.58),
+         (0.0, 2.15, 0.62), 0.075, 0.075, "gunmetal", 0.008)
+    beam("Police_AntennaWhip", (0.0, 2.15, 0.62),
+         (0.0, 2.40, 0.73), 0.018, 0.018, "titanium_edge", 0.002)
+
 
 
 def build_lighting_and_badges():
-    # Front lighting, functional grille, rear pixel lamps, and service details.
-    box("Front_grille_recess", (1.05, 0.29, 0.07), (0.0, 0.73, -2.69),
-        "carbon_black", bevel=0.02)
-    for i in range(9):
-        box("Grille_titanium_louvre", (0.035, 0.20, 0.035),
-            (-0.44 + i * 0.11, 0.73, -2.74), "titanium_edge", bevel=0.006)
+    # Deep recessed front grille with individually stepped horizontal/vertical
+    # bars, segmented headlights and additional red/blue emergency modules.
+    box("Front_GrilleRecess", (1.28, 0.33, 0.075),
+        (0.0, 0.88, -2.82), "carbon_black", bevel=0.012)
+    box("Front_GrilleUpperFrame", (1.42, 0.065, 0.08),
+        (0.0, 1.055, -2.83), "titanium_edge", bevel=0.008)
+    box("Front_GrilleLowerFrame", (1.42, 0.055, 0.08),
+        (0.0, 0.705, -2.83), "gunmetal", bevel=0.008)
+    for index in range(13):
+        x = -0.57 + index * 0.095
+        box("Front_GrilleVerticalSlat", (0.035, 0.265, 0.045),
+            (x, 0.88, -2.875), "titanium_edge", bevel=0.004)
     for side in (-1.0, 1.0):
-        box("Headlamp_carbon_housing", (0.57, 0.13, 0.11),
-            (side * 0.73, 0.94, -2.65), "carbon_black")
-        box("Headlamp_cyan_pixel_bar", (0.48, 0.045, 0.055),
-            (side * 0.73, 0.95, -2.72), "cyan_lamp", bevel=0.008)
+        # Main headlamp housing, three bright pixel optics and lower corner lamp.
+        box("Headlamp_GunmetalHousing", (0.54, 0.20, 0.14),
+            (side * 0.83, 1.055, -2.77), "gunmetal", bevel=0.020)
+        box("Headlamp_CarbonSocket", (0.46, 0.12, 0.065),
+            (side * 0.83, 1.065, -2.855), "carbon_black", bevel=0.008)
+        for optic in range(4):
+            box("Headlamp_WhitePixelOptic", (0.085, 0.075, 0.045),
+                (side * 0.83 + (optic - 1.5) * 0.105, 1.07, -2.90),
+                "white_emissive", bevel=0.006)
+        box("Headlamp_OuterBlueMarker", (0.075, 0.15, 0.07),
+            (side * 1.14, 0.98, -2.78), "police_blue", bevel=0.008)
+        box("Front_BumperCornerArmor", (0.20, 0.23, 0.18),
+            (side * 1.12, 0.69, -2.81), "gunmetal", bevel=0.020)
+        box("Front_BumperPixelStrobe", (0.13, 0.06, 0.04),
+            (side * 1.12, 0.82, -2.91),
+            "police_blue" if side < 0 else "police_red", bevel=0.004)
+
+        # Rear lamp clusters are layered into the rear quarter, not floating.
+        box("Rear_TailLampSocket", (0.60, 0.17, 0.12),
+            (side * 0.69, 1.045, 2.76), "carbon_black", bevel=0.012)
+        box("Rear_TailLampRedBar", (0.48, 0.065, 0.045),
+            (side * 0.69, 1.06, 2.835), "police_red", bevel=0.006)
         for pixel in range(5):
-            box("Headlamp_pixel_segment", (0.045, 0.055, 0.07),
-                (side * 0.73 + (pixel - 2) * 0.09, 0.96, -2.77),
-                "police_blue" if pixel % 2 == 0 else "cyan_lamp", bevel=0.006)
-        box("Rear_lamp_housing", (0.67, 0.12, 0.10),
-            (side * 0.69, 0.97, 2.55), "carbon_black")
-        box("Rear_pixel_tail_lamp", (0.56, 0.045, 0.045),
-            (side * 0.69, 0.98, 2.61), "police_red", bevel=0.006)
-        # Layered mirror, door handle, service hatch and pixel fasteners.
-        beam("Side_mirror_stalk", (side * 1.03, 1.39, -0.76),
-             (side * 1.33, 1.40, -0.76), 0.055, 0.055, "titanium_edge")
-        box("Side_mirror_shell", (0.18, 0.13, 0.26),
-            (side * 1.39, 1.42, -0.76), "graphite_armour")
-        box("Side_mirror_lens", (0.035, 0.055, 0.17),
-            (side * 1.485, 1.43, -0.76), "dark_glass", bevel=0.006)
-        box("Door_handle", (0.035, 0.045, 0.20),
-            (side * 1.34, 1.02, 0.48), "titanium_edge", bevel=0.008)
-        for idx in range(4):
-            box("Lower_service_vent", (0.035, 0.045, 0.07),
-                (side * 1.34, 0.66, -0.42 + idx * 0.16),
-                "titanium_edge", bevel=0.006)
-        for idx in range(5):
-            box("Rear_quarter_pixel", (0.035, 0.045, 0.07),
-                (side * 1.29, 0.93, 1.16 + idx * 0.14),
-                "mint_energy" if idx % 2 == 0 else "police_blue", bevel=0.006)
-    # Underbody energy rails remain restrained and do not overwhelm the silhouette.
+            box("Rear_TailLampPixel", (0.055, 0.075, 0.035),
+                (side * 0.69 + (pixel - 2) * 0.09, 1.07, 2.86),
+                "police_red", bevel=0.004)
+        box("Rear_ReverseLamp", (0.18, 0.055, 0.04),
+            (side * 0.91, 0.89, 2.83), "white_emissive", bevel=0.004)
+
+        # Side mirror, mirror lens and a small blue/red repeater module.
+        beam("Mirror_Support", (side * 1.03, 1.38, -0.92),
+             (side * 1.34, 1.39, -0.92), 0.060, 0.060, "titanium_edge", 0.006)
+        box("Mirror_OuterShell", (0.19, 0.14, 0.27),
+            (side * 1.40, 1.41, -0.92), "graphite_armour", bevel=0.022)
+        box("Mirror_Glass", (0.035, 0.078, 0.19),
+            (side * 1.505, 1.42, -0.92), "dark_glass", bevel=0.006)
+        box("Mirror_Repeater", (0.025, 0.045, 0.11),
+            (side * 1.52, 1.39, -0.92),
+            "police_blue" if side < 0 else "police_red", bevel=0.004)
+
+        # Side skirts, door handle, service hatches and underbody details.
+        box("Door_HandleSocket", (0.055, 0.060, 0.19),
+            (side * 1.36, 1.09, 0.54), "carbon_black", bevel=0.006)
+        box("Door_HandleMetal", (0.030, 0.027, 0.13),
+            (side * 1.392, 1.10, 0.54), "titanium_edge", bevel=0.004)
+        for index in range(5):
+            box("Side_ServiceVent", (0.035, 0.045, 0.10),
+                (side * 1.37, 0.77, -0.46 + index * 0.15),
+                "titanium_edge", bevel=0.004)
+        for index in range(4):
+            box("Side_ArmorFastener", (0.025, 0.035, 0.035),
+                (side * 1.37, 0.62, -0.75 + index * 0.48),
+                "police_ivory", bevel=0.003)
+
+        # Rear-quarter energy fragments continue the two-tone emergency trace.
+        for index in range(9):
+            box("RearQuarter_PolicePixel", (0.045, 0.05, 0.055),
+                (side * 1.32, 1.03 + (index % 3) * 0.055, 1.18 + index * 0.12),
+                "police_blue" if index % 2 == 0 else "police_red", bevel=0.004)
+
+    # Twin front tow eyes, plate recess and lower intake trim.
+    box("Front_NumberPlateSocket", (0.56, 0.12, 0.04),
+        (0.0, 0.62, -2.92), "carbon_black", bevel=0.008)
+    box("Front_NumberPlate", (0.46, 0.07, 0.025),
+        (0.0, 0.63, -2.95), "police_ivory", bevel=0.004)
     for side in (-1.0, 1.0):
-        box("Underbody_mint_energy_rail", (0.045, 0.035, 2.72),
-            (side * 1.22, 0.48, 0.02), "mint_energy", bevel=0.008)
+        box("Front_TowHook", (0.07, 0.09, 0.08),
+            (side * 0.78, 0.48, -2.91), "titanium_edge", bevel=0.008)
+
+    # Lower side emergency strip follows the sill in individual red/blue pixels.
+    for side in (-1.0, 1.0):
+        for index in range(18):
+            mat_name = "police_blue" if index < 9 else "police_red"
+            z = -1.32 + index * 0.15
+            box("Rocker_EmergencyPixel", (0.035, 0.042, 0.055),
+                (side * 1.385, 0.57, z), mat_name, bevel=0.003)
+
 
 
 def batch_by_material():
@@ -579,7 +854,7 @@ def make_preview(car_objects):
     camera_data = bpy.data.cameras.new("Reference_three_quarter_camera")
     camera = bpy.data.objects.new("Reference_three_quarter_camera", camera_data)
     STUDIO_COLLECTION.objects.link(camera)
-    camera.location = (-5.0, 6.2, -5.9)
+    camera.location = (-6.1, 4.55, -7.0)
     target = Vector((0.0, 0.98, 0.0))
     # Blender's scene is Z-up by default, but this model is authored Y-up.
     # Build the camera basis explicitly so the ground plane stays horizontal
