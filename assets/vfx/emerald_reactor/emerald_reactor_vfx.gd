@@ -32,6 +32,7 @@ var _boost_light: OmniLight3D
 var _rings: Array[Node3D] = []
 var _nozzle_rings: Array[Node3D] = []
 var _ambient_motes: MultiMeshInstance3D
+var _ambient_origins: PackedVector3Array = PackedVector3Array()
 var _plume_outer: MultiMeshInstance3D
 var _plume_inner: MultiMeshInstance3D
 var _plume_swirl: MultiMeshInstance3D
@@ -164,73 +165,62 @@ func _make_material(base_color: Color, emission_color: Color, emission_power: fl
 
 
 func _build_core() -> void:
-	_core_root = Node3D.new()
-	_core_root.name = "ReactorContainment"
-	add_child(_core_root)
+    # The car's body carries the major visual forms. This compact cassette
+    # adds only live energy inlays and two low rear outlet halos.
+    _core_root = Node3D.new()
+    _core_root.name = "RearDeckEnergyCassette"
+    add_child(_core_root)
 
-	# Compact layered cassette: the bright heart remains visible through four
-	# armour windows instead of hiding inside one oversized glowing cube.
-	_add_box(_core_root, "LowerAlloyCassette", Vector3(0.76, 0.10, 0.76), Vector3(0.0, -0.34, 0.0), _mat_alloy)
-	_add_box(_core_root, "UpperAlloyCassette", Vector3(0.66, 0.075, 0.66), Vector3(0.0, 0.34, 0.0), _mat_alloy)
-	_add_box(_core_root, "CoreFrontArmour", Vector3(0.12, 0.36, 0.46), Vector3(0.0, 0.0, -0.23), _mat_dark)
-	_add_box(_core_root, "CoreRearArmour", Vector3(0.12, 0.36, 0.46), Vector3(0.0, 0.0, 0.23), _mat_dark)
-	_add_box(_core_root, "CoreLeftArmour", Vector3(0.34, 0.36, 0.12), Vector3(-0.23, 0.0, 0.0), _mat_dark)
-	_add_box(_core_root, "CoreRightArmour", Vector3(0.34, 0.36, 0.12), Vector3(0.23, 0.0, 0.0), _mat_dark)
-	_core_crystal = _add_box(_core_root, "BrightReactorHeart", Vector3(0.19, 0.19, 0.19), Vector3.ZERO, _mat_core)
-	_add_box(_core_root, "HeartLowerPixel", Vector3(0.11, 0.07, 0.11), Vector3(0.0, -0.15, 0.0), _mat_mint)
-	for side in [-1.0, 1.0]:
-		_add_box(_core_root, "CassetteSideInlay", Vector3(0.045, 0.17, 0.36), Vector3(side * 0.39, 0.0, 0.0), _mat_emerald)
-		_add_box(_core_root, "CassetteUpperContact", Vector3(0.18, 0.045, 0.075), Vector3(side * 0.28, 0.25, 0.0), _mat_mint)
+    _add_box(_core_root, "CassetteCarbonBed", Vector3(1.20, 0.11, 0.48), Vector3(0.0, -0.43, 0.02), _mat_dark)
+    _add_box(_core_root, "CassetteAlloyFrame", Vector3(1.02, 0.055, 0.38), Vector3(0.0, -0.355, 0.06), _mat_alloy)
+    _add_box(_core_root, "CassetteInnerRecess", Vector3(0.72, 0.06, 0.24), Vector3(0.0, -0.31, 0.16), _mat_dark)
+    for side in [-1.0, 1.0]:
+        _add_box(_core_root, "CassetteSideEmeraldRail", Vector3(0.045, 0.12, 0.36), Vector3(side * 0.54, -0.31, 0.07), _mat_emerald)
+        _add_box(_core_root, "CassetteContactBlock", Vector3(0.12, 0.045, 0.09), Vector3(side * 0.36, -0.27, 0.22), _mat_mint)
+    for slat_index in range(7):
+        _add_box(_core_root, "CassettePixelCoolingSlat", Vector3(0.72, 0.028, 0.035), Vector3(0.0, -0.26, -0.12 + float(slat_index) * 0.065), _mat_alloy)
 
-	# Four armour-clad risers bolt the containment cage to the rear cassette.
-	# This removes the floating look while leaving the core visible in profile.
-	for side in [-1.0, 1.0]:
-		for fore_aft in [-1.0, 1.0]:
-			var mount_position := Vector3(side * 0.285, -0.105, fore_aft * 0.285)
-			_add_box(_core_root, "ReactorMountPylon", Vector3(0.085, 0.47, 0.085), mount_position, _mat_dark)
-			_add_box(_core_root, "ReactorMountPowerInlay", Vector3(0.028, 0.28, 0.026), mount_position + Vector3(side * 0.048, 0.0, 0.0), _mat_mint)
+    _core_rotor = Node3D.new()
+    _core_rotor.name = "RearCassetteRotor"
+    _core_rotor.position = Vector3(0.0, -0.28, 0.29)
+    _core_root.add_child(_core_rotor)
+    var rotor_mesh := BoxMesh.new()
+    rotor_mesh.size = Vector3(0.16, 0.035, 0.045)
+    var rotor_batch := _make_multimesh(_core_rotor, "RearRotorPixelBlades", 4, rotor_mesh, _mat_emerald)
+    for index in range(4):
+        var angle := TAU * float(index) / 4.0
+        var position := Vector3(cos(angle) * 0.12, sin(angle) * 0.12, 0.0)
+        rotor_batch.multimesh.set_instance_transform(index, Transform3D(Basis(Vector3.FORWARD, angle), position))
 
-	_rings.append(_build_segmented_ring(_core_root, "OuterHorizontalContainment", 0.66, _ring_count(24), Vector3(0.15, 0.045, 0.075), _mat_mint, false))
-	_rings.append(_build_segmented_ring(_core_root, "InnerVerticalContainment", 0.48, _ring_count(20), Vector3(0.12, 0.04, 0.065), _mat_emerald, true))
-	_rings.append(_build_segmented_ring(_core_root, "TiltedContainmentArc", 0.75, _ring_count(24), Vector3(0.14, 0.035, 0.06), _mat_alloy, false))
-	_rings[2].rotation.x = deg_to_rad(54.0)
+    _core_crystal = _add_box(_core_root, "EmeraldRearPowerLens", Vector3(0.18, 0.10, 0.045), Vector3(0.0, -0.24, 0.34), _mat_core)
+    _core_light = OmniLight3D.new()
+    _core_light.name = "RearDeckPowerGlow"
+    _core_light.position = Vector3(0.0, -0.20, 0.32)
+    _core_light.light_color = Color(0.14, 1.0, 0.62)
+    _core_light.light_energy = 0.55
+    _core_light.omni_range = 2.2
+    _core_light.shadow_enabled = false
+    _core_root.add_child(_core_light)
 
-	# Twelve compact charge shards converge toward the heart during wind-up.
-	var charge_mesh := BoxMesh.new()
-	charge_mesh.size = Vector3(0.085, 0.065, 0.14)
-	_charge_shards = _make_multimesh(_core_root, "ChargeConvergenceShards", 12, charge_mesh, _mat_mint)
-	_charge_shards.visible = false
+    for side in [-1.0, 1.0]:
+        var nozzle_root := Node3D.new()
+        nozzle_root.name = "LowRearNozzleEnergy"
+        nozzle_root.position = Vector3(side * 0.58, -1.18, 0.75)
+        add_child(nozzle_root)
+        _nozzle_rings.append(_build_segmented_ring(nozzle_root, "SegmentedEmeraldNozzle", 0.145, 12, Vector3(0.055, 0.028, 0.035), _mat_mint, true))
+        _add_box(nozzle_root, "NozzleEmeraldCore", Vector3(0.105, 0.105, 0.055), Vector3(0.0, 0.0, 0.045), _mat_core)
 
-	_core_rotor = Node3D.new()
-	_core_rotor.name = "CounterRotatingCoreVanes"
-	_core_root.add_child(_core_rotor)
-	var rotor_mesh := BoxMesh.new()
-	rotor_mesh.size = Vector3(0.18, 0.045, 0.065)
-	var rotor_mm := _make_multimesh(_core_rotor, "RotorVaneBatch", 8, rotor_mesh, _mat_emerald)
-	for index in range(8):
-		var angle := TAU * float(index) / 8.0
-		var position := Vector3(cos(angle) * 0.34, 0.0, sin(angle) * 0.34)
-		rotor_mm.multimesh.set_instance_transform(index, Transform3D(Basis(Vector3.UP, angle + PI * 0.5), position))
+    var charge_mesh := BoxMesh.new()
+    charge_mesh.size = Vector3(0.065, 0.045, 0.09)
+    _charge_shards = _make_multimesh(_core_root, "RearCassetteChargePixels", 12, charge_mesh, _mat_mint)
+    _charge_shards.visible = false
 
-	_core_light = OmniLight3D.new()
-	_core_light.name = "ReactorCoreLight"
-	_core_light.position = Vector3(0.0, 0.12, 0.0)
-	_core_light.light_color = Color(0.14, 1.0, 0.62)
-	_core_light.light_energy = 0.85
-	_core_light.omni_range = 3.4
-	_core_light.shadow_enabled = false
-	_core_root.add_child(_core_light)
 
-	for side in [-1.0, 1.0]:
-		var nozzle_root := Node3D.new()
-		nozzle_root.name = "NozzleEnergyHalo"
-		nozzle_root.position = Vector3(side * 0.55, -0.33, 0.67)
-		add_child(nozzle_root)
-		var nozzle_ring := _build_segmented_ring(nozzle_root, "SegmentedNozzleHalo", 0.17, 12, Vector3(0.082, 0.035, 0.045), _mat_mint, true)
-		nozzle_ring.rotation.z = 0.0
-		_nozzle_rings.append(nozzle_ring)
-		_add_box(nozzle_root, "NozzleHotCentre", Vector3(0.13, 0.13, 0.045), Vector3(0.0, 0.0, 0.04), _mat_core)
-
+func _vehicle_point_to_effect(point: Vector3) -> Vector3:
+    var vehicle_3d := _vehicle as Node3D
+    if is_instance_valid(vehicle_3d):
+        return to_local(vehicle_3d.to_global(point))
+    return point
 
 func _ring_count(maximum: int) -> int:
 	if effects_quality <= 0:
@@ -258,18 +248,22 @@ func _build_segmented_ring(parent: Node3D, node_name: String, radius: float, cou
 
 
 func _build_motes() -> void:
-	if effects_quality <= 0:
-		return
-	var count := 8 if effects_quality == 1 else (10 if effects_quality == 2 else 12)
-	var mote_mesh := BoxMesh.new()
-	mote_mesh.size = Vector3.ONE
-	_ambient_motes = _make_multimesh(self, "ReactorAmbientPixelMotes", count, mote_mesh, _mat_particle)
-	for index in range(count):
-		var angle := TAU * float(index) / float(count)
-		var position := Vector3(cos(angle) * 0.82, sin(angle * 1.7) * 0.16, sin(angle) * 0.82)
-		var scale := Vector3.ONE * 0.045
-		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(position, scale, angle))
-
+    if effects_quality <= 0:
+        return
+    var count := 12 if effects_quality == 1 else (18 if effects_quality == 2 else 26)
+    var mote_mesh := BoxMesh.new()
+    mote_mesh.size = Vector3.ONE
+    _ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
+    _ambient_origins.resize(count)
+    for index in range(count):
+        var angle := TAU * float(index) / float(count)
+        var radius_x := 1.34 + 0.09 * sin(angle * 3.0)
+        var radius_z := 2.62 + 0.10 * cos(angle * 2.0)
+        var vehicle_point := Vector3(cos(angle) * radius_x, 1.28 + sin(angle * 2.15) * 0.58, sin(angle) * radius_z)
+        var effect_point := _vehicle_point_to_effect(vehicle_point)
+        _ambient_origins[index] = effect_point
+        var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 3.7))
+        _ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(effect_point, Vector3.ONE * scale_value, angle))
 
 func _build_base_energy_routes() -> void:
 	# These animated voxels sit just above the vehicle's existing emissive
@@ -283,13 +277,13 @@ func _build_base_energy_routes() -> void:
 		var sill_points := PackedVector3Array()
 		for index in range(12):
 			var progress := float(index) / 11.0
-			sill_points.append(Vector3(side * 1.28, 0.568, lerpf(-1.03, 1.30, progress)))
+			sill_points.append(Vector3(side * 1.47, 0.58, lerpf(-1.03, 1.30, progress)))
 		_add_base_route("BaseSillEnergyLeft" if side < 0.0 else "BaseSillEnergyRight", sill_points, _mat_mint, Vector3(0.065, 0.052, 0.15), 0.0 if side < 0.0 else PI)
 
 		var door_points := PackedVector3Array()
 		for index in range(8):
 			var progress := float(index) / 7.0
-			door_points.append(Vector3(side * 1.225, 1.035, lerpf(-0.52, 0.92, progress)))
+			door_points.append(Vector3(side * 1.38, 1.02, lerpf(-0.52, 0.92, progress)))
 		_add_base_route("DoorCircuitFlowLeft" if side < 0.0 else "DoorCircuitFlowRight", door_points, _mat_emerald, Vector3(0.048, 0.052, 0.13), PI if side < 0.0 else 0.0)
 
 		var hood_branch := PackedVector3Array()
@@ -301,7 +295,7 @@ func _build_base_energy_routes() -> void:
 		var rear_feed := PackedVector3Array()
 		for index in range(6):
 			var progress := float(index) / 5.0
-			rear_feed.append(Vector3(side * 0.80, 1.50, lerpf(1.48, 2.22, progress)))
+			rear_feed.append(Vector3(side * 0.745, 1.34, lerpf(1.48, 2.22, progress)))
 		_add_base_route("RearPowerFeedLeft" if side < 0.0 else "RearPowerFeedRight", rear_feed, _mat_mint, Vector3(0.06, 0.045, 0.12), 0.65 if side < 0.0 else -0.65)
 
 	var hood_spine := PackedVector3Array()
@@ -387,7 +381,7 @@ func _build_boost_system() -> void:
 
 	_boost_light = OmniLight3D.new()
 	_boost_light.name = "BoostFlashLight"
-	_boost_light.position = Vector3(0.0, -0.23, 0.42)
+	_boost_light.position = Vector3(0.0, -1.02, 0.62)
 	_boost_light.light_color = Color(0.10, 1.0, 0.58)
 	_boost_light.light_energy = 0.0
 	_boost_light.omni_range = 4.4
@@ -443,7 +437,7 @@ func _start_boost_burst() -> void:
 		for index in range(_boost_particle_lives.size()):
 			var angle := TAU * float(index) / float(maxi(1, _boost_particle_lives.size()))
 			var side := -1.0 if index % 2 == 0 else 1.0
-			var start := Vector3(side * 0.55 + cos(angle) * 0.08, -0.33 + sin(angle) * 0.08, 0.77)
+			var start := Vector3(side * 0.58 + cos(angle) * 0.08, -1.08 + sin(angle) * 0.08, 0.77)
 			var velocity := Vector3(cos(angle) * 0.66, sin(angle) * 0.82, 2.5 + float(index % 4) * 0.34)
 			var life := 0.48 + float(index % 5) * 0.055
 			_boost_particle_positions[index] = start
@@ -477,11 +471,11 @@ func _update_effects(delta: float) -> void:
 
 	if is_instance_valid(_ambient_motes):
 		for index in range(_ambient_motes.multimesh.instance_count):
-			var angle := _time * (0.58 + float(index % 3) * 0.11) + TAU * float(index) / float(_ambient_motes.multimesh.instance_count)
-			var radius := 0.78 + 0.05 * sin(angle * 2.0)
-			var position := Vector3(cos(angle) * radius, sin(angle * 1.65) * 0.17, sin(angle) * radius)
-			var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 2.4))
-			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3.ONE * scale_value, angle))
+			var phase := _time * (0.85 + float(index % 4) * 0.12) + float(index) * 0.91
+			var origin := _ambient_origins[index]
+			var drift := Vector3(sin(phase) * 0.075, cos(phase * 1.3) * 0.10, sin(phase * 0.72) * 0.075)
+			var scale_value := 0.032 + 0.022 * (0.5 + 0.5 * sin(phase * 2.1))
+			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(origin + drift, Vector3.ONE * scale_value, phase))
 
 	_update_base_energy_routes(energy_intensity)
 
@@ -519,7 +513,7 @@ func _update_plumes(boost_intensity: float) -> void:
 			var length := lerpf(0.34, 0.16, progress)
 			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.055
 			var x := side * 0.55 + sin(_time * 5.5 + progress * 5.0 + side) * 0.04
-			var y := -0.33 + cos(_time * 7.0 - progress * 6.0) * 0.03
+			var y := -1.08 + cos(_time * 7.0 - progress * 6.0) * 0.03
 			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, length), sin(_time * 4.0 + progress * 4.0) * 0.07)
 			_plume_outer.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
 		for segment_index in range(INNER_PLUME_SEGMENTS):
@@ -527,14 +521,14 @@ func _update_plumes(boost_intensity: float) -> void:
 			var width := lerpf(0.13, 0.012, progress) * boost_intensity
 			var height := lerpf(0.12, 0.012, progress) * boost_intensity
 			var z := 0.78 + progress * (PLUME_LENGTH * 0.78) + sin(_time * 16.0 - progress * 8.0) * 0.035
-			var transform := _scaled_transform(Vector3(side * 0.55, -0.33, z), Vector3(width, height, 0.24), 0.0)
+			var transform := _scaled_transform(Vector3(side * 0.58, -1.08, z), Vector3(width, height, 0.24), 0.0)
 			_plume_inner.multimesh.set_instance_transform(side_index * INNER_PLUME_SEGMENTS + segment_index, transform)
 		for segment_index in range(PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
 			var angle := _time * 7.5 - progress * 10.0 + side_index * PI
 			var radius := lerpf(0.17, 0.045, progress) * boost_intensity
 			var x := side * 0.55 + cos(angle) * radius
-			var y := -0.33 + sin(angle) * radius
+			var y := -1.08 + sin(angle) * radius
 			var z := 0.79 + progress * (PLUME_LENGTH * 0.90) + sin(angle * 0.6) * 0.025
 			var scale_value := lerpf(0.105, 0.032, progress) * boost_intensity
 			var transform := _scaled_transform(Vector3(x, y, z), Vector3(scale_value, scale_value * 0.72, 0.18), angle)

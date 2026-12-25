@@ -101,7 +101,22 @@ The black/white police muscle-car render in issue #5 establishes the police-vehi
 - Smoked windows framed by thick stepped pillars; a pale roof stripe and compact segmented red/blue lightbar; rear deck vents, tail lamps and a structurally supported wing.
 - Pixel circuits and emissive patterns should trace actual panel contours in blue and red, with restrained cyan/white lamps. They should appear embedded into the vehicle's construction, not scattered as decoration.
 
-### Refinement standard across all assets
+### Vehicle reference target — GitHub issue #6
+
+The four-view supercar reference in [issue #6](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/issues/6) is the primary construction target for the Emerald Circuit Supercar. Preserve its visual design and presentation as closely as possible while retaining the workshop's emerald-green energy identity.
+
+- Low, wide, wedge-shaped futuristic coupe; keep the short nose, broad front shoulders, long sloped smoked canopy, thick rear haunches and wide rear aero wing.
+- Dense, deliberate voxel layering across front splitter, grille, hood, headlamp pockets, fenders, wheel arches, doors, side intakes, rocker panels, rear deck, tail fascia and diffuser.
+- Retain the reference's stepped dark graphite body, raised armour plates, machined alloy edges, carbon recesses, tinted glazing and crisp pixel-scale geometry.
+- Keep the reference's distinctive front treatment: split pixel headlights, recessed central grille, layered bumper and splitter, angular hood panels and paired stepped hood stripes.
+- Preserve the low canopy proportions, sloped windscreen, side glazing, roof modules and rear cooling slats.
+- Use wide low-profile tyres with stepped multi-spoke rims and segmented luminous wheel rings.
+- Preserve the continuous rear light bar, central rear badge, twin low exhaust outlets, deep diffuser and broad supported rear wing.
+- Replace blue, cyan, violet, magenta, pink, red and orange energy/paint accents with the existing emerald/mint palette. The dark body, neutral gunmetal/alloy details, geometry, lighting arrangement, particles and effects remain otherwise unchanged.
+- Floating voxel fragments should frame the vehicle perimeter and roofline; boost exhaust should issue from the two low rear outlets. Do not add a dominant floating reactor sphere or unrelated silhouette elements.
+- The four reference views are complementary checks: front, front three-quarter, rear three-quarter and rear. Final showcase capture should cover all four directions.
+
+## Refinement standard across all assets
 
 - The main silhouette, medium-scale assemblies and micro-detail must all be deliberately designed. Add detail in connected systems: panel seams lead into vents, circuits follow panel edges, fender layers meet the wheel arches, and trim terminates cleanly at bumpers and body breaks.
 - Use consistent voxel increments and repeated stepped contours. Vary block size by hierarchy: large armour steps, medium mechanical plates, and small readable pixels. Do not use random cubes to simulate detail.

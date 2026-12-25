@@ -1,15 +1,15 @@
 # VFX-001 — Emerald Reactor and Boost FX
 
 ## Purpose
-Reusable, animated voxel/pixel-block energy effect for the Emerald Circuit Supercar. It is the first entry in the MobileFPS VFX library and establishes the project-wide effect construction standard.
+Reusable, animated voxel/pixel-block energy effect for the Emerald Circuit Supercar. It is the first entry in the MobileFPS VFX library and follows the user's issue #6 four-view vehicle reference.
 
 ## Visual design
 - Always-on power identity: emerald energy is visible when the car is parked or driving, not only during boost.
 - Animated pixel pulses travel along the bonnet spine, roof spine, side sills and rear power feeds, sitting directly on the vehicle's existing emissive channels.
-- A bright, faceted reactor heart remains active inside a compact four-window armour cassette.
-- Three intersecting segmented containment rings counter-rotate at idle and accelerate under load.
-- Small pixel motes orbit the core as restrained ambient energy.
-- Twin nozzle halos remain powered at idle; boost extends their energy into a tapered, multi-layer emerald exhaust.
+- A compact emerald power lens and pixel cooling cassette sit flush within the rear deck.
+- The body remains the visual focus: energy is integrated along the hood, doors, sills, roof, wheel rings and tail bar rather than surrounding the car with a large floating reactor.
+- Small emerald pixel motes drift around the full vehicle perimeter, including above the roof, front corners and rear haunches.
+- Twin low rear outlets remain powered at idle; boost extends their energy into a tapered, multi-layer emerald exhaust.
 - A segmented ground shockwave and pixel embers appear only during the boost event.
 - The animation progresses from continuous idle flow, into convergent charge, bright ignition, directional exhaust, then a controlled return to the same powered idle state.
 
