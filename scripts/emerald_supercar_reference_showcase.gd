@@ -19,7 +19,7 @@ func _build_reference_stage() -> void:
 	var plinth := MeshInstance3D.new()
 	plinth.name = "CeramicDisplayPlinth"
 	var plinth_mesh := BoxMesh.new()
-	plinth_mesh.size = Vector3(15.5, 0.56, 13.5)
+	plinth_mesh.size = Vector3(10.8, 0.56, 10.8)
 	var ceramic := StandardMaterial3D.new()
 	ceramic.albedo_color = Color(0.72, 0.68, 0.59, 1.0)
 	ceramic.roughness = 0.88
@@ -34,7 +34,7 @@ func _build_reference_stage() -> void:
 	var undercut := MeshInstance3D.new()
 	undercut.name = "PlinthShadowReveal"
 	var undercut_mesh := BoxMesh.new()
-	undercut_mesh.size = Vector3(15.72, 0.16, 13.72)
+	undercut_mesh.size = Vector3(10.98, 0.16, 10.98)
 	var undercut_material := StandardMaterial3D.new()
 	undercut_material.albedo_color = Color(0.16, 0.15, 0.13, 1.0)
 	undercut_material.metallic = 0.20
@@ -50,24 +50,24 @@ func _build_reference_stage() -> void:
 	grout.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	grout.albedo_color = Color(0.48, 0.44, 0.37, 1.0)
 	grout.roughness = 1.0
-	for x_index in range(-7, 8):
+	for x_index in range(-10, 11):
 		var vertical_line := MeshInstance3D.new()
 		vertical_line.name = "CeramicGroutX"
 		var vertical_mesh := BoxMesh.new()
-		vertical_mesh.size = Vector3(0.012, 0.004, 13.48)
+		vertical_mesh.size = Vector3(0.010, 0.004, 10.78)
 		vertical_mesh.material = grout
 		vertical_line.mesh = vertical_mesh
-		vertical_line.position = Vector3(float(x_index), 0.004, 0.0)
+		vertical_line.position = Vector3(float(x_index) * 0.5, 0.004, 0.0)
 		vertical_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(vertical_line)
-	for z_index in range(-6, 7):
+	for z_index in range(-10, 11):
 		var horizontal_line := MeshInstance3D.new()
 		horizontal_line.name = "CeramicGroutZ"
 		var horizontal_mesh := BoxMesh.new()
-		horizontal_mesh.size = Vector3(15.48, 0.004, 0.012)
+		horizontal_mesh.size = Vector3(10.78, 0.004, 0.010)
 		horizontal_mesh.material = grout
 		horizontal_line.mesh = horizontal_mesh
-		horizontal_line.position = Vector3(0.0, 0.004, float(z_index))
+		horizontal_line.position = Vector3(0.0, 0.004, float(z_index) * 0.5)
 		horizontal_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(horizontal_line)
 
@@ -115,11 +115,11 @@ func _build_lighting() -> void:
 func _build_camera() -> void:
 	var camera := Camera3D.new()
 	camera.name = "ReferenceThreeQuarterCamera"
-	camera.fov = 38.0
+	camera.fov = 30.0
 	camera.near = 0.05
 	camera.far = 120.0
 	add_child(camera)
-	camera.position = Vector3(-7.4, 5.4, -8.6)
+	camera.position = Vector3(-5.0, 6.2, -5.9)
 	camera.look_at(Vector3(0.0, 0.98, 0.0), Vector3.UP)
 	camera.current = true
 
