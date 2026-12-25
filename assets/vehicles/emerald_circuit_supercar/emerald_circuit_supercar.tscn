@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/emerald_supercar_procedural.gd" id="1_vehicle"]
+[ext_resource type="Script" path="res://scripts/vehicles/emerald_supercar_procedural.gd" id="1_vehicle"]
 [ext_resource type="PackedScene" path="res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb" id="2_model"]
 
 [node name="EmeraldCircuitSupercar" type="CharacterBody3D"]
