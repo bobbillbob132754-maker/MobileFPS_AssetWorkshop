@@ -154,6 +154,8 @@ jobs:
           assert "ReactorMountPylon" not in script, "Floating reactor pylons should not return to the reference-matched car"
           vehicle_script = Path("scripts/vehicles/emerald_supercar_procedural.gd").read_text()
           assert "func _body_box" in vehicle_script and "func _flush_body_batches" in vehicle_script
+          assert "multimesh.custom_aabb" in vehicle_script, "Static vehicle batches need explicit local visibility bounds"
+          assert "multimesh.custom_aabb" in script, "Animated VFX batches need explicit local visibility bounds"
           for marker in (
               "SteppedFenderArchSegment",
               "SegmentedRimPixel",

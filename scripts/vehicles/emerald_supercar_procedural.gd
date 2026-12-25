@@ -445,6 +445,10 @@ func _flush_body_batches(parent: Node3D) -> void:
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		multimesh.mesh = unit_box
+		# Godot does not derive useful culling bounds for arbitrarily transformed
+		# MultiMesh instances. Cover the complete chassis, including wing, fenders
+		# and splitter, so the body batches remain visible from all showcase views.
+		multimesh.custom_aabb = AABB(Vector3(-2.0, 0.0, -3.25), Vector3(4.0, 2.3, 6.5))
 		multimesh.instance_count = transforms.size()
 		for index in range(transforms.size()):
 			multimesh.set_instance_transform(index, transforms[index])
@@ -562,7 +566,7 @@ func _build_vehicle() -> void:
 		_body_box(visual, "HeadlampCarbonPocket", Vector3(0.76, 0.16, 0.13), Vector3(side * 0.83, 0.91, -2.77), "carbon", Vector3(0.0, 0.0, side * deg_to_rad(-12.0)))
 		_body_box(visual, "HeadlampAlloyBrow", Vector3(0.79, 0.055, 0.12), Vector3(side * 0.83, 1.015, -2.73), "gunmetal", Vector3(0.0, 0.0, side * deg_to_rad(-12.0)))
 		for pixel_index in range(7):
-			var pixel_x := side * (0.55 + float(pixel_index) * 0.09)
+			var pixel_x: float = side * (0.55 + float(pixel_index) * 0.09)
 			_body_box(visual, "HeadlampEmeraldPixel", Vector3(0.075, 0.065, 0.055), Vector3(pixel_x, 0.92, -2.855), "mint")
 		_body_box(visual, "OuterCornerMarker", Vector3(0.10, 0.20, 0.08), Vector3(side * 1.27, 0.78, -2.67), "emerald")
 		_body_box(visual, "FrontFenderNoseStep", Vector3(0.36, 0.11, 0.70), Vector3(side * 1.12, 1.02, -2.20), "raised", Vector3(0.0, side * deg_to_rad(8.0), deg_to_rad(-10.0)))
@@ -576,7 +580,7 @@ func _build_vehicle() -> void:
 		for stripe_lane in range(2):
 			for stripe_index in range(8):
 				var progress := (float(stripe_index) + 0.5) / 8.0
-				var stripe_x := side * lerpf(0.99 - float(stripe_lane) * 0.14, 0.24 - float(stripe_lane) * 0.11, progress)
+				var stripe_x: float = side * lerpf(0.99 - float(stripe_lane) * 0.14, 0.24 - float(stripe_lane) * 0.11, progress)
 				var stripe_z := lerpf(-1.24, -2.31, progress)
 				var stripe_angle := atan2(-side * 0.75, -1.07)
 				var stripe_position := Vector3(stripe_x, 1.205, stripe_z)
@@ -640,7 +644,7 @@ func _build_vehicle() -> void:
 			for arch_index in range(9):
 				var arch_angle := PI * float(arch_index) / 8.0
 				var arch_y := 0.56 + sin(arch_angle) * 0.70
-				var arch_z := wheel_z + cos(arch_angle) * 0.70
+				var arch_z: float = float(wheel_z) + cos(arch_angle) * 0.70
 				var arch_rotation := Vector3(arch_angle - PI * 0.5, 0.0, 0.0)
 				_body_box(visual, "SteppedFenderArchSegment", Vector3(0.22, 0.15, 0.30), Vector3(side * 1.405, arch_y, arch_z), "raised", arch_rotation)
 				_body_box(visual, "FenderArchAlloyPixel", Vector3(0.055, 0.055, 0.19), Vector3(side * 1.525, arch_y + 0.035, arch_z), "alloy", arch_rotation)

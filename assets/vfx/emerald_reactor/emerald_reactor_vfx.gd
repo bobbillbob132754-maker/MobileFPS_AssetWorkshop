@@ -393,6 +393,9 @@ func _make_multimesh(parent: Node3D, node_name: String, count: int, mesh: Mesh, 
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
+	# Instances are positioned procedurally after creation; reserve the full local
+	# effect envelope so viewport culling cannot hide travelling pixels or plumes.
+	multimesh.custom_aabb = AABB(Vector3(-6.0, -4.0, -6.0), Vector3(12.0, 9.0, 12.0))
 	multimesh.instance_count = count
 	var instance := MultiMeshInstance3D.new()
 	instance.name = node_name
