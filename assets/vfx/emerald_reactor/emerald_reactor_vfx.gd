@@ -36,6 +36,9 @@ var _plume_outer: MultiMeshInstance3D
 var _plume_inner: MultiMeshInstance3D
 var _plume_swirl: MultiMeshInstance3D
 var _charge_shards: MultiMeshInstance3D
+var _base_route_batches: Array[MultiMeshInstance3D] = []
+var _base_route_points: Array[PackedVector3Array] = []
+var _base_route_phases: Array[float] = []
 var _boost_embers: MultiMeshInstance3D
 var _boost_wave: MultiMeshInstance3D
 var _boost_wave_root: Node3D
@@ -66,6 +69,7 @@ func _ready() -> void:
 	_create_materials()
 	_build_core()
 	_build_motes()
+	_build_base_energy_routes()
 	_build_boost_system()
 	visible = effects_enabled
 
@@ -259,6 +263,75 @@ func _build_motes() -> void:
 		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(position, scale, angle))
 
 
+func _build_base_energy_routes() -> void:
+	# These animated pixels sit directly on the vehicle's existing emissive
+	# channels. They are a permanent part of the car's powered idle state;
+	# boost only increases their speed and intensity.
+	if not is_instance_valid(_vehicle):
+		return
+
+	for side in [-1.0, 1.0]:
+		var sill_points := PackedVector3Array()
+		for index in range(9):
+			var progress := float(index) / 8.0
+			sill_points.append(Vector3(side * 1.275, 0.555, lerpf(-0.88, 1.12, progress)))
+		_add_base_route("BaseSillEnergyLeft" if side < 0.0 else "BaseSillEnergyRight", sill_points, _mat_mint, Vector3(0.042, 0.038, 0.115), 0.0 if side < 0.0 else PI)
+
+		var hood_branch := PackedVector3Array()
+		for index in range(6):
+			var progress := float(index) / 5.0
+			hood_branch.append(Vector3(side * 0.91, 1.172, lerpf(-2.30, -1.72, progress)))
+		_add_base_route("HoodCircuitFeedLeft" if side < 0.0 else "HoodCircuitFeedRight", hood_branch, _mat_emerald, Vector3(0.038, 0.032, 0.085), PI if side < 0.0 else 0.0)
+
+		var rear_feed := PackedVector3Array()
+		for index in range(5):
+			var progress := float(index) / 4.0
+			rear_feed.append(Vector3(side * 0.785, 1.345, lerpf(1.48, 2.18, progress)))
+		_add_base_route("RearPowerFeedLeft" if side < 0.0 else "RearPowerFeedRight", rear_feed, _mat_mint, Vector3(0.045, 0.035, 0.10), 0.65 if side < 0.0 else -0.65)
+
+	var hood_spine := PackedVector3Array()
+	for index in range(8):
+		var progress := float(index) / 7.0
+		hood_spine.append(Vector3(0.0, 1.285, lerpf(-2.28, -1.22, progress)))
+	_add_base_route("HoodSpineEnergyFlow", hood_spine, _mat_core, Vector3(0.035, 0.025, 0.085), 0.4)
+
+	var roof_spine := PackedVector3Array()
+	for index in range(6):
+		var progress := float(index) / 5.0
+		roof_spine.append(Vector3(0.0, 1.955, lerpf(-0.57, 0.13, progress)))
+	_add_base_route("RoofSpineEnergyFlow", roof_spine, _mat_mint, Vector3(0.040, 0.025, 0.085), 1.15)
+
+
+func _add_base_route(node_name: String, vehicle_points: PackedVector3Array, material: Material, segment_size: Vector3, phase: float) -> void:
+	if vehicle_points.is_empty():
+		return
+	var route_mesh := BoxMesh.new()
+	route_mesh.size = segment_size
+	var batch := _make_multimesh(self, node_name, vehicle_points.size(), route_mesh, material)
+	var local_points := PackedVector3Array()
+	for index in range(vehicle_points.size()):
+		var local_point := to_local(_vehicle.to_global(vehicle_points[index]))
+		local_points.append(local_point)
+		batch.multimesh.set_instance_transform(index, _scaled_transform(local_point, Vector3.ONE, 0.0))
+	_base_route_batches.append(batch)
+	_base_route_points.append(local_points)
+	_base_route_phases.append(phase)
+
+
+func _update_base_energy_routes(energy_intensity: float) -> void:
+	for route_index in range(_base_route_batches.size()):
+		var batch := _base_route_batches[route_index]
+		var points := _base_route_points[route_index]
+		var phase := _base_route_phases[route_index]
+		var flow_speed := 2.4 + energy_intensity * 8.5
+		for segment_index in range(points.size()):
+			var wave := 0.5 + 0.5 * sin(_time * flow_speed - float(segment_index) * 1.12 + phase)
+			var base_scale := 0.58 + wave * 0.50
+			var boost_scale := 1.0 + energy_intensity * 0.45
+			var scale := Vector3(base_scale * boost_scale, base_scale * boost_scale, 0.82 + wave * 0.42)
+			batch.multimesh.set_instance_transform(segment_index, _scaled_transform(points[segment_index], scale, 0.0))
+
+
 func _build_boost_system() -> void:
 	var unit_box := BoxMesh.new()
 	unit_box.size = Vector3.ONE
@@ -393,6 +466,8 @@ func _update_effects(delta: float) -> void:
 			var position := Vector3(cos(angle) * radius, sin(angle * 1.65) * 0.17, sin(angle) * radius)
 			var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 2.4))
 			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3.ONE * scale_value, angle))
+
+	_update_base_energy_routes(energy_intensity)
 
 	_charge_shards.visible = charge_intensity > 0.015 and effects_enabled
 	for index in range(_charge_shards.multimesh.instance_count):
