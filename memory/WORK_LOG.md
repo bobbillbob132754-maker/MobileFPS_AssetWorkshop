@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Rear valance and diffuser refinement started
+
+- Source commit `5568664cb8848c680761f2e45f4128afe9956846` adds an integrated rear valance bridge, graphite upper step, deep-emerald lower centre armour, machined lower edge, expanded carbon diffuser tray, trailing knife edge, diffuser endplates and machined vane caps.
+- Added carbon-backed exhaust pods with open framed rails so the existing twin turbine exhaust cores remain visible; added faceted outer rear corner armour to connect the valance with the quarter panels.
+- Reduced continuous tail-lamp mint emission by alternating emerald pixels with spaced mint accents.
+- Blender build run `51822258190` is in progress for this source revision. No generated GLB, bounds audit or rear preview has been accepted yet.
+- Last known-good model remains the over-fender GLB from build `51821080425`, Godot-validated in run `51821737817`. Exterior-only scope continues; no cockpit/interior work.
+
+
 ## 2026-12-25 — Over-fender and seated hood armor passed Blender and Godot validation
 
 - Corrected source commit `54659e2bde306b9a5608163ad999dda7cf00da9a` rebuilt successfully in Blender workflow `51821080425`. The geometry, GLB hierarchy, studio preview and generated-file commit steps all passed.
