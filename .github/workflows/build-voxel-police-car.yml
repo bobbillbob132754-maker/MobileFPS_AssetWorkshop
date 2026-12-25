@@ -30,12 +30,14 @@ jobs:
           sudo apt-get install --yes blender python3-numpy
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-expr "import bpy, numpy; print('Blender', bpy.app.version_string, '| NumPy', numpy.__version__)"
 
-      - name: Export Godot GLB
+      - name: Generate high-detail model and reference-style render
         run: |
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python blender/build_voxel_police_car.py
           test -s godot/assets/voxel_police_car.glb
+          test -s previews/voxel_police_interceptor.png
+          test -s previews/voxel_police_interceptor_audit.json
 
-      - name: Validate GLB container
+      - name: Validate GLB structure and material batching
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -51,11 +53,48 @@ jobs:
           json_length, chunk_type = struct.unpack_from("<I4s", data, 12)
           assert chunk_type == b"JSON", "GLB JSON chunk is missing"
           document = json.loads(data[20:20 + json_length].decode("utf-8").rstrip())
-          assert document.get("meshes"), "GLB contains no meshes"
-          assert document.get("materials"), "GLB contains no materials"
-          assert document.get("nodes"), "GLB contains no nodes"
-          print(f"Validated {path}: {len(document['meshes'])} mesh(es), {len(document['materials'])} material(s), {len(data):,} bytes")
+          meshes = document.get("meshes", [])
+          materials = document.get("materials", [])
+          nodes = document.get("nodes", [])
+          assert meshes and materials and nodes, "GLB is missing meshes, materials or nodes"
+          assert 8 <= len(materials) <= 16, f"Unexpected material count: {len(materials)}"
+          assert len(meshes) <= 16, f"Static material batching failed: {len(meshes)} meshes"
+          assert len(document.get("accessors", [])) > 20, "Expected detailed vertex/index accessors"
+          print(f"GLB OK: {len(meshes)} batched mesh(es), {len(materials)} materials, {len(nodes)} nodes, {len(data):,} bytes")
           PY
+
+      - name: Validate render and geometry audit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import struct
+          image = Path("previews/voxel_police_interceptor.png")
+          audit = json.loads(Path("previews/voxel_police_interceptor_audit.json").read_text())
+          data = image.read_bytes()
+          assert data[:8] == b"\x89PNG\r\n\x1a\n", "Preview is not a PNG"
+          width, height = struct.unpack(">II", data[16:24])
+          assert (width, height) == (1500, 1080), f"Unexpected preview size: {width}x{height}"
+          assert len(data) > 80_000, "Preview render is unexpectedly small"
+          assert 8 <= audit["mesh_batches"] <= 16, audit
+          assert audit["vertices"] > 2_000 and audit["faces"] > 1_000, audit
+          dims = audit["dimensions_xyz"]
+          assert min(dims) > 2.0 and max(dims) < 6.5, f"Suspicious vehicle bounds: {dims}"
+          assert len(audit["materials"]) >= 10, "Material hierarchy is incomplete"
+          print(f"Preview OK: {width}x{height}, {len(data):,} bytes")
+          print(f"Mesh audit OK: {audit['mesh_batches']} material batches, {audit['vertices']:,} vertices, {audit['faces']:,} faces, bounds={dims}")
+          PY
+
+      - name: Upload visual review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: police-interceptor-visual-review
+          path: |
+            previews/voxel_police_interceptor.png
+            previews/voxel_police_interceptor_audit.json
+            godot/assets/voxel_police_car.glb
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Commit generated GLB to this branch
         run: |
@@ -66,7 +105,7 @@ jobs:
             echo "Generated GLB is already up to date."
             exit 0
           fi
-          git commit -m "Generate voxel police car GLB"
+          git commit -m "Generate rebuilt voxel police interceptor"
           git push origin "HEAD:$GITHUB_REF_NAME"
 
   validate-godot:
