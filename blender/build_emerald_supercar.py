@@ -291,7 +291,7 @@ def add_wheel(side, z):
 
     visible_x = x + side * 0.255
     torus("Tyre_SidewallBead", 0.487, 0.022, (visible_x, y, z), "gunmetal", axle)
-    torus("Tyre_OuterShoulder", 0.444, 0.018, (x + side * 0.268, y, z), "carbon_black", axle)
+    torus("Tyre_OuterShoulder", 0.444, 0.018, (x + side * 0.268, y, z), "gunmetal", axle)
     for mark in range(16):
         angle = math.tau * mark / 16.0
         box("Tyre_SidewallPixel", (0.018, 0.040, 0.050),
@@ -304,7 +304,7 @@ def add_wheel(side, z):
     torus("Rim_PolishedLip", 0.390, 0.025, (x + side * 0.338, y, z),
           "titanium_edge", axle)
     cylinder("Brake_Rotor", 0.335, 0.046, (x + side * 0.292, y, z),
-             "brake_ceramic", axle, 32, 0.006)
+             "gunmetal", axle, 32, 0.006)
     torus("Rim_EmeraldEnergyTrack", 0.312, 0.020,
           (x + side * 0.355, y, z), "wheel_energy", axle)
     for spoke in range(8):
@@ -314,13 +314,13 @@ def add_wheel(side, z):
             (x + side * 0.356, sy, sz), "titanium_edge",
             rotation=(angle, 0.0, 0.0), bevel=0.010)
         box("Rim_SpindleEmeraldInlay", (0.026, 0.040, 0.14),
-            (x + side * 0.398, sy, sz), "emerald_energy",
+            (x + side * 0.398, sy, sz), "wheel_energy",
             rotation=(angle, 0.0, 0.0), bevel=0.003)
 
     cylinder("Rim_CentralLock", 0.18, 0.10, (x + side * 0.37, y, z),
-             "carbon_black", axle, 16, 0.008)
+             "gunmetal", axle, 16, 0.008)
     cylinder("Rim_CentreCap", 0.11, 0.11, (x + side * 0.43, y, z),
-             "mint_energy", axle, 16, 0.007)
+             "wheel_energy", axle, 16, 0.007)
     torus("Rim_HubRetainer", 0.135, 0.012, (x + side * 0.438, y, z),
           "titanium_edge", axle)
     for bolt in range(10):
@@ -329,6 +329,7 @@ def add_wheel(side, z):
                  (x + side * 0.390, y + math.cos(angle) * 0.265,
                   z + math.sin(angle) * 0.265), "gunmetal", axle, 8, 0.002)
 
+    CURRENT_PARENT = None
     box("Brake_Caliper", (0.11, 0.20, 0.17),
         (x + side * 0.18, y + 0.17, z - 0.22), "gunmetal", bevel=0.010)
     beam("Suspension_UpperControlArm",
