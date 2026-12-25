@@ -15,13 +15,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: voxel-police-car-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-glb:
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out asset branch
+      - name: Check out latest asset branch tip
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
       - name: Install Blender and its glTF exporter dependency
@@ -108,6 +113,8 @@ jobs:
             exit 0
           fi
           git commit -m "Generate rebuilt voxel police interceptor"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
 
   validate-godot:
