@@ -100,6 +100,11 @@ jobs:
           assert "MultiMeshInstance3D" in script
           assert "func trigger_boost" in script
           assert "func _update_plumes" in script
+          assert "func _build_base_energy_routes" in script
+          assert "func _update_base_energy_routes" in script
+          assert "HoodSpineEnergyFlow" in script
+          assert "RoofSpineEnergyFlow" in script
+          assert "BaseSillEnergyLeft" in script
           assert "func _capture_vfx_review" in Path("scripts/emerald_supercar_reference_showcase.gd").read_text()
           scene = Path("assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn").read_text()
           assert "emerald_circuit_supercar_model.glb" not in scene, "Broken static GLB dependency must not return"
