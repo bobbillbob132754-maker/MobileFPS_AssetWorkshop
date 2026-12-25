@@ -625,13 +625,12 @@ func _install_selected_asset(project_file_path: String) -> void:
 		_set_status("Choose the destination project's project.godot")
 		return
 	var destination_root := project_file_path.get_base_dir()
-	var files_text := str(entry["install_files"])
-	var relative_files := files_text.split(";", false)
+	var relative_files := str(entry["install_files"]).split(";", false)
 	if relative_files.is_empty():
 		_set_status("This asset has no install manifest")
 		return
-	var copied: PackedStringArray = []
-	var hashes: Dictionary = {}
+
+	# Preflight every path before creating anything in the destination project.
 	for relative_path in relative_files:
 		var clean_path := str(relative_path).strip_edges()
 		if clean_path.is_empty() or clean_path.begins_with("/") or clean_path.contains(".."):
@@ -645,30 +644,45 @@ func _install_selected_asset(project_file_path: String) -> void:
 		if FileAccess.file_exists(target_path):
 			_set_status("Install stopped: destination already contains " + clean_path)
 			return
-		var target_folder := target_path.get_base_dir()
-		var make_error := DirAccess.make_dir_recursive_absolute(target_folder)
+
+	var copied: PackedStringArray = []
+	var hashes: Dictionary = {}
+	for relative_path in relative_files:
+		var clean_path := str(relative_path).strip_edges()
+		var source_path := ProjectSettings.globalize_path("res://" + clean_path)
+		var target_path := destination_root.path_join(clean_path)
+		var make_error := DirAccess.make_dir_recursive_absolute(target_path.get_base_dir())
 		if make_error != OK and make_error != ERR_ALREADY_EXISTS:
-			_set_status("Cannot create destination folder: " + target_folder)
+			_rollback_install_files(destination_root, copied)
+			_set_status("Cannot create destination folder: " + target_path.get_base_dir())
 			return
-		var bytes := FileAccess.get_file_as_bytes(source_path)
 		var target_file := FileAccess.open(target_path, FileAccess.WRITE)
 		if target_file == null:
+			_rollback_install_files(destination_root, copied)
 			_set_status("Cannot write destination file: " + clean_path)
 			return
-		target_file.store_buffer(bytes)
+		target_file.store_buffer(FileAccess.get_file_as_bytes(source_path))
 		target_file.close()
 		copied.append(clean_path)
 		hashes[clean_path] = FileAccess.get_sha256(target_path)
+
 	var section := str(entry["id"])
 	_installation_records.set_value(section, "destination_root", destination_root)
 	_installation_records.set_value(section, "files", copied)
 	_installation_records.set_value(section, "hashes", hashes)
 	var save_error := _installation_records.save(INSTALL_RECORD_PATH)
 	if save_error != OK:
-		_set_status("Files copied, but install record could not be saved")
+		_rollback_install_files(destination_root, copied)
+		_installation_records.erase_section(section)
+		_set_status("Install record failed; copied files were rolled back")
 		return
 	_uninstall_button.disabled = false
 	_set_status("INSTALLED " + section + " INTO " + destination_root)
+
+
+func _rollback_install_files(destination_root: String, relative_files: PackedStringArray) -> void:
+	for relative_path in relative_files:
+		DirAccess.remove_absolute(destination_root.path_join(str(relative_path)))
 
 
 func _test_selected_asset() -> void:
