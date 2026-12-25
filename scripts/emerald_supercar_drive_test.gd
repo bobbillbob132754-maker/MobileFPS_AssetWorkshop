@@ -45,13 +45,13 @@ func _build_lighting() -> void:
 	# Mobile renderer has a lower HDR range; lower the glow threshold and
 	# raise intensity so the car's emerald emission blooms without washing out.
 	environment.glow_enabled = true
-	environment.glow_intensity = 1.20
-	environment.glow_strength = 0.72
-	environment.glow_bloom = 0.045
+	environment.glow_intensity = 0.76
+	environment.glow_strength = 0.48
+	environment.glow_bloom = 0.016
 	environment.glow_hdr_threshold = 1.05
-	environment.set_glow_level(1, 0.82)
-	environment.set_glow_level(2, 0.54)
-	environment.set_glow_level(3, 0.24)
+	environment.set_glow_level(1, 0.68)
+	environment.set_glow_level(2, 0.42)
+	environment.set_glow_level(3, 0.14)
 	environment_node.environment = environment
 	add_child(environment_node)
 	var sun := DirectionalLight3D.new()
@@ -133,6 +133,8 @@ func _build_hud() -> void:
 	back.text = "BACK TO PROJECT"
 	back.pressed.connect(func() -> void:
 		var main_scene := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+		if main_scene == get_tree().current_scene.scene_file_path:
+			main_scene = "res://scenes/asset_showroom.tscn"
 		if not main_scene.is_empty() and ResourceLoader.exists(main_scene):
 			get_tree().change_scene_to_file(main_scene)
 	)
