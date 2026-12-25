@@ -12,9 +12,9 @@ extends Node3D
 const CHARGE_DURATION := 0.34
 const BOOST_DURATION := 1.15
 const COOLDOWN_DURATION := 3.8
-const PLUME_SEGMENTS := 12
-const INNER_PLUME_SEGMENTS := 8
-const PLUME_LENGTH := 2.10
+const PLUME_SEGMENTS := 16
+const INNER_PLUME_SEGMENTS := 10
+const PLUME_LENGTH := 2.45
 
 var _vehicle: Node
 var _time := 0.0
@@ -358,7 +358,7 @@ func _build_boost_system() -> void:
 	_plume_inner.visible = false
 	_plume_swirl.visible = false
 
-	var particle_count := 24 if effects_quality >= 3 else (16 if effects_quality == 2 else (8 if effects_quality == 1 else 0))
+	var particle_count := 40 if effects_quality >= 3 else (28 if effects_quality == 2 else (14 if effects_quality == 1 else 0))
 	if particle_count > 0:
 		_boost_embers = _make_multimesh(self, "BoostPixelEmbers", particle_count, unit_box, _mat_particle)
 		_boost_particle_lives.resize(particle_count)
@@ -377,11 +377,11 @@ func _build_boost_system() -> void:
 	add_child(_boost_wave_root)
 	var wave_mesh := BoxMesh.new()
 	wave_mesh.size = Vector3.ONE
-	_boost_wave = _make_multimesh(_boost_wave_root, "SegmentedGroundWave", 24, wave_mesh, _boost_wave_material)
-	for index in range(24):
-		var angle := TAU * float(index) / 24.0
+	_boost_wave = _make_multimesh(_boost_wave_root, "SegmentedGroundWave", 32, wave_mesh, _boost_wave_material)
+	for index in range(32):
+		var angle := TAU * float(index) / 32.0
 		var position := Vector3(cos(angle) * 1.05, 0.0, sin(angle) * 1.05)
-		var basis := Basis(Vector3.UP, angle + PI * 0.5) * _scale_basis(Vector3(0.18, 0.035, 0.07))
+		var basis := Basis(Vector3.UP, angle + PI * 0.5) * _scale_basis(Vector3(0.20, 0.045, 0.085))
 		_boost_wave.multimesh.set_instance_transform(index, Transform3D(basis, position))
 	_boost_wave_root.visible = false
 
@@ -441,19 +441,19 @@ func _start_boost_burst() -> void:
 	var wave_color := _boost_wave_material.albedo_color
 	wave_color.a = 0.72
 	_boost_wave_material.albedo_color = wave_color
-	_boost_wave_material.emission_energy_multiplier = 1.7
+	_boost_wave_material.emission_energy_multiplier = 2.25
 	if is_instance_valid(_boost_embers):
 		for index in range(_boost_particle_lives.size()):
 			var angle := TAU * float(index) / float(maxi(1, _boost_particle_lives.size()))
 			var side := -1.0 if index % 2 == 0 else 1.0
 			var start := Vector3(side * 0.58 + cos(angle) * 0.05, -1.08 + sin(angle) * 0.05, 0.77)
-			var velocity := Vector3(cos(angle) * 0.42, sin(angle) * 0.48, 1.85 + float(index % 4) * 0.22)
-			var life := 0.38 + float(index % 5) * 0.045
+			var velocity := Vector3(cos(angle) * 0.62, sin(angle) * 0.66, 2.20 + float(index % 5) * 0.28)
+			var life := 0.52 + float(index % 7) * 0.055
 			_boost_particle_positions[index] = start
 			_boost_particle_velocities[index] = velocity
 			_boost_particle_lives[index] = life
 			_boost_particle_max_lives[index] = life
-			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(start, Vector3.ONE * 0.042, angle))
+			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(start, Vector3.ONE * 0.056, angle))
 
 
 func _update_effects(delta: float) -> void:
@@ -521,7 +521,7 @@ func _update_plumes(boost_intensity: float) -> void:
 			var pulse := 0.78 + 0.22 * sin(_time * 19.0 - progress * 9.0 + side)
 			var width := lerpf(0.27, 0.016, progress) * pulse * boost_intensity
 			var height := lerpf(0.21, 0.016, progress) * pulse * boost_intensity
-			var length := lerpf(0.34, 0.16, progress)
+			var length := lerpf(0.178, 0.102, progress)
 			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.055
 			var x := side * 0.58 + sin(_time * 5.5 + progress * 5.0 + side) * 0.085
 			var y := -1.08 + cos(_time * 7.0 - progress * 6.0) * 0.055
@@ -532,7 +532,7 @@ func _update_plumes(boost_intensity: float) -> void:
 			var width := lerpf(0.09, 0.010, progress) * boost_intensity
 			var height := lerpf(0.075, 0.010, progress) * boost_intensity
 			var z := 0.78 + progress * (PLUME_LENGTH * 0.78) + sin(_time * 16.0 - progress * 8.0) * 0.035
-			var transform := _scaled_transform(Vector3(side * 0.58, -1.08, z), Vector3(width, height, 0.24), 0.0)
+			var transform := _scaled_transform(Vector3(side * 0.58, -1.08, z), Vector3(width, height, 0.188), 0.0)
 			_plume_inner.multimesh.set_instance_transform(side_index * INNER_PLUME_SEGMENTS + segment_index, transform)
 		for segment_index in range(PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
@@ -542,7 +542,7 @@ func _update_plumes(boost_intensity: float) -> void:
 			var y := -1.08 + sin(angle) * radius
 			var z := 0.79 + progress * (PLUME_LENGTH * 0.90) + sin(angle * 0.6) * 0.025
 			var scale_value := lerpf(0.072, 0.024, progress) * boost_intensity
-			var transform := _scaled_transform(Vector3(x, y, z), Vector3(scale_value, scale_value * 0.72, 0.18), angle)
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(scale_value, scale_value * 0.72, 0.132), angle)
 			_plume_swirl.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
 
 
@@ -561,7 +561,7 @@ func _update_boost_embers(delta: float) -> void:
 		remaining = maxf(0.0, remaining - delta)
 		_boost_particle_lives[index] = remaining
 		var fade := remaining / maxf(0.001, _boost_particle_max_lives[index])
-		var size := 0.012 + 0.030 * fade
+		var size := 0.014 + 0.044 * fade
 		_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(position, Vector3.ONE * size, _time * 2.0 + float(index)))
 	_boost_embers.visible = alive and effects_enabled
 
@@ -572,11 +572,11 @@ func _update_shockwave(delta: float, boost_intensity: float) -> void:
 		return
 	_shockwave_time_left = maxf(0.0, _shockwave_time_left - delta)
 	var progress := 1.0 - _shockwave_time_left / 0.72
-	var radius_scale := lerpf(0.62, 2.55, smoothstep(0.0, 1.0, progress))
+	var radius_scale := lerpf(0.66, 2.95, smoothstep(0.0, 1.0, progress))
 	_boost_wave_root.scale = Vector3(radius_scale, 1.0, radius_scale)
 	var fade := 1.0 - progress
 	var wave_color := _boost_wave_material.albedo_color
-	wave_color.a = 0.72 * fade
+	wave_color.a = 0.80 * fade
 	_boost_wave_material.albedo_color = wave_color
-	_boost_wave_material.emission_energy_multiplier = 1.7 * fade
+	_boost_wave_material.emission_energy_multiplier = 2.25 * fade
 	_boost_wave_root.visible = effects_enabled and _shockwave_time_left > 0.0
