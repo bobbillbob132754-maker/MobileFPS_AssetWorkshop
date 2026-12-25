@@ -71,7 +71,9 @@ def build_materials():
     material("rubber", (0.008, 0.010, 0.013), 0.015, 0.94)
     material("brake_ceramic", (0.16, 0.19, 0.22), 0.62, 0.36)
     material("mint_energy", (0.025, 0.48, 0.61), 0.02, 0.18, (0.015, 0.44, 0.70), 2.5)
-    material("cyan_lamp", (0.16, 0.72, 0.92), 0.02, 0.18, (0.08, 0.56, 0.82), 3.4)
+    material("cyan_lamp", (0.16, 0.72, 0.92), 0.02, 0.18, (0.08, 0.56, 0.82), 2.6)
+    # Wheel rings use a darker, lower-energy cyan so the machined rim stays visible.
+    material("wheel_energy", (0.018, 0.17, 0.21), 0.34, 0.30, (0.006, 0.085, 0.12), 1.15)
     material("police_blue", (0.012, 0.12, 0.88), 0.02, 0.17, (0.008, 0.08, 0.86), 4.6)
     material("police_red", (0.92, 0.022, 0.032), 0.02, 0.17, (0.88, 0.009, 0.015), 4.6)
     material("amber_detail", (1.0, 0.36, 0.045), 0.12, 0.23, (1.0, 0.19, 0.018), 2.0)
@@ -302,7 +304,7 @@ def add_wheel(side, z):
     cylinder("Brake_Rotor", 0.330, 0.045, (x + side * 0.292, y, z),
              "brake_ceramic", axle, 32, 0.006)
     torus("Rim_CyanEnergyTrack", 0.305, 0.022,
-          (x + side * 0.345, y, z), "cyan_lamp", axle)
+          (x + side * 0.345, y, z), "wheel_energy", axle)
 
     for spoke in range(6):
         angle = math.tau * spoke / 6.0 + 0.16
@@ -316,12 +318,12 @@ def add_wheel(side, z):
             sy = y + math.cos(angle) * (0.345 + offset)
             sz = z + math.sin(angle) * (0.345 + offset)
             box("Rim_EmitterPixel", (0.045, 0.045, 0.055),
-                (x + side * 0.365, sy, sz), "cyan_lamp", bevel=0.004)
+                (x + side * 0.365, sy, sz), "wheel_energy", bevel=0.004)
 
     cylinder("Rim_CentralLock", 0.175, 0.10,
              (x + side * 0.365, y, z), "carbon_black", axle, 16, 0.008)
     cylinder("Rim_CentreCap", 0.105, 0.11,
-             (x + side * 0.425, y, z), "cyan_lamp", axle, 16, 0.008)
+             (x + side * 0.425, y, z), "wheel_energy", axle, 16, 0.008)
     torus("Rim_HubRetainer", 0.132, 0.012,
           (x + side * 0.425, y, z), "titanium_edge", axle)
     for bolt in range(10):
@@ -364,23 +366,23 @@ def add_arch(side, z):
 
 
 def pixel_word(word, side, y_top, z_center, mat_name, cell=0.035):
-    # 3x5 pixel lettering is geometry, so it remains crisp in the GLB.
+    # Crisp 5x7 stencil glyphs provide readable door markings at showcase scale.
     glyphs = {
-        "P": ("110", "101", "110", "100", "100"),
-        "O": ("111", "101", "101", "101", "111"),
-        "L": ("100", "100", "100", "100", "111"),
-        "I": ("111", "010", "010", "010", "111"),
-        "C": ("111", "100", "100", "100", "111"),
-        "E": ("111", "100", "110", "100", "111"),
-        "U": ("101", "101", "101", "101", "111"),
-        "N": ("101", "111", "111", "111", "101"),
-        "T": ("111", "010", "010", "010", "010"),
-        "0": ("111", "101", "101", "101", "111"),
-        "7": ("111", "001", "010", "010", "010"),
-        " ": ("000", "000", "000", "000", "000"),
+        "P": ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
+        "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+        "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
+        "I": ("11111", "00100", "00100", "00100", "00100", "00100", "11111"),
+        "C": ("01111", "10000", "10000", "10000", "10000", "10000", "01111"),
+        "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
+        "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
+        "N": ("10001", "11001", "11001", "10101", "10011", "10011", "10001"),
+        "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
+        "0": ("01110", "10001", "10011", "10101", "11001", "10001", "01110"),
+        "7": ("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
+        " ": ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
     }
-    gap = cell * 0.54
-    advance = cell * 3.0 + gap
+    gap = cell * 0.48
+    advance = cell * 5.0 + gap
     total = len(word) * advance - gap
     z_start = z_center - total * 0.5
     z_direction = -1.0 if side > 0.0 else 1.0
@@ -392,8 +394,8 @@ def pixel_word(word, side, y_top, z_center, mat_name, cell=0.035):
                     continue
                 z = z_start + z_direction * (letter_index * advance + column * cell)
                 y = y_top - row * cell
-                box("VoxelLetter_" + character, (0.018, cell * 0.86, cell * 0.86),
-                    (side * 1.354, y, z), mat_name, bevel=0.0015)
+                box("VoxelLetter_" + character, (0.018, cell * 0.88, cell * 0.88),
+                    (side * 1.354, y, z), mat_name, bevel=0.0012)
 
 
 def side_pixel_track(name, side, points, mat_name, block=0.038, y_offset=0.0):
@@ -572,12 +574,11 @@ def build_body_panels():
                     (side * (0.43 + column * 0.095), 1.423,
                      -2.42 + row * 0.135), "graphite_mid", bevel=0.004)
 
-    # Rear deck equipment, cooling slots and a tall but compact police aero wing.
+    # Rear deck cooling and a compact, structurally supported police aero wing.
     box("Rear_DeckArmour", (2.02, 0.12, 0.92),
         (0.0, 1.285, 1.96), "graphite_armour", bevel=0.038)
     box("Rear_DeckInset", (1.38, 0.09, 0.63),
         (0.0, 1.37, 1.98), "gunmetal", bevel=0.022)
-    # Small inset deck tiles break the large rear panel into manufactured plates.
     for row in range(5):
         for column in range(8):
             box("RearDeck_ArmourPixelTile", (0.072, 0.022, 0.058),
@@ -590,21 +591,21 @@ def build_body_panels():
             box("RearDeck_CoolingFin", (0.29, 0.026, 0.045),
                 (side * 0.69, 1.446, 1.77 + slat * 0.08),
                 "titanium_edge", bevel=0.004)
-        beam("Wing_SupportArm", (side * 0.77, 1.35, 2.16),
-             (side * 0.88, 1.93, 2.46), 0.095, 0.11, "gunmetal", 0.012)
-        beam("Wing_SupportHighlight", (side * 0.79, 1.46, 2.20),
-             (side * 0.89, 1.90, 2.45), 0.035, 0.045, "titanium_edge", 0.004)
-    box("Police_GT_RearWing", (2.50, 0.14, 0.34),
-        (0.0, 1.99, 2.48), "graphite_armour", bevel=0.028)
-    box("Wing_BlueSignalStrip", (0.62, 0.045, 0.045),
-        (-0.88, 2.065, 2.48), "police_blue", bevel=0.006)
-    box("Wing_RedSignalStrip", (0.62, 0.045, 0.045),
-        (0.88, 2.065, 2.48), "police_red", bevel=0.006)
+        beam("Wing_SupportArm", (side * 0.76, 1.34, 2.13),
+             (side * 0.84, 1.75, 2.43), 0.085, 0.095, "gunmetal", 0.010)
+        beam("Wing_SupportHighlight", (side * 0.78, 1.44, 2.16),
+             (side * 0.85, 1.72, 2.42), 0.028, 0.038, "titanium_edge", 0.003)
+    box("Police_GT_RearWing", (2.34, 0.12, 0.30),
+        (0.0, 1.79, 2.45), "graphite_armour", bevel=0.022)
+    box("Wing_BlueSignalStrip", (0.55, 0.035, 0.035),
+        (-0.82, 1.855, 2.45), "police_blue", bevel=0.004)
+    box("Wing_RedSignalStrip", (0.55, 0.035, 0.035),
+        (0.82, 1.855, 2.45), "police_red", bevel=0.004)
     for side in (-1.0, 1.0):
-        for pixel in range(7):
-            box("Wing_EndplatePixel", (0.035, 0.045, 0.055),
-                (side * 1.23, 2.02 + pixel * 0.040, 2.48),
-                "police_blue" if pixel % 2 == 0 else "police_red", bevel=0.004)
+        for pixel in range(6):
+            box("Wing_EndplatePixel", (0.030, 0.032, 0.045),
+                (side * 1.15, 1.80 + pixel * 0.030, 2.45),
+                "police_blue" if pixel % 2 == 0 else "police_red", bevel=0.003)
 
     # Front and rear underbody hardware: layered bumpers, impact bars and diffuser.
     box("Front_BumperCarbonCore", (2.34, 0.29, 0.20),
@@ -683,29 +684,31 @@ def build_cockpit():
                     (side * (0.25 + column * 0.095), 2.128,
                      -0.25 + row * 0.11), "graphite_mid", bevel=0.0035)
     for side in (-1.0, 1.0):
-        box("Roof_SensorHousing", (0.20, 0.085, 0.35),
-            (side * 0.62, 2.08, 0.10), "gunmetal", bevel=0.018)
-        for pixel in range(4):
-            box("Roof_SensorPixel", (0.055, 0.025, 0.06),
-                (side * (0.55 + pixel * 0.045), 2.13, -0.02 + pixel * 0.075),
-                "police_blue" if pixel % 2 == 0 else "police_red", bevel=0.004)
+        box("Roof_SensorHousing", (0.14, 0.055, 0.25),
+            (side * 0.61, 2.045, 0.10), "gunmetal", bevel=0.010)
+        box("Roof_SensorLens", (0.075, 0.022, 0.13),
+            (side * 0.61, 2.084, 0.10), "dark_glass", bevel=0.004)
+        for pixel in range(3):
+            box("Roof_SensorPixel", (0.030, 0.018, 0.035),
+                (side * (0.56 + pixel * 0.045), 2.101, -0.01 + pixel * 0.055),
+                "police_blue" if pixel % 2 == 0 else "police_red", bevel=0.002)
 
-    # Segmented red/blue emergency lightbar is inset on a low roof plinth.
-    box("Police_LightbarBase", (1.42, 0.105, 0.25),
-        (0.0, 2.15, -0.30), "carbon_black", bevel=0.025)
+    # Low-profile segmented red/blue emergency bar with small stepped optics.
+    box("Police_LightbarBase", (1.30, 0.075, 0.20),
+        (0.0, 2.105, -0.30), "carbon_black", bevel=0.018)
     for index in range(8):
-        x = -0.60 + index * 0.17
+        x = -0.56 + index * 0.16
         material_name = "police_blue" if index < 4 else "police_red"
-        box("Police_LightbarOptic", (0.128, 0.068, 0.155),
-            (x, 2.235, -0.30), material_name, bevel=0.014)
-        box("Police_LightbarLensRim", (0.138, 0.028, 0.168),
-            (x, 2.19, -0.30), "titanium_edge", bevel=0.008)
+        box("Police_LightbarOptic", (0.112, 0.050, 0.125),
+            (x, 2.168, -0.30), material_name, bevel=0.009)
+        box("Police_LightbarLensRim", (0.120, 0.020, 0.138),
+            (x, 2.136, -0.30), "titanium_edge", bevel=0.005)
 
-    # Short aerial and two rear roof antenna stubs.
-    beam("Police_AntennaBase", (0.0, 2.06, 0.58),
-         (0.0, 2.15, 0.62), 0.075, 0.075, "gunmetal", 0.008)
-    beam("Police_AntennaWhip", (0.0, 2.15, 0.62),
-         (0.0, 2.40, 0.73), 0.018, 0.018, "titanium_edge", 0.002)
+    # A short, swept radio whip keeps the roof equipment compact.
+    beam("Police_AntennaBase", (0.0, 2.045, 0.58),
+         (0.0, 2.105, 0.61), 0.055, 0.055, "gunmetal", 0.006)
+    beam("Police_AntennaWhip", (0.0, 2.105, 0.61),
+         (0.0, 2.245, 0.70), 0.012, 0.012, "titanium_edge", 0.001)
 
 
 
@@ -886,7 +889,7 @@ def make_preview(car_objects):
     camera_data = bpy.data.cameras.new("Reference_three_quarter_camera")
     camera = bpy.data.objects.new("Reference_three_quarter_camera", camera_data)
     STUDIO_COLLECTION.objects.link(camera)
-    camera.location = (-6.1, 4.55, -7.0)
+    camera.location = (-6.55, 4.85, -7.55)
     target = Vector((0.0, 0.98, 0.0))
     # Blender's scene is Z-up by default, but this model is authored Y-up.
     # Build the camera basis explicitly so the ground plane stays horizontal
@@ -898,7 +901,7 @@ def make_preview(car_objects):
     camera_basis = Matrix((camera_right, camera_up, -direction)).transposed()
     camera.rotation_euler = camera_basis.to_euler()
     camera_data.type = "PERSP"
-    camera_data.lens = 50.0
+    camera_data.lens = 47.0
     bpy.context.scene.camera = camera
 
     scene = bpy.context.scene
