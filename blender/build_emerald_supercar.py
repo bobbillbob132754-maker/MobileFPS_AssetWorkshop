@@ -72,10 +72,10 @@ def build_materials():
     material("dark_glass", (0.010, 0.040, 0.038), 0.58, 0.12)
     material("rubber", (0.008, 0.011, 0.013), 0.015, 0.94)
     material("brake_ceramic", (0.13, 0.17, 0.16), 0.62, 0.36)
-    material("emerald_energy", (0.018, 0.48, 0.29), 0.03, 0.19, (0.012, 0.82, 0.42), 1.75)
-    material("mint_energy", (0.20, 0.86, 0.58), 0.04, 0.17, (0.11, 0.92, 0.58), 1.8)
-    material("wheel_energy", (0.025, 0.20, 0.13), 0.34, 0.28, (0.01, 0.12, 0.075), 1.0)
-    material("white_emissive", (0.62, 0.88, 0.78), 0.02, 0.18, (0.25, 0.92, 0.62), 1.45)
+    material("emerald_energy", (0.018, 0.48, 0.29), 0.03, 0.19, (0.012, 0.82, 0.42), 1.30)
+    material("mint_energy", (0.20, 0.86, 0.58), 0.04, 0.17, (0.11, 0.92, 0.58), 1.25)
+    material("wheel_energy", (0.025, 0.20, 0.13), 0.34, 0.28, (0.01, 0.12, 0.075), 0.82)
+    material("white_emissive", (0.62, 0.88, 0.78), 0.02, 0.18, (0.25, 0.92, 0.62), 0.98)
 
 
 def register(obj, name, mat_name, bevel=0.0):
