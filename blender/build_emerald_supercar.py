@@ -1030,6 +1030,168 @@ def build_full_asset_refinement():
              0.085, 0.060, "graphite_mid", 0.008)
 
 
+
+def build_v5_whole_body_sculpt():
+    """Reference-led whole-exterior silhouette pass: large connected forms first."""
+    for side in (-1.0, 1.0):
+        side_name = "Left" if side < 0.0 else "Right"
+
+        # Bonnet crown: paired tapered armour blades flow into the front shoulders.
+        hood_path = [
+            (side * 0.92, 1.375, -2.56),
+            (side * 1.00, 1.405, -2.32),
+            (side * 0.98, 1.430, -2.04),
+            (side * 0.88, 1.447, -1.78),
+            (side * 0.76, 1.438, -1.52),
+            (side * 0.69, 1.410, -1.30),
+        ]
+        stepped_surface_band(
+            f"V5_Hood_{side_name}_CarbonShoulder",
+            hood_path, 0.32, "carbon_black", thickness=0.045, bevel=0.006
+        )
+        hood_armour_path = [(x, y + 0.035, z) for x, y, z in hood_path]
+        stepped_surface_band(
+            f"V5_Hood_{side_name}_GraphiteCrown",
+            hood_armour_path, 0.235, "graphite_armour", thickness=0.038, bevel=0.005
+        )
+        hood_energy_path = [(x, y + 0.032, z) for x, y, z in hood_armour_path]
+        stepped_surface_band(
+            f"V5_Hood_{side_name}_EmeraldShoulderRail",
+            hood_energy_path, 0.060, "deep_emerald_armour", thickness=0.022, bevel=0.002
+        )
+
+        # Front shoulders carry the hood volume into the front wheel arches.
+        beam(
+            f"V5_Front_{side_name}_ShoulderBridge",
+            (side * 1.12, 1.255, -2.48),
+            (side * 1.37, 1.285, -1.62),
+            0.16, 0.085, "graphite_mid", 0.012
+        )
+        beam(
+            f"V5_Front_{side_name}_ShoulderLowerFacet",
+            (side * 1.18, 1.105, -2.48),
+            (side * 1.39, 1.125, -1.70),
+            0.105, 0.060, "carbon_black", 0.008
+        )
+
+        # Door/side surfacing is a pair of narrow, raised edge plates; keep
+        # existing door centre details, handles and pixel lettering uncovered.
+        extruded_side(
+            f"V5_Side_{side_name}_UpperShoulderLip",
+            [(-1.32, 1.115), (-1.18, 1.255), (-0.88, 1.285),
+             (0.76, 1.285), (1.18, 1.295), (1.48, 1.205),
+             (1.34, 1.165), (0.78, 1.225), (-0.90, 1.225)],
+            side * 1.395, 0.040, "graphite_armour", 0.006
+        )
+        extruded_side(
+            f"V5_Side_{side_name}_LowerAeroBlade",
+            [(-1.20, 0.515), (-1.04, 0.695), (-0.78, 0.735),
+             (0.75, 0.735), (1.08, 0.705), (1.34, 0.565),
+             (1.12, 0.505), (-0.92, 0.535)],
+            side * 1.515, 0.055, "carbon_black", 0.008
+        )
+        extruded_side(
+            f"V5_Side_{side_name}_AeroUpperStep",
+            [(-0.98, 0.690), (-0.80, 0.780), (0.72, 0.780),
+             (0.99, 0.725), (0.88, 0.685), (-0.82, 0.695)],
+            side * 1.565, 0.030, "deep_emerald_armour", 0.004
+        )
+
+        # The original segmented arches remain visible. Two large tie plates
+        # bridge each arch crown into the shoulder/quarter panels.
+        beam(
+            f"V5_Front_{side_name}_ArchShoulderTie",
+            (side * 1.37, 1.22, -1.42),
+            (side * 1.43, 1.27, -1.12),
+            0.18, 0.080, "graphite_armour", 0.012
+        )
+        beam(
+            f"V5_Rear_{side_name}_ArchShoulderTie",
+            (side * 1.43, 1.28, 1.34),
+            (side * 1.39, 1.255, 1.63),
+            0.18, 0.080, "graphite_armour", 0.012
+        )
+
+        # Reinforce the fastback buttress as a thick panel, not a thin trim rail.
+        beam(
+            f"V5_Canopy_{side_name}_FastbackButtress",
+            (side * 0.82, 1.605, -0.43),
+            (side * 1.12, 1.305, 1.26),
+            0.19, 0.105, "graphite_armour", 0.014
+        )
+        beam(
+            f"V5_Canopy_{side_name}_ButtressInnerStep",
+            (side * 0.90, 1.57, -0.28),
+            (side * 1.065, 1.335, 1.12),
+            0.085, 0.052, "gunmetal", 0.007
+        )
+
+        # Broad rear shoulders make the rear quarter and deck read as one mass.
+        extruded_side(
+            f"V5_Rear_{side_name}_HaunchCrown",
+            [(1.10, 1.18), (1.24, 1.33), (1.55, 1.395),
+             (1.91, 1.365), (2.28, 1.275), (2.54, 1.16),
+             (2.36, 1.105), (1.92, 1.205), (1.52, 1.245)],
+            side * 1.455, 0.065, "graphite_armour", 0.009
+        )
+        extruded_side(
+            f"V5_Rear_{side_name}_QuarterLowerArmour",
+            [(1.34, 0.705), (1.54, 0.875), (1.95, 0.915),
+             (2.42, 0.835), (2.66, 0.655), (2.38, 0.595),
+             (1.88, 0.675)],
+            side * 1.455, 0.055, "graphite_mid", 0.008
+        )
+
+        # Wing roots tie into the quarter shells with substantial triangular beams.
+        beam(
+            f"V5_Rear_{side_name}_WingRootShoulder",
+            (side * 0.80, 1.29, 1.88),
+            (side * 1.12, 1.61, 2.40),
+            0.19, 0.12, "carbon_black", 0.014
+        )
+        beam(
+            f"V5_Rear_{side_name}_WingRootArmourCap",
+            (side * 0.88, 1.385, 1.98),
+            (side * 1.13, 1.62, 2.38),
+            0.105, 0.065, "titanium_edge", 0.008
+        )
+
+    # Wider centre jaw and under-nose blade give the front a stronger stance.
+    box(
+        "V5_Front_CentralJawArmour",
+        (1.48, 0.115, 0.105), (0.0, 0.635, -2.965),
+        "graphite_armour", bevel=0.014
+    )
+    box(
+        "V5_Front_LowerSplitterBlade",
+        (2.82, 0.060, 0.255), (0.0, 0.285, -2.925),
+        "carbon_black", bevel=0.012
+    )
+    box(
+        "V5_Front_SplitterEmeraldEdge",
+        (2.52, 0.025, 0.035), (0.0, 0.247, -3.055),
+        "deep_emerald_armour", bevel=0.003
+    )
+
+    # A raised rear deck centre panel makes the canopy-to-wing transition deliberate.
+    box(
+        "V5_Rear_DeckCrownCarbonBed",
+        (1.78, 0.060, 0.82), (0.0, 1.405, 1.985),
+        "carbon_black", bevel=0.016
+    )
+    box(
+        "V5_Rear_DeckCrownGraphitePanel",
+        (1.56, 0.075, 0.68), (0.0, 1.455, 1.985),
+        "graphite_armour", bevel=0.014
+    )
+    box(
+        "V5_Rear_DeckCrownEmeraldSpine",
+        (0.105, 0.026, 0.56), (0.0, 1.507, 1.985),
+        "deep_emerald_armour", bevel=0.004
+    )
+
+
+
 def build_lighting_and_badges():
     box("Front_GrilleRecess", (1.18, 0.22, 0.075),
         (0.0, 0.82, -2.94), "carbon_black", bevel=0.010)
@@ -1309,6 +1471,7 @@ def main():
     build_exterior_refinement()
     build_rear_valance_refinement()
     build_full_asset_refinement()
+    build_v5_whole_body_sculpt()
     build_lighting_and_badges()
     car_objects = batch_by_material()
     make_preview(car_objects)
