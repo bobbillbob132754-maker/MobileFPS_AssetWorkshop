@@ -41,6 +41,16 @@ func _build_lighting() -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.78, 0.83, 0.80, 1.0)
 	environment.ambient_light_energy = 0.9
+	# Mobile renderer has a lower HDR range; lower the glow threshold and
+	# raise intensity so the car's emerald emission blooms without washing out.
+	environment.glow_enabled = true
+	environment.glow_intensity = 1.5
+	environment.glow_strength = 0.82
+	environment.glow_bloom = 0.08
+	environment.glow_hdr_threshold = 0.88
+	environment.set_glow_level(1, 0.82)
+	environment.set_glow_level(2, 0.54)
+	environment.set_glow_level(3, 0.24)
 	environment_node.environment = environment
 	add_child(environment_node)
 	var sun := DirectionalLight3D.new()
@@ -68,7 +78,7 @@ func _build_hud() -> void:
 	root.add_child(title)
 
 	var help := Label.new()
-	help.text = "W / ↑ DRIVE     S / ↓ REVERSE     A D / ← → STEER     SPACE BRAKE"
+	help.text = "W / ↑ DRIVE     S / ↓ REVERSE     A D / ← → STEER     SPACE BRAKE     SHIFT BOOST"
 	help.position = Vector2(24.0, 52.0)
 	help.add_theme_font_size_override("font_size", 13)
 	help.add_theme_color_override("font_color", Color(0.10, 0.20, 0.18, 1.0))
@@ -94,6 +104,7 @@ func _build_hud() -> void:
 		_make_hold_button(root, "REVERSE", Vector2(screen_size.x - 286.0, screen_size.y - 106.0), button_size, "vehicle_reverse")
 		_make_hold_button(root, "DRIVE", Vector2(screen_size.x - 190.0, screen_size.y - 106.0), button_size, "vehicle_accelerate")
 		_make_hold_button(root, "BRAKE", Vector2(screen_size.x - 94.0, screen_size.y - 106.0), button_size, "vehicle_brake")
+		_make_hold_button(root, "BOOST", Vector2(screen_size.x * 0.5 - 43.0, screen_size.y - 106.0), Vector2(86.0, 78.0), "vehicle_boost")
 
 
 func _make_hold_button(parent: Control, caption: String, position_value: Vector2, size_value: Vector2, action: StringName) -> void:
