@@ -394,17 +394,17 @@ func _create_chassis_collision() -> void:
 
 
 func _create_materials() -> void:
-	_materials["graphite"] = _make_material(Color(0.035, 0.046, 0.052), 0.72, 0.30)
-	_materials["raised"] = _make_material(Color(0.055, 0.078, 0.071), 0.78, 0.27)
-	_materials["gunmetal"] = _make_material(Color(0.14, 0.18, 0.16), 0.88, 0.24)
-	_materials["alloy"] = _make_material(Color(0.39, 0.45, 0.42), 0.92, 0.22)
-	_materials["carbon"] = _make_material(Color(0.018, 0.024, 0.028), 0.16, 0.82)
+	_materials["graphite"] = _make_material(Color(0.060, 0.073, 0.078), 0.70, 0.32)
+	_materials["raised"] = _make_material(Color(0.095, 0.122, 0.111), 0.74, 0.29)
+	_materials["gunmetal"] = _make_material(Color(0.205, 0.245, 0.225), 0.84, 0.27)
+	_materials["alloy"] = _make_material(Color(0.49, 0.55, 0.51), 0.88, 0.25)
+	_materials["carbon"] = _make_material(Color(0.018, 0.024, 0.028), 0.20, 0.80)
 	_materials["rubber"] = _make_material(Color(0.012, 0.016, 0.018), 0.02, 0.91)
-	_materials["glass"] = _make_material(Color(0.008, 0.045, 0.034), 0.48, 0.12)
-	_materials["emerald"] = _make_material(Color(0.08, 0.86, 0.55), 0.18, 0.24, Color(0.04, 1.0, 0.55), 2.8)
-	_materials["mint"] = _make_material(Color(0.43, 1.0, 0.80), 0.08, 0.18, Color(0.17, 1.0, 0.72), 3.6)
-	_materials["gold"] = _make_material(Color(0.39, 0.45, 0.42), 0.86, 0.23)
-	_materials["red"] = _make_material(Color(0.035, 0.48, 0.28), 0.12, 0.23, Color(0.08, 1.0, 0.48), 2.6)
+	_materials["glass"] = _make_material(Color(0.014, 0.060, 0.048), 0.40, 0.16)
+	_materials["emerald"] = _make_material(Color(0.055, 0.70, 0.43), 0.18, 0.24, Color(0.025, 0.82, 0.43), 2.25)
+	_materials["mint"] = _make_material(Color(0.27, 0.92, 0.67), 0.08, 0.19, Color(0.12, 0.90, 0.60), 2.55)
+	_materials["gold"] = _make_material(Color(0.46, 0.51, 0.46), 0.86, 0.25)
+	_materials["red"] = _make_material(Color(0.035, 0.48, 0.28), 0.12, 0.23, Color(0.08, 0.90, 0.48), 2.3)
 
 
 func _make_material(color: Color, metallic: float, roughness: float, emission: Color = Color.BLACK, emission_power: float = 0.0) -> StandardMaterial3D:
@@ -557,6 +557,12 @@ func _build_vehicle() -> void:
 	_body_box(visual, "FrontCentreEmeraldEmblem", Vector3(0.105, 0.075, 0.035), Vector3(0.0, 0.92, -2.992), "mint")
 	_body_box(visual, "FrontLowerGrilleBeam", Vector3(2.34, 0.10, 0.10), Vector3(0.0, 0.54, -2.94), "carbon")
 	_body_box(visual, "FrontLowerAlloyLip", Vector3(2.48, 0.045, 0.08), Vector3(0.0, 0.48, -3.00), "gunmetal")
+	_body_box(visual, "FrontGrilleCentreSpine", Vector3(0.085, 0.23, 0.04), Vector3(0.0, 0.70, -3.015), "alloy")
+	for side in [-1.0, 1.0]:
+		_body_box(visual, "FrontBumperCornerArmour", Vector3(0.34, 0.25, 0.15), Vector3(side * 1.23, 0.73, -2.91), "raised", Vector3(0.0, side * deg_to_rad(6.0), 0.0))
+		_body_box(visual, "FrontBumperCornerAlloyStep", Vector3(0.20, 0.055, 0.08), Vector3(side * 1.25, 0.57, -2.99), "alloy")
+		for vent_index in range(5):
+			_body_box(visual, "FrontCornerVerticalVent", Vector3(0.045, 0.12, 0.035), Vector3(side * (1.13 + float(vent_index) * 0.045), 0.72, -2.99), "gunmetal")
 	for side in [-1.0, 1.0]:
 		_body_box(visual, "FrontOuterIntakePocket", Vector3(0.30, 0.25, 0.07), Vector3(side * 1.16, 0.70, -2.90), "carbon")
 		for intake_pixel in range(4):
@@ -593,27 +599,33 @@ func _build_vehicle() -> void:
 
 	# Sloped smoked canopy, framed side glazing and raised roof modules.
 	_body_box(visual, "CockpitLowerCarbonFrame", Vector3(1.82, 0.20, 2.04), Vector3(0.0, 1.23, -0.25), "carbon")
-	_body_box(visual, "WindshieldSmokedGlass", Vector3(1.54, 0.075, 0.70), Vector3(0.0, 1.48, -0.87), "glass", Vector3(deg_to_rad(-17.0), 0.0, 0.0))
-	_body_box(visual, "RearScreenSmokedGlass", Vector3(1.46, 0.075, 0.62), Vector3(0.0, 1.48, 0.50), "glass", Vector3(deg_to_rad(17.0), 0.0, 0.0))
-	_body_box(visual, "CanopyRoofShell", Vector3(1.58, 0.21, 1.10), Vector3(0.0, 1.73, -0.18), "graphite")
-	_body_box(visual, "CanopyRoofArmourInsert", Vector3(1.34, 0.10, 0.78), Vector3(0.0, 1.87, -0.20), "raised")
-	_body_box(visual, "RoofCentrePowerRail", Vector3(0.25, 0.045, 0.90), Vector3(0.0, 1.945, -0.18), "emerald")
+	_body_box(visual, "WindshieldSmokedGlass", Vector3(1.66, 0.065, 0.82), Vector3(0.0, 1.405, -0.82), "glass", Vector3(deg_to_rad(-27.0), 0.0, 0.0))
+	_body_box(visual, "RearScreenSmokedGlass", Vector3(1.58, 0.065, 0.72), Vector3(0.0, 1.405, 0.48), "glass", Vector3(deg_to_rad(23.0), 0.0, 0.0))
+	_body_box(visual, "CanopyRoofShell", Vector3(1.66, 0.17, 0.96), Vector3(0.0, 1.625, -0.13), "graphite")
+	_body_box(visual, "CanopyRoofArmourInsert", Vector3(1.40, 0.075, 0.72), Vector3(0.0, 1.755, -0.14), "raised")
+	_body_box(visual, "RoofCentrePowerRail", Vector3(0.23, 0.035, 0.82), Vector3(0.0, 1.815, -0.13), "emerald")
 	for side in [-1.0, 1.0]:
-		_body_box(visual, "CanopySideGlass", Vector3(0.075, 0.34, 1.12), Vector3(side * 0.81, 1.52, -0.20), "glass", Vector3(deg_to_rad(-2.0), 0.0, 0.0))
-		_body_box(visual, "CanopyFrontPillar", Vector3(0.10, 0.43, 0.13), Vector3(side * 0.79, 1.49, -0.83), "gunmetal", Vector3(0.0, 0.0, deg_to_rad(-13.0)))
-		_body_box(visual, "CanopyRearPillar", Vector3(0.11, 0.43, 0.14), Vector3(side * 0.77, 1.49, 0.48), "gunmetal", Vector3(0.0, 0.0, deg_to_rad(12.0)))
-		_body_box(visual, "RoofSideArmourRail", Vector3(0.15, 0.14, 1.08), Vector3(side * 0.79, 1.83, -0.18), "raised")
-		_body_box(visual, "CanopyWindowLowerTrim", Vector3(0.065, 0.065, 1.14), Vector3(side * 0.875, 1.30, -0.18), "alloy")
-		_body_box(visual, "RoofRearCornerModule", Vector3(0.28, 0.10, 0.30), Vector3(side * 0.48, 1.91, 0.47), "gunmetal")
+		_body_box(visual, "CanopySideGlass", Vector3(0.075, 0.26, 1.00), Vector3(side * 0.84, 1.435, -0.15), "glass", Vector3(deg_to_rad(-3.0), 0.0, 0.0))
+		_body_box(visual, "CanopyFrontPillar", Vector3(0.10, 0.36, 0.13), Vector3(side * 0.80, 1.425, -0.79), "gunmetal", Vector3(0.0, 0.0, deg_to_rad(-17.0)))
+		_body_box(visual, "CanopyRearPillar", Vector3(0.11, 0.38, 0.14), Vector3(side * 0.79, 1.425, 0.42), "gunmetal", Vector3(0.0, 0.0, deg_to_rad(15.0)))
+		_body_box(visual, "RoofSideArmourRail", Vector3(0.14, 0.12, 0.98), Vector3(side * 0.81, 1.715, -0.14), "raised")
+		_body_box(visual, "CanopyWindowLowerTrim", Vector3(0.065, 0.055, 1.02), Vector3(side * 0.90, 1.25, -0.14), "alloy")
+		_body_box(visual, "RoofRearCornerModule", Vector3(0.26, 0.085, 0.27), Vector3(side * 0.49, 1.79, 0.38), "gunmetal")
 	for roof_slat in range(9):
-		_body_box(visual, "RoofRearCoolingStep", Vector3(1.12, 0.035, 0.075), Vector3(0.0, 1.855, 0.28 + float(roof_slat) * 0.095), "carbon")
-		_body_box(visual, "RoofRearCoolingFin", Vector3(1.02, 0.035, 0.028), Vector3(0.0, 1.89, 0.28 + float(roof_slat) * 0.095), "alloy")
+		_body_box(visual, "RoofRearCoolingStep", Vector3(1.12, 0.035, 0.075), Vector3(0.0, 1.775, 0.24 + float(roof_slat) * 0.095), "carbon")
+		_body_box(visual, "RoofRearCoolingFin", Vector3(1.02, 0.035, 0.028), Vector3(0.0, 1.81, 0.24 + float(roof_slat) * 0.095), "alloy")
 
 	# Door skins, recessed handles, pixel circuits and side intake banks.
 	for side in [-1.0, 1.0]:
 		_body_box(visual, "DoorLowerGraphiteShell", Vector3(0.13, 0.34, 1.35), Vector3(side * 1.245, 0.91, 0.05), "graphite")
 		_body_box(visual, "DoorUpperShoulderPlate", Vector3(0.095, 0.17, 1.18), Vector3(side * 1.305, 1.12, 0.06), "raised")
 		_body_box(visual, "DoorInsetArmourPanel", Vector3(0.045, 0.22, 0.80), Vector3(side * 1.315, 0.96, 0.13), "gunmetal")
+		_body_box(visual, "DoorUpperMachinedRail", Vector3(0.035, 0.035, 1.05), Vector3(side * 1.37, 1.16, 0.10), "alloy")
+		_body_box(visual, "DoorLowerMachinedRail", Vector3(0.035, 0.035, 1.16), Vector3(side * 1.37, 0.79, 0.10), "gunmetal")
+		_body_box(visual, "DoorRearShoulderStep", Vector3(0.075, 0.22, 0.42), Vector3(side * 1.38, 1.08, 0.62), "raised")
+		_body_box(visual, "DoorFrontShoulderStep", Vector3(0.075, 0.22, 0.42), Vector3(side * 1.38, 1.08, -0.49), "raised")
+		for mark_index in range(5):
+			_body_box(visual, "DoorLowerServicePixel", Vector3(0.045, 0.035, 0.055), Vector3(side * 1.405, 0.88, -0.32 + float(mark_index) * 0.20), "alloy")
 		_body_box(visual, "DoorCircuitRecess", Vector3(0.032, 0.055, 1.02), Vector3(side * 1.345, 1.015, 0.08), "carbon")
 		for pixel_index in range(9):
 			_body_box(visual, "DoorGreenCircuitPixel", Vector3(0.04, 0.055, 0.095), Vector3(side * 1.365, 1.02, -0.42 + float(pixel_index) * 0.13), "emerald")
@@ -651,6 +663,19 @@ func _build_vehicle() -> void:
 			_body_box(visual, "FenderFrontAeroStep", Vector3(0.31, 0.17, 0.48), Vector3(side * 1.29, 1.02, wheel_z - 0.61), "graphite", Vector3(0.0, side * deg_to_rad(8.0), deg_to_rad(-8.0)))
 			_body_box(visual, "FenderRearAeroStep", Vector3(0.31, 0.17, 0.48), Vector3(side * 1.29, 1.02, wheel_z + 0.61), "graphite", Vector3(0.0, side * deg_to_rad(-8.0), deg_to_rad(8.0)))
 			_add_wheel(Vector3(side * 1.28, 0.56, wheel_z), "Front" if wheel_z < 0.0 else "Rear", "Left" if side < 0.0 else "Right")
+
+	# The broad fenders use stacked crowns, vented shoulders and machined edge pixels.
+	for side in [-1.0, 1.0]:
+		_body_box(visual, "FrontFenderUpperCrown", Vector3(0.34, 0.13, 1.16), Vector3(side * 1.31, 1.31, -1.78), "raised", Vector3(0.0, side * deg_to_rad(4.0), 0.0))
+		_body_box(visual, "FrontFenderOuterAlloyRail", Vector3(0.055, 0.065, 0.96), Vector3(side * 1.52, 1.34, -1.78), "gunmetal")
+		for vent_index in range(5):
+			_body_box(visual, "FrontFenderCoolingPixel", Vector3(0.06, 0.035, 0.10), Vector3(side * 1.45, 1.40, -2.17 + float(vent_index) * 0.17), "alloy")
+		_body_box(visual, "RearQuarterCrownPlate", Vector3(0.34, 0.14, 1.08), Vector3(side * 1.31, 1.25, 1.72), "raised", Vector3(0.0, side * deg_to_rad(-4.0), 0.0))
+		_body_box(visual, "RearQuarterInsetPanel", Vector3(0.05, 0.20, 0.80), Vector3(side * 1.43, 0.98, 1.72), "gunmetal")
+		for vent_index in range(5):
+			_body_box(visual, "RearQuarterCoolingPixel", Vector3(0.035, 0.035, 0.12), Vector3(side * 1.47, 1.07 + float(vent_index) * 0.045, 1.55), "alloy")
+		for fastener_index in range(4):
+			_body_box(visual, "WheelArchFastener", Vector3(0.035, 0.035, 0.035), Vector3(side * 1.55, 1.30, -2.03 + float(fastener_index) * 0.18), "alloy")
 
 	# Rear deck, pixel tail bar, deep diffuser and twin low exhausts.
 	_body_box(visual, "RearDeckCarbonRecess", Vector3(1.84, 0.14, 1.12), Vector3(0.0, 1.12, 1.73), "carbon")
@@ -729,8 +754,8 @@ func _add_wheel(position_value: Vector3, axle_name: String, side_name: String) -
 	_wheel_pivots.append(pivot)
 
 	var outboard_sign := -1.0 if side_name == "Left" else 1.0
-	_cylinder(pivot, "WideLowProfileTyre", 0.535, 0.48, Vector3.ZERO, "rubber", true)
-	_cylinder(pivot, "InnerWheelBarrel", 0.385, 0.40, Vector3.ZERO, "carbon", true)
+	_cylinder(pivot, "WideLowProfileTyre", 0.565, 0.52, Vector3.ZERO, "rubber", true)
+	_cylinder(pivot, "InnerWheelBarrel", 0.395, 0.44, Vector3.ZERO, "carbon", true)
 	_cylinder(pivot, "MachinedAlloyRim", 0.355, 0.10, Vector3(outboard_sign * 0.19, 0.0, 0.0), "alloy", true)
 	_torus(pivot, "OuterRimMachinedLip", 0.365, 0.024, Vector3(outboard_sign * 0.245, 0.0, 0.0), "gunmetal", true)
 	_torus(pivot, "EmeraldWheelEnergyRing", 0.292, 0.022, Vector3(outboard_sign * 0.255, 0.0, 0.0), "emerald", true)
@@ -751,7 +776,7 @@ func _add_wheel(position_value: Vector3, axle_name: String, side_name: String) -
 
 	for tread_index in range(16):
 		var angle := TAU * float(tread_index) / 16.0
-		var tread_position := Vector3(0.0, cos(angle) * 0.526, sin(angle) * 0.526)
+		var tread_position := Vector3(0.0, cos(angle) * 0.556, sin(angle) * 0.556)
 		_box(pivot, "VoxelTyreTreadBlock", Vector3(0.47, 0.085, 0.12), tread_position, "rubber", Vector3(angle, 0.0, 0.0))
 
 func _update_wheel_spin(amount: float) -> void:

@@ -21,9 +21,9 @@ func _build_reference_stage() -> void:
 	var plinth := MeshInstance3D.new()
 	plinth.name = "CeramicDisplayPlinth"
 	var plinth_mesh := BoxMesh.new()
-	plinth_mesh.size = Vector3(10.8, 0.56, 10.8)
+	plinth_mesh.size = Vector3(24.0, 0.56, 24.0)
 	var ceramic := StandardMaterial3D.new()
-	ceramic.albedo_color = Color(0.72, 0.68, 0.59, 1.0)
+	ceramic.albedo_color = Color(0.62, 0.62, 0.68, 1.0)
 	ceramic.roughness = 0.88
 	ceramic.metallic = 0.035
 	plinth_mesh.material = ceramic
@@ -36,9 +36,9 @@ func _build_reference_stage() -> void:
 	var undercut := MeshInstance3D.new()
 	undercut.name = "PlinthShadowReveal"
 	var undercut_mesh := BoxMesh.new()
-	undercut_mesh.size = Vector3(10.98, 0.16, 10.98)
+	undercut_mesh.size = Vector3(24.18, 0.16, 24.18)
 	var undercut_material := StandardMaterial3D.new()
-	undercut_material.albedo_color = Color(0.16, 0.15, 0.13, 1.0)
+	undercut_material.albedo_color = Color(0.18, 0.17, 0.23, 1.0)
 	undercut_material.metallic = 0.20
 	undercut_material.roughness = 0.52
 	undercut_mesh.material = undercut_material
@@ -50,23 +50,23 @@ func _build_reference_stage() -> void:
 	# Fine, subdued grout lines; the grid is geometry, not a noisy procedural texture.
 	var grout := StandardMaterial3D.new()
 	grout.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	grout.albedo_color = Color(0.48, 0.44, 0.37, 1.0)
+	grout.albedo_color = Color(0.43, 0.42, 0.49, 1.0)
 	grout.roughness = 1.0
-	for x_index in range(-10, 11):
+	for x_index in range(-24, 25):
 		var vertical_line := MeshInstance3D.new()
 		vertical_line.name = "CeramicGroutX"
 		var vertical_mesh := BoxMesh.new()
-		vertical_mesh.size = Vector3(0.010, 0.004, 10.78)
+		vertical_mesh.size = Vector3(0.010, 0.004, 23.8)
 		vertical_mesh.material = grout
 		vertical_line.mesh = vertical_mesh
 		vertical_line.position = Vector3(float(x_index) * 0.5, 0.004, 0.0)
 		vertical_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(vertical_line)
-	for z_index in range(-10, 11):
+	for z_index in range(-24, 25):
 		var horizontal_line := MeshInstance3D.new()
 		horizontal_line.name = "CeramicGroutZ"
 		var horizontal_mesh := BoxMesh.new()
-		horizontal_mesh.size = Vector3(10.78, 0.004, 0.010)
+		horizontal_mesh.size = Vector3(23.8, 0.004, 0.010)
 		horizontal_mesh.material = grout
 		horizontal_line.mesh = horizontal_mesh
 		horizontal_line.position = Vector3(0.0, 0.004, float(z_index) * 0.5)
@@ -79,15 +79,15 @@ func _build_lighting() -> void:
 	world.name = "WarmReferenceWorld"
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.84, 0.80, 0.72, 1.0)
+	environment.background_color = Color(0.74, 0.72, 0.78, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.79, 0.81, 0.76, 1.0)
-	environment.ambient_light_energy = 0.86
+	environment.ambient_light_color = Color(0.85, 0.86, 0.95, 1.0)
+	environment.ambient_light_energy = 0.95
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 1.18
-	environment.glow_strength = 0.72
-	environment.glow_bloom = 0.045
+	environment.glow_intensity = 0.95
+	environment.glow_strength = 0.62
+	environment.glow_bloom = 0.028
 	environment.glow_hdr_threshold = 1.0
 	environment.set_glow_level(1, 0.80)
 	environment.set_glow_level(2, 0.52)
@@ -98,8 +98,8 @@ func _build_lighting() -> void:
 	var key := DirectionalLight3D.new()
 	key.name = "LargeSoftKey"
 	key.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key.light_color = Color(1.0, 0.94, 0.83, 1.0)
-	key.light_energy = 1.48
+	key.light_color = Color(1.0, 0.97, 0.96, 1.0)
+	key.light_energy = 1.35
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 32.0
 	add_child(key)
@@ -107,8 +107,8 @@ func _build_lighting() -> void:
 	var fill := OmniLight3D.new()
 	fill.name = "CoolFrontFill"
 	fill.position = Vector3(-4.5, 4.2, -3.5)
-	fill.light_color = Color(0.66, 0.88, 0.82, 1.0)
-	fill.light_energy = 1.6
+	fill.light_color = Color(0.76, 0.84, 1.0, 1.0)
+	fill.light_energy = 1.45
 	fill.omni_range = 9.0
 	fill.shadow_enabled = false
 	add_child(fill)
@@ -117,11 +117,11 @@ func _build_lighting() -> void:
 func _build_camera() -> void:
 	var camera := Camera3D.new()
 	camera.name = "ReferenceThreeQuarterCamera"
-	camera.fov = 30.0
+	camera.fov = 31.0
 	camera.near = 0.05
 	camera.far = 120.0
 	add_child(camera)
-	camera.position = Vector3(-5.0, 6.2, -5.9)
+	camera.position = Vector3(-5.2, 3.35, -5.7)
 	camera.look_at(Vector3(0.0, 0.98, 0.0), Vector3.UP)
 	camera.current = true
 
@@ -169,14 +169,17 @@ func _capture_vfx_review() -> void:
 		get_tree().quit(2)
 		return
 
-	get_window().size = Vector2i(1280, 720)
-	camera.fov = 39.0
+	get_window().size = Vector2i(1280, 853)
+	camera.fov = 30.0
 	var target := Vector3(0.0, 0.98, 0.0)
+	var hud_layer := get_node_or_null("ReferenceShowcaseHUD") as CanvasLayer
+	if is_instance_valid(hud_layer):
+		hud_layer.visible = false
 	var reference_views := [
-		{"name": "00_reference_front", "position": Vector3(0.0, 3.0, -9.2)},
-		{"name": "00_reference_front_three_quarter", "position": Vector3(-7.0, 4.0, -7.2)},
-		{"name": "00_reference_rear_left_three_quarter", "position": Vector3(-7.0, 4.0, 7.2)},
-		{"name": "00_reference_rear_right_three_quarter", "position": Vector3(7.0, 4.0, 7.2)}
+		{"name": "00_reference_front", "position": Vector3(0.0, 2.55, -5.95)},
+		{"name": "00_reference_front_three_quarter", "position": Vector3(-5.25, 3.15, -5.45)},
+		{"name": "00_reference_rear_left_three_quarter", "position": Vector3(-5.25, 3.15, 5.45)},
+		{"name": "00_reference_rear_right_three_quarter", "position": Vector3(5.25, 3.15, 5.45)}
 	]
 	for view in reference_views:
 		camera.position = view["position"]
@@ -188,8 +191,8 @@ func _capture_vfx_review() -> void:
 			return
 
 	# Keep all boost-state captures on the reference's rear three-quarter side.
-	camera.position = Vector3(7.0, 4.0, 7.2)
-	camera.fov = 38.0
+	camera.position = Vector3(5.25, 3.15, 5.45)
+	camera.fov = 30.0
 	camera.look_at(target, Vector3.UP)
 	var effect := vehicle.get_node_or_null("EmeraldReactorVFX")
 	if effect == null:

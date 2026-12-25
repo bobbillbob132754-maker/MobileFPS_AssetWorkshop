@@ -14,7 +14,7 @@ const BOOST_DURATION := 1.15
 const COOLDOWN_DURATION := 3.8
 const PLUME_SEGMENTS := 12
 const INNER_PLUME_SEGMENTS := 8
-const PLUME_LENGTH := 2.85
+const PLUME_LENGTH := 2.10
 
 var _vehicle: Node
 var _time := 0.0
@@ -250,7 +250,7 @@ func _build_segmented_ring(parent: Node3D, node_name: String, radius: float, cou
 func _build_motes() -> void:
 	if effects_quality <= 0:
 		return
-	var count := 12 if effects_quality == 1 else (18 if effects_quality == 2 else 26)
+	var count := 12 if effects_quality == 1 else (16 if effects_quality == 2 else 22)
 	var mote_mesh := BoxMesh.new()
 	mote_mesh.size = Vector3.ONE
 	_ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
@@ -262,7 +262,7 @@ func _build_motes() -> void:
 		var vehicle_point := Vector3(cos(angle) * radius_x, 1.28 + sin(angle * 2.15) * 0.58, sin(angle) * radius_z)
 		var effect_point := _vehicle_point_to_effect(vehicle_point)
 		_ambient_origins[index] = effect_point
-		var scale_value := 0.035 + 0.018 * (0.5 + 0.5 * sin(angle * 3.7))
+		var scale_value := 0.060 + 0.045 * (0.5 + 0.5 * sin(angle * 3.7))
 		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(effect_point, Vector3.ONE * scale_value, angle))
 
 func _build_base_energy_routes() -> void:
@@ -476,8 +476,8 @@ func _update_effects(delta: float) -> void:
 		for index in range(_ambient_motes.multimesh.instance_count):
 			var phase := _time * (0.85 + float(index % 4) * 0.12) + float(index) * 0.91
 			var origin := _ambient_origins[index]
-			var drift := Vector3(sin(phase) * 0.075, cos(phase * 1.3) * 0.10, sin(phase * 0.72) * 0.075)
-			var scale_value := 0.032 + 0.022 * (0.5 + 0.5 * sin(phase * 2.1))
+			var drift := Vector3(sin(phase) * 0.11, cos(phase * 1.3) * 0.15, sin(phase * 0.72) * 0.11)
+			var scale_value := 0.055 + 0.045 * (0.5 + 0.5 * sin(phase * 2.1))
 			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(origin + drift, Vector3.ONE * scale_value, phase))
 
 	_update_base_energy_routes(energy_intensity)
@@ -510,13 +510,13 @@ func _update_plumes(boost_intensity: float) -> void:
 		var side := -1.0 if side_index == 0 else 1.0
 		for segment_index in range(PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
-			var pulse := 0.84 + 0.16 * sin(_time * 19.0 - progress * 9.0 + side)
-			var width := lerpf(0.30, 0.025, progress) * pulse * boost_intensity
-			var height := lerpf(0.24, 0.025, progress) * pulse * boost_intensity
+			var pulse := 0.78 + 0.22 * sin(_time * 19.0 - progress * 9.0 + side)
+			var width := lerpf(0.37, 0.018, progress) * pulse * boost_intensity
+			var height := lerpf(0.29, 0.018, progress) * pulse * boost_intensity
 			var length := lerpf(0.34, 0.16, progress)
 			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.055
-			var x := side * 0.55 + sin(_time * 5.5 + progress * 5.0 + side) * 0.04
-			var y := -1.08 + cos(_time * 7.0 - progress * 6.0) * 0.03
+			var x := side * 0.58 + sin(_time * 5.5 + progress * 5.0 + side) * 0.085
+			var y := -1.08 + cos(_time * 7.0 - progress * 6.0) * 0.055
 			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, length), sin(_time * 4.0 + progress * 4.0) * 0.07)
 			_plume_outer.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
 		for segment_index in range(INNER_PLUME_SEGMENTS):
