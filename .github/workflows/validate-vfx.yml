@@ -375,10 +375,22 @@ jobs:
           APK="build/emerald_circuit_android_device_profile.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose "$APK"
-          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
-          grep -q "name='com.mobilefps.emeraldprofile'" /tmp/apk-badging.txt
+          # Android's legacy aapt parser may return non-zero for the modern
+          # android:required manifest attribute after printing badging data.
+          # Keep package-ID verification strict, but preserve the parser warning.
+          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging "$APK" > /tmp/apk-badging.txt 2> /tmp/aapt-warnings.log || true
+          grep -Fq "name='com.mobilefps.emeraldprofile'" /tmp/apk-badging.txt
           unzip -t "$APK" >/dev/null
-          unzip -l "$APK" | grep -q "lib/arm64-v8a/libgodot_android.so"
+          python3 - "$APK" <<'PY'
+          import sys
+          import zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as archive:
+              names = set(archive.namelist())
+              assert "lib/arm64-v8a/libgodot_android.so" in names, "APK does not contain the arm64 Godot runtime"
+              assert not any(name.startswith("lib/armeabi-v7a/") or name.startswith("lib/x86/") or name.startswith("lib/x86_64/") for name in names), "APK contains an unexpected ABI"
+          print("APK ZIP and arm64 runtime checks passed.")
+          PY
           sha256sum "$APK" > "$APK.sha256"
           ls -lh "$APK" "$APK.sha256"
 
