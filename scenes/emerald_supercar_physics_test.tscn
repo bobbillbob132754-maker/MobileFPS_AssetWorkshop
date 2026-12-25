@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn" id="2_vehicle"]
 
 [sub_resource type="BoxShape3D" id="FloorShape"]
-size = Vector3(120, 0.5, 120)
+size = Vector3(300, 0.5, 300)
 
 [node name="EmeraldSupercarPhysicsRegression" type="Node3D"]
 script = ExtResource("1_test")

@@ -71,7 +71,7 @@ func _ready() -> void:
 	_check(float(capped.get("speed", 0.0)) <= 24.05, "forward speed respects maximum", "speed=%.2f" % float(capped.get("speed", 0.0)))
 
 	if _failures == 0:
-		print("EMERALD_PHYSICS_TEST_PASS; checks=17")
+		print("EMERALD_PHYSICS_TEST_PASS; checks=20")
 		get_tree().quit(0)
 	else:
 		push_error("EMERALD_PHYSICS_TEST_FAIL; failures=%d" % _failures)
