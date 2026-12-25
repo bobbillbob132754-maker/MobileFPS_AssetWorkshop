@@ -13,6 +13,7 @@ const REVERSE_SPEED := 7.0
 const ACCELERATION := 12.0
 const BRAKING := 25.0
 const GRAVITY := 9.8
+const IMPORTED_MODEL_PATH := "res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb"
 
 var _materials: Dictionary = {}
 var _wheel_pivots: Array[Node3D] = []
@@ -383,9 +384,9 @@ func _create_chassis_collision() -> void:
 	var collider := CollisionShape3D.new()
 	collider.name = "ChassisCollision"
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.45, 1.22, 5.55)
+	shape.size = Vector3(3.02, 1.60, 5.88)
 	collider.shape = shape
-	collider.position = Vector3(0.0, 0.72, 0.0)
+	collider.position = Vector3(0.0, 0.83, 0.0)
 	add_child(collider)
 
 
@@ -466,6 +467,17 @@ func _torus(parent: Node3D, node_name: String, radius: float, tube: float, posit
 
 
 func _build_vehicle() -> void:
+	if ResourceLoader.exists(IMPORTED_MODEL_PATH):
+		var imported_scene := load(IMPORTED_MODEL_PATH) as PackedScene
+		if imported_scene != null:
+			var imported_model := imported_scene.instantiate()
+			imported_model.name = "ImportedVoxelVehicle"
+			add_child(imported_model)
+			_collect_wheel_pivots(imported_model)
+			if _wheel_pivots.size() != 4:
+				push_warning("Imported vehicle model should expose four named wheel pivots; found %d." % _wheel_pivots.size())
+			return
+
 	var visual := Node3D.new()
 	visual.name = "VehicleVisuals"
 	add_child(visual)
@@ -541,6 +553,15 @@ func _build_vehicle() -> void:
 		for index in range(4):
 			_box(visual, "LowerServicePlate", Vector3(0.20, 0.055, 0.30), Vector3(side * 0.91, 0.69, -0.45 + float(index) * 0.42), "gunmetal")
 			_box(visual, "ServicePlateMark", Vector3(0.11, 0.025, 0.035), Vector3(side * 0.91, 0.725, -0.45 + float(index) * 0.42), "gold")
+
+
+
+
+func _collect_wheel_pivots(parent: Node) -> void:
+	for child in parent.get_children():
+		if child is Node3D and str(child.name).ends_with("WheelPivot"):
+			_wheel_pivots.append(child as Node3D)
+		_collect_wheel_pivots(child)
 
 
 func _add_wheel(position_value: Vector3, axle_name: String, side_name: String) -> void:
