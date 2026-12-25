@@ -61,7 +61,8 @@ def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=
 def build_materials():
     # Reference palette: near-black graphite and charcoal metal, cool police
     # ivory panels, smoked glazing, blue/red emergency light and cyan wheel energy.
-    material("graphite_armour", (0.018, 0.025, 0.034), 0.72, 0.27)
+    material("graphite_armour", (0.018, 0.025, 0.034), 0.70, 0.34)
+    material("graphite_mid", (0.065, 0.078, 0.092), 0.74, 0.31)
     material("carbon_black", (0.006, 0.009, 0.013), 0.28, 0.52)
     material("gunmetal", (0.105, 0.125, 0.15), 0.82, 0.27)
     material("titanium_edge", (0.43, 0.49, 0.54), 0.90, 0.22)
@@ -70,11 +71,11 @@ def build_materials():
     material("rubber", (0.008, 0.010, 0.013), 0.015, 0.94)
     material("brake_ceramic", (0.16, 0.19, 0.22), 0.62, 0.36)
     material("mint_energy", (0.025, 0.48, 0.61), 0.02, 0.18, (0.015, 0.44, 0.70), 2.5)
-    material("cyan_lamp", (0.16, 0.78, 1.0), 0.02, 0.16, (0.10, 0.74, 1.0), 5.5)
-    material("police_blue", (0.012, 0.12, 1.0), 0.02, 0.15, (0.008, 0.10, 1.0), 6.0)
-    material("police_red", (1.0, 0.025, 0.035), 0.02, 0.15, (1.0, 0.012, 0.02), 6.0)
+    material("cyan_lamp", (0.16, 0.72, 0.92), 0.02, 0.18, (0.08, 0.56, 0.82), 3.4)
+    material("police_blue", (0.012, 0.12, 0.88), 0.02, 0.17, (0.008, 0.08, 0.86), 4.6)
+    material("police_red", (0.92, 0.022, 0.032), 0.02, 0.17, (0.88, 0.009, 0.015), 4.6)
     material("amber_detail", (1.0, 0.36, 0.045), 0.12, 0.23, (1.0, 0.19, 0.018), 2.0)
-    material("white_emissive", (0.92, 0.97, 1.0), 0.02, 0.14, (0.78, 0.91, 1.0), 4.2)
+    material("white_emissive", (0.92, 0.97, 1.0), 0.02, 0.16, (0.68, 0.83, 1.0), 3.4)
 
 
 
@@ -344,25 +345,25 @@ def add_wheel(side, z):
 
 
 def add_arch(side, z):
-    # Two nested stepped arch rails make the wheel opening read as designed
-    # bodywork, rather than isolated blocks around a cylinder.
-    for segment in range(15):
-        angle = math.pi * (segment + 0.5) / 15.0
-        cy = WHEEL_Y + 0.675 * math.sin(angle)
-        cz = z + 0.675 * math.cos(angle)
-        box("Fender_OuterVoxelArch", (0.18, 0.125, 0.205),
-            (side * 1.285, cy, cz), "graphite_armour",
-            rotation=(angle, 0.0, 0.0), bevel=0.012)
-        box("Fender_InnerGunmetalLip", (0.055, 0.085, 0.165),
-            (side * 1.385, cy, cz), "gunmetal",
+    # Fine stepped fender lips use a smaller voxel scale, so they read as one
+    # continuous rolled wheel arch rather than a row of oversized cubes.
+    for segment in range(21):
+        angle = math.pi * (segment + 0.5) / 21.0
+        cy = WHEEL_Y + 0.665 * math.sin(angle)
+        cz = z + 0.665 * math.cos(angle)
+        box("Fender_OuterVoxelArch", (0.125, 0.082, 0.135),
+            (side * 1.285, cy, cz), "graphite_mid",
             rotation=(angle, 0.0, 0.0), bevel=0.007)
-        if segment % 3 == 1:
-            box("Fender_RedBlueFastener", (0.04, 0.045, 0.052),
-                (side * 1.425, cy + 0.025, cz),
-                "police_blue" if segment % 2 else "police_red", bevel=0.004)
+        box("Fender_InnerGunmetalLip", (0.045, 0.052, 0.105),
+            (side * 1.365, cy, cz), "gunmetal",
+            rotation=(angle, 0.0, 0.0), bevel=0.004)
+        if segment % 4 == 1:
+            box("Fender_RedBlueFastener", (0.026, 0.030, 0.034),
+                (side * 1.402, cy + 0.018, cz),
+                "police_blue" if segment % 2 else "police_red", bevel=0.0025)
 
 
-def pixel_word(word, side, y_top, z_center, mat_name, cell=0.041):
+def pixel_word(word, side, y_top, z_center, mat_name, cell=0.035):
     # 3x5 pixel lettering is geometry, so it remains crisp in the GLB.
     glyphs = {
         "P": ("110", "101", "110", "100", "100"),
@@ -395,7 +396,7 @@ def pixel_word(word, side, y_top, z_center, mat_name, cell=0.041):
                     (side * 1.354, y, z), mat_name, bevel=0.0015)
 
 
-def side_pixel_track(name, side, points, mat_name, block=0.060, y_offset=0.0):
+def side_pixel_track(name, side, points, mat_name, block=0.038, y_offset=0.0):
     # Interpolated stepped light runs follow panel edges and body creases.
     for index in range(len(points) - 1):
         y0, z0 = points[index]
@@ -410,7 +411,7 @@ def side_pixel_track(name, side, points, mat_name, block=0.060, y_offset=0.0):
                 (side * 1.374, y, z), mat_name, bevel=0.002)
 
 
-def top_pixel_track(name, points, y, mat_name, block=0.060):
+def top_pixel_track(name, points, y, mat_name, block=0.040):
     # Top-surface pixel paths are made from evenly spaced, connected blocks.
     for index in range(len(points) - 1):
         x0, z0 = points[index]
@@ -460,8 +461,8 @@ def build_body_panels():
             (side * 1.337, 0.69, -0.02), "titanium_edge", bevel=0.004)
 
         # Readable POLICE wordmark and a smaller unit code are voxel geometry.
-        pixel_word("POLICE", side, 1.055, 0.03, "graphite_armour", 0.041)
-        pixel_word("UNIT 07", side, 0.775, 0.03, "gunmetal", 0.024)
+        pixel_word("POLICE", side, 1.045, 0.03, "graphite_armour", 0.035)
+        pixel_word("UNIT 07", side, 0.785, 0.03, "gunmetal", 0.021)
 
         # Shield crest, handles, hinge blocks and inset door-mounted equipment.
         extruded_side("Police_ShieldBadge",
@@ -482,16 +483,16 @@ def build_body_panels():
         # Side circuits alternate red/blue in short, deliberate stepped runs.
         side_pixel_track("Door_BlueCircuit", side,
                          [(1.20, -1.02), (1.20, -0.80), (1.26, -0.63),
-                          (1.26, -0.30), (1.20, -0.17)], "police_blue", 0.050)
+                          (1.26, -0.30), (1.20, -0.17)], "police_blue", 0.036)
         side_pixel_track("Door_RedCircuit", side,
                          [(1.18, 0.98), (1.18, 0.76), (1.26, 0.61),
-                          (1.26, 0.35), (1.20, 0.20)], "police_red", 0.050)
+                          (1.26, 0.35), (1.20, 0.20)], "police_red", 0.036)
         side_pixel_track("RearQuarterBlueTrace", side,
                          [(1.22, 1.02), (1.22, 1.25), (1.12, 1.42),
-                          (1.12, 1.82), (1.19, 2.04)], "police_blue", 0.052)
+                          (1.12, 1.82), (1.19, 2.04)], "police_blue", 0.037)
         side_pixel_track("FrontFenderRedTrace", side,
                          [(1.19, -2.18), (1.19, -1.98), (1.27, -1.82),
-                          (1.27, -1.52), (1.19, -1.35)], "police_red", 0.052)
+                          (1.27, -1.52), (1.19, -1.35)], "police_red", 0.037)
 
         # Stepped fender caps sit over the wheel openings and connect into
         # the shoulder line, with separate dark and alloy edge layers.
@@ -543,14 +544,14 @@ def build_body_panels():
     # Blue and red pixel routes travel across the bonnet and meet the light units.
     top_pixel_track("Hood_BlueCircuit", [(-0.96, -2.58), (-0.82, -2.45),
                     (-0.82, -2.22), (-0.58, -2.02), (-0.58, -1.50),
-                    (-0.42, -1.34)], 1.432, "police_blue", 0.054)
+                    (-0.42, -1.34)], 1.432, "police_blue", 0.038)
     top_pixel_track("Hood_RedCircuit", [(0.96, -2.58), (0.82, -2.45),
                     (0.82, -2.22), (0.58, -2.02), (0.58, -1.50),
-                    (0.42, -1.34)], 1.432, "police_red", 0.054)
+                    (0.42, -1.34)], 1.432, "police_red", 0.038)
     top_pixel_track("Hood_BlueInnerTrace", [(-0.32, -2.52), (-0.24, -2.37),
-                    (-0.24, -1.72), (-0.12, -1.50)], 1.503, "cyan_lamp", 0.044)
+                    (-0.24, -1.72), (-0.12, -1.50)], 1.503, "cyan_lamp", 0.034)
     top_pixel_track("Hood_RedInnerTrace", [(0.32, -2.52), (0.24, -2.37),
-                    (0.24, -1.72), (0.12, -1.50)], 1.503, "police_red", 0.044)
+                    (0.24, -1.72), (0.12, -1.50)], 1.503, "police_red", 0.034)
 
     # Rear deck equipment, cooling slots and a tall but compact police aero wing.
     box("Rear_DeckArmour", (2.02, 0.12, 0.92),
@@ -764,9 +765,9 @@ def build_lighting_and_badges():
     for side in (-1.0, 1.0):
         for index in range(18):
             mat_name = "police_blue" if index < 9 else "police_red"
-            z = -1.32 + index * 0.15
-            box("Rocker_EmergencyPixel", (0.035, 0.042, 0.055),
-                (side * 1.385, 0.57, z), mat_name, bevel=0.003)
+            z = -1.30 + index * 0.12
+            box("Rocker_EmergencyPixel", (0.025, 0.030, 0.040),
+                (side * 1.385, 0.57, z), mat_name, bevel=0.002)
 
 
 
@@ -832,8 +833,8 @@ def make_preview(car_objects):
 
     world = bpy.data.worlds.new("Warm_reference_world")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.79, 0.75, 0.68, 1.0)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.62
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.90, 0.84, 0.74, 1.0)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.70
     bpy.context.scene.world = world
 
     def area_light(name, location, energy, size, colour, target):
@@ -873,8 +874,8 @@ def make_preview(car_objects):
     scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = 64
     scene.eevee.use_gtao = True
-    scene.eevee.gtao_distance = 3.0
-    scene.eevee.gtao_factor = 1.2
+    scene.eevee.gtao_distance = 2.4
+    scene.eevee.gtao_factor = 1.35
     scene.eevee.use_soft_shadows = True
     scene.render.resolution_x = 1920
     scene.render.resolution_y = 1080
