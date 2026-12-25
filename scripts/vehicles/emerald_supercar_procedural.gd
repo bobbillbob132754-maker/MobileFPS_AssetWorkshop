@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var showroom_wheel_idle: bool = false
 @export var effects_enabled: bool = true
 @export_range(0, 3, 1) var effects_quality: int = 3
+@export var prefer_imported_model: bool = false
 
 const MAX_SPEED := 24.0
 const REVERSE_SPEED := 7.0
@@ -472,7 +473,7 @@ func _build_vehicle() -> void:
 	# project dependency for Android exports. Runtime loading remains as a
 	# fallback for scripts instanced outside the packaged asset scene.
 	var imported_model := get_node_or_null("ImportedVoxelVehicle") as Node3D
-	if imported_model == null:
+	if imported_model == null and prefer_imported_model:
 		imported_model = _load_imported_vehicle_model()
 	if imported_model != null:
 		if imported_model.get_parent() != self:
