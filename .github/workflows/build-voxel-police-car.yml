@@ -1,0 +1,62 @@
+name: Build voxel police car GLB
+
+on:
+  push:
+    branches:
+      - asset/voxel-police-car
+    paths:
+      - blender/build_voxel_police_car.py
+      - .github/workflows/build-voxel-police-car.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build-glb:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out asset branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender
+          blender --background --python-expr "import bpy; print('Blender', bpy.app.version_string)"
+
+      - name: Export Godot GLB
+        run: blender --background --python blender/build_voxel_police_car.py
+
+      - name: Validate GLB container
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import struct
+          path = Path("godot/assets/voxel_police_car.glb")
+          data = path.read_bytes()
+          magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
+          assert magic == b"glTF", "Not a GLB file"
+          assert version == 2, f"Unexpected glTF version: {version}"
+          assert declared_length == len(data), "GLB length header does not match file length"
+          json_length, chunk_type = struct.unpack_from("<I4s", data, 12)
+          assert chunk_type == b"JSON", "GLB JSON chunk is missing"
+          document = json.loads(data[20:20 + json_length].decode("utf-8").rstrip())
+          assert document.get("meshes"), "GLB contains no meshes"
+          assert document.get("materials"), "GLB contains no materials"
+          print(f"Validated {path}: {len(document['meshes'])} mesh(es), {len(document['materials'])} material(s), {len(data):,} bytes")
+          PY
+
+      - name: Commit generated GLB to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot/assets/voxel_police_car.glb
+          if git diff --cached --quiet; then
+            echo "Generated GLB is already up to date."
+            exit 0
+          fi
+          git commit -m "Generate voxel police car GLB"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
