@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/emerald_reactor_vfx_showcase.gd" id="1_showcase"]
+[ext_resource type="PackedScene" path="res://assets/vfx/emerald_reactor/emerald_reactor_vfx.tscn" id="2_vfx"]
+
+[node name="EmeraldReactorVFXShowcase" type="Node3D"]
+script = ExtResource("1_showcase")
+
+[node name="EmeraldReactorVFX" parent="." instance=ExtResource("2_vfx")]
+position = Vector3(0, 1.72, 0)
+auto_demo = true
