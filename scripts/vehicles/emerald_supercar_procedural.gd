@@ -467,10 +467,16 @@ func _torus(parent: Node3D, node_name: String, radius: float, tube: float, posit
 
 
 func _build_vehicle() -> void:
-	var imported_model := _load_imported_vehicle_model()
+	# The root scene statically instances the GLB so Godot tracks it as a
+	# project dependency for Android exports. Runtime loading remains as a
+	# fallback for scripts instanced outside the packaged asset scene.
+	var imported_model := get_node_or_null("ImportedVoxelVehicle") as Node3D
+	if imported_model == null:
+		imported_model = _load_imported_vehicle_model()
 	if imported_model != null:
-		imported_model.name = "ImportedVoxelVehicle"
-		add_child(imported_model)
+		if imported_model.get_parent() != self:
+			imported_model.name = "ImportedVoxelVehicle"
+			add_child(imported_model)
 		_collect_wheel_pivots(imported_model)
 		if _wheel_pivots.size() != 4:
 			push_warning("Imported vehicle model should expose four named wheel pivots; found %d." % _wheel_pivots.size())
