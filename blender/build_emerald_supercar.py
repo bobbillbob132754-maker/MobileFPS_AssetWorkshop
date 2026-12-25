@@ -1303,9 +1303,9 @@ def build_v6_reference_finishing():
 
 
 def apply_v7_low_coupe_proportions():
-    """Lower the complete static body around the wheel centres; preserve round wheel assemblies."""
+    """Compress the complete V9 body around the wheel centres; preserve round wheel assemblies."""
     wheel_pivots = set(WHEEL_PIVOTS)
-    vertical_scale = 0.80
+    vertical_scale = 0.76
     centre_y = WHEEL_Y
     adjusted = 0
 
@@ -1897,6 +1897,560 @@ def write_audit(car_objects):
     print("EMERALD_SUPERCAR_AUDIT=" + json.dumps(result, sort_keys=True))
 
 
+
+def build_v9_reference_complete_exterior():
+    """Rebuild the full exterior around the Issue #6 silhouette and connected voxel construction."""
+    global PARTS, CURRENT_PARENT
+
+    wheel_pivots = set(WHEEL_PIVOTS)
+    retained_wheel_meshes = []
+    for obj in list(PARTS):
+        ancestor = obj.parent
+        wheel_mesh = False
+        while ancestor is not None:
+            if ancestor in wheel_pivots:
+                wheel_mesh = True
+                break
+            ancestor = ancestor.parent
+        if wheel_mesh:
+            retained_wheel_meshes.append(obj)
+        else:
+            bpy.data.objects.remove(obj, do_unlink=True)
+    PARTS[:] = retained_wheel_meshes
+    CURRENT_PARENT = None
+
+    # Full dark graphite shell with a low tapered nose, broad shoulders and
+    # rear haunches. The section changes define the car before details are added.
+    sections = [
+        (-2.98, 0.70, 0.47, 0.69, 0.91, 1.045),
+        (-2.82, 0.91, 0.45, 0.68, 1.015, 1.155),
+        (-2.55, 1.10, 0.435, 0.675, 1.115, 1.255),
+        (-2.16, 1.205, 0.425, 0.675, 1.175, 1.305),
+        (-1.72, 1.255, 0.425, 0.685, 1.205, 1.325),
+        (-1.18, 1.285, 0.425, 0.690, 1.215, 1.325),
+        (-0.55, 1.295, 0.430, 0.695, 1.215, 1.320),
+        ( 0.25, 1.300, 0.435, 0.700, 1.220, 1.325),
+        ( 0.95, 1.305, 0.445, 0.715, 1.235, 1.345),
+        ( 1.52, 1.295, 0.455, 0.730, 1.250, 1.360),
+        ( 2.02, 1.265, 0.470, 0.745, 1.225, 1.330),
+        ( 2.45, 1.175, 0.490, 0.765, 1.155, 1.250),
+        ( 2.77, 0.985, 0.520, 0.800, 1.045, 1.135),
+        ( 2.94, 0.805, 0.545, 0.825, 0.940, 1.015),
+    ]
+    verts = []
+    for z, width, bottom_y, lower_y, shoulder_y, crown_y in sections:
+        ring = [
+            (-width * 0.84, bottom_y),
+            (-width, bottom_y + 0.11),
+            (-width, lower_y),
+            (-width, shoulder_y),
+            (-width * 0.94, crown_y - 0.12),
+            (-width * 0.70, crown_y),
+            ( width * 0.70, crown_y),
+            ( width * 0.94, crown_y - 0.12),
+            ( width, shoulder_y),
+            ( width, lower_y),
+            ( width, bottom_y + 0.11),
+            ( width * 0.84, bottom_y),
+        ]
+        verts.extend((x, y, z) for x, y in ring)
+    faces = []
+    ring_size = 12
+    for section_index in range(len(sections) - 1):
+        for index in range(ring_size):
+            next_index = (index + 1) % ring_size
+            a = section_index * ring_size + index
+            b = section_index * ring_size + next_index
+            c = (section_index + 1) * ring_size + next_index
+            d = (section_index + 1) * ring_size + index
+            faces.append((a, b, c, d))
+    faces.append(tuple(range(ring_size - 1, -1, -1)))
+    last = (len(sections) - 1) * ring_size
+    faces.append(tuple(last + index for index in range(ring_size)))
+    hull = mesh_object("V9_OnePiece_LowWedgeChassisShell", verts, faces,
+                       "graphite_armour", 0.014)
+
+    # Large, real wheel-well cut-outs sit accurately around the retained wheels.
+    for side in (-1.0, 1.0):
+        for wheel_z in WHEEL_Z:
+            bpy.ops.mesh.primitive_cylinder_add(
+                vertices=48, radius=0.705, depth=1.45,
+                location=(side * 1.19, WHEEL_Y, wheel_z),
+                rotation=(0.0, math.pi / 2.0, 0.0),
+            )
+            cutter = bpy.context.object
+            modifier = hull.modifiers.new("V9_TrueWheelWell", "BOOLEAN")
+            modifier.operation = "DIFFERENCE"
+            modifier.solver = "EXACT"
+            modifier.object = cutter
+            bpy.context.view_layer.objects.active = hull
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+            bpy.data.objects.remove(cutter, do_unlink=True)
+
+    # Flat, stepped undertray and integrated side rails establish a low stance.
+    box("V9_CarbonFullLengthUndertray", (2.48, 0.205, 5.45),
+        (0.0, 0.425, 0.02), "carbon_black", bevel=0.026)
+    box("V9_CentreStructuralSpine", (0.42, 0.105, 4.75),
+        (0.0, 0.535, 0.02), "gunmetal", bevel=0.012)
+    for side in (-1.0, 1.0):
+        box("V9_IntegratedRockerCore", (0.18, 0.19, 3.78),
+            (side * 1.285, 0.565, 0.02), "carbon_black", bevel=0.018)
+        box("V9_RockerArmourStep", (0.105, 0.115, 3.42),
+            (side * 1.355, 0.615, 0.03), "graphite_mid", bevel=0.010)
+        box("V9_RockerMachinedLowerEdge", (0.028, 0.028, 3.18),
+            (side * 1.412, 0.525, 0.02), "titanium_edge", bevel=0.0025)
+
+    # One continuous, stepped arch shell for each wheel; no floating cube arcs.
+    for side in (-1.0, 1.0):
+        for wheel_z in WHEEL_Z:
+            def v9_arch_band(inner_radius, outer_radius, segments=32):
+                points = []
+                for index in range(segments + 1):
+                    angle = math.pi * index / segments
+                    points.append((
+                        wheel_z + outer_radius * math.cos(angle),
+                        WHEEL_Y + outer_radius * math.sin(angle),
+                    ))
+                for index in range(segments, -1, -1):
+                    angle = math.pi * index / segments
+                    points.append((
+                        wheel_z + inner_radius * math.cos(angle),
+                        WHEEL_Y + inner_radius * math.sin(angle),
+                    ))
+                return points
+
+            extruded_side("V9_WheelArch_OuterGraphiteSculpt",
+                          v9_arch_band(0.690, 0.855),
+                          side * 1.305, 0.145, "graphite_mid", 0.010)
+            extruded_side("V9_WheelArch_CarbonShadowChannel",
+                          v9_arch_band(0.790, 0.820),
+                          side * 1.390, 0.038, "carbon_black", 0.003)
+            extruded_side("V9_WheelArch_MachinedInnerLip",
+                          v9_arch_band(0.690, 0.718),
+                          side * 1.407, 0.025, "titanium_edge", 0.0025)
+            # A few stepped armour blocks anchor the continuous arch into each shoulder.
+            for index, angle in enumerate((0.48, 0.92, 1.36, 1.80, 2.24, 2.66)):
+                radius = 0.865
+                z = wheel_z + radius * math.cos(angle)
+                y = WHEEL_Y + radius * math.sin(angle)
+                box("V9_WheelArch_CrownLockPlate", (0.105, 0.052, 0.145),
+                    (side * 1.405, y, z), "graphite_armour",
+                    rotation=(angle, 0.0, 0.0), bevel=0.006)
+                if index in (1, 4):
+                    box("V9_WheelArch_EnergyFastener", (0.028, 0.018, 0.036),
+                        (side * 1.440, y + 0.020, z),
+                        "mint_energy", bevel=0.0015)
+
+    # Front shoulder volumes are continuous ramps from hood into the front arches.
+    for side in (-1.0, 1.0):
+        front_shoulder = [
+            (-2.52, 1.075), (-2.31, 1.205), (-2.02, 1.275),
+            (-1.74, 1.315), (-1.38, 1.320), (-1.20, 1.260),
+            (-1.55, 1.205), (-2.12, 1.115),
+        ]
+        extruded_side("V9_FrontFender_IntegratedShoulder",
+                      front_shoulder, side * 1.265, 0.105,
+                      "graphite_mid", 0.010)
+        front_shoulder_inset = [
+            (-2.30, 1.205), (-2.02, 1.265), (-1.74, 1.285),
+            (-1.48, 1.275), (-1.57, 1.235), (-2.10, 1.165),
+        ]
+        extruded_side("V9_FrontFender_CarbonInset",
+                      front_shoulder_inset, side * 1.325, 0.025,
+                      "carbon_black", 0.003)
+
+    # Hood crown: a broad contoured centre panel plus two raised V-shaped armour rails.
+    hood_stations = [
+        (-2.77, 0.77, 1.145),
+        (-2.56, 0.94, 1.220),
+        (-2.27, 1.025, 1.285),
+        (-1.96, 1.045, 1.325),
+        (-1.66, 0.990, 1.325),
+        (-1.40, 0.875, 1.285),
+    ]
+    hood_vertices = []
+    for z, width, y in hood_stations:
+        hood_vertices.extend([
+            (-width, y - 0.043, z),
+            (-width * 0.46, y + 0.018, z),
+            ( width * 0.46, y + 0.018, z),
+            ( width, y - 0.043, z),
+        ])
+    hood_bottom_start = len(hood_vertices)
+    for x, y, z in list(hood_vertices):
+        hood_vertices.append((x, y - 0.058, z))
+    hood_faces = []
+    for station_index in range(len(hood_stations) - 1):
+        for column in range(3):
+            a = station_index * 4 + column
+            b = a + 1
+            c = (station_index + 1) * 4 + column + 1
+            d = (station_index + 1) * 4 + column
+            hood_faces.append((a, b, c, d))
+            hood_faces.append((hood_bottom_start + d, hood_bottom_start + c,
+                               hood_bottom_start + b, hood_bottom_start + a))
+    for station_index in range(len(hood_stations) - 1):
+        a = station_index * 4
+        b = (station_index + 1) * 4
+        hood_faces.append((a, b, hood_bottom_start + b, hood_bottom_start + a))
+        a = station_index * 4 + 3
+        b = (station_index + 1) * 4 + 3
+        hood_faces.append((b, a, hood_bottom_start + a, hood_bottom_start + b))
+    mesh_object("V9_Hood_SculptedCrown", hood_vertices, hood_faces,
+                "graphite_armour", 0.008)
+
+    for side in (-1.0, 1.0):
+        hood_path = [
+            (side * 0.84, 1.255, -2.62),
+            (side * 0.91, 1.315, -2.35),
+            (side * 0.85, 1.365, -2.06),
+            (side * 0.68, 1.375, -1.76),
+            (side * 0.54, 1.345, -1.48),
+        ]
+        stepped_surface_band("V9_Hood_VCarbonBacking", hood_path,
+                             0.255, "carbon_black", 0.035, 0.006)
+        armour_path = [(x, y + 0.024, z) for x, y, z in hood_path]
+        stepped_surface_band("V9_Hood_VGraphiteArmour", armour_path,
+                             0.175, "graphite_mid", 0.032, 0.005)
+        energy_path = [(x, y + 0.028, z) for x, y, z in hood_path]
+        stepped_surface_band("V9_Hood_VEmeraldInlay", energy_path,
+                             0.052, "deep_emerald_armour", 0.018, 0.002)
+        for index, (x, y, z) in enumerate(hood_path):
+            box("V9_Hood_VoxelJunction", (0.043, 0.022, 0.043),
+                (x, y + 0.036, z),
+                "mint_energy" if index in (0, 2, 4) else "emerald_energy",
+                bevel=0.0015)
+
+    stepped_surface_band(
+        "V9_Hood_CentralMachinedSpine",
+        [(0.0, 1.205, -2.72), (0.0, 1.290, -2.42),
+         (0.0, 1.345, -2.12), (0.0, 1.350, -1.82),
+         (0.0, 1.300, -1.52)],
+        0.065, "titanium_edge", 0.018, 0.0025
+    )
+
+    # Nose fascia: a recessed grille, pixel headlights, corner intakes and layered splitter.
+    box("V9_FrontFascia_RecessedGrilleBed", (1.20, 0.245, 0.085),
+        (0.0, 0.825, -2.955), "carbon_black", bevel=0.008)
+    box("V9_FrontFascia_UpperCrossbar", (1.35, 0.052, 0.082),
+        (0.0, 0.985, -2.940), "graphite_mid", bevel=0.006)
+    box("V9_FrontFascia_LowerCrossbar", (1.35, 0.046, 0.075),
+        (0.0, 0.665, -2.940), "gunmetal", bevel=0.005)
+    for index in range(13):
+        x = -0.55 + index * 0.092
+        box("V9_FrontGrille_VerticalMachinedSlat", (0.034, 0.205, 0.035),
+            (x, 0.825, -3.002), "titanium_edge", bevel=0.0025)
+    for side in (-1.0, 1.0):
+        box("V9_Headlamp_GunmetalPocket", (0.62, 0.145, 0.115),
+            (side * 0.835, 1.045, -2.895), "carbon_black", bevel=0.009)
+        box("V9_Headlamp_UpperGraphiteBrow", (0.66, 0.055, 0.105),
+            (side * 0.835, 1.140, -2.880), "graphite_mid",
+            rotation=(0.0, side * math.radians(7.0), 0.0), bevel=0.008)
+        box("V9_Headlamp_MachinedOuterLip", (0.59, 0.026, 0.042),
+            (side * 0.835, 1.179, -2.910), "titanium_edge",
+            rotation=(0.0, side * math.radians(7.0), 0.0), bevel=0.0025)
+        for pixel in range(8):
+            x = side * (0.59 + pixel * 0.071)
+            box("V9_Headlamp_PixelEmitter", (0.058, 0.050, 0.035),
+                (x, 1.055, -2.973),
+                "mint_energy" if pixel in (0, 7) else "emerald_energy",
+                bevel=0.002)
+        box("V9_FrontCorner_IntakeRecess", (0.275, 0.235, 0.070),
+            (side * 1.16, 0.795, -2.925), "carbon_black", bevel=0.006)
+        for slat in range(4):
+            box("V9_FrontCorner_IntakeLouvre", (0.045, 0.155, 0.028),
+                (side * 1.16, 0.725 + slat * 0.045, -2.968),
+                "gunmetal", bevel=0.002)
+        box("V9_FrontCorner_SculptedCheek", (0.235, 0.135, 0.145),
+            (side * 1.22, 0.655, -2.865), "graphite_mid",
+            rotation=(0.0, side * math.radians(10.0), 0.0), bevel=0.010)
+        box("V9_FrontCanard_CarbonBase", (0.40, 0.060, 0.225),
+            (side * 1.205, 0.435, -2.935), "carbon_black",
+            rotation=(0.0, side * math.radians(15.0), 0.0), bevel=0.010)
+        box("V9_FrontCanard_EmeraldEdge", (0.33, 0.020, 0.032),
+            (side * 1.205, 0.397, -3.035), "emerald_energy", bevel=0.0015)
+    box("V9_FrontSplitter_MainCarbonBlade", (2.82, 0.075, 0.335),
+        (0.0, 0.335, -2.965), "carbon_black", bevel=0.012)
+    box("V9_FrontSplitter_UpperGraphiteStep", (2.68, 0.044, 0.225),
+        (0.0, 0.395, -2.895), "graphite_mid", bevel=0.008)
+    box("V9_FrontSplitter_MachinedKnifeEdge", (2.68, 0.026, 0.038),
+        (0.0, 0.285, -3.115), "titanium_edge", bevel=0.0025)
+    for index in range(9):
+        x = -1.02 + index * 0.255
+        box("V9_FrontSplitter_VerticalStrake", (0.042, 0.090, 0.205),
+            (x, 0.325, -2.985), "gunmetal", bevel=0.003)
+
+    # Side body: connected shoulder, inset door skin, lower aero and functional intake.
+    for side in (-1.0, 1.0):
+        shoulder = [
+            (-1.48, 1.135), (-1.28, 1.285), (-0.98, 1.335),
+            (-0.70, 1.300), (0.70, 1.270), (1.12, 1.335),
+            (1.48, 1.255), (1.62, 1.145), (1.32, 1.115),
+            (0.76, 1.195), (-0.90, 1.205),
+        ]
+        extruded_side("V9_Side_OnePieceShoulderLine", shoulder,
+                      side * 1.335, 0.075, "graphite_mid", 0.009)
+        shoulder_inset = [
+            (-1.22, 1.235), (-0.98, 1.295), (-0.72, 1.270),
+            (0.70, 1.245), (1.20, 1.295), (1.42, 1.220),
+            (1.25, 1.185), (-0.82, 1.190),
+        ]
+        extruded_side("V9_Side_MachinedShoulderInset", shoulder_inset,
+                      side * 1.385, 0.026, "gunmetal", 0.0035)
+
+        door_outer = [
+            (-1.00, 0.755), (-0.88, 1.105), (-0.66, 1.235),
+            (-0.34, 1.255), (0.42, 1.235), (0.78, 1.085),
+            (0.96, 0.850), (0.76, 0.705), (-0.76, 0.705),
+        ]
+        extruded_side("V9_Door_SculptedOuterShell", door_outer,
+                      side * 1.355, 0.070, "graphite_armour", 0.008)
+        door_carbon = [
+            (-0.72, 0.835), (-0.56, 1.085), (-0.34, 1.145),
+            (0.34, 1.125), (0.63, 0.960), (0.76, 0.830),
+            (0.56, 0.780), (-0.58, 0.780),
+        ]
+        extruded_side("V9_Door_CarbonInsetShadow", door_carbon,
+                      side * 1.402, 0.024, "carbon_black", 0.003)
+        door_inner = [
+            (-0.50, 0.875), (-0.36, 1.045), (0.28, 1.045),
+            (0.50, 0.925), (0.36, 0.855), (-0.42, 0.855),
+        ]
+        extruded_side("V9_Door_GraphiteInnerFacet", door_inner,
+                      side * 1.420, 0.020, "graphite_mid", 0.0025)
+        box("V9_Door_FlushHandleSocket", (0.025, 0.034, 0.152),
+            (side * 1.435, 1.105, 0.515), "carbon_black", bevel=0.0025)
+        box("V9_Door_FlushHandle", (0.020, 0.016, 0.102),
+            (side * 1.452, 1.116, 0.515), "titanium_edge", bevel=0.0018)
+        for seam_z in (-0.91, 0.90):
+            box("V9_Door_PanelGap", (0.020, 0.205, 0.030),
+                (side * 1.440, 0.925, seam_z), "carbon_black", bevel=0.0015)
+
+        lower_side = [
+            (-1.30, 0.555), (-1.14, 0.725), (-0.84, 0.785),
+            (0.80, 0.770), (1.13, 0.705), (1.36, 0.565),
+            (1.14, 0.515), (-1.02, 0.520),
+        ]
+        extruded_side("V9_Side_ContinuousLowerAeroBlade", lower_side,
+                      side * 1.355, 0.085, "carbon_black", 0.009)
+        lower_cap = [
+            (-1.12, 0.625), (-0.86, 0.700), (0.78, 0.690),
+            (1.12, 0.645), (0.94, 0.605), (-0.96, 0.605),
+        ]
+        extruded_side("V9_Side_LowerEmeraldArmourRail", lower_cap,
+                      side * 1.405, 0.030, "deep_emerald_armour", 0.0035)
+        side_pixel_track(
+            "V9_Side_ContinuousPixelCircuit",
+            side,
+            [(0.665, -1.10), (0.700, -0.78), (0.700, -0.40),
+             (0.700, 0.02), (0.680, 0.45), (0.635, 0.88)],
+            "emerald_energy", 0.034, y_offset=0.010
+        )
+        # Deep rear-quarter intake is integrated into the shoulder, not a surface ornament.
+        box("V9_RearQuarter_IntakeCarbonRecess", (0.060, 0.245, 0.535),
+            (side * 1.365, 0.985, 1.285), "carbon_black", bevel=0.006)
+        for slat in range(7):
+            box("V9_RearQuarter_IntakeMachinedLouvre", (0.050, 0.026, 0.465),
+                (side * 1.405, 0.870 + slat * 0.038, 1.285),
+                "titanium_edge" if slat in (0, 6) else "gunmetal",
+                bevel=0.002)
+        for node in range(5):
+            box("V9_RearQuarter_EmeraldIntakeNode", (0.026, 0.030, 0.045),
+                (side * 1.430, 1.145, 1.09 + node * 0.085),
+                "mint_energy" if node == 2 else "emerald_energy",
+                bevel=0.0015)
+
+    # Long smoked fastback glazing, low roof crown, and stepped structural pillars.
+    plate("V9_Canopy_FrontWindshield",
+          [(-0.91, 1.275, -1.22), (0.91, 1.275, -1.22),
+           (0.70, 1.565, -0.34), (-0.70, 1.565, -0.34)],
+          0.035, "dark_glass", 0.005)
+    plate("V9_Canopy_RearFastbackGlass",
+          [(-0.70, 1.565, -0.34), (0.70, 1.565, -0.34),
+           (0.98, 1.285, 1.33), (-0.98, 1.285, 1.33)],
+          0.035, "dark_glass", 0.005)
+    for side in (-1.0, 1.0):
+        extruded_side("V9_Canopy_SideGlazing",
+                      [(-1.16, 1.265), (-0.38, 1.555),
+                       (0.42, 1.535), (1.29, 1.275)],
+                      side * 0.985, 0.030, "dark_glass", 0.004)
+        beam("V9_Canopy_Apillar",
+             (side * 0.96, 1.245, -1.23),
+             (side * 0.72, 1.590, -0.34),
+             0.095, 0.105, "graphite_mid", 0.008)
+        beam("V9_Canopy_Cpillar",
+             (side * 1.01, 1.285, 1.34),
+             (side * 0.72, 1.590, -0.34),
+             0.125, 0.115, "graphite_armour", 0.009)
+        beam("V9_Canopy_WindowBeltline",
+             (side * 1.025, 1.235, -1.13),
+             (side * 1.045, 1.255, 1.21),
+             0.034, 0.038, "titanium_edge", 0.003)
+    roof_stations = [
+        (-0.39, 0.70, 1.565),
+        (-0.10, 0.77, 1.595),
+        ( 0.22, 0.76, 1.585),
+        ( 0.49, 0.68, 1.535),
+    ]
+    roof_vertices = []
+    for z, width, y in roof_stations:
+        roof_vertices.extend([
+            (-width, y - 0.035, z), (-width * 0.75, y + 0.018, z),
+            ( width * 0.75, y + 0.018, z), ( width, y - 0.035, z),
+        ])
+    roof_bottom = len(roof_vertices)
+    for x, y, z in list(roof_vertices):
+        roof_vertices.append((x, y - 0.055, z))
+    roof_faces = []
+    for station_index in range(len(roof_stations) - 1):
+        for column in range(3):
+            a = station_index * 4 + column
+            b = a + 1
+            c = (station_index + 1) * 4 + column + 1
+            d = (station_index + 1) * 4 + column
+            roof_faces.extend([
+                (a, b, c, d),
+                (roof_bottom + d, roof_bottom + c, roof_bottom + b, roof_bottom + a),
+            ])
+    for station_index in range(len(roof_stations) - 1):
+        a = station_index * 4
+        b = (station_index + 1) * 4
+        roof_faces.append((a, b, roof_bottom + b, roof_bottom + a))
+        a = station_index * 4 + 3
+        b = (station_index + 1) * 4 + 3
+        roof_faces.append((b, a, roof_bottom + a, roof_bottom + b))
+    mesh_object("V9_Canopy_SculptedLowRoof", roof_vertices, roof_faces,
+                "graphite_armour", 0.008)
+    stepped_surface_band(
+        "V9_Canopy_CarbonRoofSpine",
+        [(0.0, 1.615, -0.32), (0.0, 1.620, -0.08),
+         (0.0, 1.610, 0.17), (0.0, 1.565, 0.43)],
+        0.078, "carbon_black", 0.018, 0.002
+    )
+    stepped_surface_band(
+        "V9_Canopy_EmeraldRoofCircuit",
+        [(0.0, 1.630, -0.27), (0.0, 1.635, -0.04),
+         (0.0, 1.620, 0.20), (0.0, 1.580, 0.39)],
+        0.026, "emerald_energy", 0.010, 0.0015
+    )
+    for side in (-1.0, 1.0):
+        box("V9_Canopy_ReactorPodCarbonBase", (0.18, 0.045, 0.245),
+            (side * 0.52, 1.565, 0.12), "carbon_black", bevel=0.005)
+        box("V9_Canopy_ReactorPodGunmetalCap", (0.135, 0.032, 0.190),
+            (side * 0.52, 1.600, 0.12), "gunmetal", bevel=0.004)
+        box("V9_Canopy_ReactorPodLens", (0.065, 0.018, 0.115),
+            (side * 0.52, 1.625, 0.12), "mint_energy", bevel=0.002)
+
+    # Rear haunches, tapered cooling deck and a low, broad supported wing.
+    for side in (-1.0, 1.0):
+        rear_haunch = [
+            (1.02, 1.145), (1.22, 1.335), (1.57, 1.405),
+            (1.98, 1.375), (2.40, 1.255), (2.64, 1.105),
+            (2.38, 1.065), (1.92, 1.190), (1.43, 1.235),
+        ]
+        extruded_side("V9_RearHaunch_IntegratedSculpt",
+                      rear_haunch, side * 1.305, 0.115,
+                      "graphite_mid", 0.010)
+        rear_inset = [
+            (1.35, 1.245), (1.57, 1.345), (1.96, 1.325),
+            (2.30, 1.225), (2.43, 1.155), (1.96, 1.255),
+            (1.55, 1.285),
+        ]
+        extruded_side("V9_RearHaunch_CarbonRecess",
+                      rear_inset, side * 1.365, 0.026,
+                      "carbon_black", 0.003)
+        side_pixel_track(
+            "V9_RearHaunch_EmeraldContour",
+            side,
+            [(1.17, 1.25), (1.24, 1.48), (1.28, 1.72),
+             (1.30, 1.96), (1.20, 2.22)],
+            "mint_energy", 0.028
+        )
+
+    deck_points = [
+        (-0.86, 1.345, 1.27), (0.86, 1.345, 1.27),
+        (0.72, 1.285, 2.54), (-0.72, 1.285, 2.54),
+    ]
+    plate("V9_RearDeck_TaperedCarbonShell", deck_points,
+          0.060, "carbon_black", 0.008)
+    deck_inset = [
+        (-0.66, 1.360, 1.42), (0.66, 1.360, 1.42),
+        (0.56, 1.300, 2.39), (-0.56, 1.300, 2.39),
+    ]
+    plate("V9_RearDeck_GraphiteCoolingPanel", deck_inset,
+          0.035, "graphite_mid", 0.005)
+    for index in range(9):
+        z = 1.48 + index * 0.095
+        y = 1.375 - index * 0.006
+        box("V9_RearDeck_RecessedCoolingSlot", (1.02, 0.018, 0.058),
+            (0.0, y, z), "carbon_black", bevel=0.002)
+        box("V9_RearDeck_MachinedLouvre", (0.92, 0.018, 0.024),
+            (0.0, y + 0.018, z - 0.004), "titanium_edge", bevel=0.0015)
+
+    # Continuous pixel tail bar with a centre badge and sculpted corner lamps.
+    box("V9_RearFascia_TailLampCarbonPocket", (2.20, 0.155, 0.075),
+        (0.0, 1.065, 2.935), "carbon_black", bevel=0.007)
+    for index in range(31):
+        x = -1.02 + index * 0.068
+        box("V9_RearFascia_ContinuousEmeraldTailPixel", (0.052, 0.050, 0.034),
+            (x, 1.075, 2.982),
+            "mint_energy" if index in (0, 5, 10, 15, 20, 25, 30) else "emerald_energy",
+            bevel=0.0018)
+    box("V9_RearFascia_CentreBadgeFrame", (0.24, 0.125, 0.050),
+        (0.0, 1.085, 2.982), "gunmetal", bevel=0.005)
+    box("V9_RearFascia_CentreBadgeCore", (0.105, 0.070, 0.025),
+        (0.0, 1.095, 3.010), "mint_energy", bevel=0.002)
+    box("V9_RearBumper_Crossmember", (2.32, 0.16, 0.105),
+        (0.0, 0.700, 2.910), "carbon_black", bevel=0.012)
+    box("V9_RearBumper_CentreArmourStep", (1.42, 0.105, 0.075),
+        (0.0, 0.545, 2.945), "graphite_mid", bevel=0.008)
+
+    # Two low-set turbine exhausts and a broad layered diffuser.
+    box("V9_RearDiffuser_CarbonTray", (2.35, 0.105, 0.455),
+        (0.0, 0.270, 2.715), "carbon_black", bevel=0.012)
+    box("V9_RearDiffuser_CentreTunnel", (0.72, 0.070, 0.345),
+        (0.0, 0.350, 2.735), "graphite_mid", bevel=0.008)
+    for index in range(11):
+        x = -1.12 + index * 0.224
+        box("V9_RearDiffuser_VerticalVane", (0.045, 0.185, 0.385),
+            (x, 0.330, 2.770), "gunmetal", bevel=0.003)
+        box("V9_RearDiffuser_VaneMachinedEdge", (0.020, 0.145, 0.315),
+            (x + 0.026, 0.345, 2.780), "titanium_edge", bevel=0.0015)
+    for side in (-1.0, 1.0):
+        cylinder("V9_RearExhaust_OuterTurbine", 0.185, 0.15,
+                 (side * 0.61, 0.575, 2.875), "gunmetal",
+                 rotation=(math.pi / 2.0, 0.0, 0.0), vertices=24, bevel=0.007)
+        cylinder("V9_RearExhaust_CarbonCore", 0.128, 0.16,
+                 (side * 0.61, 0.575, 2.920), "carbon_black",
+                 rotation=(math.pi / 2.0, 0.0, 0.0), vertices=24, bevel=0.004)
+        torus("V9_RearExhaust_MachinedRim", 0.158, 0.018,
+              (side * 0.61, 0.575, 2.965),
+              "titanium_edge", rotation=(math.pi / 2.0, 0.0, 0.0))
+        box("V9_RearExhaust_EmeraldCore", (0.070, 0.070, 0.030),
+            (side * 0.61, 0.575, 2.988), "emerald_energy", bevel=0.002)
+
+    # Wing profile is wide and low. It is part of the rear quarter assembly.
+    for side in (-1.0, 1.0):
+        beam("V9_Wing_CarbonSwanNeck",
+             (side * 0.72, 1.305, 2.05),
+             (side * 0.79, 1.665, 2.42),
+             0.105, 0.085, "carbon_black", 0.009)
+        beam("V9_Wing_MachinedSupportFace",
+             (side * 0.735, 1.375, 2.12),
+             (side * 0.795, 1.670, 2.42),
+             0.033, 0.030, "titanium_edge", 0.0025)
+        box("V9_Wing_Endplate", (0.092, 0.205, 0.255),
+            (side * 1.245, 1.605, 2.44), "carbon_black", bevel=0.008)
+    box("V9_Wing_MainplaneCarbonCore", (2.68, 0.105, 0.255),
+        (0.0, 1.690, 2.435), "carbon_black", bevel=0.016)
+    box("V9_Wing_MainplaneGraphiteCrown", (2.54, 0.047, 0.178),
+        (0.0, 1.765, 2.425), "graphite_mid", bevel=0.009)
+    box("V9_Wing_MachinedLeadingEdge", (2.50, 0.022, 0.038),
+        (0.0, 1.785, 2.328), "titanium_edge", bevel=0.0025)
+    box("V9_Wing_EmeraldTrailingPixels", (2.36, 0.018, 0.025),
+        (0.0, 1.790, 2.535), "emerald_energy", bevel=0.0015)
+
+
 def main():
     global CAR_COLLECTION, CURRENT_PARENT, WHEEL_PIVOTS
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1907,16 +2461,14 @@ def main():
     CURRENT_PARENT = None
     WHEEL_PIVOTS = []
     build_materials()
-    build_body_panels()
-    build_cockpit()
-    build_exterior_refinement()
-    build_rear_valance_refinement()
-    build_full_asset_refinement()
-    build_v5_whole_body_sculpt()
-    build_v6_reference_finishing()
-    build_lighting_and_badges()
-    build_v8_integrated_exterior()
+
+    # Retain the authored wheel assemblies; build the complete V9 exterior around them.
+    for side in (-1.0, 1.0):
+        for wheel_z in WHEEL_Z:
+            add_wheel(side, wheel_z)
+    build_v9_reference_complete_exterior()
     apply_v7_low_coupe_proportions()
+
     car_objects = batch_by_material()
     make_preview(car_objects)
     export_glb(car_objects)
