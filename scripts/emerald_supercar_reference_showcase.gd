@@ -23,7 +23,7 @@ func _build_reference_stage() -> void:
 	var plinth_mesh := BoxMesh.new()
 	plinth_mesh.size = Vector3(24.0, 0.56, 24.0)
 	var ceramic := StandardMaterial3D.new()
-	ceramic.albedo_color = Color(0.62, 0.62, 0.68, 1.0)
+	ceramic.albedo_color = Color(0.78, 0.73, 0.64, 1.0)
 	ceramic.roughness = 0.88
 	ceramic.metallic = 0.035
 	plinth_mesh.material = ceramic
@@ -38,7 +38,7 @@ func _build_reference_stage() -> void:
 	var undercut_mesh := BoxMesh.new()
 	undercut_mesh.size = Vector3(24.18, 0.16, 24.18)
 	var undercut_material := StandardMaterial3D.new()
-	undercut_material.albedo_color = Color(0.18, 0.17, 0.23, 1.0)
+	undercut_material.albedo_color = Color(0.18, 0.16, 0.13, 1.0)
 	undercut_material.metallic = 0.20
 	undercut_material.roughness = 0.52
 	undercut_mesh.material = undercut_material
@@ -50,7 +50,7 @@ func _build_reference_stage() -> void:
 	# Fine, subdued grout lines; the grid is geometry, not a noisy procedural texture.
 	var grout := StandardMaterial3D.new()
 	grout.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	grout.albedo_color = Color(0.43, 0.42, 0.49, 1.0)
+	grout.albedo_color = Color(0.49, 0.45, 0.38, 1.0)
 	grout.roughness = 1.0
 	for x_index in range(-24, 25):
 		var vertical_line := MeshInstance3D.new()
@@ -79,9 +79,9 @@ func _build_lighting() -> void:
 	world.name = "WarmReferenceWorld"
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.74, 0.72, 0.78, 1.0)
+	environment.background_color = Color(0.87, 0.83, 0.76, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.85, 0.86, 0.95, 1.0)
+	environment.ambient_light_color = Color(0.93, 0.88, 0.78, 1.0)
 	environment.ambient_light_energy = 1.10
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
