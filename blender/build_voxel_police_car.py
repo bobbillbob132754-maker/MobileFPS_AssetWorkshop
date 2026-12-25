@@ -16,7 +16,7 @@ from pathlib import Path
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parent.parent
 GLB_PATH = ROOT / "godot" / "assets" / "voxel_police_car.glb"
@@ -600,7 +600,7 @@ def export_glb(car_objects):
     # keeping the exported Godot model upright with its long axis along Z.
     export_collection = bpy.data.collections.new("TEMP_GLTF_EXPORT")
     bpy.context.scene.collection.children.link(export_collection)
-    z_up_rotation = __import__("mathutils").Matrix.Rotation(math.radians(90.0), 4, "X")
+    z_up_rotation = Matrix.Rotation(math.radians(90.0), 4, "X")
     export_objects = []
     for source in car_objects:
         obj = source.copy()
