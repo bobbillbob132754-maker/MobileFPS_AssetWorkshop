@@ -19,8 +19,8 @@ _Last verified: 2026-12-25_
 The current working baseline is **`vfx/emerald-energy-refinement`**.
 
 - Branch URL: [vfx/emerald-energy-refinement](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/vfx/emerald-energy-refinement)
-- Last verified branch HEAD: `0e62c9c3ad5b2630b763a516eb555add29a0f2d7`
-- HEAD commit: “Refine Emerald coupe roof, hood V and front grille; save editable Blender scene”.
+- Last verified branch HEAD before this memory update: `b37c7ca7260722a265d31b1257aadd18e222842d`.
+- Latest asset-source commit: “Add faceted emerald hood V armor and sculpted headlamp brows”. The current working tree also includes the exterior bodywork pass and the six-file `memory/` continuity folder.
 - Default branch: `main`, last verified at `cb5c1438dc34bce0c7b1e7f9aa1cb69bec464d17`.
 - Other working branch: `asset/voxel-police-car`, last verified at `844b84f38d41646db9b73432304fc509b7e95d44`.
 - At the last comparison, the police-car branch was 43 commits ahead of main. The VFX branch was 97 commits ahead of main and 54 commits ahead of the police-car branch. The merge base of VFX and police-car was the police-car branch HEAD, so VFX carries that work plus subsequent refinements and VFX/supercar additions.
