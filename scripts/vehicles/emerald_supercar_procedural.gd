@@ -822,7 +822,7 @@ func _register_wheel_pivot(pivot: Node3D) -> void:
 func _reparent_attached_visual_effects() -> void:
 	if not is_instance_valid(_vehicle_visual_root):
 		return
-	var attached_effects := get_node_or_null("EmeraldReactorVFX")
+	var attached_effects := get_node_or_null("EmeraldReactorVFX") as Node3D
 	if attached_effects == null or attached_effects.get_parent() != self:
 		return
 	var original_transform := attached_effects.global_transform

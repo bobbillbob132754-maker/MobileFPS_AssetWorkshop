@@ -9,13 +9,13 @@ var _failures := 0
 
 func _ready() -> void:
 	await _wait_frames(3)
-	var initial: Dictionary = vehicle.get_drive_test_snapshot()
+	var initial: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	_check((initial.get("wheels", []) as Array).size() == 4, "four wheel pivots register")
 
 	Input.action_press("vehicle_accelerate")
 	await _wait_frames(90)
 	Input.action_release("vehicle_accelerate")
-	var accelerating: Dictionary = vehicle.get_drive_test_snapshot()
+	var accelerating: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	_check(float(accelerating.get("speed", 0.0)) > 8.0, "forward acceleration", "speed=%.2f" % float(accelerating.get("speed", 0.0)))
 	_check(_wheel_spin_is_active(accelerating), "all wheels spin under forward drive")
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 	Input.action_press("vehicle_steer_left")
 	await _wait_frames(38)
 	Input.action_release("vehicle_steer_left")
-	var left_turn: Dictionary = vehicle.get_drive_test_snapshot()
+	var left_turn: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	var left_yaw_delta := wrapf(vehicle.rotation.y - yaw_before_left, -PI, PI)
 	_check(float(left_turn.get("steering", 0.0)) < -0.80, "left input produces negative steering")
 	_check(left_yaw_delta > 0.08, "left input yaws the car left", "yaw_delta=%.2f deg" % rad_to_deg(left_yaw_delta))
@@ -37,7 +37,7 @@ func _ready() -> void:
 	Input.action_press("vehicle_steer_right")
 	await _wait_frames(38)
 	Input.action_release("vehicle_steer_right")
-	var right_turn: Dictionary = vehicle.get_drive_test_snapshot()
+	var right_turn: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	var right_yaw_delta := wrapf(vehicle.rotation.y - yaw_before_right, -PI, PI)
 	_check(float(right_turn.get("steering", 0.0)) > 0.80, "right input produces positive steering")
 	_check(right_yaw_delta < -0.08, "right input yaws the car right", "yaw_delta=%.2f deg" % rad_to_deg(right_yaw_delta))
@@ -47,7 +47,7 @@ func _ready() -> void:
 	_check(_side_average_delta(right_turn, "Right") < -0.020, "right-side suspension extends in right turn", "delta=%.3f" % _side_average_delta(right_turn, "Right"))
 
 	await _wait_frames(48)
-	var straightened: Dictionary = vehicle.get_drive_test_snapshot()
+	var straightened: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	_check(absf(float(straightened.get("body_roll_degrees", 99.0))) < 0.8, "body roll returns to centre")
 	_check(absf(_side_average_delta(straightened, "Left")) < 0.025 and absf(_side_average_delta(straightened, "Right")) < 0.025, "suspension returns to rest")
 
@@ -55,19 +55,19 @@ func _ready() -> void:
 	Input.action_press("vehicle_brake")
 	await _wait_frames(24)
 	Input.action_release("vehicle_brake")
-	var braking: Dictionary = vehicle.get_drive_test_snapshot()
+	var braking: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	_check(float(braking.get("speed", 0.0)) < speed_before_brake - 3.0, "brakes reduce forward speed", "before=%.2f after=%.2f" % [speed_before_brake, float(braking.get("speed", 0.0))])
 
 	Input.action_press("vehicle_reverse")
 	await _wait_frames(78)
 	Input.action_release("vehicle_reverse")
-	var reversing: Dictionary = vehicle.get_drive_test_snapshot()
+	var reversing: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	_check(float(reversing.get("speed", 0.0)) < -3.0, "reverse reaches negative speed", "speed=%.2f" % float(reversing.get("speed", 0.0)))
 
 	Input.action_press("vehicle_accelerate")
 	await _wait_frames(180)
 	Input.action_release("vehicle_accelerate")
-	var capped: Dictionary = vehicle.get_drive_test_snapshot()
+	var capped: Dictionary = vehicle.call("get_drive_test_snapshot") as Dictionary
 	_check(float(capped.get("speed", 0.0)) <= 24.05, "forward speed respects maximum", "speed=%.2f" % float(capped.get("speed", 0.0)))
 
 	if _failures == 0:
