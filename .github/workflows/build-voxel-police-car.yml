@@ -79,7 +79,9 @@ jobs:
           assert 8 <= audit["mesh_batches"] <= 16, audit
           assert audit["vertices"] > 2_000 and audit["faces"] > 1_000, audit
           dims = audit["dimensions_xyz"]
-          assert min(dims) > 2.0 and max(dims) < 6.5, f"Suspicious vehicle bounds: {dims}"
+          assert 2.2 < dims[0] < 3.4, f"Unexpected vehicle width: {dims}"
+          assert 1.7 < dims[1] < 2.6, f"Unexpected vehicle height: {dims}"
+          assert 4.7 < dims[2] < 6.0, f"Unexpected vehicle length: {dims}"
           assert len(audit["materials"]) >= 10, "Material hierarchy is incomplete"
           print(f"Preview OK: {width}x{height}, {len(data):,} bytes")
           print(f"Mesh audit OK: {audit['mesh_batches']} material batches, {audit['vertices']:,} vertices, {audit['faces']:,} faces, bounds={dims}")
