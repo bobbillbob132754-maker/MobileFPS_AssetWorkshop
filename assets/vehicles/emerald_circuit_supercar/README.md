@@ -28,7 +28,7 @@ The GLB is loaded dynamically through `GLTFDocument.append_from_file(IMPORTED_MO
 
 ## Exterior construction
 
-The model has a low, wide tapered hull, layered carbon and graphite armour, smoked fastback canopy, raised roof modules, faceted hood V armour seated close to the bonnet, sculpted headlamp brows, front canards and a multi-layer splitter. Aerodynamic mirrors carry emerald repeaters. The sides use stepped door armour, cooling vents and layered rocker blades. Four detailed turbine-style wheels retain independent named pivots, while the rear carries a broad wing, cooling deck, tail-light bar, diffuser and twin exhausts.
+The current V9 exterior is built as a coordinated low-wedge coupe rather than accumulated overlays: a one-piece tapered hull with true wheel-well cut-outs, continuous sculpted fender shells, a faceted V bonnet, recessed pixel grille and headlights, a connected shoulder/door/sill system, long smoked fastback glazing, integrated rear haunches, tapered cooling deck, segmented tail bar, twin turbine exhausts, a deep diffuser and a low broad supported wing. The graphite/blue-tinted metal hierarchy and emerald/mint circuits are designed to preserve a dark engineered voxel identity while improving silhouette clarity. Four turbine-style wheel assemblies retain independent named pivots.
 
 Static exterior meshes are batched by material for a compact exported hierarchy while wheel pivots remain separate. The Emerald / mint energy palette is integrated into the body panels rather than applied as one continuous neon outline.
 
