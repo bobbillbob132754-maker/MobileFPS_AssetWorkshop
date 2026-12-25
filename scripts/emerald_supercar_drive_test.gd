@@ -10,6 +10,7 @@ var _touch_layer: CanvasLayer
 func _ready() -> void:
 	_build_camera()
 	_build_lighting()
+	_build_reference_grid()
 	_build_hud()
 
 
@@ -37,17 +38,17 @@ func _build_lighting() -> void:
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.012, 0.020, 0.024, 1.0)
+	environment.background_color = Color(0.82, 0.78, 0.68, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.28, 0.38, 0.34, 1.0)
-	environment.ambient_light_energy = 0.62
+	environment.ambient_light_color = Color(0.72, 0.76, 0.70, 1.0)
+	environment.ambient_light_energy = 0.78
 	# Mobile renderer has a lower HDR range; lower the glow threshold and
 	# raise intensity so the car's emerald emission blooms without washing out.
 	environment.glow_enabled = true
-	environment.glow_intensity = 1.32
-	environment.glow_strength = 0.76
-	environment.glow_bloom = 0.055
-	environment.glow_hdr_threshold = 0.88
+	environment.glow_intensity = 1.20
+	environment.glow_strength = 0.72
+	environment.glow_bloom = 0.045
+	environment.glow_hdr_threshold = 1.05
 	environment.set_glow_level(1, 0.82)
 	environment.set_glow_level(2, 0.54)
 	environment.set_glow_level(3, 0.24)
@@ -55,10 +56,51 @@ func _build_lighting() -> void:
 	add_child(environment_node)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48.0, -30.0, 0.0)
-	sun.light_color = Color(1.0, 0.94, 0.82, 1.0)
-	sun.light_energy = 1.05
+	sun.light_color = Color(1.0, 0.93, 0.80, 1.0)
+	sun.light_energy = 1.28
 	sun.shadow_enabled = true
 	add_child(sun)
+
+
+
+func _build_reference_grid() -> void:
+	# Warm ceramic presentation floor and restrained one-metre tile lines,
+	# matching the reference plinth without introducing hundreds of tile meshes.
+	var grid_root := Node3D.new()
+	grid_root.name = "ReferenceTileGrid"
+	add_child(grid_root)
+	var line_material := StandardMaterial3D.new()
+	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_material.albedo_color = Color(0.47, 0.42, 0.34, 1.0)
+	line_material.roughness = 1.0
+	for index in range(-10, 11):
+		var x_line := MeshInstance3D.new()
+		var x_mesh := BoxMesh.new()
+		x_mesh.size = Vector3(0.012, 0.006, 20.0)
+		x_mesh.material = line_material
+		x_line.mesh = x_mesh
+		x_line.position = Vector3(float(index), 0.006, 0.0)
+		grid_root.add_child(x_line)
+		var z_line := MeshInstance3D.new()
+		var z_mesh := BoxMesh.new()
+		z_mesh.size = Vector3(20.0, 0.006, 0.012)
+		z_mesh.material = line_material
+		z_line.mesh = z_mesh
+		z_line.position = Vector3(0.0, 0.006, float(index))
+		grid_root.add_child(z_line)
+	# Raised-looking platform border, with a narrow dark underside reveal.
+	var border_material := StandardMaterial3D.new()
+	border_material.albedo_color = Color(0.28, 0.25, 0.21, 1.0)
+	border_material.metallic = 0.16
+	border_material.roughness = 0.52
+	for side in [-1.0, 1.0]:
+		var edge := MeshInstance3D.new()
+		var edge_mesh := BoxMesh.new()
+		edge_mesh.size = Vector3(20.18, 0.045, 0.10)
+		edge_mesh.material = border_material
+		edge.mesh = edge_mesh
+		edge.position = Vector3(0.0, -0.015, side * 10.05)
+		grid_root.add_child(edge)
 
 
 func _build_hud() -> void:
