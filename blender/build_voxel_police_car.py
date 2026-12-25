@@ -582,7 +582,7 @@ def make_preview(car_objects):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 32
-    scene.cycles.use_denoising = True
+    scene.cycles.use_denoising = False  # Ubuntu CI Blender package is built without OpenImageDenoiser
     scene.render.resolution_x = 1500
     scene.render.resolution_y = 1080
     scene.render.resolution_percentage = 100
