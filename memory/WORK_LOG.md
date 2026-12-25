@@ -13,7 +13,7 @@ Append new entries at the top. Record only confirmed changes and test results.
 - Created the `memory/` continuity folder because neither working branch contained an `AGENT_MEMORY.md` or existing memory/continuity folder.
 - Recorded the current three registered assets, known validation gates, reference links, user priorities and documentation inconsistencies.
 - No existing project files, assets, branches or history were intentionally changed as part of creating these notes.
-- Validation of this memory write: pending until GitHub reports the created file commits and the new folder is read back from the branch.
+- Validation of this memory write: GitHub returned successful commits for all six files; a subsequent read of the branch's `memory/` directory confirmed all six Markdown files are present. The last file-creation commit was `1b77f86df46e8cf79c91560f2e3ab6ebae1d40f1`. No Godot or asset-runtime validation was part of this documentation-only change.
 
 ## Earlier known milestones
 
