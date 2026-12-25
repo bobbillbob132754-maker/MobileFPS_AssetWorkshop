@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/emerald_supercar_drive_test.tscn" id="1_drive"]
+[ext_resource type="Script" path="res://scripts/emerald_supercar_device_profile.gd" id="2_profile"]
+
+[node name="EmeraldSupercarDeviceProfile" instance=ExtResource("1_drive")]
+script = ExtResource("2_profile")

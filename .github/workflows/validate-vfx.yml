@@ -14,6 +14,11 @@ on:
       - registry/ASSET_REGISTER.csv
       - scenes/emerald_reactor_vfx_showcase.tscn
       - scenes/emerald_reactor_vfx_showcase.gd
+      - scenes/emerald_supercar_drive_test.tscn
+      - scenes/emerald_supercar_device_profile.tscn
+      - scripts/emerald_supercar_drive_test.gd
+      - scripts/emerald_supercar_device_profile.gd
+      - project.godot
       - .github/workflows/validate-vfx.yml
   workflow_dispatch:
 
@@ -98,6 +103,19 @@ jobs:
           fi
           grep -q "IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4" /tmp/godot-drive-test.log || {
             echo "Drive test did not confirm the Blender GLB and four articulated wheel pivots."
+            exit 1
+          }
+
+      - name: Run device profile scene smoke test
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_device_profile.tscn 2>&1 | tee /tmp/godot-device-profile.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-device-profile.log; then
+            echo "Device profile scene emitted a script or parse error."
+            exit 1
+          fi
+          grep -q "EMERALD_DEVICE_PROFILE_READY" /tmp/godot-device-profile.log || {
+            echo "Device profile overlay did not initialise."
             exit 1
           }
 

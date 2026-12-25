@@ -9,6 +9,7 @@ config_version=5
 config/name="MobileFPS Asset Workshop"
 config/description="A Godot 4.8 asset library with an interactive emerald-and-gold 3D showroom."
 run/main_scene="res://scenes/asset_showroom.tscn"
+run/main_scene.device_profile="res://scenes/emerald_supercar_device_profile.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
 [display]
