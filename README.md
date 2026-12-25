@@ -25,7 +25,7 @@ The showroom reads `registry/ASSET_REGISTER.csv` at startup. To add an asset, pl
 
 The first catalogue item is **VEH-001 — Emerald Circuit Supercar**, built from native Godot meshes so the model has no missing external GLB dependencies. It follows the workshop's high-detail voxel / pixel-block target: layered graphite armour, gunmetal and alloy trim, smoked canopy, emerald emissive channels and mechanical wheel detail.
 
-The car also has an animated rear reactor with three segmented orbital tracks, pulsing hood and side circuits, floating energy motes, and a staged boost sequence with cube sparks, expanding ground shockwave and segmented exhaust ribbons. Its default VFX tier is **Ultra** (adjustable in the scene through `effects_quality`). In the test scene use **Shift** or the on-screen **BOOST** control after holding Drive to trigger the charge and burst. The showroom and test scene both enable Mobile-renderer-tuned glow.
+The car also has an animated rear reactor with three segmented orbital tracks, pulsing hood and side circuits, floating energy motes, and a staged boost sequence with cube sparks, expanding ground shockwave and segmented exhaust ribbons. Its default VFX tier is **Ultra** (adjustable in the scene through `effects_quality`). In the test scene press **Shift** or the on-screen **BOOST** control to trigger the charge and burst; keep **Drive** held during the burst to use the extra acceleration. The showroom and test scene both enable Mobile-renderer-tuned glow.
 
 ## Showroom guide
 
