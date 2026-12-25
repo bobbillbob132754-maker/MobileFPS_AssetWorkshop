@@ -106,7 +106,19 @@ jobs:
           assert "RoofSpineEnergyFlow" in script
           assert "BaseSillEnergyLeft" in script
           assert "DoorCircuitFlowLeft" in script
-          assert "ReactorMountPylon" in script
+          assert "RearDeckEnergyCassette" in script
+          assert "LowRearNozzleEnergy" in script
+          assert "VehiclePerimeterEnergyMotes" in script
+          assert "ReactorMountPylon" not in script, "Floating reactor pylons should not return to the reference-matched car"
+          vehicle_script = Path("scripts/vehicles/emerald_supercar_procedural.gd").read_text()
+          for marker in (
+              "SteppedFenderArchSegment",
+              "SegmentedRimPixel",
+              "RearWingUpperBlade",
+              "FullWidthEmeraldTailLightBar",
+              "RearCarbonDiffuser",
+          ):
+              assert marker in vehicle_script, f"Reference vehicle assembly missing: {marker}"
           assert "func _capture_vfx_review" in Path("scripts/emerald_supercar_reference_showcase.gd").read_text()
           scene = Path("assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn").read_text()
           assert "emerald_circuit_supercar_model.glb" not in scene, "Broken static GLB dependency must not return"
