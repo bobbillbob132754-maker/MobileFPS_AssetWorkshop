@@ -1,4 +1,4 @@
-name: Build voxel police car GLB
+name: Build and validate voxel police car
 
 on:
   push:
@@ -6,6 +6,10 @@ on:
       - asset/voxel-police-car
     paths:
       - blender/build_voxel_police_car.py
+      - godot/scripts/stage_setup.gd
+      - godot/scenes/main.tscn
+      - godot/assets/vehicles/voxel_police_car/voxel_police_car.tscn
+      - registry/ASSET_REGISTER.csv
       - .github/workflows/build-voxel-police-car.yml
 
 permissions:
@@ -64,3 +68,35 @@ jobs:
           fi
           git commit -m "Generate voxel police car GLB"
           git push origin "HEAD:$GITHUB_REF_NAME"
+
+  validate-godot:
+    needs: build-glb
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out branch including generated GLB
+        uses: actions/checkout@v4
+        with:
+          ref: asset/voxel-police-car
+          fetch-depth: 1
+
+      - name: Install Godot 4.8 stable
+        run: |
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output /tmp/godot-4.8.zip
+          mkdir -p /tmp/godot-4.8
+          unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
+          GODOT_BIN="$(find /tmp/godot-4.8 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "$(dirname "$GODOT_BIN")" >> "$GITHUB_PATH"
+          "$GODOT_BIN" --version
+
+      - name: Import project and parse GDScript
+        run: godot --headless --editor --path . --import --quit
+
+      - name: Run configured F5 startup scene headlessly
+        run: godot --headless --path . --quit-after 3
+
+      - name: Run police-car F6 stage scene headlessly
+        run: godot --headless --path . --quit-after 3 res://godot/scenes/main.tscn
