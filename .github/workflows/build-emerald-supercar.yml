@@ -36,6 +36,7 @@ jobs:
         run: |
           EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python blender/build_emerald_supercar.py
           test -s assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+          test -s assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.blend
           test -s previews/emerald_circuit_supercar.png
           test -s previews/emerald_circuit_supercar_audit.json
 
@@ -105,6 +106,7 @@ jobs:
           name: emerald-circuit-supercar-blender-review
           path: |
             assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+            assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.blend
             previews/emerald_circuit_supercar.png
             previews/emerald_circuit_supercar_audit.json
           if-no-files-found: error
@@ -114,12 +116,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+          git add assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.blend
           if git diff --cached --quiet; then
-            echo "Generated Emerald Circuit Supercar GLB is already up to date."
+            echo "Generated Emerald Circuit Supercar GLB and editable Blender source are already up to date."
             exit 0
           fi
-          git commit -m "Generate Blender-authored Emerald Circuit Supercar GLB"
+          git commit -m "Generate Blender-authored Emerald Circuit Supercar GLB and source project"
           git fetch origin "$GITHUB_REF_NAME"
           git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
