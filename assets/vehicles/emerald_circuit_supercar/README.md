@@ -28,7 +28,7 @@ The GLB is loaded dynamically through `GLTFDocument.append_from_file(IMPORTED_MO
 
 ## Exterior construction
 
-The current V9 exterior is built as a coordinated low-wedge coupe rather than accumulated overlays: a one-piece tapered hull with true wheel-well cut-outs, continuous sculpted fender shells, a faceted V bonnet, recessed pixel grille and headlights, a connected shoulder/door/sill system, long smoked fastback glazing, integrated rear haunches, tapered cooling deck, segmented tail bar, twin turbine exhausts, a deep diffuser and a low broad supported wing. The graphite/blue-tinted metal hierarchy and emerald/mint circuits are designed to preserve a dark engineered voxel identity while improving silhouette clarity. Four turbine-style wheel assemblies retain independent named pivots.
+The V10 exterior is a coordinated low-wedge coupe with a one-piece tapered hull, true wheel-well cut-outs, sculpted continuous fender shells, layered carbon/graphite bonnet shoulders, paired cooling banks, double-row pixel headlights, connected side shoulder/door/sill system, smoked fastback canopy, rear haunch/deck, segmented tailbar, twin turbine exhausts, deep diffuser and broad supported wing. V11 adds broad twin-chevron hood armour, a central energy crest, a stronger headlamp matrix, extra diagonal door armour and a more substantial side circuit/sill system. Emerald/mint lighting is brighter while the body remains dark blue-black graphite. Four turbine-style wheel assemblies retain independent named pivots.
 
 Static exterior meshes are batched by material for a compact exported hierarchy while wheel pivots remain separate. The Emerald / mint energy palette is integrated into the body panels rather than applied as one continuous neon outline.
 
