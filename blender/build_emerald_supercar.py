@@ -1341,6 +1341,298 @@ def apply_v7_low_coupe_proportions():
     )
 
 
+
+def build_v8_integrated_exterior():
+    """Replace the V5-V7 block clusters with a connected, reference-led exterior pass."""
+    global PARTS
+
+    # Remove old overlapping detail that made the car read as stacked cubes.
+    remove_prefixes = (
+        "Fender_OuterVoxelArch", "Fender_InnerMachinedLip", "Fender_EmeraldFastener",
+        "Fender_OverflareCarbonBand", "Fender_OverflareRaisedPlate",
+        "Fender_OverflareMachinedCap", "Fender_OverflareEmeraldFastener",
+        "Front_FenderCrown", "Front_FenderTopInset", "Front_FenderMachinedEdge",
+        "Rear_FenderCrown", "Rear_FenderTopInset", "Rear_FenderMachinedEdge",
+        "FrontShoulder_SteppedArmour", "FrontShoulder_AlloyPixel",
+        "RearHaunch_SteppedFlare", "RearHaunch_MachinedPixel",
+        "RearHaunch_OuterBlade", "RearHaunch_EmeraldInlay",
+        "Emerald_DoorArmourPanel", "Emerald_DoorInnerPanel",
+        "Door_UpperBeltline", "Door_LowerMachinedBead", "Door_FrontSeam",
+        "Door_RearSeam", "Door_HandleSocket", "Door_HandleMetal",
+        "Door_ArmourFastener", "Door_FrontAngularFacet", "Door_RearAngularFacet",
+        "Door_CentralHexArmourPlate", "Door_CentralCarbonInset",
+        "Door_EmeraldCircuit", "Door_EmeraldChevronCircuit", "Door_CentralEmeraldSeam",
+        "V6_Door_", "V5_Side_", "Side_ContinuousShoulderBridge",
+        "Side_ContinuousShoulderInset", "Side_LowerSillConnectorBlade",
+        "Side_ShoulderTitaniumFastener",
+        "Canopy_RoofShell", "Canopy_RoofInset", "Canopy_EmeraldSpineBed",
+        "Canopy_EmeraldRoofPixels", "Roof_ReactorPodBase",
+        "Roof_ReactorPodArmour", "Roof_ReactorPodLens",
+        "Wing_", "V5_Rear_Left_WingRoot", "V5_Rear_Right_WingRoot",
+        "Rear_DeckArmour", "Rear_DeckInset",
+        "V5_Rear_DeckCrownCarbonBed", "V5_Rear_DeckCrownGraphitePanel",
+        "V5_Rear_DeckCrownEmeraldSpine",
+        "RearDeck_CoolingFin", "RearDeck_CarbonRecess",
+        "RearDeck_OuterVentBed", "RearDeck_OuterVentFin",
+    )
+    for obj in list(PARTS):
+        if any(obj.name.startswith(prefix) for prefix in remove_prefixes):
+            bpy.data.objects.remove(obj, do_unlink=True)
+            PARTS.remove(obj)
+
+    # 1) True stepped wheel-arch shells: continuous polygon bands, not rows of cubes.
+    for side in (-1.0, 1.0):
+        for wheel_z in WHEEL_Z:
+            def arc_band(inner_radius, outer_radius, segments=24):
+                points = []
+                for index in range(segments + 1):
+                    angle = math.pi * index / segments
+                    points.append((
+                        wheel_z + outer_radius * math.cos(angle),
+                        WHEEL_Y + outer_radius * math.sin(angle),
+                    ))
+                for index in range(segments, -1, -1):
+                    angle = math.pi * index / segments
+                    points.append((
+                        wheel_z + inner_radius * math.cos(angle),
+                        WHEEL_Y + inner_radius * math.sin(angle),
+                    ))
+                return points
+
+            extruded_side(
+                "V8_Fender_ContinuousGraphiteArch",
+                arc_band(0.765, 0.935), side * 1.365, 0.135,
+                "graphite_armour", 0.012
+            )
+            extruded_side(
+                "V8_Fender_CarbonArchRecess",
+                arc_band(0.865, 0.900), side * 1.445, 0.035,
+                "carbon_black", 0.004
+            )
+            extruded_side(
+                "V8_Fender_MachinedInnerLip",
+                arc_band(0.765, 0.790), side * 1.455, 0.025,
+                "titanium_edge", 0.003
+            )
+            # Three small crown plates bridge the arch into the shoulder.
+            for index, angle in enumerate((math.radians(48), math.pi / 2, math.radians(132))):
+                radius = 0.946
+                z = wheel_z + radius * math.cos(angle)
+                y = WHEEL_Y + radius * math.sin(angle)
+                box(
+                    "V8_Fender_CrownLockPlate", (0.105, 0.046, 0.145),
+                    (side * 1.455, y, z), "graphite_mid",
+                    rotation=(angle, 0.0, 0.0), bevel=0.006
+                )
+                if index == 1:
+                    box(
+                        "V8_Fender_CrownEnergyNode", (0.030, 0.018, 0.050),
+                        (side * 1.488, y + 0.022, z), "mint_energy", bevel=0.0018
+                    )
+
+    # 2) One connected side shoulder and a deliberately sculpted door assembly.
+    for side in (-1.0, 1.0):
+        shoulder = [
+            (-1.43, 1.105), (-1.29, 1.255), (-1.03, 1.315),
+            (-0.76, 1.285), (0.66, 1.255), (1.06, 1.315),
+            (1.43, 1.225), (1.57, 1.105), (1.28, 1.105),
+            (0.78, 1.165), (-0.82, 1.165),
+        ]
+        extruded_side(
+            "V8_Side_OnePieceShoulderSweep", shoulder, side * 1.355,
+            0.072, "graphite_armour", 0.010
+        )
+        shoulder_step = [
+            (-1.24, 1.205), (-1.03, 1.270), (-0.78, 1.245),
+            (0.68, 1.220), (1.20, 1.270), (1.39, 1.190),
+            (1.20, 1.165), (-0.82, 1.185),
+        ]
+        extruded_side(
+            "V8_Side_MachinedShoulderStep", shoulder_step, side * 1.405,
+            0.026, "gunmetal", 0.004
+        )
+
+        door_outer = [
+            (-0.98, 0.765), (-0.86, 1.075), (-0.66, 1.205),
+            (-0.36, 1.235), (0.43, 1.215), (0.79, 1.055),
+            (0.94, 0.845), (0.75, 0.715), (-0.72, 0.715),
+        ]
+        extruded_side(
+            "V8_Door_SculptedOuterShell", door_outer, side * 1.405,
+            0.060, "graphite_mid", 0.008
+        )
+        door_recess = [
+            (-0.69, 0.845), (-0.56, 1.065), (-0.34, 1.125),
+            (0.32, 1.115), (0.62, 0.955), (0.73, 0.845),
+            (0.55, 0.795), (-0.56, 0.795),
+        ]
+        extruded_side(
+            "V8_Door_RecessedCarbonInsert", door_recess, side * 1.442,
+            0.022, "carbon_black", 0.003
+        )
+        door_inner = [
+            (-0.50, 0.875), (-0.37, 1.035), (0.27, 1.035),
+            (0.49, 0.925), (0.36, 0.865), (-0.42, 0.865),
+        ]
+        extruded_side(
+            "V8_Door_FacetedInnerPanel", door_inner, side * 1.458,
+            0.018, "graphite_armour", 0.002
+        )
+
+        # A single lower aero sill ties both arches together with a crisp edge.
+        sill = [
+            (-1.28, 0.555), (-1.12, 0.705), (-0.82, 0.755),
+            (0.80, 0.755), (1.12, 0.705), (1.34, 0.565),
+            (1.12, 0.525), (-1.02, 0.525),
+        ]
+        extruded_side(
+            "V8_Side_ContinuousCarbonSill", sill, side * 1.405,
+            0.090, "carbon_black", 0.010
+        )
+        sill_cap = [
+            (-1.12, 0.635), (-0.86, 0.705), (0.78, 0.705),
+            (1.10, 0.655), (0.92, 0.615), (-0.96, 0.615),
+        ]
+        extruded_side(
+            "V8_Side_GraphiteSillCap", sill_cap, side * 1.455,
+            0.030, "deep_emerald_armour", 0.004
+        )
+        side_pixel_track(
+            "V8_Side_SegmentedEmeraldSill",
+            side,
+            [(0.685, -1.06), (0.715, -0.78), (0.715, -0.35),
+             (0.715, 0.12), (0.690, 0.58), (0.640, 0.94)],
+            "emerald_energy", 0.028, y_offset=0.012
+        )
+        # Flush latch and a restrained fastener pair finish the door.
+        box("V8_Door_FlushHandleSocket", (0.025, 0.035, 0.155),
+            (side * 1.475, 1.105, 0.505), "carbon_black", bevel=0.003)
+        box("V8_Door_FlushHandle", (0.022, 0.018, 0.105),
+            (side * 1.492, 1.115, 0.505), "titanium_edge", bevel=0.002)
+        for z in (-0.73, 0.72):
+            box("V8_Door_HingeCap", (0.030, 0.040, 0.065),
+                (side * 1.475, 0.875, z), "gunmetal", bevel=0.003)
+
+        # The rear shoulder is a broad haunch panel, sculpted into the arch sweep.
+        rear_haunch = [
+            (1.02, 1.125), (1.20, 1.315), (1.55, 1.385),
+            (1.98, 1.355), (2.38, 1.245), (2.58, 1.105),
+            (2.35, 1.075), (1.92, 1.175), (1.43, 1.205),
+        ]
+        extruded_side(
+            "V8_Rear_ContinuousHaunch", rear_haunch, side * 1.385,
+            0.090, "graphite_armour", 0.010
+        )
+        rear_haunch_inset = [
+            (1.34, 1.245), (1.56, 1.325), (1.96, 1.300),
+            (2.28, 1.215), (2.40, 1.145), (1.95, 1.235),
+            (1.55, 1.245),
+        ]
+        extruded_side(
+            "V8_Rear_HaunchCarbonInset", rear_haunch_inset, side * 1.435,
+            0.025, "carbon_black", 0.003
+        )
+
+    # 3) A lower, faceted canopy roof replaces the oversized rectangular roof block.
+    top = [
+        (-0.70, 1.525, -0.37), (0.0, 1.575, -0.37), (0.70, 1.525, -0.37),
+        (-0.70, 1.470, 0.47), (0.0, 1.525, 0.47), (0.70, 1.470, 0.47),
+    ]
+    bottom = [(x, y - 0.052, z) for x, y, z in top]
+    verts = top + bottom
+    faces = [
+        (0, 1, 4, 3), (1, 2, 5, 4),
+        (9, 10, 7, 6), (10, 11, 8, 7),
+        (0, 3, 9, 6), (3, 4, 10, 9),
+        (4, 5, 11, 10), (5, 2, 8, 11),
+        (2, 1, 7, 8), (1, 0, 6, 7),
+    ]
+    mesh_object("V8_Canopy_SculptedRoofCrown", verts, faces,
+                "graphite_armour", 0.009)
+    roof_spine = [
+        (0.0, 1.586, -0.30), (0.0, 1.568, -0.08),
+        (0.0, 1.545, 0.18), (0.0, 1.520, 0.40),
+    ]
+    stepped_surface_band(
+        "V8_Canopy_CarbonSpine", roof_spine, 0.085,
+        "carbon_black", thickness=0.018, bevel=0.002
+    )
+    roof_energy = [(x, y + 0.010, z) for x, y, z in roof_spine]
+    stepped_surface_band(
+        "V8_Canopy_EmeraldSpineInlay", roof_energy, 0.026,
+        "emerald_energy", thickness=0.010, bevel=0.001
+    )
+    for side in (-1.0, 1.0):
+        plate(
+            "V8_Canopy_SideEnergyModule",
+            [
+                (side * 0.49, 1.535, -0.16),
+                (side * 0.62, 1.505, -0.10),
+                (side * 0.60, 1.478, 0.19),
+                (side * 0.46, 1.508, 0.14),
+            ],
+            0.025, "gunmetal", 0.003
+        )
+        box("V8_Canopy_ModuleLens", (0.045, 0.018, 0.16),
+            (side * 0.535, 1.545, 0.02), "mint_energy", bevel=0.002)
+
+    # 4) A tapered rear cooling deck and a slimmer, lower aerofoil complete the tail.
+    deck = [
+        (-0.78, 1.325, 1.30), (0.78, 1.325, 1.30),
+        (0.69, 1.265, 2.37), (-0.69, 1.265, 2.37),
+    ]
+    plate("V8_RearDeck_TaperedCarbonBase", deck, 0.055, "carbon_black", 0.008)
+    deck_inset = [
+        (-0.62, 1.340, 1.42), (0.62, 1.340, 1.42),
+        (0.54, 1.280, 2.26), (-0.54, 1.280, 2.26),
+    ]
+    plate("V8_RearDeck_GraphiteRaisedInset", deck_inset,
+          0.035, "graphite_mid", 0.005)
+    for index in range(7):
+        z = 1.52 + index * 0.105
+        y = 1.355 - index * 0.006
+        box("V8_RearDeck_CarbonCoolingSlot", (0.96, 0.016, 0.060),
+            (0.0, y, z), "carbon_black", bevel=0.002)
+        box("V8_RearDeck_MachinedCoolingFin", (0.86, 0.018, 0.022),
+            (0.0, y + 0.018, z - 0.004), "titanium_edge", bevel=0.0015)
+    for index in range(11):
+        z = 1.52 + index * 0.068
+        box("V8_RearDeck_EmeraldCorePixel", (0.028, 0.018, 0.035),
+            (0.0, 1.385, z),
+            "mint_energy" if index in (0, 5, 10) else "emerald_energy",
+            bevel=0.0015)
+
+    for side in (-1.0, 1.0):
+        beam("V8_Wing_SculptedSupport",
+             (side * 0.68, 1.265, 2.00),
+             (side * 0.79, 1.665, 2.35),
+             0.105, 0.085, "carbon_black", 0.010)
+        beam("V8_Wing_SupportMachinedFace",
+             (side * 0.70, 1.315, 2.06),
+             (side * 0.80, 1.670, 2.35),
+             0.035, 0.035, "titanium_edge", 0.003)
+        box("V8_Wing_Endplate", (0.095, 0.205, 0.245),
+            (side * 1.245, 1.535, 2.43), "carbon_black", bevel=0.010)
+    box("V8_Wing_AerofoilCarbonCore", (2.66, 0.105, 0.245),
+        (0.0, 1.710, 2.43), "carbon_black", bevel=0.018)
+    box("V8_Wing_AerofoilGraphiteCrown", (2.52, 0.045, 0.174),
+        (0.0, 1.785, 2.415), "graphite_armour", bevel=0.010)
+    box("V8_Wing_MachinedLeadingEdge", (2.48, 0.022, 0.035),
+        (0.0, 1.807, 2.325), "titanium_edge", bevel=0.003)
+    box("V8_Wing_EmeraldTrailingPixels", (2.36, 0.018, 0.025),
+        (0.0, 1.807, 2.525), "emerald_energy", bevel=0.0018)
+
+    # Final small contour seams are deliberately sparse and follow the body.
+    for side in (-1.0, 1.0):
+        side_pixel_track(
+            "V8_RearHaunch_EmeraldContour",
+            side,
+            [(1.16, 1.30), (1.20, 1.50), (1.25, 1.72),
+             (1.32, 1.94), (1.24, 2.18)],
+            "emerald_energy", 0.026
+        )
+
+
 def build_lighting_and_badges():
     box("Front_GrilleRecess", (1.18, 0.22, 0.075),
         (0.0, 0.82, -2.94), "carbon_black", bevel=0.010)
@@ -1623,6 +1915,7 @@ def main():
     build_v5_whole_body_sculpt()
     build_v6_reference_finishing()
     build_lighting_and_badges()
+    build_v8_integrated_exterior()
     apply_v7_low_coupe_proportions()
     car_objects = batch_by_material()
     make_preview(car_objects)
