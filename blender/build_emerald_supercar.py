@@ -616,39 +616,51 @@ def build_body_panels():
                 (side * 1.45, 1.10, 1.06 + fastener * 0.14),
                 "titanium_edge", bevel=0.002)
 
-    box("Hood_MainArmour", (2.12, 0.115, 1.62), (0.0, 1.355, -2.00),
-        "graphite_armour", bevel=0.038)
-    box("Hood_CentralRidge", (0.36, 0.075, 1.42),
-        (0.0, 1.435, -1.98), "gunmetal", bevel=0.018)
-    box("Hood_CentralCarbonSpine", (0.11, 0.030, 1.28),
-        (0.0, 1.490, -1.98), "carbon_black", bevel=0.006)
+    build_hood_crown_panel()
+    hood_centre_path = [
+        (0.0, 1.205, -2.70), (0.0, 1.285, -2.46),
+        (0.0, 1.345, -2.18), (0.0, 1.375, -1.92),
+        (0.0, 1.365, -1.62), (0.0, 1.330, -1.42),
+    ]
+    stepped_surface_band("Hood_CentralRidge", hood_centre_path, 0.30,
+                         "gunmetal", 0.034, 0.006)
+    hood_spine_path = [(x, y + 0.026, z) for x, y, z in hood_centre_path]
+    stepped_surface_band("Hood_CentralCarbonSpine", hood_spine_path, 0.085,
+                         "carbon_black", 0.020, 0.003)
     for side in (-1.0, 1.0):
-        box("Hood_OuterShoulderPanel", (0.36, 0.075, 1.34),
-            (side * 0.90, 1.39, -1.98), "graphite_mid",
-            rotation=(0.0, side * math.radians(5.0), 0.0), bevel=0.015)
-        box("Hood_VentRecess", (0.30, 0.035, 0.48),
-            (side * 0.60, 1.435, -1.96), "carbon_black", bevel=0.008)
-        for slat in range(6):
-            box("Hood_VentLouvre", (0.25, 0.032, 0.050),
-                (side * 0.60, 1.468, -2.18 + slat * 0.088),
-                "titanium_edge", bevel=0.003)
+        hood_outer_path = [
+            (side * 0.66, 1.205, -2.62),
+            (side * 0.83, 1.285, -2.34),
+            (side * 0.91, 1.335, -2.02),
+            (side * 0.88, 1.345, -1.72),
+            (side * 0.78, 1.320, -1.48),
+        ]
+        stepped_surface_band("Hood_OuterShoulderPanel", hood_outer_path, 0.20,
+                             "graphite_mid", 0.028, 0.005)
+        vent_position = Vector((side * 0.58, 1.325, -2.18))
+        box("Hood_VentRecess", (0.28, 0.026, 0.44),
+            tuple(vent_position), "carbon_black", bevel=0.006)
+        for slat in range(4):
+            box("Hood_VentLouvre", (0.235, 0.025, 0.042),
+                (side * 0.58, 1.345, -2.34 + slat * 0.105),
+                "titanium_edge", bevel=0.0025)
     left_v = [(-1.03, -2.50), (-0.84, -2.29), (-0.76, -2.05),
               (-0.54, -1.81), (-0.27, -1.52)]
     right_v = [(1.03, -2.50), (0.84, -2.29), (0.76, -2.05),
                (0.54, -1.81), (0.27, -1.52)]
     left_v_surface = [
-        (-1.03, 1.405, -2.50),
-        (-0.84, 1.415, -2.29),
-        (-0.76, 1.425, -2.05),
-        (-0.54, 1.435, -1.81),
-        (-0.27, 1.445, -1.52),
+        (-1.03, 1.265, -2.50),
+        (-0.84, 1.325, -2.29),
+        (-0.76, 1.355, -2.05),
+        (-0.54, 1.365, -1.81),
+        (-0.27, 1.345, -1.52),
     ]
     right_v_surface = [
-        (1.03, 1.405, -2.50),
-        (0.84, 1.415, -2.29),
-        (0.76, 1.425, -2.05),
-        (0.54, 1.435, -1.81),
-        (0.27, 1.445, -1.52),
+        (1.03, 1.265, -2.50),
+        (0.84, 1.325, -2.29),
+        (0.76, 1.355, -2.05),
+        (0.54, 1.365, -1.81),
+        (0.27, 1.345, -1.52),
     ]
     for surface_path in (left_v_surface, right_v_surface):
         # The dark backing is partially buried into the hood crown; the
@@ -714,24 +726,24 @@ def build_body_panels():
                 "titanium_edge", bevel=0.003)
 
     for side in (-1.0, 1.0):
-        beam("Wing_SupportArm", (side * 0.76, 1.35, 2.08),
-             (side * 0.82, 1.70, 2.43), 0.09, 0.10, "gunmetal", 0.010)
-        beam("Wing_SupportHighlight", (side * 0.78, 1.46, 2.15),
-             (side * 0.84, 1.68, 2.42), 0.032, 0.035, "titanium_edge", 0.003)
-        box("Wing_Endplate", (0.12, 0.31, 0.40),
-            (side * 1.22, 1.78, 2.44), "carbon_black", bevel=0.012)
+        beam("Wing_SupportArm", (side * 0.76, 1.27, 2.08),
+             (side * 0.82, 1.55, 2.43), 0.09, 0.10, "gunmetal", 0.010)
+        beam("Wing_SupportHighlight", (side * 0.78, 1.38, 2.15),
+             (side * 0.84, 1.54, 2.42), 0.032, 0.035, "titanium_edge", 0.003)
+        box("Wing_Endplate", (0.12, 0.27, 0.40),
+            (side * 1.22, 1.63, 2.44), "carbon_black", bevel=0.012)
     # Sculpted multi-layer mainplane: carbon core, raised crown, machined
     # leading edge and a restrained powered trailing lip.
     box("Wing_MainplaneCarbonCore", (2.72, 0.12, 0.27),
-        (0.0, 1.82, 2.44), "carbon_black", bevel=0.018)
+        (0.0, 1.67, 2.44), "carbon_black", bevel=0.018)
     box("Wing_MainplaneGraphiteCrown", (2.55, 0.055, 0.19),
-        (0.0, 1.902, 2.43), "graphite_armour", bevel=0.012)
+        (0.0, 1.752, 2.43), "graphite_armour", bevel=0.012)
     box("Wing_LeadingEdgeTitaniumCap", (2.46, 0.028, 0.055),
-        (0.0, 1.925, 2.335), "titanium_edge", bevel=0.004)
+        (0.0, 1.775, 2.335), "titanium_edge", bevel=0.004)
     box("Wing_TrailingEdgeCarbonGurney", (2.50, 0.038, 0.042),
-        (0.0, 1.932, 2.565), "carbon_black", bevel=0.004)
+        (0.0, 1.782, 2.565), "carbon_black", bevel=0.004)
     box("Wing_EmeraldTrailingPixels", (2.30, 0.020, 0.026),
-        (0.0, 1.957, 2.548), "emerald_energy", bevel=0.002)
+        (0.0, 1.807, 2.548), "emerald_energy", bevel=0.002)
 
     box("Front_BumperCarbonCore", (2.40, 0.29, 0.22),
         (0.0, 0.70, -2.82), "carbon_black", bevel=0.025)
@@ -751,59 +763,102 @@ def build_body_panels():
 
 
 def build_cockpit():
+    """Low, long fastback canopy with a stronger wedge-shaped glass silhouette."""
     plate("Front_WindshieldGlass",
-          [(-0.96, 1.30, -1.18), (0.96, 1.30, -1.18),
-           (0.77, 1.59, -0.43), (-0.77, 1.59, -0.43)],
-          0.045, "dark_glass", 0.010)
+          [(-0.98, 1.285, -1.20), (0.98, 1.285, -1.20),
+           (0.78, 1.485, -0.34), (-0.78, 1.485, -0.34)],
+          0.040, "dark_glass", 0.009)
     plate("Rear_FastbackGlass",
-          [(-0.77, 1.59, -0.43), (0.77, 1.59, -0.43),
-           (0.99, 1.31, 1.23), (-0.99, 1.31, 1.23)],
-          0.045, "dark_glass", 0.010)
+          [(-0.78, 1.485, -0.34), (0.78, 1.485, -0.34),
+           (1.02, 1.275, 1.38), (-1.02, 1.275, 1.38)],
+          0.040, "dark_glass", 0.009)
     for side in (-1.0, 1.0):
         extruded_side("Cockpit_SideGlass",
-                      [(-1.12, 1.27), (-0.48, 1.59), (0.36, 1.59),
-                       (1.14, 1.28)],
-                      side * 1.025, 0.040, "dark_glass", 0.008)
-        beam("Canopy_A_Pillar", (side * 1.02, 1.24, -1.18),
-             (side * 0.79, 1.63, -0.44), 0.115, 0.13, "titanium_edge", 0.010)
-        beam("Canopy_C_Pillar", (side * 1.04, 1.28, 1.20),
-             (side * 0.79, 1.63, -0.43), 0.12, 0.14, "gunmetal", 0.010)
-        beam("Canopy_Beltline", (side * 1.08, 1.28, -1.08),
-             (side * 1.08, 1.28, 1.10), 0.038, 0.046, "titanium_edge", 0.004)
-        box("Canopy_RoofSideArmour", (0.13, 0.085, 1.05),
-            (side * 0.82, 1.62, 0.04), "graphite_mid", bevel=0.012)
-        box("Canopy_WindowLowerTrim", (0.055, 0.045, 1.95),
-            (side * 1.095, 1.245, 0.03), "titanium_edge", bevel=0.005)
-        for index in range(5):
-            box("Canopy_FrameFastener", (0.025, 0.028, 0.030),
-                (side * 1.11, 1.30, -0.78 + index * 0.39),
-                "gunmetal", bevel=0.002)
-    box("Canopy_RoofShell", (1.62, 0.105, 0.94),
-        (0.0, 1.635, -0.02), "graphite_armour", bevel=0.020)
-    box("Canopy_RoofInset", (1.34, 0.048, 0.73),
-        (0.0, 1.715, -0.02), "graphite_mid", bevel=0.012)
-    box("Canopy_EmeraldSpineBed", (0.17, 0.025, 0.70),
-        (0.0, 1.748, -0.02), "carbon_black", bevel=0.004)
+                      [(-1.14, 1.265), (-0.39, 1.485),
+                       (0.42, 1.485), (1.31, 1.275)],
+                      side * 1.025, 0.038, "dark_glass", 0.007)
+        beam("Canopy_A_Pillar", (side * 1.02, 1.235, -1.20),
+             (side * 0.80, 1.525, -0.34), 0.105, 0.12, "titanium_edge", 0.009)
+        beam("Canopy_C_Pillar", (side * 1.04, 1.275, 1.38),
+             (side * 0.80, 1.525, -0.34), 0.115, 0.13, "gunmetal", 0.009)
+        beam("Canopy_Beltline", (side * 1.08, 1.265, -1.10),
+             (side * 1.08, 1.265, 1.22), 0.034, 0.042, "titanium_edge", 0.004)
+        box("Canopy_RoofSideArmour", (0.12, 0.072, 1.02),
+            (side * 0.82, 1.515, 0.10), "graphite_mid", bevel=0.010)
+        box("Canopy_WindowLowerTrim", (0.050, 0.040, 2.02),
+            (side * 1.095, 1.235, 0.07), "titanium_edge", bevel=0.004)
+    box("Canopy_RoofShell", (1.60, 0.092, 1.06),
+        (0.0, 1.515, 0.10), "graphite_armour", bevel=0.018)
+    box("Canopy_RoofInset", (1.34, 0.040, 0.83),
+        (0.0, 1.585, 0.10), "graphite_mid", bevel=0.010)
+    box("Canopy_EmeraldSpineBed", (0.15, 0.020, 0.74),
+        (0.0, 1.614, 0.10), "carbon_black", bevel=0.003)
     for index in range(9):
-        box("Canopy_EmeraldRoofPixels", (0.060, 0.025, 0.045),
-            (0.0, 1.778, -0.34 + index * 0.080),
+        box("Canopy_EmeraldRoofPixels", (0.052, 0.020, 0.043),
+            (0.0, 1.641, -0.25 + index * 0.084),
             "mint_energy" if index % 3 == 0 else "emerald_energy",
-            bevel=0.002)
+            bevel=0.0018)
     for side in (-1.0, 1.0):
-        box("Roof_ReactorPodBase", (0.25, 0.07, 0.31),
-            (side * 0.54, 1.70, 0.08), "carbon_black", bevel=0.008)
-        box("Roof_ReactorPodArmour", (0.19, 0.055, 0.24),
-            (side * 0.54, 1.75, 0.08), "gunmetal", bevel=0.007)
-        box("Roof_ReactorPodLens", (0.095, 0.028, 0.14),
-            (side * 0.54, 1.785, 0.08), "emerald_energy", bevel=0.004)
+        box("Roof_ReactorPodBase", (0.22, 0.055, 0.27),
+            (side * 0.53, 1.565, 0.12), "carbon_black", bevel=0.007)
+        box("Roof_ReactorPodArmour", (0.17, 0.045, 0.21),
+            (side * 0.53, 1.606, 0.12), "gunmetal", bevel=0.006)
+        box("Roof_ReactorPodLens", (0.085, 0.022, 0.12),
+            (side * 0.53, 1.638, 0.12), "emerald_energy", bevel=0.003)
     for index in range(10):
-        z = 0.28 + index * 0.105
-        y = 1.54 - index * 0.014
-        box("Fastback_RearCoolingStep", (1.18, 0.032, 0.065),
-            (0.0, y, z), "carbon_black", bevel=0.003)
-        box("Fastback_RearCoolingFin", (1.08, 0.032, 0.025),
-            (0.0, y + 0.032, z), "titanium_edge", bevel=0.002)
+        z = 0.42 + index * 0.095
+        y = 1.405 - index * 0.014
+        box("Fastback_RearCoolingStep", (1.12, 0.028, 0.060),
+            (0.0, y, z), "carbon_black", bevel=0.0025)
+        box("Fastback_RearCoolingFin", (1.02, 0.026, 0.024),
+            (0.0, y + 0.028, z), "titanium_edge", bevel=0.0018)
 
+
+def build_hood_crown_panel():
+    """Tapered, sloped bonnet armour that follows the hull instead of a flat slab."""
+    stations = [
+        (-2.78, 0.78, 1.165),
+        (-2.58, 0.94, 1.245),
+        (-2.32, 1.055, 1.315),
+        (-2.00, 1.085, 1.355),
+        (-1.68, 1.030, 1.350),
+        (-1.40, 0.910, 1.315),
+    ]
+    vertices = []
+    for z, width, centre_y in stations:
+        vertices.extend([
+            (-width, centre_y - 0.048, z),
+            (-width * 0.48, centre_y + 0.018, z),
+            ( width * 0.48, centre_y + 0.018, z),
+            ( width, centre_y - 0.048, z),
+        ])
+    top_count = len(vertices)
+    for x, y, z in list(vertices):
+        vertices.append((x, y - 0.048, z))
+    faces = []
+    for station in range(len(stations) - 1):
+        for column in range(3):
+            a = station * 4 + column
+            b = a + 1
+            c = (station + 1) * 4 + column + 1
+            d = (station + 1) * 4 + column
+            faces.append((a, b, c, d))
+            faces.append((top_count + d, top_count + c, top_count + b, top_count + a))
+    for station in range(len(stations) - 1):
+        a = station * 4
+        b = (station + 1) * 4
+        faces.append((a, b, top_count + b, top_count + a))
+        a = station * 4 + 3
+        b = (station + 1) * 4 + 3
+        faces.append((b, a, top_count + a, top_count + b))
+    for column in range(3):
+        a, b = column, column + 1
+        faces.append((b, a, top_count + a, top_count + b))
+        a = (len(stations) - 1) * 4 + column
+        b = a + 1
+        faces.append((a, b, top_count + b, top_count + a))
+    mesh_object("Hood_MainArmour_SculptedWedge", vertices, faces,
+                "graphite_armour", 0.010)
 
 
 
@@ -1115,14 +1170,14 @@ def build_v5_whole_body_sculpt():
         # Reinforce the fastback buttress as a thick panel, not a thin trim rail.
         beam(
             f"V5_Canopy_{side_name}_FastbackButtress",
-            (side * 0.82, 1.605, -0.43),
-            (side * 1.12, 1.305, 1.26),
+            (side * 0.82, 1.525, -0.34),
+            (side * 1.12, 1.275, 1.38),
             0.19, 0.105, "graphite_armour", 0.014
         )
         beam(
             f"V5_Canopy_{side_name}_ButtressInnerStep",
-            (side * 0.90, 1.57, -0.28),
-            (side * 1.065, 1.335, 1.12),
+            (side * 0.90, 1.49, -0.26),
+            (side * 1.065, 1.285, 1.25),
             0.085, 0.052, "gunmetal", 0.007
         )
 
@@ -1151,8 +1206,8 @@ def build_v5_whole_body_sculpt():
         )
         beam(
             f"V5_Rear_{side_name}_WingRootArmourCap",
-            (side * 0.88, 1.385, 1.98),
-            (side * 1.13, 1.62, 2.38),
+            (side * 0.88, 1.315, 1.98),
+            (side * 1.13, 1.515, 2.38),
             0.105, 0.065, "titanium_edge", 0.008
         )
 
@@ -1190,6 +1245,59 @@ def build_v5_whole_body_sculpt():
         "deep_emerald_armour", bevel=0.004
     )
 
+
+
+
+def build_v6_reference_finishing():
+    """Large, reference-led panels that finish the low coupe silhouette."""
+    for side in (-1.0, 1.0):
+        side_name = "Left" if side < 0.0 else "Right"
+
+        # Door armour is a single broad faceted assembly with a recessed core.
+        extruded_side(
+            f"V6_Door_{side_name}_PrimaryArmour",
+            [(-0.88, 0.78), (-0.70, 1.16), (-0.43, 1.225),
+             (0.43, 1.215), (0.88, 0.86), (0.70, 0.70),
+             (-0.70, 0.70)],
+            side * 1.405, 0.048, "graphite_mid", 0.008
+        )
+        extruded_side(
+            f"V6_Door_{side_name}_CarbonRecess",
+            [(-0.54, 0.84), (-0.42, 1.085), (0.30, 1.09),
+             (0.62, 0.85), (0.48, 0.77), (-0.46, 0.77)],
+            side * 1.442, 0.026, "carbon_black", 0.004
+        )
+        extruded_side(
+            f"V6_Door_{side_name}_LowerArmourBlade",
+            [(-0.94, 0.68), (-0.78, 0.79), (0.72, 0.79),
+             (1.02, 0.66), (0.82, 0.60), (-0.84, 0.60)],
+            side * 1.535, 0.045, "deep_emerald_armour", 0.006
+        )
+        beam(
+            f"V6_Front_{side_name}_ShoulderSweep",
+            (side * 1.10, 1.235, -2.52),
+            (side * 1.42, 1.285, -1.28),
+            0.15, 0.075, "graphite_armour", 0.010
+        )
+        beam(
+            f"V6_Rear_{side_name}_ShoulderSweep",
+            (side * 1.40, 1.29, 1.20),
+            (side * 1.42, 1.255, 2.34),
+            0.16, 0.080, "graphite_armour", 0.010
+        )
+
+    # A wide, continuous emerald rear lamp line matches the reference layout.
+    box("V6_Rear_TailBarCarbonRecess", (2.14, 0.145, 0.070),
+        (0.0, 1.055, 2.905), "carbon_black", bevel=0.008)
+    for segment in range(25):
+        x = -1.00 + segment * (2.00 / 24.0)
+        material_key = "mint_energy" if segment in (0, 6, 12, 18, 24) else "emerald_energy"
+        box("V6_Rear_ContinuousTailLightPixel", (0.070, 0.052, 0.035),
+            (x, 1.065, 2.950), material_key, bevel=0.0025)
+    box("V6_Rear_CentreBadgeFrame", (0.22, 0.12, 0.060),
+        (0.0, 1.065, 2.955), "gunmetal", bevel=0.006)
+    box("V6_Rear_CentreBadgeCore", (0.105, 0.075, 0.030),
+        (0.0, 1.072, 2.992), "mint_energy", bevel=0.003)
 
 
 def build_lighting_and_badges():
@@ -1472,6 +1580,7 @@ def main():
     build_rear_valance_refinement()
     build_full_asset_refinement()
     build_v5_whole_body_sculpt()
+    build_v6_reference_finishing()
     build_lighting_and_badges()
     car_objects = batch_by_material()
     make_preview(car_objects)
