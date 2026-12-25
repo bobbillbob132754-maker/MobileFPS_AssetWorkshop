@@ -49,30 +49,60 @@ jobs:
 
       - name: Import project and parse all GDScript
         run: |
-          "$GODOT_BIN" --headless --editor --path . --import --quit
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path . --import --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-import.log; then
+            echo "GDScript import emitted a script or parse error."
+            exit 1
+          fi
 
       - name: Validate project startup
         run: |
-          "$GODOT_BIN" --headless --path . --quit-after 4
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 4 2>&1 | tee /tmp/godot-startup.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-startup.log; then
+            echo "Project startup emitted a script or parse error."
+            exit 1
+          fi
 
       - name: Run standalone Emerald VFX showcase
         run: |
-          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_reactor_vfx_showcase.tscn
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_reactor_vfx_showcase.tscn 2>&1 | tee /tmp/godot-vfx-showcase.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-vfx-showcase.log; then
+            echo "Standalone VFX showcase emitted a script or parse error."
+            exit 1
+          fi
 
       - name: Run integrated supercar reference showcase
         run: |
-          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_reference_showcase.tscn
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_reference_showcase.tscn 2>&1 | tee /tmp/godot-integrated-showcase.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-integrated-showcase.log; then
+            echo "Integrated showcase emitted a script or parse error."
+            exit 1
+          fi
 
       - name: Run integrated supercar drive test
         run: |
-          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_drive_test.tscn
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_drive_test.tscn 2>&1 | tee /tmp/godot-drive-test.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-drive-test.log; then
+            echo "Integrated drive test emitted a script or parse error."
+            exit 1
+          fi
 
       - name: Render four reference views and four VFX states
         run: |
           mkdir -p artifacts/vfx-review
+          set -o pipefail
           timeout 180s xvfb-run -a -s "-screen 0 1600x1200x24" env LIBGL_ALWAYS_SOFTWARE=1 \
             "$GODOT_BIN" --path . --rendering-method gl_compatibility --resolution 1280x720 \
-            res://scenes/emerald_supercar_reference_showcase.tscn -- --capture-vfx-review
+            res://scenes/emerald_supercar_reference_showcase.tscn -- --capture-vfx-review 2>&1 | tee /tmp/godot-capture.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-capture.log; then
+            echo "Reference capture emitted a script or parse error."
+            exit 1
+          fi
           python3 - <<'PY'
           from pathlib import Path
           import struct
