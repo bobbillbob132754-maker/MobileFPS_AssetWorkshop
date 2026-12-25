@@ -78,7 +78,8 @@ jobs:
           assert audit["vertices"] > 5000 and audit["faces"] > 2500, audit
           dims = audit["dimensions_xyz"]
           assert 2.7 < dims[0] < 3.8, f"Unexpected width: {dims}"
-          assert 1.6 < dims[1] < 2.5, f"Unexpected height: {dims}"
+          # V9 is deliberately lower and wider than the previous armoured prototype.
+          assert 1.45 < dims[1] < 2.0, f"Unexpected V9 coupe height: {dims}"
           assert 5.6 < dims[2] < 6.7, f"Unexpected length: {dims}"
           assert any("emerald" in name for name in audit["materials"]), audit
           assert any("mint" in name for name in audit["materials"]), audit
