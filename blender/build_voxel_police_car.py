@@ -581,7 +581,15 @@ def make_preview(car_objects):
     STUDIO_COLLECTION.objects.link(camera)
     camera.location = (-5.0, 6.2, -5.9)
     target = Vector((0.0, 0.98, 0.0))
-    camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+    # Blender's scene is Z-up by default, but this model is authored Y-up.
+    # Build the camera basis explicitly so the ground plane stays horizontal
+    # and the vehicle's Y axis is vertical in the final review render.
+    direction = (target - camera.location).normalized()
+    world_up = Vector((0.0, 1.0, 0.0))
+    camera_right = direction.cross(world_up).normalized()
+    camera_up = camera_right.cross(direction).normalized()
+    camera_basis = Matrix((camera_right, camera_up, -direction)).transposed()
+    camera.rotation_euler = camera_basis.to_euler()
     camera_data.type = "PERSP"
     camera_data.lens = 50.0
     bpy.context.scene.camera = camera
