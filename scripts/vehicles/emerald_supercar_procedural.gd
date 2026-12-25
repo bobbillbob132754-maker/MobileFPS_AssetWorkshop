@@ -13,7 +13,7 @@ const REVERSE_SPEED := 7.0
 const ACCELERATION := 12.0
 const BRAKING := 25.0
 const GRAVITY := 9.8
-const IMPORTED_MODEL_PATH := "res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb.br"
+const IMPORTED_MODEL_PATH := "res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb"
 
 var _materials: Dictionary = {}
 var _wheel_pivots: Array[Node3D] = []
@@ -557,24 +557,15 @@ func _build_vehicle() -> void:
 
 func _load_imported_vehicle_model() -> Node3D:
 	if not FileAccess.file_exists(IMPORTED_MODEL_PATH):
-		return null
-	var compressed_bytes := FileAccess.get_file_as_bytes(IMPORTED_MODEL_PATH)
-	if compressed_bytes.is_empty():
-		push_warning("Compressed supercar model file is empty.")
-		return null
-	# The GLB is Brotli-compressed in the repository to keep the mobile asset pack small.
-	var glb_bytes := compressed_bytes.decompress_dynamic(1024 * 1024, FileAccess.COMPRESSION_BROTLI)
-	if glb_bytes.is_empty():
-		push_warning("Could not decompress the imported supercar GLB.")
+		push_warning("Imported supercar GLB is missing; using procedural fallback.")
 		return null
 	var gltf_document := GLTFDocument.new()
 	var gltf_state := GLTFState.new()
-	var import_error := gltf_document.append_from_buffer(glb_bytes, "", gltf_state)
+	var import_error := gltf_document.append_from_file(IMPORTED_MODEL_PATH, gltf_state)
 	if import_error != OK:
 		push_warning("Supercar GLB import failed: %s" % error_string(import_error))
 		return null
 	return gltf_document.generate_scene(gltf_state) as Node3D
-
 
 func _collect_wheel_pivots(parent: Node) -> void:
 	for child in parent.get_children():
