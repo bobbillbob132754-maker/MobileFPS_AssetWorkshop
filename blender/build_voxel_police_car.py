@@ -553,11 +553,36 @@ def build_body_panels():
     top_pixel_track("Hood_RedInnerTrace", [(0.32, -2.52), (0.24, -2.37),
                     (0.24, -1.72), (0.12, -1.50)], 1.503, "police_red", 0.034)
 
+    # Raised central induction scoop and pixel-tile armour fields give the hood
+    # a second mechanical layer without turning the top into random cube clutter.
+    box("Hood_ScoopArmourBase", (0.76, 0.095, 0.53),
+        (0.0, 1.455, -1.58), "graphite_mid", bevel=0.024)
+    box("Hood_ScoopRaisedCowl", (0.58, 0.105, 0.36),
+        (0.0, 1.555, -1.58), "gunmetal", bevel=0.020)
+    box("Hood_ScoopIntakeRecess", (0.44, 0.045, 0.095),
+        (0.0, 1.625, -1.70), "carbon_black", bevel=0.008)
+    for scoop_fin in range(7):
+        box("Hood_ScoopIntakeFin", (0.035, 0.025, 0.075),
+            (-0.165 + scoop_fin * 0.055, 1.651, -1.705),
+            "titanium_edge", bevel=0.003)
+    for side in (-1.0, 1.0):
+        for row in range(7):
+            for column in range(2):
+                box("Hood_ArmourMicroTile", (0.066, 0.020, 0.062),
+                    (side * (0.43 + column * 0.095), 1.423,
+                     -2.42 + row * 0.135), "graphite_mid", bevel=0.004)
+
     # Rear deck equipment, cooling slots and a tall but compact police aero wing.
     box("Rear_DeckArmour", (2.02, 0.12, 0.92),
         (0.0, 1.285, 1.96), "graphite_armour", bevel=0.038)
     box("Rear_DeckInset", (1.38, 0.09, 0.63),
         (0.0, 1.37, 1.98), "gunmetal", bevel=0.022)
+    # Small inset deck tiles break the large rear panel into manufactured plates.
+    for row in range(5):
+        for column in range(8):
+            box("RearDeck_ArmourPixelTile", (0.072, 0.022, 0.058),
+                (-0.49 + column * 0.14, 1.425, 1.72 + row * 0.105),
+                "graphite_mid", bevel=0.004)
     for side in (-1.0, 1.0):
         box("RearDeck_VentBed", (0.34, 0.025, 0.45),
             (side * 0.69, 1.425, 1.93), "carbon_black", bevel=0.008)
@@ -566,19 +591,19 @@ def build_body_panels():
                 (side * 0.69, 1.446, 1.77 + slat * 0.08),
                 "titanium_edge", bevel=0.004)
         beam("Wing_SupportArm", (side * 0.77, 1.35, 2.16),
-             (side * 0.88, 2.02, 2.46), 0.12, 0.14, "gunmetal", 0.012)
-        beam("Wing_SupportHighlight", (side * 0.79, 1.48, 2.20),
-             (side * 0.89, 1.98, 2.45), 0.035, 0.045, "titanium_edge", 0.004)
-    box("Police_GT_RearWing", (2.62, 0.15, 0.38),
-        (0.0, 2.08, 2.48), "graphite_armour", bevel=0.028)
+             (side * 0.88, 1.93, 2.46), 0.095, 0.11, "gunmetal", 0.012)
+        beam("Wing_SupportHighlight", (side * 0.79, 1.46, 2.20),
+             (side * 0.89, 1.90, 2.45), 0.035, 0.045, "titanium_edge", 0.004)
+    box("Police_GT_RearWing", (2.50, 0.14, 0.34),
+        (0.0, 1.99, 2.48), "graphite_armour", bevel=0.028)
     box("Wing_BlueSignalStrip", (0.62, 0.045, 0.045),
-        (-0.88, 2.165, 2.48), "police_blue", bevel=0.006)
+        (-0.88, 2.065, 2.48), "police_blue", bevel=0.006)
     box("Wing_RedSignalStrip", (0.62, 0.045, 0.045),
-        (0.88, 2.165, 2.48), "police_red", bevel=0.006)
+        (0.88, 2.065, 2.48), "police_red", bevel=0.006)
     for side in (-1.0, 1.0):
         for pixel in range(7):
             box("Wing_EndplatePixel", (0.035, 0.045, 0.055),
-                (side * 1.29, 2.10 + pixel * 0.045, 2.48),
+                (side * 1.23, 2.02 + pixel * 0.040, 2.48),
                 "police_blue" if pixel % 2 == 0 else "police_red", bevel=0.004)
 
     # Front and rear underbody hardware: layered bumpers, impact bars and diffuser.
@@ -652,6 +677,12 @@ def build_cockpit():
     box("Roof_CyanCentreTrace", (0.055, 0.025, 0.78),
         (0.0, 2.13, 0.10), "cyan_lamp", bevel=0.004)
     for side in (-1.0, 1.0):
+        for row in range(7):
+            for column in range(2):
+                box("Roof_ArmourMicroTile", (0.055, 0.020, 0.050),
+                    (side * (0.25 + column * 0.095), 2.128,
+                     -0.25 + row * 0.11), "graphite_mid", bevel=0.0035)
+    for side in (-1.0, 1.0):
         box("Roof_SensorHousing", (0.20, 0.085, 0.35),
             (side * 0.62, 2.08, 0.10), "gunmetal", bevel=0.018)
         for pixel in range(4):
@@ -665,9 +696,9 @@ def build_cockpit():
     for index in range(8):
         x = -0.60 + index * 0.17
         material_name = "police_blue" if index < 4 else "police_red"
-        box("Police_LightbarOptic", (0.145, 0.085, 0.18),
+        box("Police_LightbarOptic", (0.128, 0.068, 0.155),
             (x, 2.235, -0.30), material_name, bevel=0.014)
-        box("Police_LightbarLensRim", (0.155, 0.035, 0.19),
+        box("Police_LightbarLensRim", (0.138, 0.028, 0.168),
             (x, 2.19, -0.30), "titanium_edge", bevel=0.008)
 
     # Short aerial and two rear roof antenna stubs.
@@ -682,27 +713,27 @@ def build_lighting_and_badges():
     # Deep recessed front grille with individually stepped horizontal/vertical
     # bars, segmented headlights and additional red/blue emergency modules.
     box("Front_GrilleRecess", (1.28, 0.33, 0.075),
-        (0.0, 0.88, -2.82), "carbon_black", bevel=0.012)
+        (0.0, 0.88, -2.93), "carbon_black", bevel=0.012)
     box("Front_GrilleUpperFrame", (1.42, 0.065, 0.08),
-        (0.0, 1.055, -2.83), "titanium_edge", bevel=0.008)
+        (0.0, 1.055, -2.94), "titanium_edge", bevel=0.008)
     box("Front_GrilleLowerFrame", (1.42, 0.055, 0.08),
-        (0.0, 0.705, -2.83), "gunmetal", bevel=0.008)
+        (0.0, 0.705, -2.94), "gunmetal", bevel=0.008)
     for index in range(13):
         x = -0.57 + index * 0.095
         box("Front_GrilleVerticalSlat", (0.035, 0.265, 0.045),
-            (x, 0.88, -2.875), "titanium_edge", bevel=0.004)
+            (x, 0.88, -2.975), "titanium_edge", bevel=0.004)
     for side in (-1.0, 1.0):
         # Main headlamp housing, three bright pixel optics and lower corner lamp.
         box("Headlamp_GunmetalHousing", (0.54, 0.20, 0.14),
-            (side * 0.83, 1.055, -2.77), "gunmetal", bevel=0.020)
+            (side * 0.83, 1.055, -2.86), "gunmetal", bevel=0.020)
         box("Headlamp_CarbonSocket", (0.46, 0.12, 0.065),
-            (side * 0.83, 1.065, -2.855), "carbon_black", bevel=0.008)
+            (side * 0.83, 1.065, -2.93), "carbon_black", bevel=0.008)
         for optic in range(4):
             box("Headlamp_WhitePixelOptic", (0.085, 0.075, 0.045),
-                (side * 0.83 + (optic - 1.5) * 0.105, 1.07, -2.90),
+                (side * 0.83 + (optic - 1.5) * 0.105, 1.07, -2.975),
                 "white_emissive", bevel=0.006)
         box("Headlamp_OuterBlueMarker", (0.075, 0.15, 0.07),
-            (side * 1.14, 0.98, -2.78), "police_blue", bevel=0.008)
+            (side * 1.14, 0.98, -2.87), "police_blue", bevel=0.008)
         box("Front_BumperCornerArmor", (0.20, 0.23, 0.18),
             (side * 1.12, 0.69, -2.81), "gunmetal", bevel=0.020)
         box("Front_BumperPixelStrobe", (0.13, 0.06, 0.04),
