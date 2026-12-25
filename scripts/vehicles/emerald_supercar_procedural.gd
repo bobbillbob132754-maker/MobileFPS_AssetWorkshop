@@ -394,13 +394,13 @@ func _create_chassis_collision() -> void:
 
 
 func _create_materials() -> void:
-	_materials["graphite"] = _make_material(Color(0.060, 0.073, 0.078), 0.70, 0.32)
-	_materials["raised"] = _make_material(Color(0.095, 0.122, 0.111), 0.74, 0.29)
-	_materials["gunmetal"] = _make_material(Color(0.205, 0.245, 0.225), 0.84, 0.27)
-	_materials["alloy"] = _make_material(Color(0.49, 0.55, 0.51), 0.88, 0.25)
+	_materials["graphite"] = _make_material(Color(0.082, 0.096, 0.108), 0.74, 0.29)
+	_materials["raised"] = _make_material(Color(0.145, 0.172, 0.166), 0.78, 0.26)
+	_materials["gunmetal"] = _make_material(Color(0.285, 0.325, 0.305), 0.88, 0.24)
+	_materials["alloy"] = _make_material(Color(0.57, 0.63, 0.59), 0.91, 0.22)
 	_materials["carbon"] = _make_material(Color(0.018, 0.024, 0.028), 0.20, 0.80)
 	_materials["rubber"] = _make_material(Color(0.012, 0.016, 0.018), 0.02, 0.91)
-	_materials["glass"] = _make_material(Color(0.014, 0.060, 0.048), 0.40, 0.16)
+	_materials["glass"] = _make_material(Color(0.038, 0.105, 0.098), 0.48, 0.14)
 	_materials["emerald"] = _make_material(Color(0.055, 0.70, 0.43), 0.18, 0.24, Color(0.025, 0.82, 0.43), 1.95)
 	_materials["mint"] = _make_material(Color(0.24, 0.88, 0.60), 0.08, 0.19, Color(0.09, 0.80, 0.48), 2.10)
 	_materials["gold"] = _make_material(Color(0.46, 0.51, 0.46), 0.86, 0.25)
@@ -598,22 +598,22 @@ func _build_vehicle() -> void:
 		_body_box(visual, "OuterHoodCircuitRail", Vector3(0.045, 0.035, 0.86), Vector3(side * 1.07, 1.095, -1.70), "emerald")
 
 	# Sloped smoked canopy, framed side glazing and raised roof modules.
-	_body_box(visual, "CockpitLowerCarbonFrame", Vector3(1.82, 0.20, 2.04), Vector3(0.0, 1.23, -0.25), "carbon")
-	_body_box(visual, "WindshieldSmokedGlass", Vector3(1.66, 0.065, 0.82), Vector3(0.0, 1.405, -0.82), "glass", Vector3(deg_to_rad(-27.0), 0.0, 0.0))
-	_body_box(visual, "RearScreenSmokedGlass", Vector3(1.58, 0.065, 0.72), Vector3(0.0, 1.405, 0.48), "glass", Vector3(deg_to_rad(23.0), 0.0, 0.0))
-	_body_box(visual, "CanopyRoofShell", Vector3(1.66, 0.17, 0.96), Vector3(0.0, 1.625, -0.13), "graphite")
-	_body_box(visual, "CanopyRoofArmourInsert", Vector3(1.40, 0.075, 0.72), Vector3(0.0, 1.755, -0.14), "raised")
-	_body_box(visual, "RoofCentrePowerRail", Vector3(0.23, 0.035, 0.82), Vector3(0.0, 1.815, -0.13), "emerald")
+	_body_box(visual, "CockpitLowerCarbonFrame", Vector3(1.88, 0.19, 2.10), Vector3(0.0, 1.19, -0.25), "carbon")
+	_body_box(visual, "WindshieldSmokedGlass", Vector3(1.74, 0.060, 0.98), Vector3(0.0, 1.355, -0.84), "glass", Vector3(deg_to_rad(-34.0), 0.0, 0.0))
+	_body_box(visual, "RearScreenSmokedGlass", Vector3(1.66, 0.060, 0.84), Vector3(0.0, 1.355, 0.47), "glass", Vector3(deg_to_rad(27.0), 0.0, 0.0))
+	_body_box(visual, "CanopyRoofShell", Vector3(1.68, 0.15, 0.92), Vector3(0.0, 1.575, -0.14), "graphite")
+	_body_box(visual, "CanopyRoofArmourInsert", Vector3(1.44, 0.065, 0.70), Vector3(0.0, 1.685, -0.14), "raised")
+	_body_box(visual, "RoofCentrePowerRail", Vector3(0.20, 0.030, 0.72), Vector3(0.0, 1.735, -0.14), "emerald")
 	for side in [-1.0, 1.0]:
-		_body_box(visual, "CanopySideGlass", Vector3(0.075, 0.26, 1.00), Vector3(side * 0.84, 1.435, -0.15), "glass", Vector3(deg_to_rad(-3.0), 0.0, 0.0))
-		_body_box(visual, "CanopyFrontPillar", Vector3(0.10, 0.36, 0.13), Vector3(side * 0.80, 1.425, -0.79), "gunmetal", Vector3(0.0, 0.0, deg_to_rad(-17.0)))
-		_body_box(visual, "CanopyRearPillar", Vector3(0.11, 0.38, 0.14), Vector3(side * 0.79, 1.425, 0.42), "gunmetal", Vector3(0.0, 0.0, deg_to_rad(15.0)))
-		_body_box(visual, "RoofSideArmourRail", Vector3(0.14, 0.12, 0.98), Vector3(side * 0.81, 1.715, -0.14), "raised")
-		_body_box(visual, "CanopyWindowLowerTrim", Vector3(0.065, 0.055, 1.02), Vector3(side * 0.90, 1.25, -0.14), "alloy")
-		_body_box(visual, "RoofRearCornerModule", Vector3(0.26, 0.085, 0.27), Vector3(side * 0.49, 1.79, 0.38), "gunmetal")
-	for roof_slat in range(9):
-		_body_box(visual, "RoofRearCoolingStep", Vector3(1.12, 0.035, 0.075), Vector3(0.0, 1.775, 0.24 + float(roof_slat) * 0.095), "carbon")
-		_body_box(visual, "RoofRearCoolingFin", Vector3(1.02, 0.035, 0.028), Vector3(0.0, 1.81, 0.24 + float(roof_slat) * 0.095), "alloy")
+		_body_box(visual, "CanopySideGlass", Vector3(0.075, 0.25, 1.08), Vector3(side * 0.85, 1.385, -0.15), "glass", Vector3(deg_to_rad(-4.0), 0.0, 0.0))
+		_body_box(visual, "CanopyFrontPillar", Vector3(0.11, 0.34, 0.14), Vector3(side * 0.81, 1.385, -0.81), "alloy", Vector3(0.0, 0.0, deg_to_rad(-20.0)))
+		_body_box(visual, "CanopyRearPillar", Vector3(0.12, 0.36, 0.15), Vector3(side * 0.80, 1.385, 0.42), "alloy", Vector3(0.0, 0.0, deg_to_rad(18.0)))
+		_body_box(visual, "RoofSideArmourRail", Vector3(0.14, 0.10, 0.94), Vector3(side * 0.82, 1.645, -0.14), "raised")
+		_body_box(visual, "CanopyWindowLowerTrim", Vector3(0.065, 0.050, 1.04), Vector3(side * 0.91, 1.21, -0.14), "alloy")
+		_body_box(visual, "RoofRearCornerModule", Vector3(0.26, 0.075, 0.25), Vector3(side * 0.49, 1.725, 0.36), "gunmetal")
+	for roof_slat in range(11):
+		_body_box(visual, "RoofRearCoolingStep", Vector3(1.16, 0.032, 0.075), Vector3(0.0, 1.705, 0.18 + float(roof_slat) * 0.095), "carbon")
+		_body_box(visual, "RoofRearCoolingFin", Vector3(1.06, 0.032, 0.028), Vector3(0.0, 1.738, 0.18 + float(roof_slat) * 0.095), "alloy")
 
 	# Door skins, recessed handles, pixel circuits and side intake banks.
 	for side in [-1.0, 1.0]:
@@ -681,8 +681,8 @@ func _build_vehicle() -> void:
 	_body_box(visual, "RearDeckCarbonRecess", Vector3(1.84, 0.14, 1.12), Vector3(0.0, 1.12, 1.73), "carbon")
 	_body_box(visual, "RearDeckArmourPlate", Vector3(2.18, 0.16, 0.98), Vector3(0.0, 1.20, 1.78), "raised")
 	_body_box(visual, "RearPowerCassetteHousing", Vector3(1.24, 0.22, 0.56), Vector3(0.0, 1.31, 1.92), "gunmetal")
-	for vent_index in range(7):
-		_body_box(visual, "RearDeckCoolingSlat", Vector3(1.42, 0.035, 0.065), Vector3(0.0, 1.315, 1.38 + float(vent_index) * 0.105), "alloy")
+	for vent_index in range(9):
+		_body_box(visual, "RearDeckCoolingSlat", Vector3(1.48, 0.032, 0.060), Vector3(0.0, 1.315, 1.35 + float(vent_index) * 0.085), "alloy")
 	for side in [-1.0, 1.0]:
 		_body_box(visual, "RearCassetteSideGlowBed", Vector3(0.06, 0.18, 0.52), Vector3(side * 0.70, 1.28, 1.92), "carbon")
 		_body_box(visual, "RearCassetteEmeraldInlay", Vector3(0.045, 0.14, 0.42), Vector3(side * 0.745, 1.29, 1.92), "emerald")
