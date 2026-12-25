@@ -732,7 +732,7 @@ func _build_vehicle() -> void:
 		_body_box(visual, "FrontShoulderTopAlloyRail", Vector3(0.055, 0.040, 0.92), Vector3(side * 1.48, 1.255, -1.82), "alloy", Vector3(0.0, side * deg_to_rad(7.0), 0.0))
 		for segment_index in range(7):
 			var progress := float(segment_index) / 6.0
-			var shoulder_x := side * lerpf(1.43, 1.03, progress)
+			var shoulder_x: float = side * lerpf(1.43, 1.03, progress)
 			var shoulder_z := lerpf(-2.22, -1.43, progress)
 			var shoulder_y := 1.20 + 0.025 * sin(progress * PI)
 			_body_box(visual, "FrontShoulderChevronBacking", Vector3(0.29, 0.060, 0.19), Vector3(shoulder_x, shoulder_y, shoulder_z), "carbon", Vector3(0.0, -side * deg_to_rad(24.0), 0.0))
@@ -753,7 +753,7 @@ func _build_vehicle() -> void:
 		_body_box(visual, "RearHaunchAlloyShoulderRail", Vector3(0.045, 0.045, 1.02), Vector3(side * 1.62, 1.305, 1.61), "alloy", Vector3(0.0, side * deg_to_rad(-4.0), 0.0))
 		for segment_index in range(6):
 			var progress := float(segment_index) / 5.0
-			var haunch_x := side * lerpf(1.56, 1.18, progress)
+			var haunch_x: float = side * lerpf(1.56, 1.18, progress)
 			var haunch_z := lerpf(1.35, 2.20, progress)
 			var haunch_y := 1.285 + 0.035 * sin(progress * PI)
 			_body_box(visual, "RearHaunchTaperedStep", Vector3(0.26, 0.105, 0.22), Vector3(haunch_x, haunch_y, haunch_z), "raised", Vector3(0.0, side * deg_to_rad(21.0), 0.0))
