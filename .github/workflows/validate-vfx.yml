@@ -131,7 +131,7 @@ jobs:
               "02_ignition.png",
               "03_peak_boost.png",
               "04_decay.png",
-          }}
+          }
           assert {p.name for p in frames} == expected, f"Unexpected VFX review frames: {[p.name for p in frames]}"
           for path in frames:
               data = path.read_bytes()
