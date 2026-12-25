@@ -1,0 +1,123 @@
+name: Build Emerald Circuit Supercar from Blender Python
+
+on:
+  push:
+    branches:
+      - vfx/emerald-energy-refinement
+    paths:
+      - blender/build_emerald_supercar.py
+      - .github/workflows/build-emerald-supercar.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: emerald-supercar-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-glb:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Emerald supercar source branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Install Blender and rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender python3-numpy libegl1 libgl1-mesa-dri libgbm1
+          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-expr "import bpy, numpy; print('Blender', bpy.app.version_string, '| NumPy', numpy.__version__)"
+
+      - name: Generate Blender-authored vehicle, GLB, preview and audit
+        run: |
+          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python blender/build_emerald_supercar.py
+          test -s assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+          test -s previews/emerald_circuit_supercar.png
+          test -s previews/emerald_circuit_supercar_audit.json
+
+      - name: Validate exported GLB hierarchy and geometry
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import struct
+
+          path = Path("assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb")
+          data = path.read_bytes()
+          assert len(data) > 100_000, f"GLB unexpectedly small: {len(data)} bytes"
+          magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
+          assert magic == b"glTF", "Not a GLB file"
+          assert version == 2, f"Unexpected GLB version {version}"
+          assert declared_length == len(data), "GLB header length mismatch"
+          json_length, chunk_type = struct.unpack_from("<I4s", data, 12)
+          assert chunk_type == b"JSON", "GLB JSON chunk missing"
+          doc = json.loads(data[20:20 + json_length].decode("utf-8").rstrip())
+          meshes = doc.get("meshes", [])
+          materials = doc.get("materials", [])
+          nodes = doc.get("nodes", [])
+          names = {node.get("name", "") for node in nodes}
+          assert meshes and materials and nodes, "GLB must contain meshes, materials and nodes"
+          assert 8 <= len(materials) <= 16, f"Unexpected material count: {len(materials)}"
+          assert len(meshes) <= 32, f"Vehicle material batching exceeded budget: {len(meshes)}"
+          assert len(doc.get("accessors", [])) > 30, "Expected detailed geometry accessors"
+          expected_pivots = {
+              "FrontLeftWheelPivot", "FrontRightWheelPivot",
+              "RearLeftWheelPivot", "RearRightWheelPivot",
+          }
+          assert expected_pivots.issubset(names), f"Missing wheel pivot nodes: {expected_pivots - names}"
+          audit = json.loads(Path("previews/emerald_circuit_supercar_audit.json").read_text())
+          assert audit["asset"] == "VEH-001", audit
+          assert len(audit["wheel_pivots"]) == 4, audit
+          assert audit["vertices"] > 5000 and audit["faces"] > 2500, audit
+          dims = audit["dimensions_xyz"]
+          assert 2.7 < dims[0] < 3.8, f"Unexpected width: {dims}"
+          assert 1.6 < dims[1] < 2.5, f"Unexpected height: {dims}"
+          assert 5.6 < dims[2] < 6.7, f"Unexpected length: {dims}"
+          assert any("emerald" in name for name in audit["materials"]), audit
+          assert any("mint" in name for name in audit["materials"]), audit
+          print(f"GLB OK: {len(meshes)} mesh batches, {len(materials)} materials, {len(nodes)} nodes, {len(data):,} bytes")
+          print(f"Geometry audit OK: {audit['vertices']:,} vertices, {audit['faces']:,} faces, bounds={dims}")
+          PY
+
+      - name: Validate studio preview image
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          image = Path("previews/emerald_circuit_supercar.png")
+          data = image.read_bytes()
+          assert data[:8] == b"\x89PNG\r\n\x1a\n", "Preview is not a PNG"
+          width, height = struct.unpack(">II", data[16:24])
+          assert (width, height) == (1920, 1080), f"Unexpected preview size: {width}x{height}"
+          assert len(data) > 100_000, f"Preview render too small: {len(data)} bytes"
+          print(f"Preview OK: {width}x{height}, {len(data):,} bytes")
+          PY
+
+      - name: Upload Blender asset review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: emerald-circuit-supercar-blender-review
+          path: |
+            assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+            previews/emerald_circuit_supercar.png
+            previews/emerald_circuit_supercar_audit.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit generated GLB to this feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+          if git diff --cached --quiet; then
+            echo "Generated Emerald Circuit Supercar GLB is already up to date."
+            exit 0
+          fi
+          git commit -m "Generate Blender-authored Emerald Circuit Supercar GLB"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
