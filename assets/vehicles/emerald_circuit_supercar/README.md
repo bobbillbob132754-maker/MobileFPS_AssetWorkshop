@@ -1,11 +1,27 @@
 # Emerald Circuit Supercar
 
-A reusable, self-contained voxel-style vehicle scene for Godot 4.8.
+A reusable, reference-led voxel supercar for Godot 4.8 Mobile.
 
-- Root scene: `emerald_circuit_supercar.tscn` — CharacterBody3D.
-- Builder: `scripts/vehicles/emerald_supercar_procedural.gd` — generates the complete vehicle with native Godot meshes and PBR materials; no external GLB or texture files are required.
-- Geometry groups: stepped graphite hull, raised armour panels, smoked canopy, hood vents, side circuit strips, emerald/mint lamps, rear power cassette and aero wing.
-- Wheels: four separate pivot nodes with rubber tyres, block tread, alloy rims, spokes and emerald hub details.
-- Reusability: instance the root scene directly in another Godot 4.8 scene. Set `drive_enabled = true` and provide a suitable gameplay camera / input context to enable the lightweight arcade movement controller.
+## Asset files
 
-The asset is registered as `VEH-001` in the showroom catalogue. Use OPEN FILE LOCATION to reveal its source folder, INSTALL TO GODOT PROJECT to copy the scene, controller and test files into another project's root, TEST ASSET to launch the drive scene, and UNINSTALL FROM PROJECT to remove unchanged files from the last tracked install. Current status is `in_progress` pending Godot 4.8 runtime, visual and target-device testing.
+- Root scene: `emerald_circuit_supercar.tscn` — `CharacterBody3D`.
+- Model: `emerald_circuit_supercar_model.glb.br` — Brotli-compressed glTF 2.0 binary, decompressed and imported at runtime by the vehicle script.
+- Runtime builder/controller/VFX: `scripts/vehicles/emerald_supercar_procedural.gd`.
+- Model source: `blender/source/generate_emerald_circuit_supercar.py` in the project workspace (Python mesh generator; requires `numpy` and `trimesh`). The generated GLB can also be opened and edited in Blender.
+- Test scene: `scenes/emerald_supercar_drive_test.tscn`.
+
+## Visual construction
+
+The imported model uses a low, tapered stepped hull, layered carbon and graphite armour, a sloping smoked canopy, raised roof and hood plates, gold mechanical gears and dial motifs, mint pixel-circuit paths, detailed turbine-style wheels with emissive concentric rings, rear power cassette, spoiler, diffuser and twin thrust outlets. Meshes are grouped by material to avoid an unnecessarily high draw-call count while retaining distinct wheel pivots.
+
+The Godot controller preserves four named wheel pivots for wheel spin and front steering. It adds the animated rear power cassette, segmented orbital rings, rising energy helixes, circuit pulses, ambient energy sparks, charge-up lighting, boost exhaust cubes and ground shockwave.
+
+## Controls
+
+Set `drive_enabled = true` to enable arcade driving. Keyboard: WASD / arrows to drive and steer, Space to brake, Shift to boost. The drive test scene provides on-screen touch controls.
+
+## Integration
+
+Instance the root scene directly. Keep the companion `.glb.br` file beside the scene in the same folder; the script loads it using Godot 4.8's `FileAccess` Brotli decompression and `GLTFDocument.append_from_buffer()`. If the compressed model is missing or cannot be imported, the script falls back to the earlier procedural body and emits a warning.
+
+The asset remains `in_progress` until import, visual review and performance checks have been completed in Godot 4.8 on the target Android device.
