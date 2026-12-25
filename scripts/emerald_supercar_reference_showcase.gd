@@ -212,7 +212,7 @@ func _capture_vfx_review() -> void:
 
 
 func _save_vfx_review_frame(frame_name: String) -> bool:
-	var output_dir := ProjectSettings.globalize_path("res://.ci-vfx-review")
+	var output_dir := ProjectSettings.globalize_path("res://artifacts/vfx-review")
 	var make_dir_error := DirAccess.make_dir_recursive_absolute(output_dir)
 	if make_dir_error != OK and make_dir_error != ERR_ALREADY_EXISTS:
 		push_error("Could not create VFX review output directory: %s" % error_string(make_dir_error))
