@@ -386,10 +386,10 @@ func _create_chassis_collision() -> void:
 	var collider := CollisionShape3D.new()
 	collider.name = "ChassisCollision"
 	var shape := BoxShape3D.new()
-	# Match the imported GLB bounds: X +/-1.57, Y -0.0075..2.2025, Z -3.08..2.81.
-	shape.size = Vector3(3.60, 2.62, 6.45)
+	# Match the Blender-audited body bounds with a small clearance for suspension travel.
+	shape.size = Vector3(3.58, 2.18, 6.15)
 	collider.shape = shape
-	collider.position = Vector3(0.0, 1.28, -0.02)
+	collider.position = Vector3(0.0, 1.08, -0.02)
 	add_child(collider)
 
 
@@ -519,13 +519,18 @@ func _build_vehicle() -> void:
 	var imported_model := get_node_or_null("ImportedVoxelVehicle") as Node3D
 	if imported_model == null and prefer_imported_model:
 		imported_model = _load_imported_vehicle_model()
+		if imported_model == null:
+			push_error("Blender-authored Emerald Circuit Supercar GLB could not be loaded.")
+			return
 	if imported_model != null:
 		if imported_model.get_parent() != self:
 			imported_model.name = "ImportedVoxelVehicle"
 			add_child(imported_model)
 		_collect_wheel_pivots(imported_model)
 		if _wheel_pivots.size() != 4:
-			push_warning("Imported vehicle model should expose four named wheel pivots; found %d." % _wheel_pivots.size())
+			push_error("Imported Blender model must expose exactly four named wheel pivots; found %d." % _wheel_pivots.size())
+		else:
+			print("IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4")
 		return
 
 	var visual := Node3D.new()
