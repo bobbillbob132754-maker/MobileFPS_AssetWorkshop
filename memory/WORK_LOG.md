@@ -2,6 +2,19 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — V7 Godot validation passed; integration issues fixed; final Android rerun active
+
+- Confirmed V7 Blender workflow `51845474179` passed generation, GLB validation, 1920×1080 preview check, artifact upload and generated-file commit `3869e21a5d1e74cb96dfd3746c873b6e0ae7bcbe`. Audit: 55,589 vertices; 58,388 faces; 26 mesh batches; 12 materials; four pivots; bounds 3.485 × 1.6186 × 6.0835 m.
+- Run `51847006586` exposed two failures in the new deterministic physics regression: body roll did not reach target in either turn. Cause: interpolation started from the rest rotation every frame. Fixed roll and pitch smoothing to interpolate from the current visual pose; controller commit `5388d523f04e7da1598bdb489cb93fdf97f8869f`.
+- Run `51847152476` then passed all 20 physics checks and device-profile scene smoke test, but failed in review capture because the showcase searched for `EmeraldReactorVFX` as a direct child. The vehicle intentionally reparents it beneath the imported GLB root. Updated the capture lookup to search descendants; commit `e696195a12703b51a78ab1ecfdaf9e2f09b86b63`.
+- Run `51847354138` passed all Godot 4.8 steps: import/parse, startup, standalone VFX showcase, integrated vehicle showcase, drive test, 20/20 physics regression, device profile smoke test, all 13 review images, VFX package audit and artifact upload. Review artifact `17872269096` was extracted and all 13 frames inspected.
+- Visual inspection found the VFX roof-spine route floating above the lowered V7 canopy because the body had been compressed but the separate VFX waypoint retained its previous height. Lowered the route in `assets/vfx/emerald_reactor/emerald_reactor_vfx.gd`; commit `96f28eddaf12fb5b2582f67fd7c50ccdefe97ac9`.
+- Follow-up run `51847643219` passed every Godot step again, including the 20-check physics regression, device-profile scene smoke test, all 13 renders and the VFX package audit. Downloaded review artifact `17872367789`; front three-quarter, side, rear three-quarter and peak-boost views confirm the roof energy route now sits on the canopy rather than floating above it.
+- Run `51847354138`'s Android arm64 device-profile build passed and uploaded artifact `17872851144`. APK inspected locally: ZIP integrity OK, only arm64 native libraries, Godot engine library present; size 31,224,958 bytes; SHA-256 `3ef8bd1361731a5be3e0a35939d41adb93385918b2b6526babad0f132a4675bd`; package `com.mobilefps.emeraldprofile`. This APK precedes the roof-route-only VFX adjustment; run `51847643219`'s Android profile build is the matching follow-up and was still running at the time of this entry.
+- Rechecked the VEH-001 install manifest: 11 paths; nine text assets resolve in GitHub, and the binary GLB/.blend are confirmed in the generated-file commit and build artifact. Also verified root README, vehicle README, art-direction guide, pipeline guide, and memory folder documents exist. Vehicle README correctly documents dynamic GLB loading, required wheel pivots, and VFX child dependencies.
+- Refreshed `memory/ASSET_STATUS.md` and `memory/NEXT_STEPS.md` with the live V7/Godot results and remaining phone/art-direction gates.
+- Keep VEH-001/VFX-001 `in_progress` until the final Android rerun, real device profiling and user's visual approval. Do not touch `main` or the police-car branch.
+
 ## 2026-12-25 — Godot V7 physics regression diagnosed and corrected
 
 - V7 Godot workflow run `51847006586` reached the deterministic physics regression. GLB loading, the four-wheel-pivot marker, project import/startup, standalone and integrated showcases, and drive-test smoke test all passed.
