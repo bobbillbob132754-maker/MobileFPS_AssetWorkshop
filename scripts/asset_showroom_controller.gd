@@ -450,7 +450,17 @@ func _refresh_catalogue() -> void:
 
 
 func _on_category_selected(index: int) -> void:
-	_category_filter = "ALL" if index == 0 else _category_picker.get_item_text(index).to_upper()
+	var category_label := _category_picker.get_item_text(index).to_upper()
+	var category_map := {
+		"ALL ASSETS": "ALL",
+		"VEHICLES": "VEHICLE",
+		"WEAPONS": "WEAPON",
+		"CHARACTERS": "CHARACTER",
+		"PROPS": "PROP",
+		"ENVIRONMENTS": "ENVIRONMENT",
+		"VFX": "VFX"
+	}
+	_category_filter = str(category_map.get(category_label, "ALL"))
 	_refresh_catalogue()
 	if not _filtered_indices.is_empty():
 		_select_asset(0)
