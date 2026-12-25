@@ -803,7 +803,7 @@ func _input(event: InputEvent) -> void:
 			_pinch_distance = current
 		elif _touch_drag:
 			_camera_yaw -= drag.relative.x * 0.006
-			_camera_pitch = clampf(_camera_pitch + drag.relative.y * 0.004, -0.55, 0.78)
+			_camera_pitch = clampf(_camera_pitch + drag.relative.y * 0.004, 0.04, 0.78)
 			_apply_camera()
 	elif event is InputEventMouseButton:
 		var mouse_button := event as InputEventMouseButton
@@ -818,7 +818,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _mouse_drag:
 		var motion := event as InputEventMouseMotion
 		_camera_yaw -= motion.relative.x * 0.006
-		_camera_pitch = clampf(_camera_pitch + motion.relative.y * 0.004, -0.55, 0.78)
+		_camera_pitch = clampf(_camera_pitch + motion.relative.y * 0.004, 0.04, 0.78)
 		_apply_camera()
 
 
