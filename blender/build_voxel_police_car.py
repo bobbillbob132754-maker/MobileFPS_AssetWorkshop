@@ -25,7 +25,7 @@ AUDIT_PATH = ROOT / "previews" / "voxel_police_interceptor_audit.json"
 
 # Vehicle coordinates: X = width, Y = up, Z = length; nose points toward -Z.
 WHEEL_Z = (-1.62, 1.62)
-WHEEL_Y = 0.59
+WHEEL_Y = 0.545
 WHEEL_X = 1.18
 PARTS = []
 MATERIALS = {}
@@ -404,51 +404,51 @@ def build_body_panels():
 def build_cockpit():
     # Deep, sloped, smoked canopy with crisp structural pillars.
     plate("Front_smoked_windscreen",
-          [(-0.94, 1.18, -0.94), (0.94, 1.18, -0.94),
-           (0.76, 1.91, -0.25), (-0.76, 1.91, -0.25)],
+          [(-0.94, 1.17, -0.94), (0.94, 1.17, -0.94),
+           (0.76, 1.69, -0.25), (-0.76, 1.69, -0.25)],
           0.045, "dark_glass", 0.012)
     plate("Rear_smoked_windscreen",
-          [(-0.76, 1.91, 0.50), (0.76, 1.91, 0.50),
+          [(-0.76, 1.69, 0.50), (0.76, 1.69, 0.50),
            (0.98, 1.17, 1.16), (-0.98, 1.17, 1.16)],
           0.045, "dark_glass", 0.012)
     for side in (-1.0, 1.0):
         # Two separate panes per side and a substantial pixel-block B-pillar.
         extruded_side("Forward_canopy_glass",
-                      [(-0.86, 1.22), (-0.22, 1.84), (0.16, 1.84),
-                       (0.16, 1.22)],
+                      [(-0.86, 1.20), (-0.22, 1.68), (0.16, 1.68),
+                       (0.16, 1.20)],
                       side * 1.045, 0.035, "dark_glass", 0.012)
         extruded_side("Rear_canopy_glass",
-                      [(0.31, 1.22), (0.31, 1.84), (0.50, 1.84),
-                       (1.09, 1.22)],
+                      [(0.31, 1.20), (0.31, 1.68), (0.50, 1.68),
+                       (1.09, 1.20)],
                       side * 1.045, 0.035, "dark_glass", 0.012)
         beam("A_pillar_armour", (side * 1.02, 1.16, -0.99),
-             (side * 0.80, 1.94, -0.25), 0.105, 0.12, "gunmetal")
+             (side * 0.80, 1.72, -0.25), 0.105, 0.12, "gunmetal")
         beam("B_pillar_armour", (side * 1.05, 1.18, 0.20),
-             (side * 0.82, 1.95, 0.20), 0.12, 0.12, "graphite_armour")
+             (side * 0.82, 1.73, 0.20), 0.12, 0.12, "graphite_armour")
         beam("C_pillar_armour", (side * 1.03, 1.18, 1.12),
-             (side * 0.78, 1.94, 0.52), 0.11, 0.12, "gunmetal")
-    box("Canopy_roof_armour", (1.58, 0.16, 0.84),
-        (0.0, 1.98, 0.12), "graphite_armour", bevel=0.055)
-    box("Canopy_roof_raised_cassette", (0.78, 0.10, 0.58),
-        (0.0, 2.105, 0.12), "gunmetal", bevel=0.035)
-    box("Roof_mint_spine", (0.11, 0.035, 0.56),
-        (0.0, 2.17, 0.12), "mint_energy", bevel=0.01)
+             (side * 0.78, 1.72, 0.52), 0.11, 0.12, "gunmetal")
+    box("Canopy_roof_armour", (1.50, 0.14, 0.78),
+        (0.0, 1.77, 0.12), "graphite_armour", bevel=0.055)
+    box("Canopy_roof_raised_cassette", (0.72, 0.085, 0.54),
+        (0.0, 1.88, 0.12), "gunmetal", bevel=0.035)
+    box("Roof_mint_spine", (0.10, 0.03, 0.52),
+        (0.0, 1.94, 0.12), "mint_energy", bevel=0.01)
     for side in (-1.0, 1.0):
         box("Roof_sensor_pod", (0.20, 0.065, 0.30),
-            (side * 0.51, 2.145, 0.12), "titanium_edge")
+            (side * 0.48, 1.91, 0.12), "titanium_edge")
     # Low-profile police lightbar with separate, inset red and blue modules.
-    box("Police_lightbar_base", (1.30, 0.105, 0.25),
-        (0.0, 2.245, -0.02), "carbon_black", bevel=0.035)
+    box("Police_lightbar_base", (1.24, 0.09, 0.23),
+        (0.0, 1.99, -0.02), "carbon_black", bevel=0.035)
     for i in range(7):
         x = -0.51 + i * 0.17
         mat = "police_blue" if i < 3 else "police_red" if i > 3 else "cyan_lamp"
         box("Segmented_roof_strobe", (0.135, 0.085, 0.19),
-            (x, 2.32, -0.02), mat, bevel=0.018)
+            (x, 2.055, -0.02), mat, bevel=0.018)
     box("Roof_lightbar_centre_bridge", (0.13, 0.11, 0.27),
-        (0.0, 2.33, -0.02), "titanium_edge")
-    beam("Antenna_base", (0.0, 2.08, 0.57), (0.0, 2.18, 0.60),
+        (0.0, 2.065, -0.02), "titanium_edge")
+    beam("Antenna_base", (0.0, 1.93, 0.57), (0.0, 2.00, 0.60),
          0.07, 0.07, "gunmetal")
-    beam("Antenna_whip", (0.0, 2.16, 0.60), (0.0, 2.39, 0.70),
+    beam("Antenna_whip", (0.0, 2.00, 0.60), (0.0, 2.15, 0.70),
          0.018, 0.018, "titanium_edge", 0.003)
 
 
@@ -529,21 +529,23 @@ def make_preview(car_objects):
         return obj
 
     # Warm ivory studio with a subtly gridded raised ceramic plinth.
-    studio_obj(box("Preview_plinth_cream", (7.15, 0.20, 5.35),
-                   (0.0, -0.14, 0.0), "police_ivory", bevel=0.035))
+    material("Preview_grout", (0.70, 0.66, 0.59), 0.0, 0.94)
+    studio_obj(box("Preview_plinth_cream", (7.15, 0.18, 5.35),
+                   (0.0, -0.09, 0.0), "police_ivory", bevel=0.035))
     for i in range(-7, 8):
         studio_obj(box("Preview_grout_x", (0.012, 0.006, 5.25),
-                       (i * 0.5, -0.034, 0.0), "titanium_edge", bevel=0.001))
+                       (i * 0.5, 0.003, 0.0), "Preview_grout", bevel=0.001))
     for i in range(-5, 6):
         studio_obj(box("Preview_grout_z", (7.05, 0.006, 0.012),
-                       (0.0, -0.034, i * 0.5), "titanium_edge", bevel=0.001))
+                       (0.0, 0.003, i * 0.5), "titanium_edge", bevel=0.001))
     floor_mat = bpy.data.materials.new("Preview_warm_ivory_background")
     floor_mat.diffuse_color = (0.87, 0.83, 0.76, 1.0)
     floor_mat.use_nodes = True
     floor_bsdf = floor_mat.node_tree.nodes.get("Principled BSDF")
     floor_bsdf.inputs["Base Color"].default_value = (0.87, 0.83, 0.76, 1.0)
     floor_bsdf.inputs["Roughness"].default_value = 0.92
-    bpy.ops.mesh.primitive_plane_add(size=200, location=(0.0, -0.255, 0.0))
+    bpy.ops.mesh.primitive_plane_add(size=200, location=(0.0, -0.185, 0.0))
+    bpy.context.object.rotation_euler = (math.radians(90.0), 0.0, 0.0)
     studio_obj(bpy.context.object)
     bpy.context.object.name = "Preview_floor"
     bpy.context.object.data.materials.append(floor_mat)
@@ -572,17 +574,16 @@ def make_preview(car_objects):
     camera_data = bpy.data.cameras.new("Reference_three_quarter_camera")
     camera = bpy.data.objects.new("Reference_three_quarter_camera", camera_data)
     STUDIO_COLLECTION.objects.link(camera)
-    camera.location = (-6.8, 5.0, -7.2)
+    camera.location = (-7.8, 4.5, -5.8)
     target = Vector((0.0, 0.90, 0.0))
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
     camera_data.type = "ORTHO"
-    camera_data.ortho_scale = 7.55
+    camera_data.ortho_scale = 7.25
     bpy.context.scene.camera = camera
 
     scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = 32
-    scene.cycles.use_denoising = False  # Ubuntu CI Blender package is built without OpenImageDenoiser
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.eevee.taa_render_samples = 64
     scene.render.resolution_x = 1500
     scene.render.resolution_y = 1080
     scene.render.resolution_percentage = 100
