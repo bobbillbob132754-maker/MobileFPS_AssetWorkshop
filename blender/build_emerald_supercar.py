@@ -69,6 +69,8 @@ def build_materials():
     material("gunmetal", (0.105, 0.145, 0.190), 0.88, 0.25)
     material("deep_emerald_armour", (0.008, 0.145, 0.072), 0.62, 0.34)
     material("titanium_edge", (0.34, 0.46, 0.60), 0.92, 0.21)
+    material("pale_titanium_armour", (0.52, 0.67, 0.82), 0.86, 0.24)
+    material("pale_titanium_armour", (0.52, 0.67, 0.82), 0.86, 0.24)
     material("dark_glass", (0.010, 0.040, 0.038), 0.58, 0.12)
     material("rubber", (0.003, 0.005, 0.008), 0.015, 0.96)
     material("brake_ceramic", (0.13, 0.17, 0.16), 0.62, 0.36)
@@ -2949,6 +2951,204 @@ def build_v11_hero_surface_identity():
                 "mint_energy" if index == 0 else "emerald_energy",
                 bevel=0.0015)
 
+
+def build_v14_reference_armour_package():
+    """Add a higher-contrast connected armour package across the entire exterior."""
+    # The reference uses pale stepped armour against dark blue bodywork. Keep
+    # Emerald as the identity, but add a cool pale-titanium tier for the same
+    # strong light/dark panel separation.
+    for side in (-1.0, 1.0):
+        # BONNET: broad pale caps seat over the twin V rails; emerald remains
+        # visible as a thin inner circuit rather than a pair of pinstripes.
+        hood_path = [
+            (side * 1.06, 1.320, -2.66),
+            (side * 0.99, 1.385, -2.42),
+            (side * 0.84, 1.430, -2.19),
+            (side * 0.64, 1.455, -1.97),
+            (side * 0.42, 1.445, -1.76),
+            (side * 0.31, 1.420, -1.61),
+        ]
+        stepped_surface_band("V14_Hood_PaleArmourShadow",
+                             hood_path, 0.265, "carbon_black", 0.042, 0.006)
+        pale_path = [(x, y + 0.030, z) for x, y, z in hood_path]
+        stepped_surface_band("V14_Hood_PaleTitaniumChevron",
+                             pale_path, 0.188, "pale_titanium_armour", 0.034, 0.0045)
+        inner_path = [(x, y + 0.020, z) for x, y, z in pale_path]
+        stepped_surface_band("V14_Hood_EmeraldInnerRail",
+                             inner_path, 0.044, "deep_emerald_armour", 0.016, 0.002)
+        # Raised hood corner locks and paired side armor plates make the
+        # bonnet's voxel construction obvious from the front camera.
+        for index, (x, y, z) in enumerate((
+            (0.99, 1.355, -2.48), (0.86, 1.405, -2.24),
+            (0.68, 1.430, -2.01), (0.46, 1.415, -1.78)
+        )):
+            box("V14_Hood_StepLockCarbon", (0.16, 0.055, 0.19),
+                (side * x, y, z), "carbon_black", bevel=0.006)
+            box("V14_Hood_StepLockTitanium", (0.12, 0.040, 0.15),
+                (side * x, y + 0.035, z), "pale_titanium_armour", bevel=0.004)
+            if index in (0, 2):
+                box("V14_Hood_EmeraldLockPixel", (0.032, 0.020, 0.044),
+                    (side * (x - 0.055), y + 0.058, z - 0.015),
+                    "mint_energy", bevel=0.0014)
+
+        # FRONT: a substantial layered bumper shell, split grille and bright
+        # corner cheeks tie the lamp signature into the front wheel shoulders.
+        box("V14_Front_UpperBumperCarbonShell", (2.58, 0.185, 0.115),
+            (0.0, 0.815, -2.985), "carbon_black", bevel=0.014)
+        box("V14_Front_UpperBumperTitaniumCap", (2.42, 0.095, 0.075),
+            (0.0, 0.895, -3.020), "pale_titanium_armour", bevel=0.010)
+        box("V14_Front_CentreGrilleDeepRecess", (1.10, 0.235, 0.065),
+            (0.0, 0.835, -3.055), "carbon_black", bevel=0.008)
+        for slat in range(5):
+            y = 0.755 + slat * 0.040
+            box("V14_Front_CentreGrilleTitaniumSlat", (0.98, 0.018, 0.030),
+                (0.0, y, -3.085), "titanium_edge", bevel=0.0018)
+        for side in (-1.0, 1.0):
+            cheek = [
+                (-2.76, 0.585), (-2.68, 0.805), (-2.46, 1.025),
+                (-2.20, 1.145), (-2.03, 1.075), (-2.27, 0.815),
+                (-2.50, 0.575),
+            ]
+            extruded_side("V14_Front_CornerCheekCarbon",
+                          cheek, side * 1.245, 0.082, "carbon_black", 0.008)
+            cheek_cap = [
+                (-2.70, 0.675), (-2.60, 0.835), (-2.43, 1.005),
+                (-2.23, 1.085), (-2.17, 1.015), (-2.38, 0.815),
+                (-2.54, 0.665),
+            ]
+            extruded_side("V14_Front_CornerCheekTitanium",
+                          cheek_cap, side * 1.292, 0.040,
+                          "pale_titanium_armour", 0.004)
+            box("V14_Front_HeadlampOuterArmorFrame", (0.105, 0.165, 0.112),
+                (side * 1.225, 1.055, -2.965), "pale_titanium_armour", bevel=0.008)
+            box("V14_Front_LowerIntakeCarbonPocket", (0.255, 0.215, 0.055),
+                (side * 1.14, 0.625, -2.975), "carbon_black", bevel=0.006)
+            for index in range(4):
+                box("V14_Front_LowerIntakeTitaniumLouvre", (0.205, 0.025, 0.025),
+                    (side * 1.14, 0.565 + index * 0.045, -3.010),
+                    "titanium_edge", bevel=0.0018)
+            box("V14_Front_SplitterEndArmor", (0.165, 0.105, 0.285),
+                (side * 1.325, 0.342, -3.005), "pale_titanium_armour",
+                rotation=(0.0, side * math.radians(8.0), 0.0), bevel=0.008)
+            beam("V14_Front_CornerEnergyReturn",
+                 (side * 1.20, 0.92, -3.02),
+                 (side * 1.36, 0.68, -2.91),
+                 0.035, 0.026, "emerald_energy", 0.002)
+
+        # SIDE: a large pale shoulder/door cap, carbon shadow and emerald
+        # blade create the reference's thick, connected armour hierarchy.
+        shoulder_cap = [
+            (-1.46, 1.205), (-1.24, 1.355), (-0.94, 1.395),
+            (-0.62, 1.365), (0.65, 1.325), (1.10, 1.395),
+            (1.47, 1.315), (1.60, 1.205), (1.30, 1.170),
+            (0.70, 1.255), (-0.86, 1.270),
+        ]
+        extruded_side("V14_Side_UpperShoulderCarbonBacking",
+                      shoulder_cap, side * 1.425, 0.055, "carbon_black", 0.006)
+        extruded_side("V14_Side_UpperShoulderPaleCap",
+                      [ (z, y + 0.018) for z, y in shoulder_cap ],
+                      side * 1.462, 0.032, "pale_titanium_armour", 0.004)
+        door_panel = [
+            (-0.90, 0.805), (-0.77, 1.115), (-0.52, 1.225),
+            (-0.20, 1.235), (0.40, 1.190), (0.77, 1.045),
+            (0.92, 0.850), (0.70, 0.735), (-0.68, 0.735),
+        ]
+        extruded_side("V14_Door_OuterCarbonArmor",
+                      door_panel, side * 1.608, 0.060, "carbon_black", 0.007)
+        door_cap = [
+            (-0.76, 0.885), (-0.64, 1.100), (-0.43, 1.165),
+            (-0.16, 1.175), (0.34, 1.130), (0.66, 0.990),
+            (0.78, 0.865), (0.58, 0.805), (-0.56, 0.805),
+        ]
+        extruded_side("V14_Door_PaleTitaniumArmourCap",
+                      door_cap, side * 1.650, 0.030,
+                      "pale_titanium_armour", 0.004)
+        door_inner = [
+            (-0.52, 0.880), (-0.40, 1.060), (-0.20, 1.095),
+            (0.28, 1.060), (0.53, 0.935), (0.61, 0.855),
+            (0.44, 0.820), (-0.44, 0.820),
+        ]
+        extruded_side("V14_Door_EmeraldInsetShadow",
+                      door_inner, side * 1.672, 0.022, "deep_emerald_armour", 0.0025)
+        for index in range(8):
+            z = -0.74 + index * 0.205
+            y = 0.855 + 0.04 * math.sin(index * math.pi / 7.0)
+            box("V14_Door_PaleArmorLock", (0.060, 0.058, 0.092),
+                (side * 1.690, y, z), "pale_titanium_armour", bevel=0.004)
+            if index in (1, 4, 6):
+                box("V14_Door_MintLockPixel", (0.026, 0.020, 0.034),
+                    (side * 1.728, y + 0.018, z), "mint_energy", bevel=0.0013)
+        beam("V14_Side_ContinuousArmoredEnergyBlade",
+             (side * 1.625, 1.105, -0.95),
+             (side * 1.625, 0.855, 1.03),
+             0.095, 0.060, "carbon_black", 0.007)
+        beam("V14_Side_ContinuousEmeraldBladeCap",
+             (side * 1.666, 1.120, -0.93),
+             (side * 1.666, 0.870, 1.01),
+             0.050, 0.033, "deep_emerald_armour", 0.003)
+        beam("V14_Side_ContinuousMintCore",
+             (side * 1.690, 1.132, -0.91),
+             (side * 1.690, 0.882, 0.99),
+             0.020, 0.018, "mint_energy", 0.0014)
+
+    # ROOF: five wide stepped cooling louvers with pale caps and a segmented
+    # centre spine give the canopy a built, engineered top silhouette.
+    box("V14_Roof_LouvreCarbonBed", (1.12, 0.045, 0.465),
+        (0.0, 1.605, 0.225), "carbon_black", bevel=0.008)
+    for index in range(5):
+        z = 0.055 + index * 0.090
+        width = 1.12 - abs(2 - index) * 0.055
+        box("V14_Roof_CoolingLouvreGraphite", (width, 0.055, 0.058),
+            (0.0, 1.655 - abs(2 - index) * 0.006, z),
+            "graphite_mid", bevel=0.006)
+        box("V14_Roof_CoolingLouvrePaleCap", (width * 0.92, 0.022, 0.030),
+            (0.0, 1.692 - abs(2 - index) * 0.006, z - 0.006),
+            "pale_titanium_armour", bevel=0.003)
+        for side in (-1.0, 1.0):
+            box("V14_Roof_CoolingLouvreEnergyPixel", (0.026, 0.016, 0.030),
+                (side * (width * 0.36), 1.710 - abs(2 - index) * 0.006, z),
+                "emerald_energy" if index % 2 else "mint_energy", bevel=0.0012)
+    stepped_surface_band(
+        "V14_Roof_CentreCarbonSpine",
+        [(0.0, 1.690, -0.26), (0.0, 1.700, -0.08),
+         (0.0, 1.695, 0.12), (0.0, 1.650, 0.40)],
+        0.105, "carbon_black", 0.026, 0.004
+    )
+    stepped_surface_band(
+        "V14_Roof_CentrePaleSpineCap",
+        [(0.0, 1.715, -0.24), (0.0, 1.725, -0.07),
+         (0.0, 1.720, 0.11), (0.0, 1.675, 0.38)],
+        0.052, "pale_titanium_armour", 0.014, 0.002
+    )
+
+    # REAR: a double-plane wing and layered endplates read as a proper voxel
+    # aero assembly; rear corners gain matching pale armor and diffuser keys.
+    box("V14_Wing_SecondaryLowerPlane", (2.56, 0.070, 0.190),
+        (0.0, 1.615, 2.245), "carbon_black", bevel=0.010)
+    box("V14_Wing_SecondaryLowerPaleEdge", (2.44, 0.026, 0.044),
+        (0.0, 1.655, 2.165), "pale_titanium_armour", bevel=0.003)
+    box("V14_Wing_UpperPlanePaleLeadingStrip", (2.46, 0.024, 0.050),
+        (0.0, 1.800, 2.345), "pale_titanium_armour", bevel=0.003)
+    for side in (-1.0, 1.0):
+        box("V14_Wing_EndplateCarbonOuter", (0.105, 0.285, 0.285),
+            (side * 1.290, 1.655, 2.445), "carbon_black", bevel=0.010)
+        box("V14_Wing_EndplatePaleInset", (0.035, 0.205, 0.215),
+            (side * 1.355, 1.670, 2.445), "pale_titanium_armour", bevel=0.005)
+        for index in range(6):
+            box("V14_Wing_EndplateEmeraldPixel", (0.024, 0.025, 0.032),
+                (side * 1.382, 1.590 + index * 0.030, 2.35 + index * 0.024),
+                "mint_energy" if index in (0, 5) else "emerald_energy",
+                bevel=0.0013)
+        box("V14_Rear_CornerCarbonArmor", (0.245, 0.155, 0.365),
+            (side * 1.245, 0.785, 2.825), "carbon_black", bevel=0.010)
+        box("V14_Rear_CornerPaleArmorCap", (0.185, 0.095, 0.285),
+            (side * 1.275, 0.845, 2.850), "pale_titanium_armour", bevel=0.008)
+        box("V14_Diffuser_OuterEmeraldFin", (0.045, 0.145, 0.340),
+            (side * 1.16, 0.345, 2.855), "deep_emerald_armour", bevel=0.004)
+        box("V14_Diffuser_OuterPaleEdge", (0.020, 0.130, 0.290),
+            (side * 1.19, 0.355, 2.875), "pale_titanium_armour", bevel=0.002)
+
+
 def main():
     global CAR_COLLECTION, CURRENT_PARENT, WHEEL_PIVOTS
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -2967,6 +3167,7 @@ def main():
     build_v9_reference_complete_exterior()
     build_v10_reference_surface_craft()
     build_v11_hero_surface_identity()
+    build_v14_reference_armour_package()
     apply_v7_low_coupe_proportions()
 
     car_objects = batch_by_material()
