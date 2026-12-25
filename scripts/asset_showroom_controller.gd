@@ -315,6 +315,11 @@ func _build_hud() -> void:
 	_category_picker.add_item("VFX")
 	_category_picker.item_selected.connect(_on_category_selected)
 	left_column.add_child(_category_picker)
+	var refresh_button := Button.new()
+	refresh_button.text = "REFRESH CATALOGUE"
+	refresh_button.custom_minimum_size.y = 32.0
+	refresh_button.pressed.connect(_refresh_from_register)
+	left_column.add_child(refresh_button)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left_column.add_child(scroll)
@@ -420,6 +425,15 @@ func _add_view_button(parent: HBoxContainer, caption: String, callback: Callable
 	button.add_theme_font_size_override("font_size", 12)
 	button.pressed.connect(callback)
 	parent.add_child(button)
+
+
+func _refresh_from_register() -> void:
+	_load_catalogue()
+	_refresh_catalogue()
+	if not _filtered_indices.is_empty():
+		_select_asset(0)
+	else:
+		_set_status("CATALOGUE REFRESHED")
 
 
 func _refresh_catalogue() -> void:
