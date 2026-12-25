@@ -1,3 +1,11 @@
+# Current direction override — 2026-12-25
+
+The user wants substantial, bundled visual jumps toward the Issue #6 benchmark, not slow isolated detail passes. The active strategy is a whole-vehicle exterior redesign: silhouette/proportions, bonnet/fascia, integrated arches/doors/sills, fastback glazing, rear haunch/deck, diffuser/wing, materials and emerald details should be designed and reviewed together. Keep cockpit/interior out of scope. Preserve existing wheel pivots and runtime integration. Do not declare a pass finished from Blender generation alone; inspect the preview, then the four-way Godot board and relevant runtime tests.
+
+V9 is the active replacement source on vfx/emerald-energy-refinement. Source commits: b957ee7f7b2ebfab60457c223feacec9dc3c4a79, 1bbc78b6218136bed2d5f89c569cfcfa643a9848, and 6e03ebb93ed0296e6870e91b2f53d0664cefe64c. First V9 geometry audit: 36,110 vertices; 36,182 faces; 25 batches; 11 materials; four pivots; 3.41 × 1.554 × 6.275 m. Build 51851236840 generated the model but tripped the old minimum-height guard; the guard is now 1.45–2.0 m for the intentional low-coupe proportions. Latest corrected build 51851370325 is the current acceptance run; inspect its Blender artifact and then validate the generated GLB in Godot 4.8. No V9 visual approval or target-device profile has been recorded.
+
+---
+
 # Current Work Queue
 
 This is a prioritised queue, not a claim that work has already been performed. Re-check the live branch and registry before starting each item.
