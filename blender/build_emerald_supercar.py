@@ -64,13 +64,13 @@ def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=
 
 def build_materials():
     material("graphite_armour", (0.018, 0.025, 0.030), 0.76, 0.30)
-    material("graphite_mid", (0.075, 0.092, 0.100), 0.78, 0.29)
+    material("graphite_mid", (0.032, 0.050, 0.074), 0.80, 0.31)
     material("carbon_black", (0.006, 0.010, 0.013), 0.24, 0.56)
-    material("gunmetal", (0.19, 0.24, 0.23), 0.84, 0.27)
+    material("gunmetal", (0.105, 0.145, 0.190), 0.88, 0.25)
     material("deep_emerald_armour", (0.008, 0.145, 0.072), 0.62, 0.34)
-    material("titanium_edge", (0.48, 0.56, 0.52), 0.90, 0.22)
+    material("titanium_edge", (0.34, 0.46, 0.60), 0.92, 0.21)
     material("dark_glass", (0.010, 0.040, 0.038), 0.58, 0.12)
-    material("rubber", (0.008, 0.011, 0.013), 0.015, 0.94)
+    material("rubber", (0.003, 0.005, 0.008), 0.015, 0.96)
     material("brake_ceramic", (0.13, 0.17, 0.16), 0.62, 0.36)
     material("emerald_energy", (0.018, 0.48, 0.29), 0.03, 0.19, (0.012, 0.82, 0.42), 1.30)
     material("mint_energy", (0.20, 0.86, 0.58), 0.04, 0.17, (0.11, 0.92, 0.58), 1.25)
@@ -2419,13 +2419,12 @@ def build_v9_reference_complete_exterior():
     for side in (-1.0, 1.0):
         cylinder("V9_RearExhaust_OuterTurbine", 0.185, 0.15,
                  (side * 0.61, 0.575, 2.875), "gunmetal",
-                 rotation=(math.pi / 2.0, 0.0, 0.0), vertices=24, bevel=0.007)
+                 vertices=24, bevel=0.007)
         cylinder("V9_RearExhaust_CarbonCore", 0.128, 0.16,
                  (side * 0.61, 0.575, 2.920), "carbon_black",
-                 rotation=(math.pi / 2.0, 0.0, 0.0), vertices=24, bevel=0.004)
+                 vertices=24, bevel=0.004)
         torus("V9_RearExhaust_MachinedRim", 0.158, 0.018,
-              (side * 0.61, 0.575, 2.965),
-              "titanium_edge", rotation=(math.pi / 2.0, 0.0, 0.0))
+              (side * 0.61, 0.575, 2.965), "titanium_edge")
         box("V9_RearExhaust_EmeraldCore", (0.070, 0.070, 0.030),
             (side * 0.61, 0.575, 2.988), "emerald_energy", bevel=0.002)
 
