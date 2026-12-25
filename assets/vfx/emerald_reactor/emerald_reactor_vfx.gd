@@ -267,7 +267,8 @@ func _build_base_energy_routes() -> void:
 	# These animated pixels sit directly on the vehicle's existing emissive
 	# channels. They are a permanent part of the car's powered idle state;
 	# boost only increases their speed and intensity.
-	if not is_instance_valid(_vehicle):
+	var vehicle_3d := _vehicle as Node3D
+	if not is_instance_valid(vehicle_3d):
 		return
 
 	for side in [-1.0, 1.0]:
@@ -303,14 +304,15 @@ func _build_base_energy_routes() -> void:
 
 
 func _add_base_route(node_name: String, vehicle_points: PackedVector3Array, material: Material, segment_size: Vector3, phase: float) -> void:
-	if vehicle_points.is_empty():
+	var vehicle_3d := _vehicle as Node3D
+	if vehicle_points.is_empty() or not is_instance_valid(vehicle_3d):
 		return
 	var route_mesh := BoxMesh.new()
 	route_mesh.size = segment_size
 	var batch := _make_multimesh(self, node_name, vehicle_points.size(), route_mesh, material)
 	var local_points := PackedVector3Array()
 	for index in range(vehicle_points.size()):
-		var local_point := to_local(_vehicle.to_global(vehicle_points[index]))
+		var local_point := to_local(vehicle_3d.to_global(vehicle_points[index]))
 		local_points.append(local_point)
 		batch.multimesh.set_instance_transform(index, _scaled_transform(local_point, Vector3.ONE, 0.0))
 	_base_route_batches.append(batch)
