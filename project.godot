@@ -7,8 +7,8 @@ config_version=5
 [application]
 
 config/name="MobileFPS Asset Workshop"
-config/description="A standalone Godot 4.8 workshop for producing, previewing, and validating reusable mobile FPS assets."
-run/main_scene="res://scenes/workshop_preview.tscn"
+config/description="A Godot 4.8 asset library with an interactive emerald-and-gold 3D showroom."
+run/main_scene="res://scenes/asset_showroom.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 
 [display]
@@ -18,13 +18,14 @@ window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
+window/handheld/orientation=1
 
 [rendering]
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 renderer/rendering_method.web="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.91, 0.87, 0.80, 1)
+environment/defaults/default_clear_color=Color(0.012, 0.020, 0.025, 1)
 textures/default_filters/use_nearest_mipmap_filter=false
 
 [physics]
