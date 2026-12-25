@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Switch to whole-asset refinement workflow
+
+- User requested that work focus on the complete vehicle rather than one small improvement at a time.
+- Updated standing decision: evaluate the whole supercar from every angle and at realistic scale, produce one integrated art-direction/modelling brief, then group bodywork, materials, lighting and VFX changes into cohesive vehicle-wide revisions.
+- The rear-valance source commit `5568664cb8848c680761f2e45f4128afe9956846` and build `51822258190` remain an interim checkpoint already underway; they are not the final definition of the next accepted asset revision.
+- Next major cycle is a unified full-exterior assessment against Issue #6 and Issue #5: silhouette/proportions, front, side, rear, roof/greenhouse, wheels/arches, panel continuity, aero, materials, energy effects and presentation together.
+- Keep cockpit/interior parked, retain Emerald/graphite identity, and continue full Blender/Godot/device validation gates.
+
+
 ## 2026-12-25 — Rear valance and diffuser refinement started
 
 - Source commit `5568664cb8848c680761f2e45f4128afe9956846` adds an integrated rear valance bridge, graphite upper step, deep-emerald lower centre armour, machined lower edge, expanded carbon diffuser tray, trailing knife edge, diffuser endplates and machined vane caps.
