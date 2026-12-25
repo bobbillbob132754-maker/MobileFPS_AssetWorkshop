@@ -110,6 +110,10 @@ jobs:
           assert "func _capture_vfx_review" in Path("scripts/emerald_supercar_reference_showcase.gd").read_text()
           scene = Path("assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn").read_text()
           assert "emerald_circuit_supercar_model.glb" not in scene, "Broken static GLB dependency must not return"
+          assert "effects_enabled = false" in scene, "Legacy vehicle-local effect duplicate should stay disabled"
+          vfx_scene = Path("assets/vfx/emerald_reactor/emerald_reactor_vfx.tscn").read_text()
+          assert "effects_enabled = true" in vfx_scene, "The car's base VFX layer must stay enabled at idle"
+          assert "auto_demo = false" in scene, "Integrated car effects must follow vehicle state, not demo-only playback"
           with Path("registry/ASSET_REGISTER.csv").open(newline="") as handle:
               rows = list(csv.DictReader(handle))
           entry = next((row for row in rows if row["asset_id"] == "VFX-001"), None)
