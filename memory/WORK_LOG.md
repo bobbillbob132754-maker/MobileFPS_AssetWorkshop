@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — V7 whole-body Blender build passed; revalidation pending
+
+- V7 source commit `52abd5b928b26521429405ac6adcfaa9bb85c677` completed Blender workflow run `51845474179`. Generation, GLB hierarchy/geometry checks, 1920×1080 preview validation and artifact upload all passed.
+- Geometry audit: 55,589 vertices; 58,388 faces; 26 material batches; 12 materials; four wheel pivots; world-space dimensions 3.485 × 1.6186 × 6.0835 m. The body was vertically compressed around the wheel-centre height; wheel meshes/pivots remained present.
+- The generated editable `.blend` and runtime `.glb` were committed to the feature branch as `3869e21a5d1e74cb96dfd3746c873b6e0ae7bcbe`. Review artifact `17871229682` was downloaded and its 1920×1080 render visually inspected.
+- The previous full Godot 4.8 validation `51825210614` passed on pre-V7 commit `57cee0fd64e094d308de596900d05622050f5d3d`; it must not be presented as validation of V7. Run `51833842540` passed Godot plus Android arm64 profile APK export on older commit `b5eefd8434a17b8c36b2d68d4d73653433f47d41`.
+- Updated `registry/ASSET_REGISTER.csv` with the V7 metrics in commit `4272e67b98fdb4227812b1a98fe1e72b8da0cfa2`. That path is watched by `.github/workflows/validate-vfx.yml`, whose current version includes a 20-check physics regression and device-profile smoke test. At the time of this log update, no new run had yet been returned for the registry commit; verify the Actions result and record it before calling V7 Godot-validated.
+- Keep VEH-001 `in_progress`. User visual approval and real Galaxy Z Fold 8 profiling remain outstanding. Do not touch `main`.
+
 ## 2026-12-25 — Android on-device profiler APK built and verified
 
 - Added a separate device-profile scene and HUD on top of the Emerald supercar drive test. HUD records current and rolling/session FPS, p95/p99 frame-time, estimated 1% low FPS, engine/physics timing, draw calls, object/primitive counts, video memory, renderer, GPU and viewport; includes COPY REPORT and RESET controls.
