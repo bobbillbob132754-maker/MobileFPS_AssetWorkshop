@@ -89,14 +89,14 @@ jobs:
           GODOT_BIN="$(find /tmp/godot-4.8 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
           test -n "$GODOT_BIN"
           chmod +x "$GODOT_BIN"
-          echo "$(dirname "$GODOT_BIN")" >> "$GITHUB_PATH"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
           "$GODOT_BIN" --version
 
       - name: Import project and parse GDScript
-        run: godot --headless --editor --path . --import --quit
+        run: "$GODOT_BIN" --headless --editor --path . --import --quit
 
       - name: Run configured F5 startup scene headlessly
-        run: godot --headless --path . --quit-after 3
+        run: "$GODOT_BIN" --headless --path . --quit-after 3
 
       - name: Run police-car F6 stage scene headlessly
-        run: godot --headless --path . --quit-after 3 res://godot/scenes/main.tscn
+        run: "$GODOT_BIN" --headless --path . --quit-after 3 res://godot/scenes/main.tscn
