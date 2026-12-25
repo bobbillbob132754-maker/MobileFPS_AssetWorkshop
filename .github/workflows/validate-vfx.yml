@@ -7,6 +7,7 @@ on:
     paths:
       - assets/vfx/emerald_reactor/**
       - assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn
+      - assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
       - scripts/vehicles/emerald_supercar_procedural.gd
       - scripts/emerald_supercar_reference_showcase.gd
       - scenes/emerald_supercar_reference_showcase.tscn
@@ -82,6 +83,10 @@ jobs:
             echo "Integrated showcase emitted a script or parse error."
             exit 1
           fi
+          grep -q "IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4" /tmp/godot-integrated-showcase.log || {
+            echo "Integrated showcase did not confirm the Blender GLB and four articulated wheel pivots."
+            exit 1
+          }
 
       - name: Run integrated supercar drive test
         run: |
@@ -91,6 +96,10 @@ jobs:
             echo "Integrated drive test emitted a script or parse error."
             exit 1
           fi
+          grep -q "IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4" /tmp/godot-drive-test.log || {
+            echo "Drive test did not confirm the Blender GLB and four articulated wheel pivots."
+            exit 1
+          }
 
       - name: Render four reference views and four VFX states
         run: |
@@ -132,6 +141,8 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import csv
+          import json
+          import struct
           root = Path("assets/vfx/emerald_reactor")
           assert (root / "emerald_reactor_vfx.gd").is_file()
           assert (root / "emerald_reactor_vfx.tscn").is_file()
@@ -167,7 +178,19 @@ jobs:
               assert marker in vehicle_script, f"Reference vehicle assembly missing: {marker}"
           assert "func _capture_vfx_review" in Path("scripts/emerald_supercar_reference_showcase.gd").read_text()
           scene = Path("assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn").read_text()
-          assert "emerald_circuit_supercar_model.glb" not in scene, "Broken static GLB dependency must not return"
+          assert "prefer_imported_model = true" in scene, "The Godot vehicle scene must use the Blender-authored GLB"
+          glb_path = Path("assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb")
+          assert glb_path.is_file() and glb_path.stat().st_size > 100_000, "Blender-authored GLB is missing"
+          glb = glb_path.read_bytes()
+          magic, version, declared_length = struct.unpack_from("<4sII", glb, 0)
+          assert magic == b"glTF" and version == 2 and declared_length == len(glb), "Invalid GLB container"
+          json_length, chunk_type = struct.unpack_from("<I4s", glb, 12)
+          assert chunk_type == b"JSON", "GLB JSON chunk is missing"
+          gltf = json.loads(glb[20:20 + json_length].decode("utf-8").rstrip())
+          node_names = {node.get("name", "") for node in gltf.get("nodes", [])}
+          required_pivots = {"FrontLeft_WheelPivot", "FrontRight_WheelPivot", "RearLeft_WheelPivot", "RearRight_WheelPivot"}
+          assert required_pivots.issubset(node_names), f"GLB wheel pivot nodes missing: {required_pivots - node_names}"
+          assert sum(name.endswith("WheelPivot") for name in node_names) == 4, "GLB must expose exactly four wheel pivots"
           assert "effects_enabled = false" in scene, "Legacy vehicle-local effect duplicate should stay disabled"
           vfx_scene = Path("assets/vfx/emerald_reactor/emerald_reactor_vfx.tscn").read_text()
           assert "effects_enabled = true" in vfx_scene, "The car's base VFX layer must stay enabled at idle"
