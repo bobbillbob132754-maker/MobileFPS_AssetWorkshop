@@ -283,7 +283,7 @@ func _build_base_energy_routes() -> void:
 		var sill_points := PackedVector3Array()
 		for index in range(12):
 			var progress := float(index) / 11.0
-			sill_points.append(Vector3(side * 1.305, 0.585, lerpf(-1.03, 1.30, progress)))
+			sill_points.append(Vector3(side * 1.28, 0.568, lerpf(-1.03, 1.30, progress)))
 		_add_base_route("BaseSillEnergyLeft" if side < 0.0 else "BaseSillEnergyRight", sill_points, _mat_mint, Vector3(0.065, 0.052, 0.15), 0.0 if side < 0.0 else PI)
 
 		var door_points := PackedVector3Array()
@@ -295,25 +295,25 @@ func _build_base_energy_routes() -> void:
 		var hood_branch := PackedVector3Array()
 		for index in range(7):
 			var progress := float(index) / 6.0
-			hood_branch.append(Vector3(side * 0.91, 1.205, lerpf(-2.34, -1.69, progress)))
+			hood_branch.append(Vector3(side * 0.91, 1.175, lerpf(-2.34, -1.69, progress)))
 		_add_base_route("HoodCircuitFeedLeft" if side < 0.0 else "HoodCircuitFeedRight", hood_branch, _mat_mint, Vector3(0.058, 0.045, 0.11), PI if side < 0.0 else 0.0)
 
 		var rear_feed := PackedVector3Array()
 		for index in range(6):
 			var progress := float(index) / 5.0
-			rear_feed.append(Vector3(side * 0.80, 1.525, lerpf(1.48, 2.22, progress)))
+			rear_feed.append(Vector3(side * 0.80, 1.50, lerpf(1.48, 2.22, progress)))
 		_add_base_route("RearPowerFeedLeft" if side < 0.0 else "RearPowerFeedRight", rear_feed, _mat_mint, Vector3(0.06, 0.045, 0.12), 0.65 if side < 0.0 else -0.65)
 
 	var hood_spine := PackedVector3Array()
 	for index in range(9):
 		var progress := float(index) / 8.0
-		hood_spine.append(Vector3(0.0, 1.315, lerpf(-2.30, -1.18, progress)))
+		hood_spine.append(Vector3(0.0, 1.285, lerpf(-2.30, -1.18, progress)))
 	_add_base_route("HoodSpineEnergyFlow", hood_spine, _mat_core, Vector3(0.042, 0.032, 0.10), 0.4)
 
 	var roof_spine := PackedVector3Array()
 	for index in range(7):
 		var progress := float(index) / 6.0
-		roof_spine.append(Vector3(0.0, 1.985, lerpf(-0.58, 0.16, progress)))
+		roof_spine.append(Vector3(0.0, 1.96, lerpf(-0.58, 0.16, progress)))
 	_add_base_route("RoofSpineEnergyFlow", roof_spine, _mat_mint, Vector3(0.05, 0.032, 0.10), 1.15)
 
 
