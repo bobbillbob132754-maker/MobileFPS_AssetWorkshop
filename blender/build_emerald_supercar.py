@@ -345,6 +345,40 @@ def add_wheel(side, z):
     CURRENT_PARENT = None
 
 
+
+def add_arch_overfender(side, z):
+    """Build a second sculpted armour tier around each wheel opening."""
+    segment_count = 25
+    for segment in range(segment_count):
+        angle = math.pi * (segment + 0.5) / segment_count
+        radius = 0.715
+        cy = WHEEL_Y + radius * math.sin(angle)
+        cz = z + radius * math.cos(angle)
+
+        # Continuous stepped carbon backing, partially nested into the
+        # existing arch so the wider fender reads as one assembled structure.
+        box("Fender_OverflareCarbonBand", (0.115, 0.115, 0.17),
+            (side * 1.435, cy, cz), "carbon_black",
+            rotation=(angle, 0.0, 0.0), bevel=0.009)
+
+        # Raised graphite plates create a deliberate segmented shoulder line.
+        if segment % 2 == 0:
+            accent_material = "deep_emerald_armour" if segment % 8 == 4 else "graphite_armour"
+            box("Fender_OverflareRaisedPlate", (0.085, 0.105, 0.155),
+                (side * 1.495, cy + 0.018, cz), accent_material,
+                rotation=(angle, 0.0, 0.0), bevel=0.010)
+
+        # Machined caps and emerald fasteners identify the panel joints.
+        if segment % 5 == 2:
+            box("Fender_OverflareMachinedCap", (0.045, 0.062, 0.090),
+                (side * 1.548, cy + 0.032, cz), "titanium_edge",
+                rotation=(angle, 0.0, 0.0), bevel=0.004)
+        if segment % 8 == 4:
+            box("Fender_OverflareEmeraldFastener", (0.026, 0.034, 0.036),
+                (side * 1.578, cy + 0.055, cz), "mint_energy", bevel=0.002)
+
+
+
 def add_arch(side, z):
     for segment in range(25):
         angle = math.pi * (segment + 0.5) / 25.0
@@ -525,6 +559,7 @@ def build_body_panels():
 
         for wheel_z in WHEEL_Z:
             add_arch(side, wheel_z)
+            add_arch_overfender(side, wheel_z)
             add_wheel(side, wheel_z)
 
         box("FrontHaunch_VentBed", (0.045, 0.18, 0.34),
