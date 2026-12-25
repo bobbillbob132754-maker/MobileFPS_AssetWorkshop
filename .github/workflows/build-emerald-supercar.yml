@@ -66,10 +66,11 @@ jobs:
 assert len(meshes) <= 64, f"Unexpectedly fragmented export: {len(meshes)} mesh batches"
           assert len(doc.get("accessors", [])) > 30, "Expected detailed geometry accessors"
           expected_pivots = {
-              "FrontLeftWheelPivot", "FrontRightWheelPivot",
-              "RearLeftWheelPivot", "RearRightWheelPivot",
+              "FrontLeft_WheelPivot", "FrontRight_WheelPivot",
+              "RearLeft_WheelPivot", "RearRight_WheelPivot",
           }
           assert expected_pivots.issubset(names), f"Missing wheel pivot nodes: {expected_pivots - names}"
+          assert sum(name.endswith("WheelPivot") for name in names) == 4, "Exported GLB must expose exactly four articulated wheel pivots"
           audit = json.loads(Path("previews/emerald_circuit_supercar_audit.json").read_text())
           assert audit["asset"] == "VEH-001", audit
           assert len(audit["wheel_pivots"]) == 4, audit
