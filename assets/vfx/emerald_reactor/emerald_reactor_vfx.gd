@@ -36,6 +36,8 @@ var _ambient_origins: PackedVector3Array = PackedVector3Array()
 var _plume_outer: MultiMeshInstance3D
 var _plume_inner: MultiMeshInstance3D
 var _plume_swirl: MultiMeshInstance3D
+var _plume_voxel_wake: MultiMeshInstance3D
+var _plume_hot_pixels: MultiMeshInstance3D
 var _charge_shards: MultiMeshInstance3D
 var _base_route_batches: Array[MultiMeshInstance3D] = []
 var _base_route_points: Array[PackedVector3Array] = []
@@ -354,11 +356,17 @@ func _build_boost_system() -> void:
 	_plume_outer = _make_multimesh(self, "SegmentedBoostPlumeOuter", PLUME_SEGMENTS * 2, unit_box, _mat_emerald)
 	_plume_inner = _make_multimesh(self, "SegmentedBoostPlumeCore", INNER_PLUME_SEGMENTS * 2, unit_box, _mat_mint)
 	_plume_swirl = _make_multimesh(self, "BoostPlumeSpiralRails", PLUME_SEGMENTS * 2, unit_box, _mat_core)
+	# Two separately-batched pixel wakes break the boost plume into visible cubes
+	# that scatter out behind each nozzle instead of reading as solid light beams.
+	_plume_voxel_wake = _make_multimesh(self, "BoostVoxelWakeFragments", PLUME_SEGMENTS * 4, unit_box, _mat_particle)
+	_plume_hot_pixels = _make_multimesh(self, "BoostVoxelHotCorePixels", PLUME_SEGMENTS * 2, unit_box, _mat_mint)
 	_plume_outer.visible = false
 	_plume_inner.visible = false
 	_plume_swirl.visible = false
+	_plume_voxel_wake.visible = false
+	_plume_hot_pixels.visible = false
 
-	var particle_count := 40 if effects_quality >= 3 else (28 if effects_quality == 2 else (14 if effects_quality == 1 else 0))
+	var particle_count := 56 if effects_quality >= 3 else (40 if effects_quality == 2 else (20 if effects_quality == 1 else 0))
 	if particle_count > 0:
 		_boost_embers = _make_multimesh(self, "BoostPixelEmbers", particle_count, unit_box, _mat_particle)
 		_boost_particle_lives.resize(particle_count)
@@ -446,14 +454,14 @@ func _start_boost_burst() -> void:
 		for index in range(_boost_particle_lives.size()):
 			var angle := TAU * float(index) / float(maxi(1, _boost_particle_lives.size()))
 			var side := -1.0 if index % 2 == 0 else 1.0
-			var start := Vector3(side * 0.58 + cos(angle) * 0.05, -1.08 + sin(angle) * 0.05, 0.77)
-			var velocity := Vector3(cos(angle) * 0.62, sin(angle) * 0.66, 2.20 + float(index % 5) * 0.28)
-			var life := 0.52 + float(index % 7) * 0.055
+			var start := Vector3(side * 0.58 + cos(angle) * 0.10, -1.08 + sin(angle) * 0.14, 0.78)
+			var velocity := Vector3(cos(angle) * 0.88, sin(angle) * 0.92, 3.05 + float(index % 5) * 0.38)
+			var life := 0.76 + float(index % 7) * 0.075
 			_boost_particle_positions[index] = start
 			_boost_particle_velocities[index] = velocity
 			_boost_particle_lives[index] = life
 			_boost_particle_max_lives[index] = life
-			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(start, Vector3.ONE * 0.056, angle))
+			_boost_embers.multimesh.set_instance_transform(index, _scaled_transform(start, Vector3.ONE * 0.068, angle))
 
 
 func _update_effects(delta: float) -> void:
@@ -512,39 +520,78 @@ func _update_plumes(boost_intensity: float) -> void:
 	_plume_outer.visible = active
 	_plume_inner.visible = active
 	_plume_swirl.visible = active
+	_plume_voxel_wake.visible = active
+	_plume_hot_pixels.visible = active
 	if not active:
 		return
+
 	for side_index in range(2):
 		var side := -1.0 if side_index == 0 else 1.0
+
+		# The main plume is now a staggered chain of short blocks with a much
+		# larger cross-section wobble. Visible gaps remain between each voxel.
 		for segment_index in range(PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
-			var pulse := 0.78 + 0.22 * sin(_time * 19.0 - progress * 9.0 + side)
-			var width := lerpf(0.27, 0.016, progress) * pulse * boost_intensity
-			var height := lerpf(0.21, 0.016, progress) * pulse * boost_intensity
-			var length := lerpf(0.178, 0.102, progress)
-			var z := 0.72 + progress * PLUME_LENGTH + sin(_time * 10.0 - progress * 7.0) * 0.055
-			var x := side * 0.58 + sin(_time * 5.5 + progress * 5.0 + side) * 0.085
-			var y := -1.08 + cos(_time * 7.0 - progress * 6.0) * 0.055
-			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, length), sin(_time * 4.0 + progress * 4.0) * 0.07)
+			var pulse := 0.68 + 0.32 * sin(_time * 17.0 - progress * 11.0 + side)
+			var width := lerpf(0.205, 0.018, progress) * pulse * boost_intensity
+			var height := lerpf(0.170, 0.018, progress) * pulse * boost_intensity
+			var length := lerpf(0.122, 0.076, progress)
+			var z := 0.70 + progress * PLUME_LENGTH + sin(_time * 11.0 - progress * 8.0 + side) * 0.11
+			var spread := 0.045 + progress * 0.15
+			var x := side * 0.58 + sin(_time * 6.0 + progress * 8.0 + side) * spread
+			var y := -1.08 + cos(_time * 8.0 - progress * 7.0 + side) * spread * 0.82
+			var yaw := sin(_time * 4.0 + progress * 7.0 + side) * 0.18
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, length), yaw)
 			_plume_outer.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
+
+		# Smaller mint core segments sit inside the emerald blocks, not over them.
 		for segment_index in range(INNER_PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(INNER_PLUME_SEGMENTS - 1)
-			var width := lerpf(0.09, 0.010, progress) * boost_intensity
-			var height := lerpf(0.075, 0.010, progress) * boost_intensity
-			var z := 0.78 + progress * (PLUME_LENGTH * 0.78) + sin(_time * 16.0 - progress * 8.0) * 0.035
-			var transform := _scaled_transform(Vector3(side * 0.58, -1.08, z), Vector3(width, height, 0.188), 0.0)
+			var width := lerpf(0.064, 0.008, progress) * boost_intensity
+			var height := lerpf(0.050, 0.008, progress) * boost_intensity
+			var z := 0.78 + progress * (PLUME_LENGTH * 0.82) + sin(_time * 15.0 - progress * 9.0) * 0.075
+			var x := side * 0.58 + sin(_time * 7.0 + progress * 6.0) * (0.025 + progress * 0.065)
+			var y := -1.08 + cos(_time * 8.0 - progress * 5.0) * (0.020 + progress * 0.050)
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(width, height, 0.15), 0.0)
 			_plume_inner.multimesh.set_instance_transform(side_index * INNER_PLUME_SEGMENTS + segment_index, transform)
+
+		# Curved spiral markers connect the nozzle to the wider pixel wake.
 		for segment_index in range(PLUME_SEGMENTS):
 			var progress := float(segment_index) / float(PLUME_SEGMENTS - 1)
-			var angle := _time * 7.5 - progress * 10.0 + side_index * PI
-			var radius := lerpf(0.17, 0.045, progress) * boost_intensity
-			var x := side * 0.55 + cos(angle) * radius
-			var y := -1.08 + sin(angle) * radius
-			var z := 0.79 + progress * (PLUME_LENGTH * 0.90) + sin(angle * 0.6) * 0.025
-			var scale_value := lerpf(0.072, 0.024, progress) * boost_intensity
-			var transform := _scaled_transform(Vector3(x, y, z), Vector3(scale_value, scale_value * 0.72, 0.132), angle)
+			var angle := _time * 8.5 - progress * 10.5 + side_index * PI
+			var radius := lerpf(0.12, 0.25, progress) * boost_intensity
+			var x := side * 0.58 + cos(angle) * radius
+			var y := -1.08 + sin(angle) * radius * 0.78
+			var z := 0.78 + progress * (PLUME_LENGTH * 0.98) + sin(angle * 0.6) * 0.10
+			var scale_value := lerpf(0.060, 0.026, progress) * boost_intensity
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(scale_value, scale_value * 0.78, 0.12), angle)
 			_plume_swirl.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + segment_index, transform)
 
+		# Thirty-two individually separated fragments per nozzle form the visible
+		# dispersed wake. Their path widens and curls as they travel away from the car.
+		for pixel_index in range(PLUME_SEGMENTS * 2):
+			var progress := float(pixel_index) / float(PLUME_SEGMENTS * 2 - 1)
+			var phase := _time * (5.6 + float(pixel_index % 5) * 0.24) + float(pixel_index) * 1.73 + side_index * 2.4
+			var lateral := (0.06 + progress * 0.38) * sin(phase)
+			var vertical := (0.045 + progress * 0.27) * cos(phase * 1.27)
+			var z := 0.88 + progress * (PLUME_LENGTH * 1.42) + sin(phase * 0.52) * 0.14
+			var x := side * 0.58 + lateral
+			var y := -1.08 + vertical
+			var size_value := lerpf(0.078, 0.030, progress) * (0.72 + 0.28 * sin(phase * 1.9))
+			var rotation := phase * 0.7
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(size_value, size_value * 0.82, size_value * 0.92), rotation)
+			_plume_voxel_wake.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS * 2 + pixel_index, transform)
+
+		for pixel_index in range(PLUME_SEGMENTS):
+			var progress := float(pixel_index) / float(PLUME_SEGMENTS - 1)
+			var phase := _time * 7.2 + float(pixel_index) * 2.13 + side_index * 3.0
+			var spread := 0.035 + progress * 0.21
+			var x := side * 0.58 + sin(phase) * spread
+			var y := -1.08 + cos(phase * 1.18) * spread * 0.76
+			var z := 0.82 + progress * (PLUME_LENGTH * 1.10) + sin(phase * 0.62) * 0.08
+			var size_value := lerpf(0.056, 0.018, progress) * boost_intensity
+			var transform := _scaled_transform(Vector3(x, y, z), Vector3(size_value, size_value * 0.78, size_value), phase)
+			_plume_hot_pixels.multimesh.set_instance_transform(side_index * PLUME_SEGMENTS + pixel_index, transform)
 
 func _update_boost_embers(delta: float) -> void:
 	if not is_instance_valid(_boost_embers):
@@ -572,7 +619,7 @@ func _update_shockwave(delta: float, boost_intensity: float) -> void:
 		return
 	_shockwave_time_left = maxf(0.0, _shockwave_time_left - delta)
 	var progress := 1.0 - _shockwave_time_left / 0.72
-	var radius_scale := lerpf(0.66, 2.95, smoothstep(0.0, 1.0, progress))
+	var radius_scale := lerpf(0.72, 3.25, smoothstep(0.0, 1.0, progress))
 	_boost_wave_root.scale = Vector3(radius_scale, 1.0, radius_scale)
 	var fade := 1.0 - progress
 	var wave_color := _boost_wave_material.albedo_color
