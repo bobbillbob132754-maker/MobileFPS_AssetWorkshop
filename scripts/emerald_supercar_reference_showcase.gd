@@ -200,7 +200,45 @@ func _capture_vfx_review() -> void:
 			get_tree().quit(2)
 			return
 
+	# Add explicit top and close-up views for the roof, wheel, side surfacing and rear.
+	camera.fov = 55.0
+	camera.position = Vector3(0.0, 8.2, 0.0)
+	camera.look_at(target, Vector3(0.0, 0.0, -1.0))
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("00_reference_top_roof"):
+		get_tree().quit(2)
+		return
+
+	camera.fov = 40.0
+	camera.position = Vector3(-3.35, 1.55, -3.12)
+	camera.look_at(Vector3(-1.22, 0.58, -1.72), Vector3.UP)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("00_reference_front_left_wheel_detail"):
+		get_tree().quit(2)
+		return
+
+	camera.fov = 46.0
+	camera.position = Vector3(-4.25, 1.78, 0.15)
+	camera.look_at(Vector3(-1.36, 1.06, 0.28), Vector3.UP)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("00_reference_side_body_detail"):
+		get_tree().quit(2)
+		return
+
+	camera.fov = 40.0
+	camera.position = Vector3(0.0, 1.78, 4.82)
+	camera.look_at(Vector3(0.0, 0.84, 2.74), Vector3.UP)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	if not _save_vfx_review_frame("00_reference_rear_detail"):
+		get_tree().quit(2)
+		return
+
 	# Keep all boost-state captures on the reference's rear three-quarter side.
+	camera.fov = 31.0
 	camera.position = Vector3(5.25, 3.15, 5.45)
 	camera.fov = 31.0
 	camera.look_at(target, Vector3.UP)
@@ -232,7 +270,7 @@ func _capture_vfx_review() -> void:
 	if not _save_vfx_review_frame("04_decay"):
 		get_tree().quit(2)
 		return
-	print("VFX_REVIEW_CAPTURE_COMPLETE: five body-reference angles and four boost states saved.")
+	print("VFX_REVIEW_CAPTURE_COMPLETE: nine body-reference/detail views and four boost states saved.")
 	get_tree().quit()
 
 func _save_vfx_review_frame(frame_name: String) -> bool:

@@ -144,10 +144,10 @@ func _sync_local_boost(delta: float) -> void:
 func _create_materials() -> void:
 	_mat_dark = _make_material(Color(0.012, 0.035, 0.030), Color(0.015, 0.12, 0.075), 0.9, 0.28)
 	_mat_alloy = _make_material(Color(0.30, 0.43, 0.39), Color(0.08, 0.32, 0.22), 1.15, 0.48)
-	_mat_emerald = _make_material(Color(0.035, 0.42, 0.24), Color(0.03, 0.88, 0.40), 2.7, 0.22)
-	_mat_mint = _make_material(Color(0.25, 0.92, 0.63), Color(0.12, 0.88, 0.56), 3.0, 0.17)
-	_mat_core = _make_material(Color(0.66, 0.96, 0.78), Color(0.34, 0.92, 0.62), 4.8, 0.13)
-	_mat_particle = _make_material(Color(0.34, 0.92, 0.62), Color(0.08, 0.78, 0.44), 2.9, 0.15)
+	_mat_emerald = _make_material(Color(0.035, 0.42, 0.24), Color(0.03, 0.88, 0.40), 2.3, 0.22)
+	_mat_mint = _make_material(Color(0.25, 0.92, 0.63), Color(0.12, 0.88, 0.56), 2.5, 0.17)
+	_mat_core = _make_material(Color(0.66, 0.96, 0.78), Color(0.34, 0.92, 0.62), 4.1, 0.13)
+	_mat_particle = _make_material(Color(0.34, 0.92, 0.62), Color(0.08, 0.78, 0.44), 2.1, 0.15)
 	_boost_wave_material = _make_material(Color(0.12, 1.0, 0.65, 0.72), Color(0.12, 1.0, 0.65), 2.4, 0.08)
 	_boost_wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
@@ -250,20 +250,21 @@ func _build_segmented_ring(parent: Node3D, node_name: String, radius: float, cou
 func _build_motes() -> void:
 	if effects_quality <= 0:
 		return
-	var count := 18 if effects_quality == 1 else (24 if effects_quality == 2 else 32)
+	# Keep the ambient power field readable but close to the vehicle silhouette.
+	var count := 14 if effects_quality == 1 else (18 if effects_quality == 2 else 22)
 	var mote_mesh := BoxMesh.new()
 	mote_mesh.size = Vector3.ONE
 	_ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
 	_ambient_origins.resize(count)
 	for index in range(count):
 		var angle := TAU * float(index) / float(count)
-		var radius_x := 1.44 + 0.13 * sin(angle * 3.0)
-		var radius_z := 2.82 + 0.14 * cos(angle * 2.0)
-		var height_wave := sin(angle * 2.15) * 0.72 + cos(angle * 4.0) * 0.12
-		var vehicle_point := Vector3(cos(angle) * radius_x, 1.36 + height_wave, sin(angle) * radius_z)
+		var radius_x := 1.36 + 0.07 * sin(angle * 3.0)
+		var radius_z := 2.68 + 0.07 * cos(angle * 2.0)
+		var height_wave := sin(angle * 2.15) * 0.46 + cos(angle * 4.0) * 0.08
+		var vehicle_point := Vector3(cos(angle) * radius_x, 1.32 + height_wave, sin(angle) * radius_z)
 		var effect_point := _vehicle_point_to_effect(vehicle_point)
 		_ambient_origins[index] = effect_point
-		var scale_value := 0.072 + 0.070 * (0.5 + 0.5 * sin(angle * 3.7))
+		var scale_value := 0.046 + 0.040 * (0.5 + 0.5 * sin(angle * 3.7))
 		_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(effect_point, Vector3.ONE * scale_value, angle))
 
 func _build_base_energy_routes() -> void:
@@ -469,16 +470,16 @@ func _update_effects(delta: float) -> void:
 	_core_crystal.scale = Vector3.ONE * (1.0 + idle_pulse * 0.045 + energy_intensity * 0.12)
 	_core_light.light_energy = 0.65 + idle_pulse * 0.55 + charge_intensity * 2.0 + boost_intensity * 2.8
 	_boost_light.light_energy = boost_intensity * 3.8 + charge_intensity * 0.9
-	_mat_core.emission_energy_multiplier = 4.1 + idle_pulse * 0.7 + energy_intensity * 2.6
-	_mat_mint.emission_energy_multiplier = 2.8 + idle_pulse * 0.35 + energy_intensity * 1.8
-	_mat_emerald.emission_energy_multiplier = 1.9 + energy_intensity * 1.6
+	_mat_core.emission_energy_multiplier = 3.5 + idle_pulse * 0.45 + energy_intensity * 2.0
+	_mat_mint.emission_energy_multiplier = 2.3 + idle_pulse * 0.25 + energy_intensity * 1.4
+	_mat_emerald.emission_energy_multiplier = 1.55 + energy_intensity * 1.25
 
 	if is_instance_valid(_ambient_motes):
 		for index in range(_ambient_motes.multimesh.instance_count):
 			var phase := _time * (0.85 + float(index % 4) * 0.12) + float(index) * 0.91
 			var origin := _ambient_origins[index]
-			var drift := Vector3(sin(phase) * 0.11, cos(phase * 1.3) * 0.15, sin(phase * 0.72) * 0.11)
-			var scale_value := 0.055 + 0.045 * (0.5 + 0.5 * sin(phase * 2.1))
+			var drift := Vector3(sin(phase) * 0.05, cos(phase * 1.3) * 0.07, sin(phase * 0.72) * 0.05)
+			var scale_value := 0.040 + 0.030 * (0.5 + 0.5 * sin(phase * 2.1))
 			_ambient_motes.multimesh.set_instance_transform(index, _scaled_transform(origin + drift, Vector3.ONE * scale_value, phase))
 
 	_update_base_energy_routes(energy_intensity)

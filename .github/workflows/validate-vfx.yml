@@ -101,7 +101,7 @@ jobs:
             exit 1
           }
 
-      - name: Render four reference views and four VFX states
+      - name: Render nine vehicle views/details and four VFX states
         run: |
           mkdir -p artifacts/vfx-review
           set -o pipefail
@@ -123,11 +123,15 @@ jobs:
               "00_reference_rear_left_three_quarter.png",
               "00_reference_rear_right_three_quarter.png",
               "00_reference_left_side_profile.png",
+              "00_reference_top_roof.png",
+              "00_reference_front_left_wheel_detail.png",
+              "00_reference_side_body_detail.png",
+              "00_reference_rear_detail.png",
               "01_charge.png",
               "02_ignition.png",
               "03_peak_boost.png",
               "04_decay.png",
-          }
+          }}
           assert {p.name for p in frames} == expected, f"Unexpected VFX review frames: {[p.name for p in frames]}"
           for path in frames:
               data = path.read_bytes()
