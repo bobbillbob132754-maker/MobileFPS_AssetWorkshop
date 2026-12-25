@@ -9,7 +9,8 @@ This is a prioritised queue, not a claim that work has already been performed. R
 - The `b37c7ca` build passed and its render/audit were inspected. It adds faceted hood V armour and headlamp brows.
 - The `40d997` flush-hood build passed (run `51819727552`); its render and audit were inspected.
 - Godot 4.8 CI run `51820128773` passed for that generated GLB: project import/parse, startup, integrated showcase, drive test, standalone VFX showcase and eight image captures all succeeded.
-- Follow-up Godot run `51820567503` passed after the registry/install-manifest correction. It still validates the 40d GLB; rerun this workflow after the 27904f GLB is generated.
+- Follow-up Godot run `51820567503` passed after the registry/install-manifest correction, and run `51821204270` passed after the over-fender audit correction and memory updates. Both still validate the 40d GLB; rerun after the 27904f over-fender GLB is generated.
+- Added a true left-side profile camera (`00_reference_left_side_profile.png`) to the showcase review and updated the CI expected-frame set from eight to nine captures. Validation run `51821404297` is in progress.
 - The `27904f` over-fender build `51819822097` completed Blender generation/export but failed the bounds sanity check because the rotated material-batch AABBs reported a false 5.2416 m height; its preview artifact was skipped and its GLB was not accepted.
 - Source commit `54659e2` changes the bounds audit to use actual world-transformed mesh vertices. Rebuild run `51821080425` is in progress; inspect its dimensions and preview before treating the wheel-arch pass as complete.
 - Compare front, side and rear against Issue #6. After the arches, the next likely focus is the rear valance/diffuser and the front VFX bloom; decide from the refreshed four-view evidence.
