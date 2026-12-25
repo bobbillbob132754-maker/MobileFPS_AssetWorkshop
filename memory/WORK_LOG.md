@@ -189,3 +189,13 @@ Append new entries at the top. Record only confirmed changes and test results.
 - `main` last verified at `cb5c1438dc34bce0c7b1e7f9aa1cb69bec464d17`: documented the Blender studio render script and showcase framing.
 - `asset/voxel-police-car` last verified at `844b84f38d41646db9b73432304fc509b7e95d44`: “Generate rebuilt voxel police interceptor”. Its registry records geometry/render audit and Godot 4.8 import, F5 startup and F6 showcase checks as passed; user approval and device profiling remain.
 - `vfx/emerald-energy-refinement` latest known pre-memory commit: `0e62c9c3ad5b2630b763a516eb555add29a0f2d7`, refining the Emerald coupe roof, hood V, front grille and editable Blender source.
+
+## 2026-12-25 — V9 complete exterior replacement toward reference parity
+
+- User asked for larger, coordinated improvements and faster progress toward the Issue #6 reference standard. The iteration strategy has changed: whole-asset silhouette and all major exterior systems are designed together; small isolated cosmetic passes are no longer treated as milestones.
+- Replaced the incremental V5–V8 builder pipeline in blender/build_emerald_supercar.py with a clean V9 main pipeline. It creates the four wheel modules, preserves their independent pivots, removes the prior static body meshes, and rebuilds the complete exterior: low-wedge hull, wheel-well cuts and continuous fender shells, sculpted bonnet V, integrated front fascia/splitter, connected shoulder/door/sill surfacing, long smoked fastback canopy, rear haunches/deck/tail lamps/diffuser/twin exhausts and low broad wing.
+- V9 source commit: b957ee7f7b2ebfab60457c223feacec9dc3c4a79. First geometry generation in workflow 51851236840 succeeded; its audit recorded 36,110 vertices, 36,182 faces, 25 mesh batches, 11 materials, four named wheel pivots, dimensions 3.41 × 1.554 × 6.275 m. It failed the old 1.6 m minimum height assertion, not Blender generation or GLB export.
+- Follow-up source commit 1bbc78b6218136bed2d5f89c569cfcfa643a9848 darkens the graphite/blue-tinted metal palette and corrects the rear exhaust cylinder/torus orientation. Workflow commit 6e03ebb93ed0296e6870e91b2f53d0664cefe64c adjusts the geometry validation guard to the lower V9 coupe range (1.45–2.0 m).
+- Latest corrected build run 51851370325 is the authoritative build. At this log update it is still running; download and inspect its Blender review artifact after success. The generated GLB must then pass the Godot 4.8 workflow and the complete four-side review. Do not claim target-phone profiling; it remains a separate gate.
+- The V9 design is a substantial source rebuild, but it is not yet visually approved or ready. VEH-001 and VFX-001 remain in_progress; main and asset/voxel-police-car remain untouched.
+
