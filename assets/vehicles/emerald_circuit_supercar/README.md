@@ -8,6 +8,7 @@ A reusable, reference-led voxel supercar for Godot 4.8 Mobile.
 - Model: `emerald_circuit_supercar_model.glb` — glTF 2.0 binary statically referenced by the vehicle root scene.
 - Runtime builder/controller/VFX: `scripts/vehicles/emerald_supercar_procedural.gd`.
 - Model source: `generate_emerald_circuit_supercar.py` is supplied in the separate model-overlay ZIP (Python mesh generator; requires `numpy` and `trimesh`). The generated GLB can be opened and edited in Blender.
+- Blender presentation: `render_emerald_circuit_supercar_reference.py` is supplied in the overlay. Run it with Blender 4.x to create an editable studio scene and 16:9 Cycles render.
 - Reference showcase: `scenes/emerald_supercar_reference_showcase.tscn` — front three-quarter camera, warm cream tiled plinth and soft warm/cool studio lighting.
 - Drive test: `scenes/emerald_supercar_drive_test.tscn` — touch/keyboard controls and chase camera.
 
@@ -15,7 +16,7 @@ A reusable, reference-led voxel supercar for Godot 4.8 Mobile.
 
 The imported model uses a low, tapered stepped hull, layered carbon and graphite armour, a sloping smoked canopy, raised roof and hood plates, gold mechanical gears and dial motifs, mint pixel-circuit paths, detailed turbine-style wheels with emissive concentric rings, rear power cassette, spoiler, diffuser and twin thrust outlets. Meshes are grouped by material to avoid an unnecessarily high draw-call count while retaining distinct wheel pivots.
 
-The Godot controller preserves four named wheel pivots for wheel spin and front steering. It adds the animated rear power cassette, segmented orbital rings, rising energy helixes, circuit pulses, ambient energy sparks, charge-up lighting, boost exhaust cubes and ground shockwave. The reference showcase is the default asset test view; use its `OPEN DRIVE TEST` button for gameplay controls.
+The Godot controller preserves four named wheel pivots for wheel spin and front steering. It adds the animated rear power cassette, segmented orbital rings, rising energy helixes, circuit pulses, ambient energy sparks, charge-up lighting, boost exhaust cubes and ground shockwave. The reference showcase uses a tighter isometric three-quarter crop and warm ceramic plinth; use its `OPEN DRIVE TEST` button for gameplay controls.
 
 ## Controls
 
