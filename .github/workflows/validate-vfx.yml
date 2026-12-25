@@ -1,0 +1,80 @@
+name: Validate Emerald VFX asset
+
+on:
+  push:
+    branches:
+      - vfx/emerald-energy-refinement
+    paths:
+      - assets/vfx/emerald_reactor/**
+      - assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.tscn
+      - registry/ASSET_REGISTER.csv
+      - scenes/emerald_reactor_vfx_showcase.tscn
+      - scenes/emerald_reactor_vfx_showcase.gd
+      - .github/workflows/validate-vfx.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-godot:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout VFX refinement branch
+        uses: actions/checkout@v4
+        with:
+          ref: vfx/emerald-energy-refinement
+          fetch-depth: 1
+
+      - name: Install Godot 4.8 stable
+        run: |
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output /tmp/godot-4.8.zip
+          mkdir -p /tmp/godot-4.8
+          unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
+          GODOT_BIN="$(find /tmp/godot-4.8 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+
+      - name: Import project and parse all GDScript
+        run: |
+          "$GODOT_BIN" --headless --editor --path . --import --quit
+
+      - name: Validate project startup
+        run: |
+          "$GODOT_BIN" --headless --path . --quit-after 4
+
+      - name: Run standalone Emerald VFX showcase
+        run: |
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_reactor_vfx_showcase.tscn
+
+      - name: Run integrated supercar reference showcase
+        run: |
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_reference_showcase.tscn
+
+      - name: Run integrated supercar drive test
+        run: |
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_drive_test.tscn
+
+      - name: Audit reusable VFX package
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import csv
+          root = Path("assets/vfx/emerald_reactor")
+          assert (root / "emerald_reactor_vfx.gd").is_file()
+          assert (root / "emerald_reactor_vfx.tscn").is_file()
+          script = (root / "emerald_reactor_vfx.gd").read_text()
+          assert "MultiMeshInstance3D" in script
+          assert "func trigger_boost" in script
+          assert "func _update_plumes" in script
+          with Path("registry/ASSET_REGISTER.csv").open(newline="") as handle:
+              rows = list(csv.DictReader(handle))
+          entry = next((row for row in rows if row["asset_id"] == "VFX-001"), None)
+          assert entry is not None and entry["category"] == "vfx"
+          assert entry["root_scene"] == "res://assets/vfx/emerald_reactor/emerald_reactor_vfx.tscn"
+          print("VFX package and registry audit passed.")
+          PY
