@@ -2,23 +2,16 @@
 
 This is a prioritised queue, not a claim that work has already been performed. Re-check the live branch and registry before starting each item.
 
-## 1. Emerald Circuit Supercar — whole-asset pass validated
+## 1. Emerald Circuit Supercar — V7 model built; latest Godot validation outstanding
 
-- **Working method:** retain the user's requested whole-vehicle workflow. Any future modelling revision must come from a consolidated exterior review; do not resume one-small-feature-per-build iteration.
-- **Scope:** complete exterior only. Cockpit/interior remains parked.
-- **Visual bar and references:** Issue #6 four-view supercar reference for silhouette/construction density and Issue #5 workshop gallery for finish; preserve Emerald/graphite identity.
-- **Accepted generated model:** builder commits `d7b9f3732237f49f8063ef2fd353aa2901306f4e` and `f30705a8b29ccfbbbb99324ad47557a5b5511beb`; Blender run `51824640492` passed and committed the GLB/Blender source as `feaedfc6d17f06492e2a46d1476c6e1d1c28e042`. Audit: 52,938 vertices, 55,602 faces, 26 material batches, 12 materials, four wheel pivots; bounds 3.485 × 2.023 × 6.0479 m.
-- **Integrated design work:** layered front fascia and jaw/shoulder ribs; continuous shoulder/sill panels; over-fender connection ties; sculpted door and quarter armour/intake; framed exhaust pods and rear diffuser; multi-layer rear wing. Existing wheel design, wheelbase, hood V and low-wide silhouette retained.
-- **Lighting pass:** commit `57cee0fd64e094d308de596900d05622050f5d3d` reduces static emissive strengths and showcase bloom, hides idle ambient motes, and makes boost particles/plumes smaller and more controlled.
-- **Godot 4.8 result:** run `51825210614` passed on exact source head `57cee0fd64e094d308de596900d05622050f5d3d`: project import/parsing, startup, standalone VFX showcase, integrated supercar showcase, drive test, 13 exterior/detail/boost captures, VFX/package audit and artifact upload. Blender review artifact `17864081974`; final Godot review artifact `17864236506`.
-- **Review outcome:** all main exterior sections read as one coherent vehicle in the 13-view board. Idle energy no longer adds detached mote clutter; body-panel detail is easier to read; emerald boost remains distinctive. Keep this as the latest validated whole-asset pass.
-- **Device-profile app built:** workflow run `51833842540` passed both Godot 4.8 and Android arm64 jobs. APK artifact `17867605515`, package ID `com.mobilefps.emeraldprofile`, SHA-256 `dcb828511e53072d3f50e58e99acaf7b586d636a92e67eaf8ba0f1372215dcf3`. The separate APK does not replace the game or another installed app.
-- **Phone test:** install and open the profile APK on the Snapdragon 8 Elite Gen 5 Fold. Keep refresh-rate and brightness settings fixed and battery saver off. Run 1 minute idle warm-up, 5 minutes driving/steering/braking/acceleration, 2 minutes repeated boost while moving, then 2 minutes idle cool-down. Tap `COPY REPORT` and paste the report into chat.
-- **Captured metrics:** FPS, rolling/session averages, estimated 1% low FPS, p95/p99 frame time, engine/physics timing, draw calls, objects, primitives, video-memory use, GPU/renderer and viewport. The HUD does not read phone or battery temperature; report any Samsung thermal warning and battery/temperature observations separately.
-- No on-device performance, thermal-throttling or battery-drain result is claimed until this test is run and its report reviewed.
-
-- Keep `VEH-001` and `VFX-001` as `in_progress` until device checks and user visual approval are recorded.
-
+- **Current branch:** `vfx/emerald-energy-refinement`; V7 source commit `52abd5b928b26521429405ac6adcfaa9bb85c677`; generated model commit `3869e21a5d1e74cb96dfd3746c873b6e0ae7bcbe`; registry commit `4272e67b98fdb4227812b1a98fe1e72b8da0cfa2`.
+- **V7 Blender result:** run `51845474179` passed generation, GLB structure/geometry audit, preview validation, artifact upload and generated-file commit. Audit: 55,589 vertices, 58,388 faces, 26 batches, 12 materials, four wheel pivots; dimensions 3.485 × 1.6186 × 6.0835 m. Review artifact `17871229682`.
+- **Current source and outputs:** `blender/build_emerald_supercar.py`, `assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.blend`, and `assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb`.
+- **Godot history:** run `51825210614` passed against pre-V7 commit `57cee0fd64e094d308de596900d05622050f5d3d`. Run `51833842540` passed its Godot and Android arm64 jobs against older commit `b5eefd8434a17b8c36b2d68d4d73653433f47d41`; it includes profile-scene smoke testing and APK artifact `17867605515`. Neither run validates the V7 GLB.
+- **Current Godot workflow:** `.github/workflows/validate-vfx.yml` includes import/parse, startup, standalone/integrated showcases, drive test, 20-check physics regression, device-profile smoke test, 13-view/state captures, VFX/package audit and a dependent Android profile build. The registry update commit `4272e67b98fdb4227812b1a98fe1e72b8da0cfa2` was made to refresh the stale V7 audit and activate the registry path trigger. No matching new run had been returned when this note was written; check Actions before treating V7 as Godot-validated.
+- **Visual scope:** continue whole-exterior assessment against Issue #6; the current V7 render shows the lowered body but still requires design review across silhouette, front fascia/bonnet, side body, wheel arches and rear/aero as a connected whole. Cockpit/interior remains parked.
+- **Device gate:** the Android profiler APK exists, but the user has not yet run it on the Snapdragon 8 Elite Gen 5 Fold. Record actual FPS/frame-time/thermal/battery observations only after the phone test.
+- Keep VEH-001 and VFX-001 `in_progress` until latest validation, art-direction approval and target-device checks are complete. Do not touch `main` or the police-car branch.
 
 ## 2. Complete Emerald Circuit Supercar validation
 
