@@ -188,7 +188,8 @@ func _capture_vfx_review() -> void:
 		{"name": "00_reference_front", "position": Vector3(0.0, 2.90, -7.10)},
 		{"name": "00_reference_front_three_quarter", "position": Vector3(-5.25, 3.15, -5.45)},
 		{"name": "00_reference_rear_left_three_quarter", "position": Vector3(-5.25, 3.15, 5.45)},
-		{"name": "00_reference_rear_right_three_quarter", "position": Vector3(5.25, 3.15, 5.45)}
+		{"name": "00_reference_rear_right_three_quarter", "position": Vector3(5.25, 3.15, 5.45)},
+		{"name": "00_reference_left_side_profile", "position": Vector3(-8.8, 2.65, 0.0)}
 	]
 	for view in reference_views:
 		camera.position = view["position"]
@@ -231,7 +232,7 @@ func _capture_vfx_review() -> void:
 	if not _save_vfx_review_frame("04_decay"):
 		get_tree().quit(2)
 		return
-	print("VFX_REVIEW_CAPTURE_COMPLETE: four body-reference angles and four boost states saved.")
+	print("VFX_REVIEW_CAPTURE_COMPLETE: five body-reference angles and four boost states saved.")
 	get_tree().quit()
 
 func _save_vfx_review_frame(frame_name: String) -> bool:
