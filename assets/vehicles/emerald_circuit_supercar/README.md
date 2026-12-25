@@ -1,10 +1,11 @@
 # Emerald Circuit Supercar
 
-A modular, drivable voxel supercar for the standalone MobileFPS Asset Workshop (Godot 4.8).
+A reusable, self-contained voxel-style vehicle scene for Godot 4.8.
 
-- Body GLB: 9 named PBR material groups for graphite, layered metals, smoked canopy, lights, circuits and rear aero.
-- Wheel GLB: reusable block-built assembly with local axle along X.
-- Godot scene: CharacterBody3D root, chassis collision and four independent wheel pivots.
-- Drive test: WASD / arrow keys, Space brake; on-screen press-and-hold controls when touchscreen is available.
+- Root scene: `emerald_circuit_supercar.tscn` — CharacterBody3D.
+- Builder: `scripts/vehicles/emerald_supercar_procedural.gd` — generates the complete vehicle with native Godot meshes and PBR materials; no external GLB or texture files are required.
+- Geometry groups: stepped graphite hull, raised armour panels, smoked canopy, hood vents, side circuit strips, emerald/mint lamps, rear power cassette and aero wing.
+- Wheels: four separate pivot nodes with rubber tyres, block tread, alloy rims, spokes and emerald hub details.
+- Reusability: instance the root scene directly in another Godot 4.8 scene. Set `drive_enabled = true` and provide a suitable gameplay camera / input context to enable the lightweight arcade movement controller.
 
-Asset status remains in_progress pending Godot 4.8 runtime import and target-device testing.
+The asset is registered as `VEH-001` in the showroom catalogue. Current status is `in_progress` pending Godot 4.8 runtime, visual and target-device testing.
