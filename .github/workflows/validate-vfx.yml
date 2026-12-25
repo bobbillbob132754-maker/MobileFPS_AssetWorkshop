@@ -279,7 +279,7 @@ jobs:
           "$GODOT_BIN" --version
 
           curl --fail --location --retry 3 \
-            "https://downloads.godotengine.org/?flavor=stable&slug=templates.tpz&version=4.8" \
+            "https://downloads.godotengine.org/?flavor=stable&platform=templates&slug=export_templates.tpz&version=4.8" \
             --output /tmp/godot-4.8-templates.tpz
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.8.stable"
           mkdir -p "$TEMPLATE_DIR"
