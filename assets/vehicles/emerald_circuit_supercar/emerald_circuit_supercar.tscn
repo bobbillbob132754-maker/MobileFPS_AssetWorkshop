@@ -8,7 +8,7 @@ script = ExtResource("1_vehicle")
 drive_enabled = false
 showroom_wheel_idle = false
 effects_enabled = false
-prefer_imported_model = false
+prefer_imported_model = true
 
 [node name="EmeraldReactorVFX" parent="." instance=ExtResource("2_vfx")]
 position = Vector3(0, 1.72, 1.86)
