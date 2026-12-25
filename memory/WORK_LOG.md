@@ -2,6 +2,14 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-25 — Over-fender geometry audit failure traced and corrected
+
+- Build run `51819822097` for source `27904f6d3fa3f0ab9f9ff2969bf494af328a628a` completed Blender generation and GLB export. Reported audit: 48,698 vertices; 51,060 faces; 26 material batches; 12 materials; four wheel pivots; dimensions `[3.485, 5.2416, 6.2303]`.
+- The workflow failed the height sanity check (expected 1.6–2.5 m) at the old `obj.bound_box` corner transformation. GLB hierarchy, materials and wheel pivots had already passed earlier assertions. Preview validation and artifact upload were skipped; the generated model was not committed and is not accepted.
+- Source commit `54659e2bde306b9a5608163ad999dda7cf00da9a` replaces object-AABB measurements with bounds calculated from actual mesh vertices transformed into world space. Rebuild run `51821080425` is underway; no result from the corrected audit is recorded yet.
+- Keep the 40d model as the latest validated GLB until the corrected over-fender build passes. No change to cockpit scope or other assets.
+
+
 ## 2026-12-25 — Flush hood build and Godot 4.8 validation passed
 
 - Blender build run `51819727552` completed successfully for source `40d9972e55b57ad66a0bc8fb1f2c8b4b104f7735`. The GLB hierarchy/geometry audit, studio preview validation, artifact upload and generated GLB/`.blend` commit passed.
