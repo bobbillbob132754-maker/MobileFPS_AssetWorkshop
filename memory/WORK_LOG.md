@@ -8,8 +8,9 @@ Append new entries at the top. Record only confirmed changes and test results.
 - Final world-space vertex audit: 48,698 vertices; 51,060 faces; 26 material batches; 12 materials; four named wheel pivots; dimensions 3.485 × 1.991 × 6.0465 m. The earlier 5.24 m height failure was an audit bug caused by transforming the corners of a rotated local bounding box; the corrected audit evaluates actual transformed mesh vertices.
 - The generated GLB and editable Blender project were committed as `645671cdb96ad0363bdde36c10f31b5eb0df6632`.
 - Downloaded and inspected the Blender preview. The additional segmented over-fender armor is present around all four wheel arches; the corrected broad V hood armor sits closer to the bonnet.
-- Godot 4.8 validation run `51821414426` passed on the exact over-fender GLB: script import/parse, project startup, standalone VFX, integrated supercar showcase, drive test, all nine captures (front, front three-quarter, left-side profile, rear-left/rear-right three-quarter, and four VFX states), and VFX/package audit.
+- Godot 4.8 validation run `51821737817` passed on the exact over-fender GLB (run `51821414426` was the preceding side-capture validation on the earlier 40d GLB): script import/parse, project startup, standalone VFX, integrated supercar showcase, drive test, all nine captures (front, front three-quarter, left-side profile, rear-left/rear-right three-quarter, and four VFX states), and VFX/package audit.
 - The integrated showcase and drive logs both confirmed `IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4`. No import, pivot, runtime or capture error was reported.
+- Downloaded and inspected the Godot review artifact from run `51821737817`. The new arch armour reads as a stronger stepped shoulder in the side profile, with the tyre/rim faces still visible and no change to the audited overall dimensions. The rear-quarter view still leaves the lower valance and diffuser as the next area to develop. Ambient mint motes remain visibly detached above the body.
 - Updated the VEH-001 registry validation record in commit `e5d25902039dafda7fd416f50612e1dd9eef5d4d`.
 - Snapdragon 8 Elite Gen 5 on-device profiling has not yet been performed. Continue prioritising visual quality/detail; measure actual device performance before considering any reductions. Exterior-only modelling scope remains active; cockpit/interior work stays parked. `main` remains untouched.
 
@@ -22,7 +23,7 @@ Append new entries at the top. Record only confirmed changes and test results.
 - Latest audit: 48,698 vertices; 51,060 faces; 26 material batches; 12 materials; four named wheel pivots; dimensions 3.485 × 1.991 × 6.0465 m.
 - Preview visually inspected. The new segmented carbon/graphite/deep-emerald over-fenders are visible around all four wheel openings; the previous side-body dimensions and broad silhouette remain inside the same audited bounds.
 - Generated `.blend` and `.glb` committed by Actions as `645671cdb96ad0363bdde36c10f31b5eb0df6632`.
-- Updated VEH-001 registry metrics in commit `95416c0617dc2fe3825af58b9ead1c9c1f7c0001`. This registry push should trigger Godot 4.8 validation of the exact new GLB; result is pending.
+- Updated VEH-001 registry metrics in commit `95416c0617dc2fe3825af58b9ead1c9c1f7c0001`. Registry update commit `95416c0617dc2fe3825af58b9ead1c9c1f7c0001` triggered Godot 4.8 validation run `51821737817` against the exact new GLB; all steps passed.
 - Godot side-profile review framework is now in place and passed as run `51821414426` for the previous 40d GLB. Need review the over-fender side capture after its new Godot validation.
 
 
