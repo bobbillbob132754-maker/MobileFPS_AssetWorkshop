@@ -182,6 +182,7 @@ func _build_gallery() -> void:
 	_camera.near = 0.05
 	_camera.far = 100.0
 	add_child(_camera)
+	_camera.current = true
 	_apply_camera()
 
 
@@ -464,6 +465,15 @@ func _on_category_selected(index: int) -> void:
 	_refresh_catalogue()
 	if not _filtered_indices.is_empty():
 		_select_asset(0)
+	else:
+		if is_instance_valid(_asset_instance):
+			_asset_mount.remove_child(_asset_instance)
+			_asset_instance.queue_free()
+		_asset_instance = null
+		_asset_title.text = "No assets in this category"
+		_asset_meta.text = "EMPTY CATEGORY"
+		_asset_description.text = "Add a registered scene to the asset register and it will appear here."
+		_set_status("CATEGORY EMPTY")
 
 
 func _select_asset(filtered_index: int) -> void:
