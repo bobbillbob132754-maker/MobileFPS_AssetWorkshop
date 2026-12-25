@@ -1,7 +1,9 @@
 extends Node3D
 
-## Standalone cream-studio preview scene for VEH-002 — Voxel Police Interceptor.
-## The reusable vehicle itself lives in godot/assets/vehicles/voxel_police_car/.
+## VEH-002 reference showcase.
+## Presentation follows the Emerald Circuit Supercar's approved warm ceramic studio:
+## large gridded tile platform, recessed undercut, filmic warm/cool lighting,
+## and a perspective three-quarter camera.
 
 @export var model_path: String = "res://godot/assets/vehicles/voxel_police_car/voxel_police_car.tscn"
 
@@ -18,92 +20,115 @@ func _ready() -> void:
 func _setup_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.95, 0.91, 0.86)
+	env.background_color = Color(0.84, 0.80, 0.72, 1.0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(1.0, 0.96, 0.90)
-	env.ambient_light_energy = 0.30
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.ambient_light_color = Color(0.79, 0.81, 0.76, 1.0)
+	env.ambient_light_energy = 0.86
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
-	env.glow_intensity = 0.6
-	env.glow_bloom = 0.12
+	env.glow_intensity = 1.18
+	env.glow_strength = 0.72
+	env.glow_bloom = 0.045
 	env.glow_hdr_threshold = 1.0
+	env.set_glow_level(1, 0.80)
+	env.set_glow_level(2, 0.52)
+	env.set_glow_level(3, 0.20)
 
-	var world_environment := WorldEnvironment.new()
-	world_environment.name = "PoliceInterceptorStudioEnvironment"
-	world_environment.environment = env
-	add_child(world_environment)
+	var world := WorldEnvironment.new()
+	world.name = "WarmReferenceWorld"
+	world.environment = env
+	add_child(world)
 
 
 func _setup_lighting() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.name = "WarmKeyLight"
-	sun.rotation_degrees = Vector3(-48.0, 38.0, 0.0)
-	sun.light_color = Color(1.0, 0.96, 0.89)
-	sun.light_energy = 1.25
-	sun.shadow_enabled = true
-	sun.shadow_bias = 0.03
-	sun.shadow_normal_bias = 1.2
-	add_child(sun)
+	var key := DirectionalLight3D.new()
+	key.name = "LargeSoftKey"
+	key.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	key.light_color = Color(1.0, 0.94, 0.83, 1.0)
+	key.light_energy = 1.48
+	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 32.0
+	add_child(key)
 
-	var fill := DirectionalLight3D.new()
-	fill.name = "CoolFillLight"
-	fill.rotation_degrees = Vector3(-25.0, -135.0, 0.0)
-	fill.light_color = Color(0.84, 0.90, 1.0)
-	fill.light_energy = 0.25
+	var fill := OmniLight3D.new()
+	fill.name = "CoolFrontFill"
+	fill.position = Vector3(-4.5, 4.2, -3.5)
+	fill.light_color = Color(0.66, 0.88, 0.82, 1.0)
+	fill.light_energy = 1.6
+	fill.omni_range = 9.0
 	fill.shadow_enabled = false
 	add_child(fill)
+
+	var rim := OmniLight3D.new()
+	rim.name = "SoftRearRim"
+	rim.position = Vector3(3.4, 3.0, 4.5)
+	rim.light_color = Color(0.78, 0.90, 1.0, 1.0)
+	rim.light_energy = 0.72
+	rim.omni_range = 8.0
+	rim.shadow_enabled = false
+	add_child(rim)
 
 
 func _setup_camera() -> void:
 	var camera := Camera3D.new()
-	camera.name = "PoliceInterceptorCamera"
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 5.6
-	camera.position = Vector3(-5.2, 4.1, 5.2)
+	camera.name = "ReferenceThreeQuarterCamera"
+	camera.fov = 30.0
+	camera.near = 0.05
+	camera.far = 120.0
 	add_child(camera)
-	camera.look_at(Vector3(0.0, 0.65, 0.0), Vector3.UP)
-	camera.make_current()
+	camera.position = Vector3(-5.0, 6.2, -5.9)
+	camera.look_at(Vector3(0.0, 0.98, 0.0), Vector3.UP)
+	camera.current = true
 
 
 func _build_pedestal() -> void:
-	var pedestal := MeshInstance3D.new()
-	pedestal.name = "CreamStudioPedestal"
-	var pedestal_mesh := BoxMesh.new()
-	pedestal_mesh.size = Vector3(6.8, 0.25, 4.8)
-	pedestal.mesh = pedestal_mesh
-	pedestal.position = Vector3(0.0, -0.125, 0.0)
+	var plinth := MeshInstance3D.new()
+	plinth.name = "CeramicDisplayPlinth"
+	var plinth_mesh := BoxMesh.new()
+	plinth_mesh.size = Vector3(10.8, 0.56, 10.8)
+	var ceramic := StandardMaterial3D.new()
+	ceramic.albedo_color = Color(0.72, 0.68, 0.59, 1.0)
+	ceramic.roughness = 0.88
+	ceramic.metallic = 0.035
+	plinth_mesh.material = ceramic
+	plinth.mesh = plinth_mesh
+	plinth.position.y = -0.28
+	plinth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(plinth)
 
-	var pedestal_material := StandardMaterial3D.new()
-	pedestal_material.albedo_color = Color(0.94, 0.89, 0.82)
-	pedestal_material.roughness = 0.92
-	pedestal.material_override = pedestal_material
-	add_child(pedestal)
+	var undercut := MeshInstance3D.new()
+	undercut.name = "PlinthShadowReveal"
+	var undercut_mesh := BoxMesh.new()
+	undercut_mesh.size = Vector3(10.98, 0.16, 10.98)
+	var undercut_material := StandardMaterial3D.new()
+	undercut_material.albedo_color = Color(0.16, 0.15, 0.13, 1.0)
+	undercut_material.metallic = 0.20
+	undercut_material.roughness = 0.52
+	undercut_mesh.material = undercut_material
+	undercut.mesh = undercut_mesh
+	undercut.position.y = -0.58
+	undercut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(undercut)
 
-	var grid_mesh := ImmediateMesh.new()
+	var grout := StandardMaterial3D.new()
+	grout.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	grout.albedo_color = Color(0.48, 0.44, 0.37, 1.0)
+	grout.roughness = 1.0
+
+	var grid := ImmediateMesh.new()
 	var grid_instance := MeshInstance3D.new()
-	grid_instance.name = "PedestalGrid"
-	grid_instance.mesh = grid_mesh
-
-	var line_material := StandardMaterial3D.new()
-	line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	line_material.albedo_color = Color(0.82, 0.76, 0.69)
-	grid_instance.material_override = line_material
-
-	grid_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
-	var half_x := 3.4
-	var half_z := 2.4
-	var step := 0.4
-	var x := -half_x
-	while x <= half_x + 0.001:
-		grid_mesh.surface_add_vertex(Vector3(x, 0.002, -half_z))
-		grid_mesh.surface_add_vertex(Vector3(x, 0.002, half_z))
-		x += step
-	var z := -half_z
-	while z <= half_z + 0.001:
-		grid_mesh.surface_add_vertex(Vector3(-half_x, 0.002, z))
-		grid_mesh.surface_add_vertex(Vector3(half_x, 0.002, z))
-		z += step
-	grid_mesh.surface_end()
+	grid_instance.name = "CeramicGroutGrid"
+	grid_instance.mesh = grid
+	grid_instance.material_override = grout
+	grid.surface_begin(Mesh.PRIMITIVE_LINES)
+	for index in range(-10, 11):
+		var offset := float(index) * 0.5
+		grid.surface_add_vertex(Vector3(offset, 0.004, -5.39))
+		grid.surface_add_vertex(Vector3(offset, 0.004, 5.39))
+		grid.surface_add_vertex(Vector3(-5.39, 0.004, offset))
+		grid.surface_add_vertex(Vector3(5.39, 0.004, offset))
+	grid.surface_end()
+	grid_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(grid_instance)
 
 
@@ -123,9 +148,8 @@ func _load_asset() -> void:
 
 
 func _setup_particles() -> void:
-	# Small blue and red embers sit beside the rear quarter / wing.
-	_add_ember_emitter(Vector3(1.1, 0.75, -0.55), Color(0.15, 0.62, 1.0))
-	_add_ember_emitter(Vector3(1.1, 0.75, 0.55), Color(1.0, 0.16, 0.16))
+	_add_ember_emitter(Vector3(-1.30, 0.88, 0.60), Color(0.15, 0.62, 1.0))
+	_add_ember_emitter(Vector3(1.30, 0.88, 0.60), Color(1.0, 0.16, 0.16))
 
 
 func _add_ember_emitter(position_value: Vector3, emission_color: Color) -> void:
