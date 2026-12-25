@@ -508,9 +508,9 @@ def build_body_panels():
             add_wheel(side, wheel_z)
 
         # Fender side vents and small fastener rows add assembly depth.
+        box("FrontHaunch_VentBed", (0.038, 0.17, 0.30),
+            (side * 1.345, 0.91, -2.27), "carbon_black", bevel=0.006)
         for vent in range(5):
-            box("FrontHaunch_VentBed", (0.038, 0.17, 0.30),
-                (side * 1.345, 0.91, -2.27), "carbon_black", bevel=0.006)
             box("FrontHaunch_VentSlat", (0.045, 0.028, 0.25),
                 (side * 1.37, 0.82 + vent * 0.045, -2.27),
                 "titanium_edge", bevel=0.004)
@@ -599,10 +599,10 @@ def build_body_panels():
     for side in (-1.0, 1.0):
         cylinder("Rear_ExhaustOuter", 0.105, 0.16,
                  (side * 0.78, 0.59, 2.82), "gunmetal",
-                 (math.pi / 2.0, 0.0, 0.0), 12, 0.008)
+                 (0.0, 0.0, 0.0), 12, 0.008)
         cylinder("Rear_ExhaustInner", 0.067, 0.17,
                  (side * 0.78, 0.59, 2.84), "carbon_black",
-                 (math.pi / 2.0, 0.0, 0.0), 12, 0.004)
+                 (0.0, 0.0, 0.0), 12, 0.004)
 
 
 
