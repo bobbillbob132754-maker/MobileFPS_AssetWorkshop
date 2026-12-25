@@ -4,6 +4,7 @@ extends Node3D
 ## Add a row with a valid PackedScene path to make a new asset browsable.
 
 const CATALOG_PATH := "res://registry/ASSET_REGISTER.csv"
+const INSTALL_RECORD_PATH := "user://asset_installations.cfg"
 const EMERALD := Color(0.055, 0.48, 0.33, 1.0)
 const GOLD := Color(0.88, 0.69, 0.275, 1.0)
 const DARK := Color(0.018, 0.027, 0.031, 1.0)
@@ -23,6 +24,12 @@ var _asset_title: Label
 var _asset_meta: Label
 var _asset_description: Label
 var _status_label: Label
+var _file_location_button: Button
+var _install_button: Button
+var _test_button: Button
+var _uninstall_button: Button
+var _install_dialog: FileDialog
+var _installation_records := ConfigFile.new()
 var _touches: Dictionary = {}
 var _pinch_distance := 0.0
 var _touch_drag := false
@@ -35,6 +42,7 @@ var _auto_rotate := true
 
 
 func _ready() -> void:
+	_installation_records.load(INSTALL_RECORD_PATH)
 	_load_catalogue()
 	_build_gallery()
 	_build_hud()
@@ -73,7 +81,9 @@ func _load_catalogue() -> void:
 			"status": row[2].strip_edges(),
 			"path": asset_path,
 			"name": row[6].strip_edges() if row.size() > 6 else row[0].strip_edges(),
-			"description": row[7].strip_edges() if row.size() > 7 else "Reusable workshop asset."
+			"description": row[7].strip_edges() if row.size() > 7 else "Reusable workshop asset.",
+			"install_files": row[8].strip_edges() if row.size() > 8 else "",
+			"test_scene": row[9].strip_edges() if row.size() > 9 else ""
 		})
 	file.close()
 
@@ -360,6 +370,37 @@ func _build_hud() -> void:
 	_asset_description.add_theme_color_override("font_color", Color(0.72, 0.82, 0.78))
 	_asset_description.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	details.add_child(_asset_description)
+
+	var actions_title := Label.new()
+	actions_title.text = "FILE ACTIONS"
+	actions_title.add_theme_color_override("font_color", GOLD)
+	actions_title.add_theme_font_size_override("font_size", 13)
+	details.add_child(actions_title)
+
+	_file_location_button = Button.new()
+	_file_location_button.text = "OPEN FILE LOCATION"
+	_file_location_button.custom_minimum_size.y = 36.0
+	_file_location_button.pressed.connect(_open_selected_file_location)
+	details.add_child(_file_location_button)
+
+	_install_button = Button.new()
+	_install_button.text = "INSTALL TO GODOT PROJECT"
+	_install_button.custom_minimum_size.y = 40.0
+	_install_button.pressed.connect(_prompt_install)
+	details.add_child(_install_button)
+
+	_test_button = Button.new()
+	_test_button.text = "TEST ASSET"
+	_test_button.custom_minimum_size.y = 40.0
+	_test_button.pressed.connect(_test_selected_asset)
+	details.add_child(_test_button)
+
+	_uninstall_button = Button.new()
+	_uninstall_button.text = "UNINSTALL FROM PROJECT"
+	_uninstall_button.custom_minimum_size.y = 36.0
+	_uninstall_button.pressed.connect(_uninstall_selected_asset)
+	details.add_child(_uninstall_button)
+
 	_status_label = Label.new()
 	_status_label.text = "SHOWROOM READY"
 	_status_label.add_theme_color_override("font_color", Color(0.36, 0.95, 0.68))
@@ -513,6 +554,10 @@ func _select_asset(filtered_index: int) -> void:
 	_asset_meta.text = str(entry["id"]) + "   /   " + str(entry["category"]) + "   /   " + str(entry["status"]).to_upper()
 	_asset_description.text = str(entry["description"])
 	_selected_catalogue_index = catalogue_index
+	_file_location_button.disabled = false
+	_install_button.disabled = str(entry["install_files"]).is_empty()
+	_test_button.disabled = str(entry["test_scene"]).is_empty()
+	_uninstall_button.disabled = not _installation_records.has_section(str(entry["id"]))
 	_set_status("DISPLAYING  •  " + str(entry["id"]))
 	_reset_view()
 
@@ -521,6 +566,148 @@ func _set_status(message: String) -> void:
 	if is_instance_valid(_status_label):
 		_status_label.text = message
 
+
+
+
+func _selected_asset_entry() -> Dictionary:
+	if _selected_catalogue_index < 0 or _selected_catalogue_index >= _catalogue.size():
+		return {}
+	return _catalogue[_selected_catalogue_index]
+
+
+func _open_selected_file_location() -> void:
+	var entry := _selected_asset_entry()
+	if entry.is_empty():
+		_set_status("Select an asset first")
+		return
+	var scene_path := str(entry["path"])
+	var folder_path := ProjectSettings.globalize_path(scene_path.get_base_dir())
+	DisplayServer.clipboard_set(folder_path)
+	var error := OS.shell_open(folder_path)
+	if error == OK:
+		_set_status("OPENED FILE LOCATION • PATH COPIED")
+	else:
+		_set_status("FOLDER PATH COPIED: " + folder_path)
+
+
+func _prompt_install() -> void:
+	var entry := _selected_asset_entry()
+	if entry.is_empty():
+		_set_status("Select an asset first")
+		return
+	_install_dialog = FileDialog.new()
+	_install_dialog.title = "Select the destination Godot project's project.godot"
+	_install_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_install_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	_install_dialog.add_filter("project.godot", "Godot project file")
+	_install_dialog.file_selected.connect(_install_selected_asset.bind())
+	get_tree().root.add_child(_install_dialog)
+	_install_dialog.popup_centered(Vector2i(820, 560))
+
+
+func _install_selected_asset(project_file_path: String) -> void:
+	var entry := _selected_asset_entry()
+	if entry.is_empty():
+		_set_status("No selected asset")
+		return
+	if project_file_path.get_file() != "project.godot" or not FileAccess.file_exists(project_file_path):
+		_set_status("Choose the destination project's project.godot")
+		return
+	var destination_root := project_file_path.get_base_dir()
+	var files_text := str(entry["install_files"])
+	var relative_files := files_text.split(";", false)
+	if relative_files.is_empty():
+		_set_status("This asset has no install manifest")
+		return
+	var copied: PackedStringArray = []
+	var hashes: Dictionary = {}
+	for relative_path in relative_files:
+		var clean_path := str(relative_path).strip_edges()
+		if clean_path.is_empty() or clean_path.begins_with("/") or clean_path.contains(".."):
+			_set_status("Unsafe path in asset install manifest")
+			return
+		var source_path := ProjectSettings.globalize_path("res://" + clean_path)
+		var target_path := destination_root.path_join(clean_path)
+		if not FileAccess.file_exists(source_path):
+			_set_status("Missing source file: " + clean_path)
+			return
+		if FileAccess.file_exists(target_path):
+			_set_status("Install stopped: destination already contains " + clean_path)
+			return
+		var target_folder := target_path.get_base_dir()
+		var make_error := DirAccess.make_dir_recursive_absolute(target_folder)
+		if make_error != OK and make_error != ERR_ALREADY_EXISTS:
+			_set_status("Cannot create destination folder: " + target_folder)
+			return
+		var bytes := FileAccess.get_file_as_bytes(source_path)
+		var target_file := FileAccess.open(target_path, FileAccess.WRITE)
+		if target_file == null:
+			_set_status("Cannot write destination file: " + clean_path)
+			return
+		target_file.store_buffer(bytes)
+		target_file.close()
+		copied.append(clean_path)
+		hashes[clean_path] = FileAccess.get_sha256(target_path)
+	var section := str(entry["id"])
+	_installation_records.set_value(section, "destination_root", destination_root)
+	_installation_records.set_value(section, "files", copied)
+	_installation_records.set_value(section, "hashes", hashes)
+	var save_error := _installation_records.save(INSTALL_RECORD_PATH)
+	if save_error != OK:
+		_set_status("Files copied, but install record could not be saved")
+		return
+	_uninstall_button.disabled = false
+	_set_status("INSTALLED " + section + " INTO " + destination_root)
+
+
+func _test_selected_asset() -> void:
+	var entry := _selected_asset_entry()
+	if entry.is_empty():
+		_set_status("Select an asset first")
+		return
+	var test_scene := str(entry["test_scene"])
+	if test_scene.is_empty() or not ResourceLoader.exists(test_scene):
+		_set_status("No test scene registered for this asset")
+		return
+	var error := get_tree().change_scene_to_file(test_scene)
+	if error != OK:
+		_set_status("Could not open test scene: " + str(error))
+
+
+func _uninstall_selected_asset() -> void:
+	var entry := _selected_asset_entry()
+	if entry.is_empty():
+		_set_status("Select an asset first")
+		return
+	var section := str(entry["id"])
+	if not _installation_records.has_section(section):
+		_set_status("This asset has no tracked installation")
+		return
+	var destination_root := str(_installation_records.get_value(section, "destination_root", ""))
+	var files: PackedStringArray = _installation_records.get_value(section, "files", PackedStringArray())
+	var hashes: Dictionary = _installation_records.get_value(section, "hashes", {})
+	var removed := 0
+	var preserved := 0
+	for relative_path in files:
+		var target_path := destination_root.path_join(str(relative_path))
+		if not FileAccess.file_exists(target_path):
+			continue
+		var expected_hash := str(hashes.get(str(relative_path), ""))
+		if expected_hash.is_empty() or FileAccess.get_sha256(target_path) != expected_hash:
+			preserved += 1
+			continue
+		var remove_error := DirAccess.remove_absolute(target_path)
+		if remove_error == OK:
+			removed += 1
+	_installation_records.erase_section(section)
+	var save_error := _installation_records.save(INSTALL_RECORD_PATH)
+	_uninstall_button.disabled = true
+	if save_error != OK:
+		_set_status("Removed " + str(removed) + "; install record save failed")
+	elif preserved > 0:
+		_set_status("REMOVED " + str(removed) + " • PRESERVED MODIFIED FILES " + str(preserved))
+	else:
+		_set_status("UNINSTALLED " + section + " • REMOVED " + str(removed) + " FILES")
 
 func _view_front() -> void:
 	_camera_yaw = 0.0
