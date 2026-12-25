@@ -474,6 +474,7 @@ func _refresh_from_register() -> void:
 	if not _filtered_indices.is_empty():
 		_select_asset(0)
 	else:
+		_clear_asset_selection()
 		_set_status("CATALOGUE REFRESHED")
 
 
@@ -495,7 +496,7 @@ func _refresh_catalogue() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 12)
 		button.add_theme_color_override("font_color", Color(0.83, 0.94, 0.88))
-		button.pressed.connect(_select_asset.bind(i))
+		button.pressed.connect(_select_asset.bind(_filtered_indices.size() - 1))
 		_asset_list.add_child(button)
 	if _filtered_indices.is_empty():
 		var empty := Label.new()
@@ -528,7 +529,16 @@ func _on_category_selected(index: int) -> void:
 		_asset_title.text = "No assets in this category"
 		_asset_meta.text = "EMPTY CATEGORY"
 		_asset_description.text = "Add a registered scene to the asset register and it will appear here."
+		_clear_asset_selection()
 		_set_status("CATEGORY EMPTY")
+
+
+func _clear_asset_selection() -> void:
+	_selected_catalogue_index = -1
+	_file_location_button.disabled = true
+	_install_button.disabled = true
+	_test_button.disabled = true
+	_uninstall_button.disabled = true
 
 
 func _select_asset(filtered_index: int) -> void:
@@ -600,7 +610,7 @@ func _prompt_install() -> void:
 	_install_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	_install_dialog.access = FileDialog.ACCESS_FILESYSTEM
 	_install_dialog.add_filter("project.godot", "Godot project file")
-	_install_dialog.file_selected.connect(_install_selected_asset.bind())
+	_install_dialog.file_selected.connect(_install_selected_asset)
 	get_tree().root.add_child(_install_dialog)
 	_install_dialog.popup_centered(Vector2i(820, 560))
 
