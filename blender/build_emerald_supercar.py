@@ -2,16 +2,17 @@
 
 Build strategy:
 - Blender is the authoring source of truth.
-- A tapered lofted hull establishes the silhouette.
-- Layered chamfered armour plates, glass planes, wheel modules and functional
-  mechanical details are built as separate pieces.
-- Static meshes are batched by material before glTF export for mobile use.
-- A warm ivory tiled studio render is generated for visual review.
+- A tapered hull and layered exterior establish the car silhouette.
+- Static exterior batches are converted to a crisp Blender BLOCKS voxel surface.
+- Four articulated wheel assemblies remain separate from the body remesh.
+- Integer-grid cube markings and emissive VFX are layered onto the voxel shell.
+- A dark reflective neon studio render is generated for visual review.
 """
 from __future__ import annotations
 
 import json
 import math
+import random
 from pathlib import Path
 
 import bpy
@@ -34,6 +35,10 @@ CAR_COLLECTION = None
 STUDIO_COLLECTION = None
 CURRENT_PARENT = None
 WHEEL_PIVOTS = []
+V15_BLOCKS_OCTREE_DEPTH = 7
+V15_GRID_UNIT = 0.07
+VOXELIZED_BODY_BATCHES = 0
+VOXEL_PARTICLE_CUBES = 0
 
 
 def move_to_collection(obj, collection):
@@ -42,7 +47,7 @@ def move_to_collection(obj, collection):
     collection.objects.link(obj)
 
 
-def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=0.0):
+def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=0.0, coat=0.0):
     mat = bpy.data.materials.new(name)
     mat.diffuse_color = (*colour, 1.0)
     mat.use_nodes = True
@@ -57,26 +62,60 @@ def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=
         power = bsdf.inputs.get("Emission Strength")
         if power:
             power.default_value = strength
+    coat_socket = bsdf.inputs.get("Coat Weight") or bsdf.inputs.get("Clearcoat")
+    if coat_socket:
+        coat_socket.default_value = coat
     MATERIALS[name] = mat
     return mat
 
 
 
 def build_materials():
-    material("graphite_armour", (0.018, 0.025, 0.030), 0.76, 0.30)
-    material("graphite_mid", (0.032, 0.050, 0.074), 0.80, 0.31)
-    material("carbon_black", (0.006, 0.010, 0.013), 0.24, 0.56)
-    material("gunmetal", (0.105, 0.145, 0.190), 0.88, 0.25)
-    material("deep_emerald_armour", (0.008, 0.145, 0.072), 0.62, 0.34)
-    material("titanium_edge", (0.34, 0.46, 0.60), 0.92, 0.21)
-    material("pale_titanium_armour", (0.52, 0.67, 0.82), 0.86, 0.24)
-    material("dark_glass", (0.010, 0.040, 0.038), 0.58, 0.12)
-    material("rubber", (0.003, 0.005, 0.008), 0.015, 0.96)
-    material("brake_ceramic", (0.13, 0.17, 0.16), 0.62, 0.36)
-    material("emerald_energy", (0.018, 0.48, 0.29), 0.03, 0.19, (0.012, 0.82, 0.42), 1.30)
-    material("mint_energy", (0.20, 0.86, 0.58), 0.04, 0.17, (0.11, 0.92, 0.58), 1.25)
-    material("wheel_energy", (0.025, 0.20, 0.13), 0.34, 0.28, (0.01, 0.12, 0.075), 0.82)
-    material("white_emissive", (0.62, 0.88, 0.78), 0.02, 0.18, (0.25, 0.92, 0.62), 0.98)
+    # V15 palette: glossy royal blue body, midnight-navy structure, white
+    # armour accents, and high-output cyan/blue + magenta/purple lighting.
+    material("royal_blue_body", (0.012, 0.035, 0.42), 0.70, 0.25, coat=0.80)
+    MATERIALS["graphite_armour"] = MATERIALS["royal_blue_body"]
+    material("royal_blue_secondary", (0.018, 0.075, 0.58), 0.72, 0.27, coat=0.62)
+    MATERIALS["graphite_mid"] = MATERIALS["royal_blue_secondary"]
+    material("midnight_navy_trim", (0.004, 0.009, 0.030), 0.54, 0.40, coat=0.22)
+    MATERIALS["carbon_black"] = MATERIALS["midnight_navy_trim"]
+    material("blue_metal_detail", (0.020, 0.045, 0.15), 0.82, 0.30, coat=0.35)
+    MATERIALS["gunmetal"] = MATERIALS["blue_metal_detail"]
+    material("cobalt_armour", (0.010, 0.055, 0.31), 0.70, 0.29, coat=0.58)
+    MATERIALS["deep_emerald_armour"] = MATERIALS["cobalt_armour"]
+    material("cool_blue_machined_edge", (0.36, 0.56, 0.92), 0.78, 0.24)
+    MATERIALS["titanium_edge"] = MATERIALS["cool_blue_machined_edge"]
+    material("white_stepped_armour", (0.86, 0.92, 1.0), 0.42, 0.24, coat=0.30)
+    MATERIALS["pale_titanium_armour"] = MATERIALS["white_stepped_armour"]
+    material("dark_glass", (0.004, 0.014, 0.050), 0.66, 0.11)
+    material("rubber", (0.003, 0.005, 0.010), 0.015, 0.96)
+    material("brake_ceramic", (0.12, 0.16, 0.22), 0.62, 0.36)
+
+    material("electric_blue_energy", (0.008, 0.10, 0.95), 0.04, 0.16,
+             (0.008, 0.20, 1.0), 24.0)
+    MATERIALS["emerald_energy"] = MATERIALS["electric_blue_energy"]
+    material("electric_cyan_energy", (0.01, 0.72, 1.0), 0.02, 0.13,
+             (0.01, 0.78, 1.0), 30.0)
+    MATERIALS["mint_energy"] = MATERIALS["electric_cyan_energy"]
+    material("magenta_purple_energy", (0.56, 0.018, 0.92), 0.08, 0.18,
+             (0.68, 0.015, 1.0), 26.0)
+    MATERIALS["wheel_energy"] = MATERIALS["magenta_purple_energy"]
+    material("white_headlight", (0.92, 0.97, 1.0), 0.02, 0.14,
+             (0.85, 0.94, 1.0), 8.0)
+    MATERIALS["white_emissive"] = MATERIALS["white_headlight"]
+
+    material("red_orange_rear_energy", (1.0, 0.055, 0.008), 0.02, 0.16,
+             (1.0, 0.035, 0.003), 30.0)
+    material("particle_fire_orange", (1.0, 0.20, 0.008), 0.02, 0.17,
+             (1.0, 0.13, 0.002), 27.0)
+    material("particle_fire_yellow", (1.0, 0.72, 0.012), 0.01, 0.18,
+             (1.0, 0.56, 0.006), 22.0)
+    material("particle_fire_red", (0.95, 0.012, 0.004), 0.02, 0.17,
+             (1.0, 0.018, 0.002), 25.0)
+    material("particle_neon_cyan", (0.015, 0.62, 1.0), 0.02, 0.16,
+             (0.01, 0.72, 1.0), 23.0)
+    material("particle_neon_magenta", (0.76, 0.01, 0.95), 0.02, 0.17,
+             (0.78, 0.008, 1.0), 25.0)
 
 
 def register(obj, name, mat_name, bevel=0.0):
@@ -1738,9 +1777,9 @@ def make_preview(car_objects):
 
     # Match the Emerald Circuit reference stage exactly: square warm ceramic,
     # dark recessed undercut and a fine 0.5 m grout grid.
-    material("Preview_grout", (0.48, 0.44, 0.37), 0.0, 1.0)
-    material("Preview_ceramic", (0.72, 0.68, 0.59), 0.035, 0.88)
-    material("Preview_undercut", (0.16, 0.15, 0.13), 0.20, 0.52)
+    material("Preview_grout", (0.018, 0.025, 0.050), 0.10, 0.58)
+    material("Preview_ceramic", (0.045, 0.060, 0.105), 0.34, 0.30)
+    material("Preview_undercut", (0.008, 0.012, 0.030), 0.30, 0.38)
     studio_obj(box("Preview_plinth_cream", (10.8, 0.56, 10.8),
                    (0.0, -0.28, 0.0), "Preview_ceramic", bevel=0.035))
     studio_obj(box("Preview_plinth_undercut", (10.98, 0.16, 10.98),
@@ -1752,21 +1791,22 @@ def make_preview(car_objects):
         studio_obj(box("Preview_grout_z", (10.78, 0.004, 0.010),
                        (0.0, 0.004, offset), "Preview_grout", bevel=0.001))
     floor_mat = bpy.data.materials.new("Preview_warm_ivory_background")
-    floor_mat.diffuse_color = (0.87, 0.83, 0.76, 1.0)
+    floor_mat.diffuse_color = (0.035, 0.050, 0.095, 1.0)
     floor_mat.use_nodes = True
     floor_bsdf = floor_mat.node_tree.nodes.get("Principled BSDF")
-    floor_bsdf.inputs["Base Color"].default_value = (0.87, 0.83, 0.76, 1.0)
-    floor_bsdf.inputs["Roughness"].default_value = 0.92
+    floor_bsdf.inputs["Base Color"].default_value = (0.035, 0.050, 0.095, 1.0)
+    floor_bsdf.inputs["Metallic"].default_value = 0.28
+    floor_bsdf.inputs["Roughness"].default_value = 0.32
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0.0, -0.72, 0.0))
     bpy.context.object.rotation_euler = (math.radians(90.0), 0.0, 0.0)
     studio_obj(bpy.context.object)
     bpy.context.object.name = "Preview_floor"
     bpy.context.object.data.materials.append(floor_mat)
 
-    world = bpy.data.worlds.new("Warm_reference_world")
+    world = bpy.data.worlds.new("Dark_neon_navy_world")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.90, 0.84, 0.74, 1.0)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.70
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.018, 0.026, 0.065, 1.0)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.20
     bpy.context.scene.world = world
 
     def area_light(name, location, energy, size, colour, target):
@@ -1780,9 +1820,9 @@ def make_preview(car_objects):
         obj.location = location
         obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
-    area_light("Large_warm_key", (-5.5, 8.0, -5.0), 1250, 6.0, (1.0, 0.91, 0.79), (0, 0.72, 0))
-    area_light("Cool_soft_fill", (5.0, 4.5, -1.0), 850, 5.0, (0.72, 0.86, 1.0), (0, 0.84, 0))
-    area_light("Rear_edge_light", (1.0, 5.5, 5.0), 1050, 4.0, (0.75, 1.0, 0.92), (0, 0.72, 0))
+    area_light("Cool_blue_key", (-5.5, 8.0, -5.0), 1450, 5.5, (0.48, 0.64, 1.0), (0, 0.72, 0))
+    area_light("Cyan_soft_fill", (5.0, 4.5, -1.0), 1050, 4.5, (0.22, 0.78, 1.0), (0, 0.84, 0))
+    area_light("Magenta_rear_edge", (1.0, 5.5, 5.0), 1250, 3.8, (0.78, 0.20, 1.0), (0, 0.72, 0))
 
     camera_data = bpy.data.cameras.new("Reference_three_quarter_camera")
     camera = bpy.data.objects.new("Reference_three_quarter_camera", camera_data)
@@ -1815,6 +1855,24 @@ def make_preview(car_objects):
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
     scene.view_settings.view_transform = "AgX"
+
+    # Soft neon bloom is part of the authored review look, not a post-export
+    # screenshot effect. Keep the compositor graph explicit and reproducible.
+    scene.use_nodes = True
+    compositor = scene.node_tree
+    compositor.nodes.clear()
+    render_layers = compositor.nodes.new("CompositorNodeRLayers")
+    render_layers.location = (-320, 40)
+    glow = compositor.nodes.new("CompositorNodeGlare")
+    glow.glare_type = "FOG_GLOW"
+    glow.quality = "HIGH"
+    glow.threshold = 0.80
+    glow.size = 8
+    glow.location = (-40, 40)
+    composite = compositor.nodes.new("CompositorNodeComposite")
+    composite.location = (220, 40)
+    compositor.links.new(render_layers.outputs["Image"], glow.inputs["Image"])
+    compositor.links.new(glow.outputs["Image"], composite.inputs["Image"])
     scene.render.filepath = str(PREVIEW_PATH)
     PREVIEW_PATH.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.render.render(write_still=True)
@@ -1883,7 +1941,14 @@ def write_audit(car_objects):
     extents = [max(v[i] for v in bounds) - min(v[i] for v in bounds) for i in range(3)]
     result = {
         "asset": "VEH-001",
-        "generator": "Blender Python parametric loft, boolean wheel wells and stepped armour build",
+        "generator": "Blender Python BLOCKS voxel remesh with integer-grid cube accents and emissive particles",
+        "voxel_build": {
+            "body_mode": "BLOCKS",
+            "body_octree_depth": V15_BLOCKS_OCTREE_DEPTH,
+            "grid_unit_m": V15_GRID_UNIT,
+            "voxelized_body_batches": VOXELIZED_BODY_BATCHES,
+            "emissive_particle_cubes": VOXEL_PARTICLE_CUBES,
+        },
         "mesh_batches": len(mesh_objects),
         "wheel_pivots": sorted(p.name for p in WHEEL_PIVOTS),
         "vertices": vertices,
@@ -3148,6 +3213,194 @@ def build_v14_reference_armour_package():
             (side * 1.19, 0.355, 2.875), "pale_titanium_armour", bevel=0.002)
 
 
+def voxel_grid_cube(name, coord, mat_name, grid_unit=V15_GRID_UNIT, scale=0.98):
+    """Create one crisp cube at integer X/Y/Z grid coordinates."""
+    integer_coord = tuple(int(round(value)) for value in coord)
+    location = tuple(value * grid_unit for value in integer_coord)
+    cube_size = grid_unit * scale
+    obj = box(name, (cube_size, cube_size, cube_size), location, mat_name,
+              bevel=max(0.0006, grid_unit * 0.012))
+    obj["voxel_coord"] = list(integer_coord)
+    obj["voxel_grid_unit_m"] = grid_unit
+    return obj
+
+
+def voxel_grid_cube_at(name, position, mat_name, grid_unit=V15_GRID_UNIT):
+    coord = tuple(int(round(value / grid_unit)) for value in position)
+    return voxel_grid_cube(name, coord, mat_name, grid_unit, 0.98)
+
+
+def build_v15_voxel_exterior_pass():
+    """Add the V15 low pointed nose, stair-step markings and neon light signatures."""
+    grid = V15_GRID_UNIT
+
+    # A tapered two-tier voxel wedge gives the nose a distinct pointed plan
+    # silhouette and a lower front edge rather than a broad grille-first face.
+    for step in range(9):
+        z = -3.22 + step * grid
+        iz = int(round(z / grid))
+        half_width = 3 + step
+        for ix in range(-half_width, half_width + 1):
+            voxel_grid_cube("V15_Nose_LowerVoxelWedge", (ix, 10, iz),
+                            "carbon_black", grid)
+            voxel_grid_cube("V15_Nose_RoyalBlueUpperStep", (ix, 11, iz),
+                            "royal_blue_body", grid)
+            if step >= 3:
+                voxel_grid_cube("V15_Nose_UpperCrownPixel", (ix, 12, iz),
+                                "royal_blue_secondary", grid)
+
+    # Angled cyan/magenta LED arrays sweep out toward each front corner.
+    for side in (-1.0, 1.0):
+        for step in range(12):
+            x = side * (0.84 + step * 0.045)
+            y = 0.91 - step * 0.010
+            z = -3.12 + step * 0.043
+            light_mat = "electric_cyan_energy" if step % 3 else "magenta_purple_energy"
+            voxel_grid_cube_at("V15_Front_AngledLED_Pixel", (x, y, z), light_mat, grid)
+
+    # Two pairs of white stair-step bonnet stripes, with short fender returns.
+    for side in (-1.0, 1.0):
+        for rail in range(2):
+            for step in range(24):
+                z = -2.78 + step * 0.064
+                x = side * (0.37 + rail * 0.105 + (step // 9) * 0.035)
+                y = 1.145 - step * 0.0015
+                voxel_grid_cube_at("V15_Hood_WhiteStairStripe",
+                                   (x, y, z), "white_stepped_armour", grid)
+        for wheel_z in WHEEL_Z:
+            for step in range(11):
+                z = wheel_z - 0.34 + step * 0.068
+                y = 0.985 + 0.012 * abs(step - 5)
+                voxel_grid_cube_at("V15_Fender_WhiteStairReturn",
+                                   (side * 1.29, y, z), "white_stepped_armour", grid)
+
+    # The side energy channel is now a paired cyan/magenta stepped strip.
+    for side in (-1.0, 1.0):
+        for step in range(28):
+            z = -0.98 + step * 0.105
+            y = 0.83 + 0.035 * math.sin(step * math.pi / 27.0)
+            mat_name = "magenta_purple_energy" if step % 7 in (0, 1) else "electric_cyan_energy"
+            voxel_grid_cube_at("V15_Side_NeonVoxelStrip",
+                               (side * 1.66, y, z), mat_name, grid)
+
+    # A crisp red/orange segmented rear light bar replaces the previous green identity.
+    for step in range(27):
+        x = -1.12 + step * 0.086
+        mat_name = "red_orange_rear_energy" if step % 4 else "particle_fire_orange"
+        voxel_grid_cube_at("V15_Rear_RedOrangeTailbarVoxel",
+                           (x, 1.005, 2.98), mat_name, grid)
+    for side in (-1.0, 1.0):
+        for step in range(4):
+            voxel_grid_cube_at("V15_Rear_TailCornerStack",
+                               (side * (1.12 + step * 0.055),
+                                0.91 + step * 0.055, 2.99),
+                               "red_orange_rear_energy", grid)
+
+
+def voxelize_static_body_batches(car_objects):
+    """Convert non-articulated exterior batches into true Blender BLOCKS voxels."""
+    global VOXELIZED_BODY_BATCHES
+    processed = 0
+    for obj in car_objects:
+        if obj.type != "MESH" or obj.parent is not None:
+            continue
+        if len(obj.data.vertices) == 0:
+            continue
+
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        remesh = obj.modifiers.new("V15_TRUE_BLOCK_VOXEL_REMESH", "REMESH")
+        remesh.mode = "BLOCKS"
+        remesh.octree_depth = V15_BLOCKS_OCTREE_DEPTH
+        remesh.scale = 0.99
+        remesh.use_remove_disconnected = False
+        bpy.ops.object.modifier_apply(modifier=remesh.name)
+
+        # A barely visible edge chamfer preserves crisp stepped faces and
+        # avoids razor-thin highlights along every voxel boundary.
+        bevel = obj.modifiers.new("V15_VOXEL_MICRO_BEVEL", "BEVEL")
+        bevel.width = 0.0012
+        bevel.segments = 1
+        bevel.limit_method = "ANGLE"
+        bpy.ops.object.modifier_apply(modifier=bevel.name)
+
+        obj["v15_voxelized"] = True
+        obj["v15_voxel_mode"] = "BLOCKS"
+        obj["v15_voxel_octree_depth"] = V15_BLOCKS_OCTREE_DEPTH
+        for polygon in obj.data.polygons:
+            polygon.use_smooth = False
+        obj.data.update()
+        processed += 1
+
+    VOXELIZED_BODY_BATCHES = processed
+    assert processed > 0, "V15 BLOCKS remesh did not process any static exterior batches"
+    print(f"V15 BLOCK VOXEL REMESH: {processed} static batches, "
+          f"mode=BLOCKS, octree_depth={V15_BLOCKS_OCTREE_DEPTH}; wheel pivots excluded")
+
+
+def add_v15_voxel_particles():
+    """Create exactly 80 seeded emissive cube particles around exhaust, roof and sides."""
+    global VOXEL_PARTICLE_CUBES
+    rng = random.Random(1507)
+    created = 0
+
+    def particle(name, position, size, mat_name):
+        nonlocal created
+        obj = box(name, (size * 0.98,) * 3, position, mat_name,
+                  bevel=max(0.0006, size * 0.018))
+        obj["v15_voxel_particle"] = True
+        obj["v15_particle_material"] = mat_name
+        obj["v15_particle_grid_coord"] = [
+            int(round(value / 0.04)) for value in position
+        ]
+        obj["v15_particle_grid_unit_m"] = 0.04
+        created += 1
+
+    # Forty fiery cubes trail rearward (+Z) from the twin exhausts. The
+    # particle cross-section narrows with distance to create a tapered wake.
+    fire_materials = ("particle_fire_red", "particle_fire_orange", "particle_fire_yellow")
+    for side in (-1.0, 1.0):
+        for index in range(20):
+            t = (index + 1) / 20.0
+            position = (
+                side * (0.60 + 0.16 * t + rng.uniform(-0.075, 0.075)),
+                0.57 + 0.07 * t + rng.uniform(-0.075, 0.075),
+                2.92 + 1.38 * t + rng.uniform(-0.060, 0.060),
+            )
+            size = 0.095 - 0.052 * t
+            mat_name = fire_materials[(index + (0 if side < 0 else 1)) % 3]
+            particle("V15_Particle_ExhaustVoxel", position, size, mat_name)
+
+    # Twenty cyan/magenta cubes hover around the roofline and engine cover.
+    for index in range(20):
+        side = -1.0 if index % 2 == 0 else 1.0
+        position = (
+            side * rng.uniform(0.48, 1.55),
+            rng.uniform(1.22, 1.62),
+            rng.uniform(-0.55, 2.20),
+        )
+        size = rng.uniform(0.045, 0.082)
+        mat_name = "particle_neon_cyan" if index % 2 == 0 else "particle_neon_magenta"
+        particle("V15_Particle_RoofNeonVoxel", position, size, mat_name)
+
+    # Twenty more drift beside the doors and rear shoulders.
+    for index in range(20):
+        side = -1.0 if index % 2 == 0 else 1.0
+        position = (
+            side * rng.uniform(1.48, 1.88),
+            rng.uniform(0.72, 1.30),
+            rng.uniform(-1.35, 2.55),
+        )
+        size = rng.uniform(0.038, 0.070)
+        mat_name = "particle_neon_cyan" if index % 2 == 0 else "particle_neon_magenta"
+        particle("V15_Particle_SideNeonVoxel", position, size, mat_name)
+
+    VOXEL_PARTICLE_CUBES = created
+    assert created == 80, f"Expected 80 V15 voxel particles, created {created}"
+    print("V15 VOXEL PARTICLES: 80 cubes (40 exhaust, 20 roof, 20 side)")
+
+
 def main():
     global CAR_COLLECTION, CURRENT_PARENT, WHEEL_PIVOTS
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -3168,7 +3421,16 @@ def main():
     build_v11_hero_surface_identity()
     build_v14_reference_armour_package()
     apply_v7_low_coupe_proportions()
+    build_v15_voxel_exterior_pass()
 
+    # Batch material groups first so the complete static exterior can be
+    # voxel-remeshed in coherent material layers without touching wheel pivots.
+    car_objects = batch_by_material()
+    voxelize_static_body_batches(car_objects)
+
+    # Add the small VFX cubes after the body remesh so every particle stays a
+    # discrete cube. A final material batch keeps the exported draw-call count low.
+    add_v15_voxel_particles()
     car_objects = batch_by_material()
     make_preview(car_objects)
     export_glb(car_objects)
