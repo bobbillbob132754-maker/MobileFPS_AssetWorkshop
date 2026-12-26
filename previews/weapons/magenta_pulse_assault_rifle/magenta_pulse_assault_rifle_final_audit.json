@@ -52,10 +52,10 @@
     "roll_degrees": -3.879
   },
   "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, logical material batching, segmented square energy collars, and hand-authored micro-layers",
+  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, five narrow segmented square energy collars, and hand-authored stepped micro-layers",
   "design_grid_size_m": 0.018,
   "grid_size_m": 0.009,
-  "mesh_objects": 33,
+  "mesh_objects": 35,
   "mesh_names": [
     "MuzzlePlasma",
     "FloatingEnergyPixels",
@@ -89,23 +89,25 @@
     "MagazineFineRibs",
     "GripFineTexture",
     "StockMicroArmour",
-    "OpticFineLayers"
+    "OpticFineLayers",
+    "FineSteppedPanelInlays",
+    "FineMechanicalChannels"
   ],
-  "vertices": 581768,
-  "faces": 145566,
+  "vertices": 509560,
+  "faces": 127514,
   "bounds_m": {
-    "x": 2.395,
-    "y": 0.465,
-    "z": 1.23
+    "x": 2.329,
+    "y": 0.438,
+    "z": 1.122
   },
   "bounds_min_m": [
-    -1.297,
+    -1.267,
     -0.258,
-    -0.63
+    -0.522
   ],
   "bounds_max_m": [
-    1.098,
-    0.207,
+    1.062,
+    0.18,
     0.6
   ],
   "required_pivots": {
@@ -179,8 +181,8 @@
     "magenta_pulse_rifle_final_side_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 16607620,
-  "blend_bytes": 29467056,
-  "glb_sha256": "18580aa2f67f085038b525d2fbf11010c40c375dde430efffc1ca85ffddd6f26",
-  "blend_sha256": "560d84e84c54b01a4692e7ecaae7db9da27d9a771ae513bb125cf234e679ad81"
+  "glb_bytes": 14618940,
+  "blend_bytes": 26048888,
+  "glb_sha256": "7ae15f8c99d9f2f8ae81a40d1366b6740c414bf30ace071981319b53aa63bb8e",
+  "blend_sha256": "dfbc9ea72fdb82e1b17b7f76c1803b079aa698cb89e4375b3aa63cec5d3d88ad"
 }
