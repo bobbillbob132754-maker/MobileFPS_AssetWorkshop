@@ -16,6 +16,12 @@ const BRAKING := 25.0
 const GRAVITY := 9.8
 const IMPORTED_MODEL_PATH := "res://assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb"
 
+# V1 defaults remain unchanged. The independent Issue #6 V2 scene overrides
+# these properties to load its own GLB and matching chassis collision bounds.
+@export_file("*.glb") var imported_model_path: String = IMPORTED_MODEL_PATH
+@export var chassis_collision_size := Vector3(3.58, 2.18, 6.15)
+@export var chassis_collision_position := Vector3(0.0, 1.08, -0.02)
+
 var _materials: Dictionary = {}
 var _static_voxel_batches: Dictionary = {}
 var _wheel_pivots: Array[Node3D] = []
@@ -401,9 +407,9 @@ func _create_chassis_collision() -> void:
 	collider.name = "ChassisCollision"
 	var shape := BoxShape3D.new()
 	# Match the Blender-audited body bounds with a small clearance for suspension travel.
-	shape.size = Vector3(3.58, 2.18, 6.15)
+	shape.size = chassis_collision_size
 	collider.shape = shape
-	collider.position = Vector3(0.0, 1.08, -0.02)
+	collider.position = chassis_collision_position
 	add_child(collider)
 
 
@@ -792,14 +798,15 @@ func _build_vehicle() -> void:
 
 
 func _load_imported_vehicle_model() -> Node3D:
-	if not FileAccess.file_exists(IMPORTED_MODEL_PATH):
-		push_warning("Imported supercar GLB is missing; using procedural fallback.")
+	var model_path := imported_model_path if not imported_model_path.is_empty() else IMPORTED_MODEL_PATH
+	if not FileAccess.file_exists(model_path):
+		push_warning("Imported supercar GLB is missing; using procedural fallback: " + model_path)
 		return null
 	var gltf_document := GLTFDocument.new()
 	var gltf_state := GLTFState.new()
-	var import_error := gltf_document.append_from_file(IMPORTED_MODEL_PATH, gltf_state)
+	var import_error := gltf_document.append_from_file(model_path, gltf_state)
 	if import_error != OK:
-		push_warning("Supercar GLB import failed: %s" % error_string(import_error))
+		push_warning("Supercar GLB import failed: %s (%s)" % [model_path, error_string(import_error)])
 		return null
 	return gltf_document.generate_scene(gltf_state) as Node3D
 
