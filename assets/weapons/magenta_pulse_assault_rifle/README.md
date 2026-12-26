@@ -23,4 +23,4 @@ Geometry is built from one uniform grid using square faces and exposed-face cull
 The asset remains \`in_progress\` until the geometry is reviewed, then Stage 2 is completed and the final Godot package is validated. Do not alter the active showroom or existing vehicle assets as part of this package.
 
 
-Stage 1 hosted renders use Cycles without denoising so the build remains compatible with Blender packages that omit OpenImageDenoiser. This does not change the geometry or exported material data.
+Stage 1 hosted renders use Blender 4.0 EEVEE with TAA/GTAO. The successful proportion pass measured 75,368 vertices, 18,842 faces, eight mesh objects and 2.142 × 0.450 × 0.954 m bounds. Godot 4.8 Mobile GLB import/showcase and a 24-second H.264 turntable passed in run `51960020924`. A side-dominant camera revision is being rebuilt in run `51960804286`; no user visual approval has been recorded.
