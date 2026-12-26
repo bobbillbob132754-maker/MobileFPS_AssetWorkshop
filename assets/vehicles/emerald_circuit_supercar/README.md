@@ -35,9 +35,10 @@ Static exterior meshes are batched by material for a compact exported hierarchy 
 ## V14 build checkpoint
 
 - V14 complete exterior source: builder commit `6feba31242fa4504b48e4b1c00064a31e225de8d`.
-- The first V14 Blender workflow, run `51855461629`, passed generation, GLB hierarchy/geometry validation, 1920×1080 preview validation and artifact upload. Its audit recorded 58,406 vertices, 60,134 faces, 26 mesh batches, 12 exported materials, four wheel pivots and bounds of 3.446 × 1.5639 × 6.1865 m.
-- A duplicate pale-titanium material registration was then removed in builder commit `05a0af1e9e0601031b45187d88b8fea48577a001`. Corrected rebuild run `51919326454` is the current Blender verification for the clean material name; update this checkpoint with its final artifact and generated-file commit when complete.
-- V14 has not yet been Godot-validated at this checkpoint. Keep the asset `in_progress` until Godot 4.8 import, showcase, drive/physics checks, full multi-angle review, user approval and target-device profiling are complete.
+- Blender workflow run `51855461629` passed the original V14 generation, GLB hierarchy/geometry validation, 1920×1080 preview validation and artifact upload; generated model commit `23da39af20c45cae4d9c5f6faa1f8d681551cafe`.
+- Duplicate pale-titanium material registration was removed in builder commit `05a0af1e9e0601031b45187d88b8fea48577a001`. Corrected rebuild run `51919326454` passed generation, GLB hierarchy/geometry checks, preview validation, artifact upload and generated-file commit `e0f04c57147d42d365ebbdd3ffa8dd08800810aa`; review artifact `17900903513`.
+- Confirmed corrected audit: 58,406 vertices, 60,134 faces, 26 mesh batches, 12 materials, four named wheel pivots and bounds 3.446 × 1.5639 × 6.1865 m. The exported GLB is glTF 2.0 with 31 nodes and 26 mesh batches. The material list contains exactly `pale_titanium_armour`, without the accidental `.001` suffix.
+- V14 Godot 4.8 validation is the next gate. Keep the asset `in_progress` until Godot import, showcases, drive/physics checks, full multi-angle review, user approval and target-device profiling are complete.
 
 ## Runtime and controls
 
