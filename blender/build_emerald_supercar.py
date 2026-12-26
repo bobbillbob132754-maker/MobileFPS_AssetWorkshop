@@ -3301,6 +3301,90 @@ def apply_v16_exterior_finish_overrides():
     )
 
 
+def build_v18_issue6_cockpit_and_rear_deck():
+    """Restore the Issue #6 glasshouse and make the rear louvres a distinct deck behind it."""
+    global PARTS
+
+    removed = 0
+    obsolete_tokens = (
+        "Canopy_RoofShell",
+        "Canopy_RoofInset",
+        "Canopy_EmeraldSpineBed",
+        "Canopy_EmeraldRoofPixels",
+        "Fastback_RearCoolingStep",
+        "Fastback_RearCoolingFin",
+        "V9_RearDeck_RecessedCoolingSlot",
+        "V9_RearDeck_MachinedLouvre",
+    )
+    for obj in list(PARTS):
+        if obj.type != "MESH" or not any(token in obj.name for token in obsolete_tokens):
+            continue
+        mesh_data = obj.data
+        PARTS.remove(obj)
+        bpy.data.objects.remove(obj, do_unlink=True)
+        if mesh_data.users == 0:
+            bpy.data.meshes.remove(mesh_data)
+        removed += 1
+
+    # A compact smoked roof pane sits between the sloped front and rear glass.
+    # The broad solid roof slab from the previous iteration obscured this break.
+    plate(
+        "V18_Canopy_SmokedRoofGlass",
+        [
+            (-0.69, 1.335, -0.385),
+            ( 0.69, 1.335, -0.385),
+            ( 0.625, 1.315, 0.405),
+            (-0.625, 1.315, 0.405),
+        ],
+        0.034, "dark_glass", 0.006
+    )
+    for side in (-1.0, 1.0):
+        beam(
+            "V18_Canopy_RoofEdgeRail",
+            (side * 0.715, 1.335, -0.37),
+            (side * 0.650, 1.315, 0.42),
+            0.055, 0.045, "graphite_armour", 0.004
+        )
+    for z in (-0.12, 0.15, 0.37):
+        beam(
+            "V18_Canopy_RoofCrossBrace",
+            (-0.62, 1.345, z),
+            (0.62, 1.345, z),
+            0.026, 0.022, "gunmetal", 0.002
+        )
+
+    # The louvre bank begins behind the roof glass and follows the descending
+    # fastback deck toward the rear wing. It is one coherent bank, not overlapping
+    # roof and deck rows from multiple legacy revisions.
+    for index in range(9):
+        z = 0.53 + index * 0.118
+        y = 1.315 - index * 0.018
+        box(
+            "V18_RearDeck_LouvreRecess",
+            (1.34, 0.022, 0.092),
+            (0.0, y - 0.014, z),
+            "carbon_black", bevel=0.002
+        )
+        box(
+            "V18_RearDeck_SteppedCoolingLouvre",
+            (1.24, 0.034, 0.052),
+            (0.0, y + 0.012, z - 0.008),
+            "graphite_mid", bevel=0.003
+        )
+        for side in (-1.0, 1.0):
+            box(
+                "V18_RearDeck_LouvreEndCap",
+                (0.055, 0.038, 0.058),
+                (side * 0.635, y + 0.012, z - 0.008),
+                "titanium_edge", bevel=0.002
+            )
+
+    print(
+        f"V18 ISSUE #6 GLASSHOUSE: removed {removed} overlapping roof/deck parts; "
+        "restored compact smoked roof glazing and 9 stepped fastback louvres"
+    )
+
+
 def build_v17_issue6_voxel_hull():
     """Replace the lofted chassis with one watertight, exposed-face 0.07 m voxel-grid hull.
 
@@ -3370,9 +3454,9 @@ def build_v17_issue6_voxel_hull():
             (max(0.0, 1.0 - abs(z - wheel_z) / 0.92) for wheel_z in WHEEL_Z),
             default=0.0,
         )
-        half_width += 0.075 * arch_strength
-        shoulder_raw += 0.018 * arch_strength
-        crown_raw += 0.028 * arch_strength
+        half_width += 0.145 * arch_strength
+        shoulder_raw += 0.042 * arch_strength
+        crown_raw += 0.030 * arch_strength
 
         lower_y = WHEEL_Y + (lower_raw - WHEEL_Y) * 0.76
         shoulder_y = WHEEL_Y + (shoulder_raw - WHEEL_Y) * 0.76
@@ -3905,6 +3989,8 @@ def main():
     print("V17_STAGE=proportions_and_track", flush=True)
     build_v17_issue6_voxel_hull()
     print("V17_STAGE=issue6_grid_hull", flush=True)
+    build_v18_issue6_cockpit_and_rear_deck()
+    print("V18_STAGE=issue6_glasshouse_and_deck", flush=True)
     # Reassert the existing graphite / emerald / mint palette after legacy passes.
     apply_v16_palette_overrides()
     print("V16_STAGE=palette_overrides", flush=True)
