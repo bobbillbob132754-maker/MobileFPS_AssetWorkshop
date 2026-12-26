@@ -101,3 +101,18 @@ _Last updated: 2026-12-26. Repository truth and workflow results supersede this 
 - The next coordinated revision keeps the square-faced voxel style while replacing coarse masses with smaller stepped panels: slim the stock rails/butt and cheek tiers, shorten the magazine and pistol grip, compact the optic, split broad handguard plates into upper/lower skins, replace the three thick bars with five narrow broken-segment square collars, add discrete 9 mm side inlays/mechanical channels, and reduce emissive strengths so the construction stays legible. Preserve Body/Mag/Slide/Trigger/MuzzlePoint and their pivots; keep the showcase isolated from the vehicle branches.
 - The README render count and view inventory are corrected to eight. The next build must be compared visually against the original references before any final/accepted label.
 
+### Run #43 technical completion and visual review — 2026-12-26
+
+- Run #43 (51976131425) completed successfully. Source commit: 343f6cbc51b011103b7a32354472d7af2d9c3fca; workflow package commit: f3e29e7fa2fabf9cfebd1d3591ac11a971355e01.
+- Technical audit: 9 mm grid, 509,560 vertices, 127,514 faces, 35 mesh objects / GLB meshes, 10 materials, eight 1600×900 renders, valid pivots and emissive materials. GLB size 14,618,940 bytes; Blender file size 26,048,888 bytes.
+- Hero-mask IoU improved from Run #42's 0.4802 to 0.5128; bounding-box IoU moved from 0.9517 to 0.9428. The automated fit is useful for tracking, but the contact sheet still shows large continuous plate areas and a stock/receiver silhouette that is too blocky against the supplied references.
+- Godot 4.8 Mobile/Vulkan import passed with 35 mesh parts and 10 emissive materials. CI produced a 24-second, 1280×720, 30 fps H.264 turntable (720 frames) using llvmpipe. This verifies the showcase/render path, not performance on the user's Fold device.
+- The 111.5 MB final review artifact and 21.5 MB Blender package were uploaded. Visual approval remains pending; do not call WPN-001 final/accepted based on green CI alone.
+
+### Next coordinated voxel refinement — supersedes the five-collar Run #42/43 trial
+
+- The references show three distinct square segmented energy collars. The five-collar experiment reads as repeated side bars rather than three clear hoops, so restore three separated square frames with broken luminous runs and visible corner nodes.
+- Replace long uninterrupted handguard side skins with short armour stations spaced around the collars, and hollow the handguard spine to expose negative-space channels. Preserve the 9 mm grid, crisp square faces and functional pivots.
+- Segment receiver cheeks into smaller stepped armour tiles; split the stock cheek into short upper tiers and reduce the butt block. Thin the triangular stock braces without closing the negative-space opening.
+- Narrow the magazine and angled pistol grip, open a genuine window through the optic housing, pull detached-looking detail strips onto the shell surfaces, and reduce muzzle/diamond energy bloom.
+- Keep WPN-001 isolated. Do not touch the supercar branch or shared showroom. Regenerate all eight views and the Vulkan turntable, then visually compare against the references before claiming acceptance.
