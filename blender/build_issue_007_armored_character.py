@@ -4,6 +4,7 @@
 Every traced map cell becomes one voxel cell. Front/side/back maps define
 silhouette, depth and visible surface colours; no rifle example geometry is used.
 Run: blender --background --python blender/build_issue_007_armored_character.py
+This asset is generated from Issue #7 reference maps; the example rifle is never imported.
 """
 from __future__ import annotations
 import bpy
