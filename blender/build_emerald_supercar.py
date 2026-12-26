@@ -70,7 +70,6 @@ def build_materials():
     material("deep_emerald_armour", (0.008, 0.145, 0.072), 0.62, 0.34)
     material("titanium_edge", (0.34, 0.46, 0.60), 0.92, 0.21)
     material("pale_titanium_armour", (0.52, 0.67, 0.82), 0.86, 0.24)
-    material("pale_titanium_armour", (0.52, 0.67, 0.82), 0.86, 0.24)
     material("dark_glass", (0.010, 0.040, 0.038), 0.58, 0.12)
     material("rubber", (0.003, 0.005, 0.008), 0.015, 0.96)
     material("brake_ceramic", (0.13, 0.17, 0.16), 0.62, 0.36)
