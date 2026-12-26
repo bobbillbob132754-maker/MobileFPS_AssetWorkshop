@@ -3470,15 +3470,33 @@ def voxelize_static_body_batches(car_objects):
     body.name = "EmeraldSupercar_V15_BlockVoxelBody"
     body.parent = None
 
-    bm = bmesh.new()
-    bm.from_mesh(body.data)
-    bm.faces.ensure_lookup_table()
-    bm.faces.index_update()
-    source_face_materials = [face.material_index for face in bm.faces]
-    source_tree = BVHTree.FromBMesh(bm, epsilon=0.0)
-    bm.free()
-    if source_tree is None or not source_face_materials:
+    # Validate the joined mesh, then copy the source surface into independent
+    # Python arrays before creating the BVH. Do not retain a BVHTree built from
+    # a BMesh that has already been freed: Blender 4.0's native BLOCKS remesher
+    # can segfault while that dangling BMesh-backed tree is still alive.
+    body.data.validate(verbose=True, clean_customdata=True)
+    body.data.update()
+    source_face_materials = [
+        int(polygon.material_index) for polygon in body.data.polygons
+    ]
+    source_vertices = [vertex.co.copy() for vertex in body.data.vertices]
+    source_polygons = [list(polygon.vertices) for polygon in body.data.polygons]
+    if not source_vertices or not source_polygons or not source_face_materials:
+        raise RuntimeError("Joined static exterior has no valid source geometry")
+    source_tree = BVHTree.FromPolygons(
+        source_vertices, source_polygons, all_triangles=False, epsilon=0.0
+    )
+    # The tree owns its acceleration data; release the copied input arrays
+    # before the native modifier allocates its voxel grid.
+    del source_vertices
+    del source_polygons
+    if source_tree is None:
         raise RuntimeError("Could not build a material-labelled BVH for the V15 source body")
+    print(
+        f"V15_VOXEL_STAGE=source_bvh_ready vertices={len(body.data.vertices)} "
+        f"polygons={len(source_face_materials)}",
+        flush=True
+    )
 
     remesh = body.modifiers.new("V15_TRUE_BLOCK_VOXEL_REMESH", "REMESH")
     remesh.mode = "BLOCKS"
@@ -3486,7 +3504,17 @@ def voxelize_static_body_batches(car_objects):
     remesh.scale = 0.99
     remesh.use_remove_disconnected = False
     bpy.context.view_layer.objects.active = body
+    print(
+        f"V15_VOXEL_STAGE=apply_blocks octree_depth={V15_BLOCKS_OCTREE_DEPTH} "
+        f"input_vertices={len(body.data.vertices)} input_faces={len(body.data.polygons)}",
+        flush=True
+    )
     bpy.ops.object.modifier_apply(modifier=remesh.name)
+    print(
+        f"V15_VOXEL_STAGE=blocks_applied output_vertices={len(body.data.vertices)} "
+        f"output_faces={len(body.data.polygons)}",
+        flush=True
+    )
 
     # The remesher produces one coherent block grid. For each new face, one
     # nearest-source query restores its original material region.
