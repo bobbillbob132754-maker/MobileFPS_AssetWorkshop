@@ -91,3 +91,13 @@ _Last updated: 2026-12-26. Repository truth and workflow results supersede this 
 - Builder exports direct review cameras for front-left three-quarter, side and rear-right three-quarter, in addition to the original hero and inferred orthographic views. The additional direct-view reference is the user's 1536×864 image, SHA-256 `04065b30a40f925318143017b480f014b050d698715e89217ada4b4b22c88c49`.
 - The 9 mm grid retains exposed-face culling, logical material batching, the Body/Mag/Slide/Trigger functional nodes and MuzzlePoint. Neighbor culling must operate in the mapped voxel coordinate set.
 - This stage is pending Blender generation, reference-fit review, Godot 4.8 Mobile/Vulkan import and turntable, and user visual approval. Automated validation does not establish final visual acceptance.
+
+
+### Stage 4 refinement pass — finer massing and energy details — 2026-12-26
+
+- Run #42 (51973423803) completed successfully on source commit `c18929f04a515bdad713db21b6c8a20fc694c58c`; the workflow persisted Blender `.blend` and Godot GLB outputs, eight reference/technical renders, a full review bundle, Godot 4.8 import, and a 24-second 1280×720 Mobile/Vulkan turntable. The workflow-created package commit is `9693d4d34d330fde269fd3642b27ee7d2397600a`.
+- Run #42 technical validation: 581,768 vertices, 145,566 faces, 33 mesh objects, 33 GLB meshes, 10 GLB materials, all required pivots, 8 renders, and successful Godot import. Hero silhouette mask IoU was 0.4802; bbox IoU was 0.9517.
+- Visual review of all three supplied angles found that the asset remains too coarse despite the fine grid: the butt/cheek and receiver carry broad undifferentiated masses, only three thick energy bars are visible, the optic is oversized, and the white muzzle core blooms into a large square blob. Automated completion is not visual acceptance.
+- The next coordinated revision keeps the square-faced voxel style while replacing coarse masses with smaller stepped panels: slim the stock rails/butt and cheek tiers, shorten the magazine and pistol grip, compact the optic, split broad handguard plates into upper/lower skins, replace the three thick bars with five narrow broken-segment square collars, add discrete 9 mm side inlays/mechanical channels, and reduce emissive strengths so the construction stays legible. Preserve Body/Mag/Slide/Trigger/MuzzlePoint and their pivots; keep the showcase isolated from the vehicle branches.
+- The README render count and view inventory are corrected to eight. The next build must be compared visually against the original references before any final/accepted label.
+

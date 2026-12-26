@@ -11,7 +11,7 @@ The authoritative 1536×864 reference is the user's attached rifle image (SHA-25
 - \`blender/build_magenta_pulse_assault_rifle.py\` — Python/Blender source-of-truth builder.
 - \`scenes/magenta_pulse_rifle_stage1_showcase.tscn\` — isolated Godot 4.8 Mobile review scene; the active Emerald Vault showroom and main scene remain unchanged.
 - \`tools/validate_magenta_pulse_rifle_stage1.py\` — GLB, hierarchy, pivot, material/emission, bounds and render validator.
-- \`previews/weapons/magenta_pulse_assault_rifle/\` — direct hero view, inferred side/front/rear/top views and machine-readable geometry/material audit.
+- \`previews/weapons/magenta_pulse_assault_rifle/\` — eight direct/inferred hero, side, front, rear and top reference views plus a machine-readable geometry/material audit.
 
 ## Reference construction
 
@@ -23,7 +23,7 @@ The material hierarchy separates burgundy armour, shadow plum, gunmetal, black s
 
 ## Validation and acceptance
 
-The dedicated workflow runs Blender generation, the deterministic GLB/material/pivot audit, all five 1600×900 studio renders, Godot 4.8 import and isolated showcase smoke tests, then a 24-second Godot Mobile/Vulkan H.264 turntable.
+The dedicated workflow runs Blender generation, the deterministic GLB/material/pivot audit, all eight 1600×900 studio renders, Godot 4.8 import and isolated showcase smoke tests, then a 24-second Godot Mobile/Vulkan H.264 turntable.
 
 The original hero reference is supplemented by a 1536×864 three-angle sheet showing front-left three-quarter, side and rear-right three-quarter views. Use those three views as direct references for geometry and depth. Front/rear/top technical renders beyond those supplied angles remain inferred and must be labelled as such. Passing automated checks proves the package is technically sound; it does **not** prove 1:1 visual acceptance. The asset stays \`in_progress\` until the generated hero render and full review package have been compared with the reference and the user approves the result.
 
