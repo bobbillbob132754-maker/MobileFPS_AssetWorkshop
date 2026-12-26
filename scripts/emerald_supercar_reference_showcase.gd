@@ -82,16 +82,17 @@ func _build_lighting() -> void:
 	environment.background_color = Color(0.018, 0.026, 0.065, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.18, 0.24, 0.42, 1.0)
-	environment.ambient_light_energy = 0.58
+	environment.ambient_light_energy = 0.52
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 0.90
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.50
-	environment.glow_strength = 0.32
-	environment.glow_bloom = 0.008
-	environment.glow_hdr_threshold = 1.25
-	environment.set_glow_level(1, 0.34)
-	environment.set_glow_level(2, 0.18)
-	environment.set_glow_level(3, 0.06)
+	environment.glow_intensity = 0.32
+	environment.glow_strength = 0.22
+	environment.glow_bloom = 0.004
+	environment.glow_hdr_threshold = 1.60
+	environment.set_glow_level(1, 0.22)
+	environment.set_glow_level(2, 0.11)
+	environment.set_glow_level(3, 0.035)
 	world.environment = environment
 	add_child(world)
 
@@ -99,7 +100,7 @@ func _build_lighting() -> void:
 	key.name = "LargeSoftKey"
 	key.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
 	key.light_color = Color(0.48, 0.64, 1.0, 1.0)
-	key.light_energy = 1.25
+	key.light_energy = 1.10
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 32.0
 	add_child(key)
@@ -108,7 +109,7 @@ func _build_lighting() -> void:
 	fill.name = "CoolFrontFill"
 	fill.position = Vector3(-4.5, 4.2, -3.5)
 	fill.light_color = Color(0.22, 0.78, 1.0, 1.0)
-	fill.light_energy = 0.95
+	fill.light_energy = 0.82
 	fill.omni_range = 9.0
 	fill.shadow_enabled = false
 	add_child(fill)
@@ -117,7 +118,7 @@ func _build_lighting() -> void:
 	rear_rim.name = "MagentaRearRim"
 	rear_rim.position = Vector3(3.8, 3.2, 3.5)
 	rear_rim.light_color = Color(0.78, 0.20, 1.0, 1.0)
-	rear_rim.light_energy = 0.85
+	rear_rim.light_energy = 0.72
 	rear_rim.omni_range = 10.0
 	rear_rim.shadow_enabled = false
 	add_child(rear_rim)
