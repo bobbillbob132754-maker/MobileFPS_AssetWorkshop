@@ -34,12 +34,32 @@ jobs:
           EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-expr "import bpy, numpy; print('Blender', bpy.app.version_string, '| NumPy', numpy.__version__)"
 
       - name: Generate Blender-authored vehicle, GLB, preview and audit
+        shell: bash
         run: |
-          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python blender/build_emerald_supercar.py
+          set +e
+          export PYTHONUNBUFFERED=1
+          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python-use-system-env --python-exit-code 1 --python blender/build_emerald_supercar.py 2>&1 | tee /tmp/blender-build.log
+          blender_status=${PIPESTATUS[0]}
+          mkdir -p build-debug
+          cp /tmp/blender-build.log build-debug/ 2>/dev/null || true
+          cp /tmp/blender.crash.txt build-debug/ 2>/dev/null || true
+          echo "BLENDER_EXIT_CODE=${blender_status}"
+          if [ "${blender_status}" -ne 0 ]; then
+            exit "${blender_status}"
+          fi
           test -s assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
           test -s assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.blend
           test -s previews/emerald_circuit_supercar.png
           test -s previews/emerald_circuit_supercar_audit.json
+
+      - name: Upload Blender failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-v15-failure-diagnostics
+          path: build-debug/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Validate exported GLB hierarchy and geometry
         run: |
