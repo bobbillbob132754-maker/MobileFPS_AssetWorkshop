@@ -3,11 +3,6 @@ on:
   push:
     branches:
       - asset/issue-7-armored-character
-    paths:
-      - .github/workflows/build-issue-7-character.yml
-      - blender/build_issue_007_armored_character.py
-      - checks/trace_views/**
-      - references/characters/issue_7_armored_character_reference.jpg
   workflow_dispatch:
 permissions:
   contents: write
