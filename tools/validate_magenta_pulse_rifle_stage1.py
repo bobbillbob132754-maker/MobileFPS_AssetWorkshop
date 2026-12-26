@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Deterministic geometry, PBR and image-space reference gate for WPN-001."""
 from __future__ import annotations
-import base64
 import json
 import struct
-import zlib
 from pathlib import Path
 
 import cv2
@@ -63,10 +61,11 @@ def compare_reference_silhouette(render_path: Path) -> dict:
     reference = json.loads(REFERENCE_MASK.read_text(encoding="utf-8"))
     assert reference["reference_sha256"] == "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
     width, height = int(reference["width"]), int(reference["height"])
-    compressed = base64.b64decode(reference["mask_packbits_zlib_base64"])
-    packed = np.frombuffer(zlib.decompress(compressed), dtype=np.uint8)
-    bits = np.unpackbits(packed)[:width * height]
-    target = bits.reshape((height, width)).astype(bool)
+    polygon = np.asarray(reference["target_polygon_px"], dtype=np.int32)
+    assert polygon.ndim == 2 and polygon.shape[1] == 2 and len(polygon) >= 100
+    target_u8 = np.zeros((height, width), dtype=np.uint8)
+    cv2.fillPoly(target_u8, [polygon.reshape((-1, 1, 2))], 1)
+    target = target_u8.astype(bool)
     render_width, render_height = 1600, 900
     target_image = Image.fromarray((target * 255).astype(np.uint8))
     target_resized = np.asarray(target_image.resize((render_width, render_height), Image.Resampling.NEAREST)) > 0
