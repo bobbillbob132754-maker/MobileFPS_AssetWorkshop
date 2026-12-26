@@ -139,3 +139,10 @@ jobs:
           git fetch origin "$GITHUB_REF_NAME"
           git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
+
+
+  validate-v2-stage1:
+    needs: build-v2-stage-one
+    uses: ./.github/workflows/validate-emerald-supercar-v2.yml
+    permissions:
+      contents: read

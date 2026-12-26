@@ -223,7 +223,7 @@ def create_stage() -> None:
             bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); line.data.materials.append(line_mat)
 
 
-def aim(obj: bpy.types.Object,target: tuple[float,float,float],up="Z") -> None
+def aim(obj: bpy.types.Object,target: tuple[float,float,float],up="Z") -> None:
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z",up).to_euler()
 
 

@@ -1,6 +1,7 @@
 name: Validate Issue #6 Supercar V2 — Godot 4.8 Mobile
 
 on:
+  workflow_call:
   push:
     branches:
       - vfx/emerald-energy-refinement
