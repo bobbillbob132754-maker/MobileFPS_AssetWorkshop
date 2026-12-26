@@ -1879,8 +1879,8 @@ def make_preview(car_objects):
     glow = compositor.nodes.new("CompositorNodeGlare")
     glow.glare_type = "FOG_GLOW"
     glow.quality = "HIGH"
-    glow.threshold = 1.20
-    glow.size = 7
+    glow.threshold = 1.50
+    glow.size = 6
     glow.location = (-40, 40)
     composite = compositor.nodes.new("CompositorNodeComposite")
     composite.location = (220, 40)
@@ -3257,23 +3257,23 @@ def apply_v15_palette_overrides():
         },
         "electric_blue_energy": {
             "colour": (0.008, 0.10, 0.95), "metallic": 0.04, "roughness": 0.16,
-            "coat": 0.0, "emission": (0.008, 0.20, 1.0), "strength": 18.0,
+            "coat": 0.0, "emission": (0.008, 0.20, 1.0), "strength": 15.0,
         },
         "electric_cyan_energy": {
             "colour": (0.01, 0.72, 1.0), "metallic": 0.02, "roughness": 0.13,
-            "coat": 0.0, "emission": (0.01, 0.78, 1.0), "strength": 16.0,
+            "coat": 0.0, "emission": (0.01, 0.78, 1.0), "strength": 15.0,
         },
         "magenta_purple_energy": {
             "colour": (0.56, 0.018, 0.92), "metallic": 0.08, "roughness": 0.18,
-            "coat": 0.0, "emission": (0.68, 0.015, 1.0), "strength": 16.0,
+            "coat": 0.0, "emission": (0.68, 0.015, 1.0), "strength": 15.0,
         },
         "white_headlight": {
             "colour": (0.92, 0.97, 1.0), "metallic": 0.02, "roughness": 0.14,
             "coat": 0.0, "emission": (0.85, 0.94, 1.0), "strength": 8.0,
         },
         "red_orange_rear_energy": {
-            "colour": (1.0, 0.055, 0.008), "metallic": 0.02, "roughness": 0.16,
-            "coat": 0.0, "emission": (1.0, 0.035, 0.003), "strength": 30.0,
+            "colour": (0.72, 0.018, 0.002), "metallic": 0.02, "roughness": 0.16,
+            "coat": 0.0, "emission": (0.82, 0.018, 0.001), "strength": 15.0,
         },
         "particle_fire_orange": {
             "colour": (1.0, 0.20, 0.008), "metallic": 0.02, "roughness": 0.17,
