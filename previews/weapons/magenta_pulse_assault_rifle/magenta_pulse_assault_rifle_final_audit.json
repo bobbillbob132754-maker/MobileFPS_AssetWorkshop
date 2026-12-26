@@ -1,0 +1,161 @@
+{
+  "asset_id": "WPN-001",
+  "asset_name": "Magenta Pulse Assault Rifle",
+  "stage": "Stage 2 \u2014 reference-matched materials, energy channels and muzzle effects",
+  "reference_sha256": "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe",
+  "reference_dimensions_px": [
+    1536,
+    864
+  ],
+  "reference_landmarks_px": {
+    "muzzle_core": [
+      222,
+      536
+    ],
+    "front_sight": [
+      365,
+      420
+    ],
+    "energy_coils": [
+      572,
+      389
+    ],
+    "optic_top": [
+      871,
+      181
+    ],
+    "magazine_floorplate": [
+      780,
+      657
+    ],
+    "grip_floor": [
+      1008,
+      572
+    ],
+    "stock_butt": [
+      1320,
+      174
+    ]
+  },
+  "hero_camera": {
+    "location": [
+      -1.9,
+      -4.0,
+      1.65
+    ],
+    "target": [
+      0.0,
+      0.0,
+      -0.08
+    ],
+    "orthographic_scale": 2.75,
+    "roll_degrees": 7.0
+  },
+  "construction": "parametric voxel occupancy; uniform grid; exposed-face culling; logical-part material batching",
+  "grid_size_m": 0.018,
+  "mesh_objects": 24,
+  "mesh_names": [
+    "MuzzlePlasma",
+    "FloatingEnergyPixels",
+    "ForeguardEnergyCrystal",
+    "ReceiverEnergyCrystal",
+    "OpticEnergyCrystal",
+    "EnergyStreaks",
+    "Body",
+    "HandguardArmour",
+    "ReceiverArmour",
+    "StockArmour",
+    "Rails",
+    "Slide",
+    "Trigger",
+    "Mag",
+    "MagazineDetails",
+    "PistolGrip",
+    "GripTexture",
+    "EnergyCoilFrames",
+    "EnergyCoils",
+    "Optic",
+    "OpticEnergy",
+    "Sights",
+    "EnergyChannels",
+    "BarrelAndReceiverDetails"
+  ],
+  "vertices": 144192,
+  "faces": 36172,
+  "bounds_m": {
+    "x": 2.395,
+    "y": 0.474,
+    "z": 1.23
+  },
+  "bounds_min_m": [
+    -1.297,
+    -0.258,
+    -0.63
+  ],
+  "bounds_max_m": [
+    1.098,
+    0.216,
+    0.6
+  ],
+  "required_pivots": {
+    "Body": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Slide": [
+      0.017999999225139618,
+      -0.16200000047683716,
+      0.035999998450279236
+    ],
+    "Trigger": [
+      0.10799999535083771,
+      0.0,
+      -0.16200000047683716
+    ],
+    "Mag": [
+      -0.053999997675418854,
+      0.0,
+      -0.053999997675418854
+    ]
+  },
+  "muzzle_point_m": [
+    -1.1339999437332153,
+    0.0,
+    0.035999998450279236
+  ],
+  "materials": [
+    "Armor_Burgundy",
+    "Armor_ShadowPlum",
+    "BlackSteel",
+    "Energy_CoreWhite",
+    "Energy_HotPink",
+    "Energy_Magenta",
+    "Energy_PaleTrail",
+    "Gunmetal",
+    "Machined_Steel",
+    "Plum_Highlight"
+  ],
+  "emissive_materials": [
+    "Energy_Magenta",
+    "Energy_HotPink",
+    "Energy_CoreWhite",
+    "Energy_PaleTrail"
+  ],
+  "reference_views": {
+    "hero_three_quarter": "direct source view",
+    "side/front/rear/top": "inferred from single hero reference"
+  },
+  "renders": [
+    "magenta_pulse_rifle_final_hero_three_quarter.png",
+    "magenta_pulse_rifle_final_side_inferred.png",
+    "magenta_pulse_rifle_final_front_inferred.png",
+    "magenta_pulse_rifle_final_rear_inferred.png",
+    "magenta_pulse_rifle_final_top_inferred.png"
+  ],
+  "blender_version": "4.0.2",
+  "glb_bytes": 3927476,
+  "blend_bytes": 8615580,
+  "glb_sha256": "2f05492b41f7d117ce3479b13ddbd51571740bcf31c978dc8476517226a2fdc5",
+  "blend_sha256": "54949a6cfad2592ffff92a85346880a8da69f8159fdf28e3f6898685568a3f81"
+}

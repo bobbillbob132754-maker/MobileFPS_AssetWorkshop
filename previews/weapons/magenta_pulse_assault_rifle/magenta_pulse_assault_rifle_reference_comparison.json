@@ -1,0 +1,23 @@
+{
+  "method": "largest-component silhouette IoU after matching RGB/HSV segmentation",
+  "reference_sha256": "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe",
+  "render": "magenta_pulse_rifle_final_hero_three_quarter.png",
+  "mask_iou": 0.4088,
+  "bbox_iou": 0.6257,
+  "target_bbox_1600x900": [
+    242,
+    167,
+    1388,
+    723
+  ],
+  "render_bbox_1600x900": [
+    630,
+    151,
+    1424,
+    728
+  ],
+  "target_area_px": 219614,
+  "render_area_px": 234760,
+  "width_ratio_render_to_reference": 0.6931,
+  "height_ratio_render_to_reference": 1.0377
+}
