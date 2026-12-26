@@ -5,7 +5,7 @@ extends Node3D
 ## large gridded tile platform, recessed undercut, filmic warm/cool lighting,
 ## and a perspective three-quarter camera.
 
-@export var model_path: String = "res://godot/assets/vehicles/voxel_police_car/voxel_police_car.tscn"
+@export var model_path: String = "res://godot/assets/voxel_police_car.glb"
 
 
 func _ready() -> void:
@@ -134,16 +134,23 @@ func _build_pedestal() -> void:
 
 
 func _load_asset() -> void:
-	if not ResourceLoader.exists(model_path):
-		push_error("Police interceptor scene not found: " + model_path)
+	# Load the checked-in GLB directly. This avoids depending on a generated
+	# .godot/imported cache when the project is opened headlessly or freshly copied.
+	if not FileAccess.file_exists(model_path):
+		push_error("Police interceptor GLB not found: " + model_path)
 		return
 
-	var packed_scene := load(model_path) as PackedScene
-	if packed_scene == null:
-		push_error("Police interceptor resource is not a PackedScene: " + model_path)
+	var gltf_document := GLTFDocument.new()
+	var gltf_state := GLTFState.new()
+	var import_error := gltf_document.append_from_file(model_path, gltf_state)
+	if import_error != OK:
+		push_error("Police interceptor GLB could not be parsed: %s (%s)" % [model_path, error_string(import_error)])
 		return
 
-	var vehicle := packed_scene.instantiate()
+	var vehicle := gltf_document.generate_scene(gltf_state) as Node3D
+	if vehicle == null:
+		push_error("Police interceptor GLB did not generate a Node3D scene: " + model_path)
+		return
 	vehicle.name = "VoxelPoliceCar"
 	add_child(vehicle)
 
