@@ -1,0 +1,102 @@
+name: Prepare Issue 7 character reference views
+on:
+  push:
+    branches:
+      - asset/issue-7-armored-character
+    paths:
+      - .github/workflows/trace-issue-7-reference.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: issue-7-character-reference-views
+  cancel-in-progress: false
+jobs:
+  prepare-views:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out isolated character branch
+        uses: actions/checkout@v4
+        with:
+          ref: asset/issue-7-armored-character
+      - name: Install reference processing dependencies and inspect trace tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv-issue7
+          PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
+          KIT="$GITHUB_WORKSPACE/gpt_asset_kit"
+          python3 -m pip --version
+          "$PY" -m pip install --disable-pip-version-check -r "$KIT/requirements.txt"
+          "$PY" "$KIT/trace_view.py" --help 2>&1 | tee trace_view_help.txt
+          "$PY" - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          p = Path("references/characters/issue_7_armored_character_reference.jpg")
+          im = Image.open(p)
+          print("REFERENCE_IMAGE_SIZE=", im.size)
+          print("REFERENCE_IMAGE_MODE=", im.mode)
+          print("TRACE_SCRIPT_BYTES=", Path("gpt_asset_kit/trace_view.py").stat().st_size)
+          PY
+      - name: Crop the four actual character views without resizing
+        shell: bash
+        run: |
+          set -euo pipefail
+          PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
+          "$PY" - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import json
+          source = Path("references/characters/issue_7_armored_character_reference.jpg")
+          image = Image.open(source).convert("RGB")
+          w, h = image.size
+          if (w, h) != (2986, 1280):
+              raise SystemExit(f"Unexpected source dimensions: {(w,h)}")
+          # View boundaries follow the visible four-column source sheet; no scaling.
+          regions = {
+              "front": (0, 0, 900, h),
+              "left_side": (900, 0, 1500, h),
+              "left_side_arm_removed": (1500, 0, 2180, h),
+              "back": (2180, 0, w, h),
+          }
+          root = Path("checks/reference_views")
+          root.mkdir(parents=True, exist_ok=True)
+          manifest = {"source": str(source), "source_size": [w,h], "crops": {}}
+          previews = []
+          for name, box in regions.items():
+              crop = image.crop(box)
+              path = root / f"{name}.png"
+              crop.save(path, optimize=True)
+              manifest["crops"][name] = {"box": list(box), "size": list(crop.size), "file": str(path)}
+              preview = crop.copy()
+              preview.thumbnail((600, 1000), Image.Resampling.LANCZOS)
+              previews.append((name, preview))
+          canvas = Image.new("RGB", (4*620, 1080), (238, 232, 219))
+          draw = ImageDraw.Draw(canvas)
+          for i, (name, panel) in enumerate(previews):
+              draw.text((i*620+12, 10), name.upper(), fill=(20,20,20))
+              canvas.paste(panel, (i*620+10, 45))
+          canvas.save(root / "four_view_crop_review.jpg", quality=92)
+          Path("checks/reference_views/crop_manifest.json").write_text(json.dumps(manifest, indent=2))
+          print(json.dumps(manifest, indent=2))
+          print("FOUR_VIEW_CROPS=PASS")
+          PY
+      - name: Commit reference crops and upload trace tool help
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add checks/reference_views trace_view_help.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Prepare Issue 7 character reference view crops"
+          git push origin HEAD:asset/issue-7-armored-character
+      - name: Upload crop review and trace usage
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-7-reference-view-preparation
+          path: |
+            checks/reference_views/*
+            trace_view_help.txt
+          if-no-files-found: error
+          retention-days: 30
