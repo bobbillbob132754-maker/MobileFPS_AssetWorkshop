@@ -17,7 +17,7 @@ jobs:
       - name: Install Blender and system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil
+          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil python3-opencv
       - name: Extract V6 builder
         run: |
           mkdir -p work/v6
@@ -25,7 +25,7 @@ jobs:
           find work/v6 -maxdepth 4 -type f -print | sort | tee work/v6-files.txt
       - name: Fetch Issue 8 four-view reference
         run: |
-          curl -fL --retry 3 'https://github.com/user-attachments/assets/df4e521b-df28-4285-b8fa-49b844a3013f' -o work/issue-8-reference.png
+          curl -fL --retry 3 'https://github.com/user-attachments/assets/df4e521b-df28-4285-b8fa-49b844a3013f' -o work/issue-8-reference.jpg
           file work/issue-8-reference.png
       - name: Read V6 instructions and inspect entry points
         run: |
@@ -35,14 +35,25 @@ jobs:
             echo "===== $f --help ====="
             python3 "$f" --help || true
           done 2>&1 | tee work/v6-cli-inspection.txt
-      - name: Run V6 self-test if present
+      - name: Run V6 self-test
         run: |
-          SELFTEST="$(find work/v6 -type f -name selftest.py -print -quit)"
-          if [ -n "$SELFTEST" ]; then
-            python3 "$SELFTEST"
-          else
-            echo "No selftest.py found"
-          fi
+          cd work/v6/gpt_asset_kit
+          python3 selftest.py
+      - name: Build Issue 8 car with V6
+        run: |
+          cd work/v6/gpt_asset_kit
+          python3 make.py ../../issue-8-reference.jpg issue8_cyberpunk_car --sparks
+          MODEL="$(find issue8_cyberpunk_car -maxdepth 3 -type f -name '*.glb' -print -quit)"
+          test -n "$MODEL"
+          echo "V6_MODEL=$MODEL" >> "$GITHUB_ENV"
+          python3 assetcheck.py "$MODEL" ../../issue-8-reference.jpg --views 4 --save-best
+          mkdir -p issue8_cyberpunk_car/delivery
+          blender --background --python-expr "import bpy; bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')"
+          cp "$MODEL" issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.glb
+          cp ../../issue-8-reference.jpg issue8_cyberpunk_car/delivery/reference.jpg
+          cp -R issue8_cyberpunk_car/checks issue8_cyberpunk_car/delivery/ 2>/dev/null || true
+          cp issue8_cyberpunk_car/studio.png issue8_cyberpunk_car/delivery/ 2>/dev/null || true
+          cp ../../v6/asset_builder_v6.zip issue8_cyberpunk_car/delivery/ 2>/dev/null || true
       - name: Save preflight evidence
         if: always()
         uses: actions/upload-artifact@v4
