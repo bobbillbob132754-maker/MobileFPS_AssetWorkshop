@@ -39,20 +39,20 @@
   },
   "hero_camera": {
     "location": [
-      -1.8284,
-      -4.0244,
+      -2.0152,
+      -3.9357,
       1.672
     ],
     "target": [
-      0.0716,
-      -0.0244,
+      -0.1152,
+      0.0643,
       -0.058
     ],
-    "orthographic_scale": 2.6931,
-    "roll_degrees": -3.879
+    "orthographic_scale": 2.5605,
+    "roll_degrees": -4.209
   },
   "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, three slim segmented square energy collars, open stepped armour stations, and hand-authored micro-layers",
+  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, ribbed open receiver cage, separated slide and stock panels, three segmented square energy collars, and hand-authored micro-layers",
   "design_grid_size_m": 0.018,
   "grid_size_m": 0.009,
   "mesh_objects": 35,
@@ -93,8 +93,8 @@
     "FineSteppedPanelInlays",
     "FineMechanicalChannels"
   ],
-  "vertices": 477592,
-  "faces": 119522,
+  "vertices": 479752,
+  "faces": 120062,
   "bounds_m": {
     "x": 2.3275,
     "y": 0.4218,
@@ -181,8 +181,8 @@
     "magenta_pulse_rifle_final_side_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 13551696,
-  "blend_bytes": 24530408,
-  "glb_sha256": "8abe3537af79805c26cbfa933194aada85f2a2df28e8edec850827424ac14c9b",
-  "blend_sha256": "4e451519b90b74cd0bd840ff067a54e5c2b64c1311a4a2544942acbf9b6602d7"
+  "glb_bytes": 13442444,
+  "blend_bytes": 24633008,
+  "glb_sha256": "a4d5e08dcbc7c48b1fe4c1f62cedbadd7e3cc53bb8600bcdf5eb5dc926ef223e",
+  "blend_sha256": "d34bb3a9d02d6b96ab5fb9e7cdb10b6f079cbf26a11ffbe3d78885ce2ce6b152"
 }
