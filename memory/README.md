@@ -8,7 +8,8 @@ This folder is the durable continuity record for the MobileFPS Asset Workshop. R
 2. [DECISIONS.md](DECISIONS.md) — durable requirements and production rules.
 3. [ASSET_STATUS.md](ASSET_STATUS.md) — current asset inventory, paths, known validation and documentation discrepancies.
 4. [NEXT_STEPS.md](NEXT_STEPS.md) — current work queue and release gates.
-5. [WORK_LOG.md](WORK_LOG.md) — dated project milestones and branch/commit context.
+5. [EXTERIOR_REDESIGN_BRIEF.md](EXTERIOR_REDESIGN_BRIEF.md) — coordinated whole-vehicle visual and modelling specification for VEH-001.
+6. [WORK_LOG.md](WORK_LOG.md) — dated project milestones and branch/commit context.
 
 ## Maintenance rules
 
