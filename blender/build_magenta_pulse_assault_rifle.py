@@ -702,6 +702,7 @@ def main():
         "hero_camera": {"location": [-1.8284, -4.0244, 1.6720], "target": [0.0716, -0.0244, -0.0580],
                         "orthographic_scale": 2.6931, "roll_degrees": -3.879},
         "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
+        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, logical material batching, segmented square energy collars, and hand-authored micro-layers",
         "design_grid_size_m": 0.018,
         "grid_size_m": GRID,
         "mesh_objects": len(all_mesh_objects),
