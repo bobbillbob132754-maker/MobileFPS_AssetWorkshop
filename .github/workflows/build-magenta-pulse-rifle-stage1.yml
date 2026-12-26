@@ -1,5 +1,4 @@
-name: Build WPN-001 Magenta Pulse Rifle — Stage 1
-
+name: Build WPN-001 Magenta Pulse Rifle — Reference-Matched Final Art
 on:
   push:
     branches:
@@ -13,86 +12,76 @@ on:
       - project.godot
       - .github/workflows/build-magenta-pulse-rifle-stage1.yml
   workflow_dispatch:
-
 permissions:
   contents: write
-
 concurrency:
-  group: wpn001-magenta-pulse-stage1-${{ github.ref }}
+  group: wpn001-magenta-pulse-final-art
   cancel-in-progress: true
-
 jobs:
-  build-and-review-stage-one:
+  build-and-review-final-art:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 70
     steps:
       - name: Check out isolated rifle branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
           fetch-depth: 0
-
-      - name: Install Blender, Python image tools, Godot display and video dependencies
+      - name: Install Blender, image tools, Godot display and video dependencies
         run: |
           sudo apt-get update
           sudo apt-get install --yes blender python3-pil python3-numpy libegl1 libgl1-mesa-dri libgbm1 xvfb mesa-vulkan-drivers libvulkan1 vulkan-tools ffmpeg
           EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages \
             blender --background --python-use-system-env --python-expr "import bpy; print('Blender', bpy.app.version_string)"
-
-      - name: Compile and run the standalone Blender voxel builder
+      - name: Compile and run the parametric Blender reference rebuild
         shell: bash
         run: |
           set -euo pipefail
           python3 -m py_compile blender/build_magenta_pulse_assault_rifle.py tools/validate_magenta_pulse_rifle_stage1.py
           export PYTHONUNBUFFERED=1
-          export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
+          export PYTHONPATH="/usr/lib/python3/dist-packages"
           mkdir -p build-debug
           EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 \
             blender --background --factory-startup --python-use-system-env --python-exit-code 1 \
-            --python blender/build_magenta_pulse_assault_rifle.py 2>&1 | tee build-debug/blender-stage1.log
+            --python blender/build_magenta_pulse_assault_rifle.py 2>&1 | tee build-debug/blender-final-art.log
           test -s assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.blend
           test -s assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.glb
-          test -s previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_stage1_audit.json
-
-      - name: Validate GLB hierarchy, pivots, bounds and five studio views
+          test -s previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_final_audit.json
+      - name: Validate GLB hierarchy, pivots, PBR emissions, bounds and five renders
         run: |
           set -euo pipefail
-          export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
-          python3 tools/validate_magenta_pulse_rifle_stage1.py | tee build-debug/stage1-validation.log
-
-      - name: Persist validated Blender geometry package before Godot integration
+          export PYTHONPATH="/usr/lib/python3/dist-packages"
+          python3 tools/validate_magenta_pulse_rifle_stage1.py | tee build-debug/final-art-validation.log
+      - name: Persist the validated Blender model, GLB, audit and new renders
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f \
+            previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_stage1_audit.json \
+            previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_hero_three_quarter.png \
+            previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_side_inferred.png \
+            previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_front_inferred.png \
+            previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_rear_inferred.png \
+            previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_top_inferred.png
           git add assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.blend \
                   assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.glb \
-                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_stage1_audit.json
-          git commit -m "Build WPN-001 neutral-grid rifle model and audit"
-          git add previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_hero_three_quarter.png \
-                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_side_inferred.png \
-                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_front_inferred.png
-          git commit -m "Add WPN-001 hero, side and front geometry renders"
-          git add previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_rear_inferred.png \
-                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_top_inferred.png
-          git commit -m "Add WPN-001 rear and top inferred geometry renders"
+                  previews/weapons/magenta_pulse_assault_rifle/
+          git commit -m "Build WPN-001 reference-matched magenta pulse rifle"
           git fetch origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
-
-      - name: Upload Blender geometry review package
+          git push origin "HEAD:asset/magenta-pulse-assault-rifle"
+      - name: Upload Blender final-art package
         uses: actions/upload-artifact@v4
         with:
-          name: wpn001-magenta-pulse-rifle-blender-stage1
+          name: wpn001-magenta-pulse-rifle-final-art-blender
           path: |
             assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.blend
             assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.glb
             previews/weapons/magenta_pulse_assault_rifle/*
-            build-debug/blender-stage1.log
-            build-debug/stage1-validation.log
+            build-debug/blender-final-art.log
+            build-debug/final-art-validation.log
           if-no-files-found: error
           retention-days: 30
-
       - name: Install Godot 4.8 stable
         run: |
           set -euo pipefail
@@ -106,8 +95,7 @@ jobs:
           chmod +x "$GODOT_BIN"
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
           "$GODOT_BIN" --version
-
-      - name: Import project and smoke-test the isolated rifle showcase
+      - name: Import project and smoke-test the finished rifle showcase
         shell: bash
         run: |
           set -euo pipefail
@@ -122,38 +110,37 @@ jobs:
             exit 1
           fi
           grep -q "WPN001_IMPORTED_GLB=OK; MESH_PARTS=" build-debug/godot-showcase-smoke.log
-
-      - name: Record a complete 360-degree Godot Mobile turntable
+      - name: Record a complete Godot Mobile Vulkan turntable
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p artifacts/wpn001-stage1
+          mkdir -p artifacts/wpn001-final-art
           LVP_ICD="$(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -iname '*lvp*.json' -print -quit)"
           test -n "$LVP_ICD"
           echo "Renderer requested: Godot 4.8 Mobile / Vulkan"
           echo "Machine: GitHub Actions ubuntu-24.04 runner; software Vulkan ICD: $LVP_ICD"
-          timeout 420s xvfb-run -a -s "-screen 0 1600x1200x24" \
+          timeout 480s xvfb-run -a -s "-screen 0 1600x1200x24" \
             env VK_ICD_FILENAMES="$LVP_ICD" LIBGL_ALWAYS_SOFTWARE=1 \
             "$GODOT_BIN" --path . \
               --rendering-method mobile --rendering-driver vulkan \
               --resolution 1280x720 --fixed-fps 30 \
-              --write-movie artifacts/wpn001-stage1/magenta_pulse_rifle_stage1_360.avi \
+              --write-movie artifacts/wpn001-final-art/magenta_pulse_rifle_final_360.avi \
               --quit-after 720 \
               res://scenes/magenta_pulse_rifle_stage1_showcase.tscn \
               2>&1 | tee build-debug/godot-movie-maker.log
-          test -s artifacts/wpn001-stage1/magenta_pulse_rifle_stage1_360.avi
+          test -s artifacts/wpn001-final-art/magenta_pulse_rifle_final_360.avi
           grep -q "WPN001_IMPORTED_GLB=OK; MESH_PARTS=" build-debug/godot-movie-maker.log
           ffmpeg -hide_banner -loglevel warning -y \
-            -i artifacts/wpn001-stage1/magenta_pulse_rifle_stage1_360.avi \
+            -i artifacts/wpn001-final-art/magenta_pulse_rifle_final_360.avi \
             -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -movflags +faststart -an \
-            artifacts/wpn001-stage1/magenta_pulse_rifle_stage1_360.mp4
+            artifacts/wpn001-final-art/magenta_pulse_rifle_final_360.mp4
           ffprobe -v error -show_entries format=duration,size \
             -show_entries stream=codec_name,width,height,avg_frame_rate,pix_fmt \
-            -of json artifacts/wpn001-stage1/magenta_pulse_rifle_stage1_360.mp4 > artifacts/wpn001-stage1/video-audit.json
+            -of json artifacts/wpn001-final-art/magenta_pulse_rifle_final_360.mp4 > artifacts/wpn001-final-art/video-audit.json
           python3 - <<'PY'
           import json
           from pathlib import Path
-          data=json.loads(Path('artifacts/wpn001-stage1/video-audit.json').read_text())
+          data=json.loads(Path('artifacts/wpn001-final-art/video-audit.json').read_text())
           stream=data['streams'][0]
           assert stream['codec_name']=='h264', stream
           assert (stream['width'],stream['height'])==(1280,720), stream
@@ -161,36 +148,34 @@ jobs:
           assert stream['avg_frame_rate']=='30/1', stream
           duration=float(data['format']['duration'])
           assert 23.8 <= duration <= 24.3, duration
-          print('WPN001_360_VIDEO=PASS', duration, stream)
+          print('WPN001_FINAL_360_VIDEO=PASS', duration, stream)
           PY
           ffmpeg -hide_banner -loglevel error -y \
-            -i artifacts/wpn001-stage1/magenta_pulse_rifle_stage1_360.mp4 \
+            -i artifacts/wpn001-final-art/magenta_pulse_rifle_final_360.mp4 \
             -vf "fps=1/4,scale=480:-1,tile=6x1" -frames:v 1 \
-            artifacts/wpn001-stage1/360-contact-sheet.png
+            artifacts/wpn001-final-art/360-contact-sheet.png
           for timestamp in 0 6 12 18 23; do
             ffmpeg -hide_banner -loglevel error -y -ss "$timestamp" \
-              -i artifacts/wpn001-stage1/magenta_pulse_rifle_stage1_360.mp4 \
-              -frames:v 1 "artifacts/wpn001-stage1/frame-${timestamp}s.png"
+              -i artifacts/wpn001-final-art/magenta_pulse_rifle_final_360.mp4 \
+              -frames:v 1 "artifacts/wpn001-final-art/frame-"$timestamp"s.png"
           done
-          cp build-debug/*.log artifacts/wpn001-stage1/
-          cp previews/weapons/magenta_pulse_assault_rifle/* artifacts/wpn001-stage1/
-          cp assets/weapons/magenta_pulse_assault_rifle/* artifacts/wpn001-stage1/
-
-      - name: Upload complete Stage 1 review package
+          cp build-debug/*.log artifacts/wpn001-final-art/
+          cp previews/weapons/magenta_pulse_assault_rifle/* artifacts/wpn001-final-art/
+          cp assets/weapons/magenta_pulse_assault_rifle/* artifacts/wpn001-final-art/
+      - name: Upload complete final-art review package
         uses: actions/upload-artifact@v4
         with:
-          name: wpn001-magenta-pulse-rifle-stage1-review
-          path: artifacts/wpn001-stage1/*
+          name: wpn001-magenta-pulse-rifle-final-art-review
+          path: artifacts/wpn001-final-art/*
           if-no-files-found: error
           retention-days: 30
-
-      - name: Verify generated rifle package commits
+      - name: Verify committed final-art package
         shell: bash
         run: |
           set -euo pipefail
           git fetch origin "$GITHUB_REF_NAME"
           test -s assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.blend
           test -s assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.glb
-          test -s previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_stage1_audit.json
+          test -s previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_final_audit.json
           test "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$GITHUB_REF_NAME")"
-          echo "WPN-001 Blender model, audit and five renders were committed in the earlier persistence step."
+          echo "WPN-001 reference-matched model, audit, five views and Godot review were committed."
