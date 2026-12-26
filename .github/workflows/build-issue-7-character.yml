@@ -1,0 +1,125 @@
+name: Build Issue 7 armored crystal character
+on:
+  push:
+    branches:
+      - asset/issue-7-armored-character
+    paths:
+      - .github/workflows/build-issue-7-character.yml
+      - blender/build_issue_007_armored_character.py
+      - checks/trace_views/**
+      - references/characters/issue_7_armored_character_reference.jpg
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: issue-7-armored-character-build
+  cancel-in-progress: false
+jobs:
+  blender-build-and-baseline-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out isolated character branch
+        uses: actions/checkout@v4
+        with:
+          ref: asset/issue-7-armored-character
+      - name: Install Blender and headless render support
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y blender xvfb libgl1-mesa-dri libegl1
+          blender --version
+      - name: Extract v3 kit and install check dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/issue7-kit
+          python3 -m zipfile -e asset_kit_universal_v3.zip build/issue7-kit
+          python3 -m venv .venv-issue7
+          PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
+          "$PY" -m pip install --disable-pip-version-check -r build/issue7-kit/gpt_asset_kit/requirements.txt
+      - name: Build editable Blender model, export GLB, and render four views
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a blender --background --factory-startup --python blender/build_issue_007_armored_character.py 2>&1 | tee build/issue7-blender-build.log
+          ASSET="assets/characters/issue_007_armored_character"
+          test -s "$ASSET/armored_crystal_character.blend"
+          test -s "$ASSET/armored_crystal_character.glb"
+          for view in front left_side back three_quarter; do
+            test -s "$ASSET/renders/$view.png"
+          done
+          echo "MODEL_BUILD_OUTPUTS=PASS"
+          find "$ASSET" -maxdepth 2 -type f -printf '%p %s bytes\n' | sort
+      - name: Run initial four-view assetcheck and keep baseline best
+        shell: bash
+        run: |
+          set -euo pipefail
+          PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
+          KIT="$GITHUB_WORKSPACE/build/issue7-kit/gpt_asset_kit"
+          ASSET="$GITHUB_WORKSPACE/assets/characters/issue_007_armored_character"
+          REF="$GITHUB_WORKSPACE/references/characters/issue_7_armored_character_reference.jpg"
+          mkdir -p "$ASSET/checks"
+          cd "$ASSET"
+          "$PY" "$KIT/assetcheck.py" armored_crystal_character.glb "$REF" --save-best 2>&1 | tee checks/assetcheck_baseline.log
+          echo "ASSETCHECK_FILES:"
+          find . -maxdepth 3 -type f \( -name 'scores.json' -o -name 'masks.png' -o -name '*score*' \) -printf '%p %s bytes\n' | sort
+          test -s checks/assetcheck_baseline.log
+      - name: Create side-by-side target and Blender render comparison sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
+          "$PY" - <<'PY'
+          from PIL import Image, ImageDraw, ImageOps
+          from pathlib import Path
+          root=Path.cwd()
+          ref=Image.open(root/"references/characters/issue_7_armored_character_reference.jpg").convert("RGB")
+          asset=root/"assets/characters/issue_007_armored_character"
+          crops={
+            "front":(0,0,900,1280),
+            "left_side":(900,0,1500,1280),
+            "back":(2080,0,2986,1280),
+          }
+          labels=[("FRONT","front"),("LEFT SIDE","left_side"),("BACK","back")]
+          panel_w,panel_h=600,760
+          margin=32
+          canvas=Image.new("RGB",(margin*3+panel_w*2,margin*2+len(labels)*(panel_h+75)),(238,232,220))
+          draw=ImageDraw.Draw(canvas)
+          y=margin
+          for title,key in labels:
+            draw.text((margin,y),f"{title} — TARGET",fill=(35,30,32))
+            draw.text((margin*2+panel_w,y),f"{title} — BLENDER BUILD",fill=(35,30,32))
+            target=ref.crop(crops[key])
+            render=Image.open(asset/"renders"/f"{key}.png").convert("RGB")
+            target=ImageOps.contain(target,(panel_w,panel_h),Image.Resampling.LANCZOS)
+            render=ImageOps.contain(render,(panel_w,panel_h),Image.Resampling.LANCZOS)
+            canvas.paste(target,(margin,y+35))
+            canvas.paste(render,(margin*2+panel_w,y+35))
+            y+=panel_h+75
+          out=asset/"checks"/"target_vs_blender_renders.png"
+          canvas.save(out,optimize=True)
+          print("COMPARISON_SHEET=",out,"SIZE=",canvas.size)
+          PY
+      - name: Commit baseline model and checks to isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add assets/characters/issue_007_armored_character
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build Issue 7 armored crystal character baseline"
+          git push origin HEAD:asset/issue-7-armored-character
+      - name: Upload model, renders, reference checks, and build logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-7-armored-character-baseline
+          path: |
+            assets/characters/issue_007_armored_character/
+            references/characters/issue_7_armored_character_reference.jpg
+            checks/trace_views/
+            build/issue7-blender-build.log
+          if-no-files-found: error
+          retention-days: 30
