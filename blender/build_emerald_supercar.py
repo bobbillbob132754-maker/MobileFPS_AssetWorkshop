@@ -42,8 +42,9 @@ CAR_COLLECTION = None
 STUDIO_COLLECTION = None
 CURRENT_PARENT = None
 WHEEL_PIVOTS = []
-V15_BLOCKS_OCTREE_DEPTH = 7
 V15_GRID_UNIT = 0.07
+V15_REMESH_VOXEL_SIZE = 0.07
+V15_REMESH_VOXEL_ADAPTIVITY = 0.0
 VOXELIZED_BODY_BATCHES = 0
 VOXEL_PARTICLE_CUBES = 0
 
@@ -1960,10 +1961,11 @@ def write_audit(car_objects):
     extents = [max(v[i] for v in bounds) - min(v[i] for v in bounds) for i in range(3)]
     result = {
         "asset": "VEH-001",
-        "generator": "Blender Python BLOCKS voxel remesh with integer-grid cube accents and emissive particles",
+        "generator": "Blender Python VOXEL remesh with integer-grid cube accents and emissive particles",
         "voxel_build": {
-            "body_mode": "BLOCKS",
-            "body_octree_depth": V15_BLOCKS_OCTREE_DEPTH,
+            "body_mode": "VOXEL",
+            "body_voxel_size_m": V15_REMESH_VOXEL_SIZE,
+            "body_voxel_adaptivity": V15_REMESH_VOXEL_ADAPTIVITY,
             "grid_unit_m": V15_GRID_UNIT,
             "voxelized_body_batches": VOXELIZED_BODY_BATCHES,
             "emissive_particle_cubes": VOXEL_PARTICLE_CUBES,
@@ -3501,14 +3503,16 @@ def voxelize_static_body_batches(car_objects):
         flush=True
     )
 
-    remesh = body.modifiers.new("V15_TRUE_BLOCK_VOXEL_REMESH", "REMESH")
-    remesh.mode = "BLOCKS"
-    remesh.octree_depth = V15_BLOCKS_OCTREE_DEPTH
+    remesh = body.modifiers.new("V15_TRUE_VOXEL_REMESH", "REMESH")
+    remesh.mode = "VOXEL"
+    remesh.voxel_size = V15_REMESH_VOXEL_SIZE
+    remesh.voxel_adaptivity = V15_REMESH_VOXEL_ADAPTIVITY
     remesh.scale = 0.99
     remesh.use_remove_disconnected = False
     bpy.context.view_layer.objects.active = body
     print(
-        f"V15_VOXEL_STAGE=apply_blocks octree_depth={V15_BLOCKS_OCTREE_DEPTH} "
+        f"V15_VOXEL_STAGE=apply_voxel voxel_size={V15_REMESH_VOXEL_SIZE} "
+        f"adaptivity={V15_REMESH_VOXEL_ADAPTIVITY} "
         f"input_vertices={len(body.data.vertices)} input_faces={len(body.data.polygons)}",
         flush=True
     )
@@ -3544,16 +3548,18 @@ def voxelize_static_body_batches(car_objects):
     body.data.update()
 
     body["v15_voxelized"] = True
-    body["v15_voxel_mode"] = "BLOCKS"
-    body["v15_voxel_octree_depth"] = V15_BLOCKS_OCTREE_DEPTH
+    body["v15_voxel_mode"] = "VOXEL"
+    body["v15_voxel_size_m"] = V15_REMESH_VOXEL_SIZE
+    body["v15_voxel_adaptivity"] = V15_REMESH_VOXEL_ADAPTIVITY
     static_ids = {id(obj) for obj in static_objects}
     PARTS[:] = [obj for obj in PARTS if id(obj) not in static_ids]
     PARTS.append(body)
 
     VOXELIZED_BODY_BATCHES = 1
     print(
-        f"V15 BLOCK VOXEL REMESH: one unified static exterior, "
-        f"mode=BLOCKS, octree_depth={V15_BLOCKS_OCTREE_DEPTH}; "
+        f"V15 VOXEL REMESH: one unified static exterior, "
+        f"mode=VOXEL, voxel_size={V15_REMESH_VOXEL_SIZE}, "
+        f"adaptivity={V15_REMESH_VOXEL_ADAPTIVITY}; "
         "material labels restored from one source BVH; wheel pivots excluded"
     )
     return wheel_objects + [body]
