@@ -14,11 +14,12 @@ permissions:
 
 concurrency:
   group: emerald-supercar-build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-glb:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Check out Emerald supercar source branch
         uses: actions/checkout@v4
