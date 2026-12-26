@@ -355,7 +355,7 @@ def add_wheel(side, z):
             (x + side * 0.355,
              y + math.cos(angle) * 0.312,
              z + math.sin(angle) * 0.312),
-            "wheel_energy", bevel=0.0012)
+            "wheel_energy", bevel=0.0)
     for spoke in range(8):
         angle = math.tau * spoke / 8.0 + 0.12
         sy, sz = y + math.cos(angle) * 0.205, z + math.sin(angle) * 0.205
@@ -3232,7 +3232,7 @@ def voxel_grid_cube(name, coord, mat_name, grid_unit=V15_GRID_UNIT, scale=0.98):
     location = tuple(value * grid_unit for value in integer_coord)
     cube_size = grid_unit * scale
     obj = box(name, (cube_size, cube_size, cube_size), location, mat_name,
-              bevel=max(0.0006, grid_unit * 0.012))
+              bevel=0.0)
     obj["voxel_coord"] = list(integer_coord)
     obj["voxel_grid_unit_m"] = grid_unit
     return obj
@@ -3380,13 +3380,8 @@ def voxelize_static_body_batches(car_objects):
             polygon.material_index = fallback_index
         polygon.use_smooth = False
 
-    # A tiny edge bevel keeps each block crisp without turning the silhouette
-    # back into rounded or smoothly shaded panels.
-    bevel = body.modifiers.new("V15_VOXEL_MICRO_BEVEL", "BEVEL")
-    bevel.width = 0.0012
-    bevel.segments = 1
-    bevel.limit_method = "ANGLE"
-    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    # Remesh scale already leaves a fine seam between voxel faces. Avoid a
+    # second body-wide bevel pass: the BLOCKS surfaces stay square and crisp.
     body.data.update()
 
     body["v15_voxelized"] = True
@@ -3414,7 +3409,7 @@ def add_v15_voxel_particles():
     def particle(name, position, size, mat_name):
         nonlocal created
         obj = box(name, (size * 0.98,) * 3, position, mat_name,
-                  bevel=max(0.0006, size * 0.018))
+                  bevel=0.0)
         obj["v15_voxel_particle"] = True
         obj["v15_particle_material"] = mat_name
         obj["v15_particle_grid_coord"] = [
