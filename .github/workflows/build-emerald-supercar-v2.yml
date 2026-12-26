@@ -41,6 +41,9 @@ jobs:
             cat .v2-bootstrap/part-*.b64 | base64 --decode > /tmp/issue6-v2-bootstrap.zip
             unzip -t /tmp/issue6-v2-bootstrap.zip
             unzip -oq /tmp/issue6-v2-bootstrap.zip -d .
+            if [ -f assets/vehicles/emerald_circuit_supercar_v2/READMA.md ]; then
+              mv assets/vehicles/emerald_circuit_supercar_v2/READMA.md assets/vehicles/emerald_circuit_supercar_v2/README.md
+            fi
           fi
           test -s blender/build_emerald_supercar_v2.py
           test -s tools/prepare_issue6_reference.py
