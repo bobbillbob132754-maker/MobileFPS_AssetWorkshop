@@ -380,8 +380,12 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     area("FrontFill", (-3.0, -0.2, 1.5), 180, 2.0, (1.0, 0.96, 0.9), (-0.1, 0, -0.08))
 
     scene = bpy.context.scene
-    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    scene.render.engine = 'BLENDER_EEVEE'
     scene.eevee.taa_render_samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "64"))
+    scene.eevee.use_gtao = True
+    scene.eevee.gtao_distance = 0.25
+    scene.eevee.gtao_factor = 1.25
+    scene.eevee.use_soft_shadows = True
     
     scene.render.resolution_x = 1600
     scene.render.resolution_y = 900
