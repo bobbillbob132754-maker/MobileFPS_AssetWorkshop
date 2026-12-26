@@ -27,16 +27,23 @@ The hero view shows a long, angular, voxel assault rifle in dark plum / burgundy
 - Backup branch and asset branch created from the same verified base commit.
 - Still pending: store the uploaded source raster in the repository and create the requested Git tag. The available GitHub connector does not expose tag creation; the backup branch is a recovery pointer, not a Git tag.
 
-### Stage 1 — plain neutral-grey geometry
-- Status: in progress. The Blender builder, GLB validator, isolated Godot review scene and workflow are committed on `asset/magenta-pulse-assault-rifle`. Successful engineering run `51960020924` passed Blender generation, five-view/GLB audit, Godot 4.8 import/showcase, a 24-second Mobile/Vulkan turntable, artifact upload and branch-package verification. Full review artifact `17916352898`; Blender-only artifact `17916148984`.
-- Current measured geometry from the latest validated proportion pass: 75,368 vertices, 18,842 faces, eight mesh objects, nine GLB nodes, bounds 2.142 × 0.450 × 0.954 m. The magazine is shortened, stock rails are slimmer, the muzzle bore is open, and a recessed ejection-port/chamber detail is present. The package remains neutral-grey.
-- Approved: none. Engineering validation is not user visual approval or 1:1 acceptance.
-- Known visual weakness: the preceding hero camera looked too far down the barrel and foreshortened the longitudinal silhouette. A side-dominant Blender camera and closer Godot camera are committed; the revised build is running as workflow `51960804286`. The camera source commit is `6a0ff81096fcc7a03e59633a6ddc9a7ae16b1f4b`; complete generated-package tree and camera sources were restored in `8d754d64bc7377f26079a00c8f5dfb5df389628a`.
-- Current source: `blender/build_magenta_pulse_assault_rifle.py`; review scene: `scenes/magenta_pulse_rifle_stage1_showcase.tscn`; validation: `tools/validate_magenta_pulse_rifle_stage1.py`; workflow: `.github/workflows/build-magenta-pulse-rifle-stage1.yml`.
-- Next: inspect the side-dominant hero render and turntable against the user's original 1536×864 reference. Keep Stage 2 colours, hot-pink emissives, muzzle glow and floating pixels blocked until explicit Stage 1 geometry approval.
+### Stage 1 — neutral geometry baseline
 
-### Stage 2 — materials and runtime effects
-- Status: blocked until explicit Stage 1 approval.
-- Next: coordinated colour/detail/emissive/VFX pass after approval.
+- Historical baseline was validated by workflow 51960974086: 75,368 vertices, 18,842 faces, eight mesh objects, nine GLB nodes and bounds 2.142 × 0.450 × 0.954 m. The Godot 4.8 Mobile/Vulkan showcase and 24-second turntable passed. This is a useful engineering baseline, not the accepted final art.
+- The neutral-grey hero render revealed missing reference-defining materials, emissive energy, floating pixel effects and camera composition. Do not treat the old Stage 1 preview as representative of the target asset.
+
+### Stage 2 — coordinated reference-matched final art rebuild
+
+- User explicitly directed that WPN-001 be brought to the attached 1536×864 reference (SHA-256 c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe). This supersedes the previous wait-for-Stage-1-approval gate: build the complete visual target as one coordinated pass, while retaining user visual approval as the final acceptance gate.
+- The builder blender/build_magenta_pulse_assault_rifle.py now procedurally builds a uniform 18 mm voxel assembly with exposed-face culling, separate functional parts, material batches, segmented magenta collars, burgundy armour, machined/gunmetal layers, optic energy, integrated channels/glyphs, muzzle plasma and batched floating pixels. Hero camera is tuned toward the reference's diagonal muzzle-left / stock-right composition.
+- The new validation checks the required Body/Mag/Slide/Trigger/MuzzlePoint nodes, multi-material GLB export, emissive PBR materials, dimensions, mesh batches and five 1600×900 review renders. The Godot showcase adds controlled glow and subtle emissive pulsing.
+- Workflow "Build WPN-001 Magenta Pulse Rifle — Reference-Matched Final Art" regenerates Blender, validates the GLB and renders, imports it in Godot 4.8, then captures a 24-second Mobile/Vulkan turntable and commits the generated model package to the isolated rifle branch.
+- Visual quality is not yet accepted. Inspect the newly generated hero render against the original reference, especially barrel/fore-end length, the three energy rings, optic/crystal, magazine/grip proportions, skeletal stock silhouette, pink channel placement and muzzle VFX. If the render differs, correct the whole relevant assembly parametrically and rerun the full gate. Do not claim 1:1 until the image comparison supports it and the user approves.
+- Keep WPN-001 separate from VEH-001, VEH-002 and VFX-001. Do not switch the showroom main scene or touch the car/VFX branches.
+
+### Final acceptance
+
+- Required: generated Blender project, Godot-ready GLB, five clearly labelled views, geometry/material audit, successful Godot 4.8 Mobile import/showcase, full 360° video, visual comparison against the exact reference, user approval, then target Fold performance profiling.
+- Status remains in_progress until those gates are completed.
 
 _Last updated: 2026-12-26. Repository truth and workflow results supersede this note if they later differ._
