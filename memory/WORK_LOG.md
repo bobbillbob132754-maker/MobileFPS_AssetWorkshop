@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-26 — Corrected V14 Blender rebuild passed
+
+- Corrected builder commit `05a0af1e9e0601031b45187d88b8fea48577a001` completed Blender workflow run `51919326454` successfully. Generation, GLB hierarchy/geometry validation, 1920×1080 preview validation, artifact upload and generated-file commit all passed.
+- Generated editable `.blend` and runtime GLB were committed as `e0f04c57147d42d365ebbdd3ffa8dd08800810aa`. Review artifact `17900903513`.
+- Re-audited the artifact ZIP with Python: GLB v2 header and declared file length are valid; 31 nodes, 26 mesh batches and exactly four named wheel pivots are present. The materials include `pale_titanium_armour` exactly once, with no `.001` suffix.
+- Corrected audit: 58,406 vertices; 60,134 faces; 26 mesh batches; 12 materials; four named wheel pivots; bounds 3.446 × 1.5639 × 6.1865 m. The geometry and dimensions match the original V14 result.
+- Opened and inspected the corrected 1920×1080 studio preview. The corrected model is now the Blender-verified V14 baseline.
+- V14 still requires Godot 4.8 import/runtime validation, full multi-angle showcase and physics regression, user art-direction approval and actual target-device profiling. The registry update is the next trigger for Godot/Android CI.
+
 ## 2026-12-26 — V14 complete exterior generated; material naming correction underway
 
 - V14 source commit `6feba31242fa4504b48e4b1c00064a31e225de8d` adds a coordinated armour package across the bonnet, front bumper/grille/cheeks, shoulders and doors, roof cooling louvres/spine, rear wing/endplates, rear corners and diffuser. It retains the low-wide silhouette, dark graphite/carbon structure and emerald/mint energy identity.
