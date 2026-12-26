@@ -3307,14 +3307,46 @@ def build_v18_issue6_cockpit_and_rear_deck():
 
     removed = 0
     obsolete_tokens = (
+        # Legacy base-cockpit roof slab and early fastback trim.
         "Canopy_RoofShell",
         "Canopy_RoofInset",
         "Canopy_EmeraldSpineBed",
         "Canopy_EmeraldRoofPixels",
         "Fastback_RearCoolingStep",
         "Fastback_RearCoolingFin",
+        # V8 added a second faceted roof crown/spine and a separate deck shell.
+        "V8_Canopy_SculptedRoofCrown",
+        "V8_Canopy_CarbonSpine",
+        "V8_Canopy_EmeraldSpineInlay",
+        "V8_Canopy_SideEnergyModule",
+        "V8_Canopy_ModuleLens",
+        "V8_RearDeck_TaperedCarbonBase",
+        "V8_RearDeck_GraphiteRaisedInset",
+        "V8_RearDeck_CarbonCoolingSlot",
+        "V8_RearDeck_MachinedCoolingFin",
+        "V8_RearDeck_EmeraldCorePixel",
+        # V9 canopy crown, central spine, reactor pods and old rear-deck shell.
+        "V9_Canopy_SculptedLowRoof",
+        "V9_Canopy_CarbonRoofSpine",
+        "V9_Canopy_EmeraldRoofCircuit",
+        "V9_Canopy_ReactorPodCarbonBase",
+        "V9_Canopy_ReactorPodGunmetalCap",
+        "V9_Canopy_ReactorPodLens",
+        "V9_RearDeck_TaperedCarbonShell",
+        "V9_RearDeck_GraphiteCoolingPanel",
         "V9_RearDeck_RecessedCoolingSlot",
         "V9_RearDeck_MachinedLouvre",
+        # V10 roof rails/pixels and V14 roof louvre stack are duplicate roof surfaces.
+        "V10_Canopy_RoofSideCarbonRail",
+        "V10_Canopy_RoofSideMachinedRail",
+        "V10_Canopy_RoofPixelNode",
+        "V10_Canopy_CentreSpinePixel",
+        "V14_Roof_LouvreCarbonBed",
+        "V14_Roof_CoolingLouvreGraphite",
+        "V14_Roof_CoolingLouvrePaleCap",
+        "V14_Roof_CoolingLouvreEnergyPixel",
+        "V14_Roof_CentreCarbonSpine",
+        "V14_Roof_CentrePaleSpineCap",
     )
     for obj in list(PARTS):
         if obj.type != "MESH" or not any(token in obj.name for token in obsolete_tokens):
@@ -3356,32 +3388,33 @@ def build_v18_issue6_cockpit_and_rear_deck():
     # The louvre bank begins behind the roof glass and follows the descending
     # fastback deck toward the rear wing. It is one coherent bank, not overlapping
     # roof and deck rows from multiple legacy revisions.
-    for index in range(9):
-        z = 0.53 + index * 0.118
-        y = 1.315 - index * 0.018
+    for index in range(11):
+        z = 0.52 + index * 0.112
+        y = 1.315 - index * 0.0155
+        width = 1.34 - 0.055 * max(0, index - 7)
         box(
             "V18_RearDeck_LouvreRecess",
-            (1.34, 0.022, 0.092),
+            (width + 0.12, 0.022, 0.086),
             (0.0, y - 0.014, z),
             "carbon_black", bevel=0.002
         )
         box(
             "V18_RearDeck_SteppedCoolingLouvre",
-            (1.24, 0.034, 0.052),
+            (width, 0.042, 0.048),
             (0.0, y + 0.012, z - 0.008),
             "graphite_mid", bevel=0.003
         )
         for side in (-1.0, 1.0):
             box(
                 "V18_RearDeck_LouvreEndCap",
-                (0.055, 0.038, 0.058),
-                (side * 0.635, y + 0.012, z - 0.008),
+                (0.055, 0.042, 0.052),
+                (side * (width * 0.5 + 0.008), y + 0.012, z - 0.008),
                 "titanium_edge", bevel=0.002
             )
 
     print(
-        f"V18 ISSUE #6 GLASSHOUSE: removed {removed} overlapping roof/deck parts; "
-        "restored compact smoked roof glazing and 9 stepped fastback louvres"
+        f"V19 ISSUE #6 GLASSHOUSE: removed {removed} legacy roof/deck parts; "
+        "restored compact smoked roof glazing and one 11-row stepped fastback louvre bank"
     )
 
 
@@ -3990,7 +4023,7 @@ def main():
     build_v17_issue6_voxel_hull()
     print("V17_STAGE=issue6_grid_hull", flush=True)
     build_v18_issue6_cockpit_and_rear_deck()
-    print("V18_STAGE=issue6_glasshouse_and_deck", flush=True)
+    print("V19_STAGE=issue6_glasshouse_and_deck", flush=True)
     # Reassert the existing graphite / emerald / mint palette after legacy passes.
     apply_v16_palette_overrides()
     print("V16_STAGE=palette_overrides", flush=True)
