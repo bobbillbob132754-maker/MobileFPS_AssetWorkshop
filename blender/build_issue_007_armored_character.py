@@ -331,13 +331,12 @@ def make_floor_and_lights():
 
 def render_views():
     scene=bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version >= (4, 2, 0) else "BLENDER_EEVEE"
     scene.render.resolution_x=1024; scene.render.resolution_y=1024; scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG"
     scene.render.film_transparent=False
     scene.render.image_settings.color_mode="RGBA"
     scene.view_settings.view_transform="Standard"
-    scene.view_settings.look="Medium High Contrast"
     scene.view_settings.exposure=0
     scene.view_settings.gamma=1
     scene.render.resolution_percentage=100
