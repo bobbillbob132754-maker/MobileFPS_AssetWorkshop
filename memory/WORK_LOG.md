@@ -2,6 +2,14 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-26 — VOXEL builder join crash isolated and replaced
+
+- Blender build run `51929849930` failed with exit code 139 after reaching `V15_STAGE=material_batches`. Its Blender 4.0.2 traceback identifies `bpy.ops.object.join()` inside `voxelize_static_body_batches()` as the crash site, before the full-body VOXEL remesh, model export or preview validation.
+- The next run, `51930788587`, repeated the same segmentation fault at the same operator call, confirming that changing the remesh mode alone did not address the failure.
+- Builder commit `daa4f432969ef79c60252c11ab3daf6bf4a91f6f` replaces the second whole-body object-join operation with a direct Blender Python mesh-data merge. The merge applies source world transforms, preserves material slots and per-face material indices, handles negative transform winding, and retains the separate articulated wheel assemblies. The subsequent source-surface BVH and fixed 0.07 m VOXEL remesh remain in place.
+- New Blender run `51931481495` started against builder commit `daa4f432969ef79c60252c11ab3daf6bf4a91f6f`. At the last check it had passed checkout and was installing Blender dependencies; model generation, geometry audit, preview, GLB commit and Godot validation had not yet run.
+- This is a build-pipeline repair only. Do not update the accepted V15.1 geometry metrics, GLB hashes, registry status or validation claims until the new run generates and audits a model. Keep VEH-001 and VFX-001 `in_progress`; no changes to `main` or `asset/voxel-police-car`.
+
 ## 2026-12-26 — V15.1 Blender voxel supercar generated and audited
 
 - V15.1 Blender build workflow `51926193062` passed generation, GLB hierarchy/geometry validation, 1920×1080 preview validation, review artifact upload and generated-file commit. Builder/palette source commit `a88ba9083bd57ed6158d4bffb487b3e95eb49e04`; generated .blend/GLB commit `22025e6c138fe2044b9dbbc04299a11aa80826ad`; Blender artifact `17904235360` (6,574,355 bytes; SHA-256 `67799f4dbfc1aab6442186dc644164faed18804561741c55cd0abe98a7bb1e5f`).
