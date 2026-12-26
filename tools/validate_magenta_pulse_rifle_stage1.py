@@ -165,7 +165,7 @@ def compare_reference_silhouette(render_path: Path, audit: dict) -> dict:
         ],
         "camera_fit_recommendation": {
             "roll_degrees_current": float(camera["roll_degrees"]),
-            "roll_degrees_suggested": round(float(camera["roll_degrees"]) + angle_delta, 3),
+            "roll_degrees_suggested": round(float(camera["roll_degrees"]) - angle_delta, 3),
             "orthographic_scale_current": float(camera["orthographic_scale"]),
             "orthographic_scale_suggested": round(
                 float(camera["orthographic_scale"]) * major_ratio, 4
