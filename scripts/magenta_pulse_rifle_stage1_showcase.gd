@@ -111,8 +111,8 @@ func _build_camera_and_lighting() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "Stage1HeroCamera"
-	camera.position = Vector3(-3.8, 1.7, -1.8)
-	camera.fov = 34.0
+	camera.position = Vector3(-1.05, 1.05, -1.85)
+	camera.fov = 38.0
 	add_child(camera)
 	camera.look_at(Vector3(0.0, -0.08, 0.0), Vector3.UP)
 	camera.current = true

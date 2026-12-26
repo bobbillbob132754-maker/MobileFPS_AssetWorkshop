@@ -426,7 +426,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     scene.camera = None
 
     cameras = {
-        "hero_three_quarter": ((-3.8, -2.0, 1.8), (0.0, 0.0, -0.08), 2.9),
+        "hero_three_quarter": ((-1.9, -4.0, 1.65), (0.0, 0.0, -0.08), 3.0),
         "side_inferred": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35),
         "front_inferred": ((-4.3, -0.45, 0.72), (-0.05, 0.0, -0.08), 2.15),
         "rear_inferred": ((4.3, -0.45, 0.72), (0.05, 0.0, -0.08), 2.15),
