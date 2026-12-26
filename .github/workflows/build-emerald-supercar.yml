@@ -103,7 +103,11 @@ jobs:
           assert 1.45 < dims[1] < 2.0, f"Unexpected V9 coupe height: {dims}"
           assert 5.6 < dims[2] < 6.7, f"Unexpected length: {dims}"
           voxel = audit["voxel_build"]
-          assert voxel["body_mode"] == "BLOCKS", voxel
+          assert voxel["body_mode"] in ("BLOCKS", "VOXEL"), voxel
+          if voxel["body_mode"] == "VOXEL":
+              assert abs(voxel["body_voxel_size_m"] - 0.07) < 1e-6, voxel
+              assert voxel["body_voxel_adaptivity"] == 0.0, voxel
+          assert abs(voxel["grid_unit_m"] - 0.07) < 1e-6, voxel
           assert voxel["voxelized_body_batches"] > 0, voxel
           assert voxel["emissive_particle_cubes"] == 80, voxel
           material_names = audit["materials"]
