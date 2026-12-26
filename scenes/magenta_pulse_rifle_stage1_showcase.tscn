@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.glb" id="1_rifle"]
+[ext_resource type="Script" path="res://scripts/magenta_pulse_rifle_stage1_showcase.gd" id="2_showcase"]
+
+[node name="MagentaPulseRifleStage1Showcase" type="Node3D"]
+script = ExtResource("2_showcase")
+auto_rotate = true
+full_rotation_seconds = 24.0
+
+[node name="Turntable" type="Node3D" parent="."]
+
+[node name="Model" parent="Turntable" instance=ExtResource("1_rifle")]
