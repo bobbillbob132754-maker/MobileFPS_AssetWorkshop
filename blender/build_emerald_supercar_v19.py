@@ -1938,6 +1938,11 @@ def write_audit(car_objects):
     result = {
         "asset": "VEH-001",
         "revision": "V19 versioned Emerald Circuit refinement",
+        "design_revision": {
+            "smoked_roof_glass": "compact pane with graphite edge rails and three cross braces",
+            "rear_deck_louvre_rows": 9,
+            "rear_deck_louvre_style": "single stepped fastback bank",
+        },
         "generator": "Blender Python BLOCKS remesh with integer-grid cube accents and emissive particles",
         "voxel_build": {
             "body_mode": "BLOCKS",
