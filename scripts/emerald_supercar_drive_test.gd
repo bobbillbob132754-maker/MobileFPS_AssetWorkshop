@@ -10,6 +10,8 @@ var _touch_buttons: Array[Dictionary] = []
 var _touch_button_rects: Array[Dictionary] = []
 var _touch_action_by_index: Dictionary = {}
 var _touch_action_counts: Dictionary = {}
+var _camera_look_target := Vector3.ZERO
+var _camera_initialised := false
 
 
 func _ready() -> void:
@@ -22,9 +24,24 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(vehicle) or not is_instance_valid(_camera):
 		return
-	var target_position := vehicle.global_position + Vector3(0.0, 3.7, 6.6)
-	_camera.global_position = _camera.global_position.lerp(target_position, minf(1.0, delta * 5.5))
-	_camera.look_at(vehicle.global_position + Vector3(0.0, 0.85, 0.0), Vector3.UP)
+	# The vehicle drives along local -Z, so local +Z is behind its heading.
+	# Flatten the direction to keep the chase distance stable on slopes/leans.
+	var behind := vehicle.global_transform.basis.z
+	behind.y = 0.0
+	if behind.length_squared() < 0.0001:
+		behind = Vector3(0.0, 0.0, 1.0)
+	behind = behind.normalized()
+	var target_position := vehicle.global_position + behind * 7.2 + Vector3.UP * 3.9
+	var look_target := vehicle.global_position + Vector3.UP * 0.85
+	var camera_blend := 1.0 - exp(-5.5 * delta)
+	var look_blend := 1.0 - exp(-8.0 * delta)
+	_camera.global_position = _camera.global_position.lerp(target_position, camera_blend)
+	if not _camera_initialised:
+		_camera_look_target = look_target
+		_camera_initialised = true
+	else:
+		_camera_look_target = _camera_look_target.lerp(look_target, look_blend)
+	_camera.look_at(_camera_look_target, Vector3.UP)
 
 
 func _build_camera() -> void:
