@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-26 — V15.1 Blender voxel supercar generated and audited
+
+- V15.1 Blender build workflow `51926193062` passed generation, GLB hierarchy/geometry validation, 1920×1080 preview validation, review artifact upload and generated-file commit. Builder/palette source commit `a88ba9083bd57ed6158d4bffb487b3e95eb49e04`; generated .blend/GLB commit `22025e6c138fe2044b9dbbc04299a11aa80826ad`; Blender artifact `17904235360` (6,574,355 bytes; SHA-256 `67799f4dbfc1aab6442186dc644164faed18804561741c55cd0abe98a7bb1e5f`).
+- Python audit of artifact: GLB v2, 6,126,124 bytes, 27 nodes, 22 mesh batches, 18 materials; 75,794 vertices; 80,966 faces; one unified body remesh in `BLOCKS` mode, octree depth 7, 0.07 m grid; exactly four articulated wheel pivot nodes; exactly 80 voxel particles. World bounds 3.4332 × 1.5793 × 6.3125 m.
+- Direct GLB inspection confirms PBR values: `royal_blue_body` metallic 0.70, roughness 0.25, `KHR_materials_clearcoat` 0.80; `midnight_navy_trim` roughness 0.40; electric blue/cyan/magenta emissions 18/16/16; red/orange rear emission 30. GLB SHA-256 `59c0f201ffd3d708a125d37bac212075759891d7a62ec04333d7fc7c1d64897f`; .blend SHA-256 `661c42513136eb301d1db4349191c1195eea467771fc6eb6f167b4aeeaaebb35`; preview SHA-256 `9ee920438eb4c69dae77ffe73c387085beaeefa902531ca66ee7a291e0ff9d66`.
+- The V15.1 preview was opened and inspected. Royal-blue body, dark navy louvres, white stepped bonnet/fender marks and red rear bar read clearly; cyan/magenta emission remains intentionally strong and some cyan pixels bloom toward white.
+- Earlier V15.1 Godot run `51926218736` passed project import, showcases, drive, physics, device smoke and 13 captures; however it started before the generated V15.1 GLB commit and therefore tested the previous V15 model. Its Android arm64 artifact `17904140954` is not the matching V15.1-model APK. A registry-triggered rerun of Godot/Android against exact commit `22025e6` is pending.
+- VEH-001 remains `in_progress` pending exact-GLB Godot rerun, formal user art-direction approval and real device FPS/frame-time/thermal/battery results. No changes to `main` or the police branch.
+
 ## 2026-12-26 — V14 Android arm64 diagnostic build passed
 
 - V14 Godot workflow `51920002760` completed successfully on corrected model/registry state `194894772c38d6aea67be28ea18532c099d8b5a6`. Both jobs passed: Godot 4.8 validation and Android arm64 device-profile build.
