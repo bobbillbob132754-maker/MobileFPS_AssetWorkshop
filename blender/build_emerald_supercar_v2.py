@@ -207,20 +207,23 @@ def build_wheels(material: bpy.types.Material, root: bpy.types.Object) -> tuple[
 
 
 def create_stage() -> None:
+    # Blender is Z-up. The car is authored in an internal (X=width, Y=height,
+    # Z=length) frame, then the V2 root rotates it upright for Blender.
     floor_mat=bpy.data.materials.new("Studio_Grey_Floor"); floor_mat.diffuse_color=(.36,.39,.44,1); floor_mat.use_nodes=True
     floor_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value=(.36,.39,.44,1)
     floor_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value=.82
     line_mat=bpy.data.materials.new("Studio_Tile_Grid"); line_mat.diffuse_color=(.28,.31,.36,1); line_mat.use_nodes=True
     line_mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value=(.28,.31,.36,1)
     line_mat.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value=.9
-    bpy.ops.mesh.primitive_plane_add(size=40,location=(0,-.06,0)); floor=bpy.context.object; floor.name="Studio_Grey_Tiled_Floor"; floor.data.materials.append(floor_mat)
+    bpy.ops.mesh.primitive_plane_add(size=40,location=(0,0,-.06)); floor=bpy.context.object; floor.name="Studio_Grey_Tiled_Floor"; floor.data.materials.append(floor_mat)
     for offset in range(-16,17):
-        for name,location,scale in (("Tile_Line_X",(float(offset),-.045,0),(.012,.008,32)),("Tile_Line_Z",(0,-.045,float(offset)),(32,.008,.012))):
+        lines=(("Tile_Line_X",(0,float(offset),-.045),(32,.012,.008)),("Tile_Line_Y",(float(offset),0,-.045),(.012,32,.008)))
+        for name,location,scale in lines:
             bpy.ops.mesh.primitive_cube_add(size=1,location=location); line=bpy.context.object; line.name=name; line.dimensions=scale
             bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); line.data.materials.append(line_mat)
 
 
-def aim(obj: bpy.types.Object,target: tuple[float,float,float],up="Y") -> None:
+def aim(obj: bpy.types.Object,target: tuple[float,float,float],up="Z") -> None
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z",up).to_euler()
 
 
@@ -240,19 +243,21 @@ def setup_render() -> None:
     scene.render.film_transparent=False; scene.view_settings.view_transform="AgX"; scene.view_settings.look="AgX - Medium High Contrast"
     world=bpy.data.worlds.new("Issue6_Grey_Studio_World") if not bpy.data.worlds else bpy.data.worlds[0]
     scene.world=world; world.use_nodes=True; world.node_tree.nodes["Background"].inputs["Color"].default_value=(.075,.09,.12,1); world.node_tree.nodes["Background"].inputs["Strength"].default_value=.45
-    for name,loc,energy,size in (("Studio_Key_Area",(2,8,-5.5),1750,7),("Studio_Fill_Area",(-6,4.8,2.5),950,6),("Studio_Rim_Area",(2,5,7),1150,5)):
+    for name,loc,energy,size in (("Studio_Key_Area",(3,5,7),1750,7),("Studio_Fill_Area",(-6,-2,4.8),950,6),("Studio_Rim_Area",(2,-5,6),1150,5)):
         data=bpy.data.lights.new(name+"_Data","AREA"); obj=bpy.data.objects.new(name,data); bpy.context.collection.objects.link(obj)
-        obj.location=loc; data.energy=energy; data.shape="DISK"; data.size=size; aim(obj,(0,.8,0))
+        obj.location=loc; data.energy=energy; data.shape="DISK"; data.size=size; aim(obj,(0,0,.8))
 
 
 def render_views() -> dict:
+    # Blender world axes: +Z up; +Y is the vehicle nose after rotating
+    # the internal Y-up car frame by +90 degrees around X.
     specs={
-        "front":((0,2.3,-11.5),(0,.96,0),True,8.6,"Y"),
-        "side":((11.5,2.3,0),(0,.96,0),True,8.8,"Y"),
-        "rear":((0,2.35,11.5),(0,.95,0),True,8.6,"Y"),
-        "top":((0,13,0),(0,0,0),True,8.2,"Z"),
-        "front_three_quarter":((7.5,4.6,-8.8),(0,1,-.1),False,8.6,"Y"),
-        "rear_three_quarter":((7.8,4.4,8.4),(0,1,.25),False,8.6,"Y"),
+        "front":((0,11.5,2.3),(0,0,.96),True,5.8,"Z"),
+        "side":((11.5,0,2.3),(0,0,.96),True,8.8,"Z"),
+        "rear":((0,-11.5,2.35),(0,0,.95),True,5.8,"Z"),
+        "top":((0,0,13),(0,0,0),True,8.2,"Y"),
+        "front_three_quarter":((7.5,8.8,4.6),(0,0,1.0),False,5.8,"Z"),
+        "rear_three_quarter":((7.8,-8.4,4.4),(0,0,1.25),False,5.8,"Z"),
     }
     rendered={}
     for name,(loc,target,is_ortho,scale,up) in specs.items():
@@ -271,15 +276,21 @@ def main() -> None:
     material=neutral_material(); body=build_body(); build_nose(body); build_wheel_arches(body)
     body.update(build_cockpit()); build_side_sills(body); build_wing(body); build_lights(body)
     root=bpy.data.objects.new("V2_VehicleRoot",None); bpy.context.collection.objects.link(root)
+    # Internal car axes are X=width, Y=up, Z=length. Convert to Blender's
+    # native X=width, Y=depth, Z=up frame; glTF export converts back to Y-up.
+    root.rotation_euler[0]=math.radians(90.0)
     body_obj,body_vertices,body_faces=emit_grid_mesh("V2_Grid_Body",body,material,root)
     pivots,wheel_meshes,wheel_cells,wheel_audit=build_wheels(material,root)
     create_stage(); setup_render(); views=render_views()
-    bpy.context.scene.camera=camera("V2_Showcase_Camera",(7.5,4.6,-8.8),(0,1,0),False,8.6)
+    bpy.context.scene.camera=camera("V2_Showcase_Camera",(7.5,8.8,4.6),(0,0,1),False,5.8)
     bpy.context.view_layer.update()
+    # Audit dimensions stay in the car's semantic internal axes even though
+    # the root is rotated into Blender Z-up coordinates for rendering/export.
+    root_inverse=root.matrix_world.inverted_safe()
     car_meshes=[body_obj]+wheel_meshes; points=[]
     for obj in car_meshes:
-        points.extend(tuple(obj.matrix_world @ v.co) for v in obj.data.vertices)
-    points.extend(tuple(p.location) for p in pivots)
+        points.extend(tuple(root_inverse @ (obj.matrix_world @ v.co)) for v in obj.data.vertices)
+    points.extend(tuple(root_inverse @ p.matrix_world.translation) for p in pivots)
     minimum=[min(p[i] for p in points) for i in range(3)]; maximum=[max(p[i] for p in points) for i in range(3)]
     dimensions=[round(maximum[i]-minimum[i],4) for i in range(3)]
     audit={
