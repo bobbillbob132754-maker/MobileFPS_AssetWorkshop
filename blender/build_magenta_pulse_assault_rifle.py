@@ -345,7 +345,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     add_cube("TiledPlinthBase", (0, 0, -0.76), (2.65, 1.38, 0.22), platform_mat, stage_collection, bevel=0.012)
     add_cube("TiledPlinthTop", (0, 0, -0.6325), (2.62, 1.35, 0.055), tile_mat, stage_collection, bevel=0.006)
     # Fine engraved tile grid, aligned to the same display surface.
-    grid_mat = make_material("TileGridSoftTaupe", (0.66, 0.61, 0.54), metallic=0.0, roughness=0.9)
+    grid_mat = make_material("TileGridSoftTaupe", (0.55, 0.49, 0.41), metallic=0.0, roughness=0.92)
     tile_x = -1.27
     while tile_x <= 1.27:
         add_cube(f"TileLineX_{int((tile_x+1.27)*1000):04d}", (tile_x, 0, -0.604), (0.003, 1.33, 0.0015), grid_mat, stage_collection)
@@ -359,8 +359,8 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     world = bpy.context.scene.world or bpy.data.worlds.new("WarmIvoryStudioWorld")
     bpy.context.scene.world = world
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.72, 0.67, 0.59, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.65
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.68, 0.60, 0.49, 1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.42
 
     def area(name, location, power, size, color, target):
         data = bpy.data.lights.new(name, 'AREA')
@@ -374,10 +374,10 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
         point_camera(obj, target)
         return obj
 
-    area("KeySoftbox", (-1.8, -2.5, 4.0), 850, 4.0, (1.0, 0.88, 0.76), (0, 0, -0.08))
-    area("CoolFill", (1.4, -1.0, 2.6), 500, 3.2, (0.78, 0.86, 1.0), (0, 0, -0.08))
-    area("RearRim", (0.6, 2.0, 3.0), 650, 3.0, (1.0, 0.92, 0.83), (0, 0, -0.08))
-    area("FrontFill", (-3.0, -0.2, 1.5), 180, 2.0, (1.0, 0.96, 0.9), (-0.1, 0, -0.08))
+    area("KeySoftbox", (-1.8, -2.5, 4.0), 380, 4.0, (1.0, 0.88, 0.76), (0, 0, -0.08))
+    area("CoolFill", (1.4, -1.0, 2.6), 190, 3.2, (0.78, 0.86, 1.0), (0, 0, -0.08))
+    area("RearRim", (0.6, 2.0, 3.0), 260, 3.0, (1.0, 0.92, 0.83), (0, 0, -0.08))
+    area("FrontFill", (-3.0, -0.2, 1.5), 90, 2.0, (1.0, 0.96, 0.9), (-0.1, 0, -0.08))
 
     scene = bpy.context.scene
     scene.render.engine = 'BLENDER_EEVEE'
@@ -396,7 +396,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     scene.camera = None
 
     cameras = {
-        "hero_three_quarter": ((-2.2, -2.65, 2.15), (0.0, 0.0, -0.08), 2.65),
+        "hero_three_quarter": ((-2.35, -3.2, 1.78), (0.0, 0.0, -0.08), 2.4),
         "side_inferred": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35),
         "front_inferred": ((-4.3, -0.45, 0.72), (-0.05, 0.0, -0.08), 2.15),
         "rear_inferred": ((4.3, -0.45, 0.72), (0.05, 0.0, -0.08), 2.15),
@@ -419,10 +419,10 @@ def main():
     root.children.link(asset_collection)
     root.children.link(stage_collection)
 
-    neutral = make_material("Stage1_Neutral_Grey", (0.34, 0.36, 0.39), metallic=0.16, roughness=0.62)
-    platform_mat = make_material("WarmIvoryPlinthEdge", (0.73, 0.68, 0.60), metallic=0.02, roughness=0.82)
-    tile_mat = make_material("WarmIvoryTiles", (0.84, 0.79, 0.71), metallic=0.0, roughness=0.9)
-    floor_mat = make_material("WarmIvoryFloor", (0.79, 0.73, 0.65), metallic=0.0, roughness=0.92)
+    neutral = make_material("Stage1_Neutral_Grey", (0.22, 0.24, 0.27), metallic=0.08, roughness=0.78)
+    platform_mat = make_material("WarmIvoryPlinthEdge", (0.68, 0.60, 0.50), metallic=0.02, roughness=0.86)
+    tile_mat = make_material("WarmIvoryTiles", (0.80, 0.73, 0.63), metallic=0.0, roughness=0.92)
+    floor_mat = make_material("WarmIvoryFloor", (0.74, 0.66, 0.55), metallic=0.0, roughness=0.94)
 
     weapon_objects = build_weapon(asset_collection, neutral)
     cameras = build_studio(stage_collection, (0, 0, 0), platform_mat, tile_mat, floor_mat)
