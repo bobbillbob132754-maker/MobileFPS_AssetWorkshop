@@ -3226,6 +3226,96 @@ def build_v14_reference_armour_package():
             (side * 1.19, 0.355, 2.875), "pale_titanium_armour", bevel=0.002)
 
 
+def apply_v15_palette_overrides():
+    """Reassert the authored V15 palette after legacy V10/V11 surface passes."""
+    palette = {
+        "royal_blue_body": {
+            "colour": (0.012, 0.035, 0.42), "metallic": 0.70, "roughness": 0.25,
+            "coat": 0.80,
+        },
+        "royal_blue_secondary": {
+            "colour": (0.018, 0.075, 0.58), "metallic": 0.72, "roughness": 0.27,
+            "coat": 0.62,
+        },
+        "midnight_navy_trim": {
+            "colour": (0.004, 0.009, 0.030), "metallic": 0.54, "roughness": 0.40,
+            "coat": 0.22,
+        },
+        "blue_metal_detail": {
+            "colour": (0.020, 0.045, 0.15), "metallic": 0.82, "roughness": 0.30,
+            "coat": 0.35,
+        },
+        "cobalt_armour": {
+            "colour": (0.010, 0.055, 0.31), "metallic": 0.70, "roughness": 0.29,
+            "coat": 0.58,
+        },
+        "electric_blue_energy": {
+            "colour": (0.008, 0.10, 0.95), "metallic": 0.04, "roughness": 0.16,
+            "coat": 0.0, "emission": (0.008, 0.20, 1.0), "strength": 24.0,
+        },
+        "electric_cyan_energy": {
+            "colour": (0.01, 0.72, 1.0), "metallic": 0.02, "roughness": 0.13,
+            "coat": 0.0, "emission": (0.01, 0.78, 1.0), "strength": 22.0,
+        },
+        "magenta_purple_energy": {
+            "colour": (0.56, 0.018, 0.92), "metallic": 0.08, "roughness": 0.18,
+            "coat": 0.0, "emission": (0.68, 0.015, 1.0), "strength": 22.0,
+        },
+        "white_headlight": {
+            "colour": (0.92, 0.97, 1.0), "metallic": 0.02, "roughness": 0.14,
+            "coat": 0.0, "emission": (0.85, 0.94, 1.0), "strength": 8.0,
+        },
+        "red_orange_rear_energy": {
+            "colour": (1.0, 0.055, 0.008), "metallic": 0.02, "roughness": 0.16,
+            "coat": 0.0, "emission": (1.0, 0.035, 0.003), "strength": 30.0,
+        },
+        "particle_fire_orange": {
+            "colour": (1.0, 0.20, 0.008), "metallic": 0.02, "roughness": 0.17,
+            "coat": 0.0, "emission": (1.0, 0.13, 0.002), "strength": 27.0,
+        },
+        "particle_fire_yellow": {
+            "colour": (1.0, 0.72, 0.012), "metallic": 0.01, "roughness": 0.18,
+            "coat": 0.0, "emission": (1.0, 0.56, 0.006), "strength": 22.0,
+        },
+        "particle_fire_red": {
+            "colour": (0.95, 0.012, 0.004), "metallic": 0.02, "roughness": 0.17,
+            "coat": 0.0, "emission": (1.0, 0.018, 0.002), "strength": 25.0,
+        },
+        "particle_neon_cyan": {
+            "colour": (0.015, 0.62, 1.0), "metallic": 0.02, "roughness": 0.16,
+            "coat": 0.0, "emission": (0.01, 0.72, 1.0), "strength": 20.0,
+        },
+        "particle_neon_magenta": {
+            "colour": (0.76, 0.01, 0.95), "metallic": 0.02, "roughness": 0.17,
+            "coat": 0.0, "emission": (0.78, 0.008, 1.0), "strength": 20.0,
+        },
+    }
+    for name, values in palette.items():
+        mat = MATERIALS[name]
+        colour = values["colour"]
+        mat.diffuse_color = (*colour, 1.0)
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
+        bsdf.inputs["Metallic"].default_value = values["metallic"]
+        bsdf.inputs["Roughness"].default_value = values["roughness"]
+        coat_socket = bsdf.inputs.get("Coat Weight") or bsdf.inputs.get("Clearcoat")
+        if coat_socket:
+            coat_socket.default_value = values["coat"]
+        emission = values.get("emission")
+        if emission is not None:
+            emission_socket = bsdf.inputs.get("Emission Color") or bsdf.inputs.get("Emission")
+            if emission_socket:
+                emission_socket.default_value = (*emission, 1.0)
+            strength_socket = bsdf.inputs.get("Emission Strength")
+            if strength_socket:
+                strength_socket.default_value = values["strength"]
+
+    print(
+        "V15 PALETTE OVERRIDE: royal blue body 0.70 metallic / 0.25 roughness / "
+        "0.80 coat; cyan, blue, magenta and rear red/orange emissions restored"
+    )
+
+
 def voxel_grid_cube(name, coord, mat_name, grid_unit=V15_GRID_UNIT, scale=0.98):
     """Create one crisp cube at integer X/Y/Z grid coordinates."""
     integer_coord = tuple(int(round(value)) for value in coord)
@@ -3482,6 +3572,9 @@ def main():
     build_v11_hero_surface_identity()
     build_v14_reference_armour_package()
     apply_v7_low_coupe_proportions()
+    # V10 still contains legacy graphite tuning; V15 reapplies its full palette
+    # after every legacy exterior pass so the actual exported materials stay blue.
+    apply_v15_palette_overrides()
     build_v15_voxel_exterior_pass()
 
     # Batch material groups first so the complete static exterior can be
