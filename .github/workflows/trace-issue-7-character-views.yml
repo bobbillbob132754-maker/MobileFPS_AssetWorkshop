@@ -1,0 +1,68 @@
+name: Trace Issue 7 armored character reference
+on:
+  push:
+    branches:
+      - asset/issue-7-armored-character
+    paths:
+      - .github/workflows/trace-issue-7-character-views.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: issue-7-character-tracing
+  cancel-in-progress: false
+jobs:
+  trace-views:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out isolated character branch
+        uses: actions/checkout@v4
+        with:
+          ref: asset/issue-7-armored-character
+      - name: Extract v3 tracing tool and install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/issue7-kit
+          python3 -m zipfile -e asset_kit_universal_v3.zip build/issue7-kit
+          python3 -m venv .venv-issue7
+          PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
+          KIT="$GITHUB_WORKSPACE/build/issue7-kit/gpt_asset_kit"
+          "$PY" -m pip install --disable-pip-version-check -r "$KIT/requirements.txt"
+          echo "=== TRACE_VIEW SOURCE ==="
+          sed -n '1,260p' "$KIT/trace_view.py"
+          echo "=== TRACE_VIEW HELP ==="
+          "$PY" "$KIT/trace_view.py" --help
+      - name: Trace front, left side, arm-removed side, and back
+        shell: bash
+        run: |
+          set -euo pipefail
+          PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
+          TOOL="$GITHUB_WORKSPACE/build/issue7-kit/gpt_asset_kit/trace_view.py"
+          REF="$GITHUB_WORKSPACE/references/characters/issue_7_armored_character_reference.jpg"
+          mkdir -p checks/trace_views
+          # The smallest visible block on the reference is approximately 12 source pixels.
+          # Keep this first pass on the measured four-column crops; review the check images before tuning thresholds.
+          "$PY" "$TOOL" "$REF" --crop 0 0 900 1280 --cube 12 --out checks/trace_views/front 2>&1 | tee checks/trace_views/front.log
+          "$PY" "$TOOL" "$REF" --crop 900 0 600 1280 --cube 12 --out checks/trace_views/left_side 2>&1 | tee checks/trace_views/left_side.log
+          "$PY" "$TOOL" "$REF" --crop 1500 0 680 1280 --cube 12 --out checks/trace_views/left_side_arm_removed 2>&1 | tee checks/trace_views/left_side_arm_removed.log
+          "$PY" "$TOOL" "$REF" --crop 2180 0 806 1280 --cube 12 --out checks/trace_views/back 2>&1 | tee checks/trace_views/back.log
+          echo "TRACE_RUNS=PASS"
+          find checks/trace_views -maxdepth 2 -type f -printf '%p %s bytes\n' | sort
+      - name: Commit traced maps and checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add checks/trace_views
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Trace Issue 7 armored character reference views"
+          git push origin HEAD:asset/issue-7-armored-character
+      - name: Upload trace maps and check images
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-7-character-trace-views
+          path: checks/trace_views/
+          if-no-files-found: error
+          retention-days: 30
