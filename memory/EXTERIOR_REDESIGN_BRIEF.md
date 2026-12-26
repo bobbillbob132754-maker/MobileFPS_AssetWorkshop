@@ -60,6 +60,10 @@ Bring the Emerald Circuit Supercar closer to the four-view Issue #6 reference an
 - Avoid blue/cyan/magenta rim lights that recolour the graphite body. Reduce or remove broad fog-glow; the underlying voxel pattern must remain crisp.
 - Keep the complete model centred in a clean 16:9 frame and create a coherent set of views: front three-quarter hero view, front, side and rear three-quarter/rear. No text, watermark or unrelated props.
 
+## Build-pipeline validation update
+
+The existing `.github/workflows/build-emerald-supercar.yml` still requires the superseded V15 material names `royal_blue_body`, `electric_blue_energy`, `electric_cyan_energy`, `magenta_purple_energy` and `red_orange_rear_energy`. The coordinated redesign must update this validator in the same source change as the Blender material system. Replace those assertions with positive checks for the canonical graphite/carbon/gunmetal, emerald/mint and neutral headlight materials, and add negative checks that obsolete blue, magenta/purple and red/orange vehicle-energy materials are absent from the exported audit. Do not leave misleading aliases where a material named graphite or emerald actually contains blue or magenta values. Keep the existing GLB v2, bounds, mesh/material count, 1920×1080 preview and exactly-four-wheel-pivot gates. The particle audit should still verify the emitted particle count and the preview must visibly show a restrained, crisp result.
+
 ## Engineering preservation and review
 
 - Preserve the four wheel pivots: `FrontLeft_WheelPivot`, `FrontRight_WheelPivot`, `RearLeft_WheelPivot`, `RearRight_WheelPivot`.
