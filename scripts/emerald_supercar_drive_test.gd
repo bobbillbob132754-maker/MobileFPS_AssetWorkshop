@@ -5,6 +5,11 @@ extends Node3D
 @onready var vehicle: CharacterBody3D = $Vehicle
 var _camera: Camera3D
 var _touch_layer: CanvasLayer
+var _touch_controls_root: Control
+var _touch_buttons: Array[Dictionary] = []
+var _touch_button_rects: Array[Dictionary] = []
+var _touch_action_by_index: Dictionary = {}
+var _touch_action_counts: Dictionary = {}
 
 
 func _ready() -> void:
@@ -141,31 +146,134 @@ func _build_hud() -> void:
 	root.add_child(back)
 
 	if DisplayServer.is_touchscreen_available():
-		var button_size := Vector2(86.0, 78.0)
-		var screen_size := get_viewport().get_visible_rect().size
-		_make_hold_button(root, "LEFT", Vector2(24.0, screen_size.y - 106.0), button_size, "vehicle_steer_left")
-		_make_hold_button(root, "RIGHT", Vector2(120.0, screen_size.y - 106.0), button_size, "vehicle_steer_right")
-		_make_hold_button(root, "REVERSE", Vector2(screen_size.x - 286.0, screen_size.y - 106.0), button_size, "vehicle_reverse")
-		_make_hold_button(root, "DRIVE", Vector2(screen_size.x - 190.0, screen_size.y - 106.0), button_size, "vehicle_accelerate")
-		_make_hold_button(root, "BRAKE", Vector2(screen_size.x - 94.0, screen_size.y - 106.0), button_size, "vehicle_brake")
-		_make_hold_button(root, "BOOST", Vector2(screen_size.x * 0.5 - 43.0, screen_size.y - 106.0), Vector2(86.0, 78.0), "vehicle_boost")
+		_touch_controls_root = root
+		_make_hold_button(root, "LEFT", &"vehicle_steer_left")
+		_make_hold_button(root, "RIGHT", &"vehicle_steer_right")
+		_make_hold_button(root, "REVERSE", &"vehicle_reverse")
+		_make_hold_button(root, "DRIVE", &"vehicle_accelerate")
+		_make_hold_button(root, "BRAKE", &"vehicle_brake")
+		_make_hold_button(root, "BOOST", &"vehicle_boost")
+		get_viewport().size_changed.connect(_layout_touch_controls)
+		_layout_touch_controls()
 
 
-func _make_hold_button(parent: Control, caption: String, position_value: Vector2, size_value: Vector2, action: StringName) -> void:
+func _make_hold_button(parent: Control, caption: String, action: StringName) -> void:
+	# These Controls are visual labels only on touch devices. InputEventScreenTouch
+	# is routed by finger index below, so several controls can be held together.
 	var button := Button.new()
+	button.name = caption.replace(" ", "") + "TouchVisual"
 	button.text = caption
-	button.position = position_value
-	button.size = size_value
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 15)
-	button.button_down.connect(_press_action.bind(action))
-	button.button_up.connect(_release_action.bind(action))
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color(0.86, 0.97, 1.0, 1.0))
+	var normal_style := StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.015, 0.045, 0.075, 0.88)
+	normal_style.border_color = Color(0.20, 0.58, 0.78, 0.95)
+	normal_style.set_border_width_all(2)
+	normal_style.set_corner_radius_all(12)
+	normal_style.content_margin_left = 5.0
+	normal_style.content_margin_right = 5.0
+	button.add_theme_stylebox_override("normal", normal_style)
+	button.add_theme_stylebox_override("hover", normal_style)
+	button.add_theme_stylebox_override("pressed", normal_style)
 	parent.add_child(button)
+	_touch_buttons.append({"button": button, "action": action})
 
 
-func _press_action(action: StringName) -> void:
-	Input.action_press(action)
+func _layout_touch_controls() -> void:
+	if not is_instance_valid(_touch_controls_root):
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var button_width := clampf(viewport_size.x * 0.065, 70.0, 102.0)
+	var button_height := clampf(viewport_size.y * 0.15, 72.0, 92.0)
+	var button_size := Vector2(button_width, button_height)
+	var gap := maxf(8.0, viewport_size.x * 0.012)
+	var margin := maxf(16.0, viewport_size.x * 0.025)
+	var bottom_margin := maxf(16.0, viewport_size.y * 0.035)
+	var row_y := maxf(0.0, viewport_size.y - bottom_margin - button_height)
+	var right_start := viewport_size.x - margin - (button_width * 3.0 + gap * 2.0)
+	var positions: Dictionary = {
+		&"vehicle_steer_left": Vector2(margin, row_y),
+		&"vehicle_steer_right": Vector2(margin + button_width + gap, row_y),
+		&"vehicle_reverse": Vector2(right_start, row_y),
+		&"vehicle_accelerate": Vector2(right_start + button_width + gap, row_y),
+		&"vehicle_brake": Vector2(right_start + (button_width + gap) * 2.0, row_y),
+		&"vehicle_boost": Vector2(viewport_size.x * 0.5 - button_width * 0.5, row_y)
+	}
+	_touch_button_rects.clear()
+	for entry in _touch_buttons:
+		var button := entry["button"] as Button
+		var action: StringName = entry["action"]
+		var position_value: Vector2 = positions[action]
+		button.position = position_value
+		button.size = button_size
+		_touch_button_rects.append({"rect": Rect2(position_value, button_size), "action": action})
 
 
-func _release_action(action: StringName) -> void:
-	Input.action_release(action)
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			# Replace a duplicate press safely before assigning this finger.
+			_release_touch_action_for_index(touch.index)
+			_update_touch_action_for_index(touch.index, touch.position)
+		else:
+			_release_touch_action_for_index(touch.index)
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		# Fingers can move between controls; each finger owns one action at a time.
+		_update_touch_action_for_index(drag.index, drag.position)
+
+
+func _update_touch_action_for_index(index: int, screen_position: Vector2) -> void:
+	var next_action := _touch_action_at_position(screen_position)
+	var previous_action: StringName = _touch_action_by_index.get(index, &"")
+	if previous_action == next_action:
+		return
+	_release_touch_action_for_index(index)
+	if next_action.is_empty():
+		return
+	_touch_action_by_index[index] = next_action
+	var active_count := int(_touch_action_counts.get(next_action, 0))
+	_touch_action_counts[next_action] = active_count + 1
+	if active_count == 0:
+		Input.action_press(next_action)
+		_set_touch_button_highlight(next_action, true)
+
+
+func _touch_action_at_position(screen_position: Vector2) -> StringName:
+	for entry in _touch_button_rects:
+		var button_rect: Rect2 = entry["rect"]
+		if button_rect.has_point(screen_position):
+			return entry["action"] as StringName
+	return &""
+
+
+func _release_touch_action_for_index(index: int) -> void:
+	if not _touch_action_by_index.has(index):
+		return
+	var action: StringName = _touch_action_by_index[index]
+	_touch_action_by_index.erase(index)
+	var remaining := maxi(0, int(_touch_action_counts.get(action, 0)) - 1)
+	if remaining == 0:
+		_touch_action_counts.erase(action)
+		Input.action_release(action)
+		_set_touch_button_highlight(action, false)
+	else:
+		_touch_action_counts[action] = remaining
+
+
+func _set_touch_button_highlight(action: StringName, active: bool) -> void:
+	for entry in _touch_buttons:
+		if entry["action"] == action:
+			var button := entry["button"] as Button
+			button.modulate = Color(0.62, 0.92, 1.0, 1.0) if active else Color.WHITE
+
+
+func _exit_tree() -> void:
+	# Do not leave a held action behind if the test scene is closed mid-gesture.
+	for action in _touch_action_counts.keys():
+		Input.action_release(action as StringName)
+	_touch_action_counts.clear()
+	_touch_action_by_index.clear()
