@@ -591,10 +591,15 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
 
     cameras = {
         "hero_three_quarter": ((-1.8284, -4.0244, 1.6720), (0.0716, -0.0244, -0.0580), 2.6931, -3.879),
-        "side_inferred": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35, 0.0),
+        # Three direct review angles from the user's same-model three-angle sheet.
+        "front_left_three_quarter": ((-2.70, -3.55, 1.20), (0.02, 0.0, -0.05), 3.02, -3.2),
+        "side_reference": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35, 0.0),
+        "rear_right_three_quarter": ((2.52, -3.48, 1.18), (0.06, 0.0, -0.05), 3.02, -1.6),
+        # Additional orthographic views remain inferred because they are absent from the reference sheet.
         "front_inferred": ((-4.3, -0.45, 0.72), (-0.05, 0.0, -0.08), 2.15, 0.0),
         "rear_inferred": ((4.3, -0.45, 0.72), (0.05, 0.0, -0.08), 2.15, 0.0),
         "top_inferred": ((0.0, -0.05, 4.5), (0.0, 0.0, -0.08), 2.45, 0.0),
+        "side_inferred": ((0.0, 4.0, 0.80), (0.0, 0.0, -0.08), 2.35, 0.0),
     }
     return cameras
 
@@ -711,8 +716,18 @@ def main():
         "muzzle_point_m": list(weapon_objects["MuzzlePoint"].location),
         "materials": material_names,
         "emissive_materials": ["Energy_Magenta", "Energy_HotPink", "Energy_CoreWhite", "Energy_PaleTrail"],
-        "reference_views": {"hero_three_quarter": "direct source image; additional three-angle raster is documented in project memory but not present in this checkout",
-                            "side/front/rear/top": "inferred from available hero reference and documented three-angle design constraints"},
+        "angle_reference_sha256": "04065b30a40f925318143017b480f014b050d698715e89217ada4b4b22c88c49",
+        "angle_reference_dimensions_px": [1536, 864],
+        "reference_views": {
+            "hero_three_quarter": "direct original hero reference",
+            "front_left_three_quarter": "direct three-angle reference",
+            "side_reference": "direct three-angle reference",
+            "rear_right_three_quarter": "direct three-angle reference",
+            "front_inferred": "inferred orthographic view",
+            "rear_inferred": "inferred orthographic view",
+            "top_inferred": "inferred orthographic view",
+            "side_inferred": "opposite side inferred view"
+        },
         "renders": ["magenta_pulse_rifle_final_" + n + ".png" for n in cameras],
         "blender_version": bpy.app.version_string,
         "glb_bytes": GLB_PATH.stat().st_size,
