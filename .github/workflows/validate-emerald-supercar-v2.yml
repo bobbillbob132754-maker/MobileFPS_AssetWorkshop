@@ -9,7 +9,6 @@ on:
       - assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2.tscn
       - scenes/emerald_supercar_v2_showcase.tscn
       - scenes/emerald_supercar_v2_showcase.gd
-      - .github/workflows/validate-emerald-supercar-v2.yml
   workflow_dispatch:
 
 permissions:
@@ -133,6 +132,8 @@ jobs:
               -i artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.mp4 \
               -frames:v 1 "artifacts/issue6-v2-stage1/frame-${timestamp}s.png"
           done
+          cp /tmp/vulkan-summary.txt artifacts/issue6-v2-stage1/
+          cp /tmp/v2-import.log /tmp/v2-showcase-smoke.log /tmp/v2-drive-smoke.log /tmp/v2-movie-maker.log artifacts/issue6-v2-stage1/
 
       - name: Upload exact-GLB Godot validation and showcase package
         uses: actions/upload-artifact@v4
@@ -140,11 +141,6 @@ jobs:
           name: issue6-supercar-v2-godot-4-8-mobile-stage1
           path: |
             artifacts/issue6-v2-stage1/*
-            /tmp/vulkan-summary.txt
-            /tmp/v2-import.log
-            /tmp/v2-showcase-smoke.log
-            /tmp/v2-drive-smoke.log
-            /tmp/v2-movie-maker.log
             assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2_model.glb
             assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2.blend
             previews/emerald_circuit_supercar_v2/*
