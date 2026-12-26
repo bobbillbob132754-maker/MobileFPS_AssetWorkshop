@@ -193,8 +193,6 @@ def make_cube_batch(name, specs, material, collection):
         original_x, y, z = location
         x = map_asset_world_x(original_x)
         sx, sy, sz = (d * 0.5 for d in dimensions)
-        if original_x < FORE_END_ANCHOR_M:
-            sx *= FORE_END_X_SCALE
         base = len(vertices)
         vertices.extend(((x-sx,y-sy,z-sz),(x+sx,y-sy,z-sz),(x+sx,y+sy,z-sz),(x-sx,y+sy,z-sz),
                          (x-sx,y-sy,z+sz),(x+sx,y-sy,z+sz),(x+sx,y+sy,z+sz),(x-sx,y+sy,z+sz)))
