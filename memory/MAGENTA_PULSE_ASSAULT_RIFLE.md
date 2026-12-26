@@ -69,3 +69,14 @@ The hero view shows a long, angular, voxel assault rifle in dark plum / burgundy
 - Status remains in_progress until those gates are completed.
 
 _Last updated: 2026-12-26. Repository truth and workflow results supersede this note if they later differ._
+
+
+### Additional three-angle reference supplied — 2026-12-26
+
+- The user supplied a second 1536×864 image showing the exact same Magenta Pulse Assault Rifle from front-left three-quarter, side, and rear-right three-quarter views. SHA-256: `04065b30a40f925318143017b480f014b050d698715e89217ada4b4b22c88c49`. It is an additional angle sheet for the same design, not a replacement design and not an unrelated weapon.
+- This resolves the earlier single-view uncertainty for the major depth/side construction: the receiver remains compact; the handguard is a stepped layered voxel assembly with three bright segmented energy hoops; the top rail and optic are built from small stacked blocks; the magazine and pistol grip are separate, sharply angled, stepped assemblies; and the stock has a solid upper cheek shell plus a visibly open triangular lower frame and butt section.
+- Important style correction from the Run #36 review: do **not** interpret “less blocky” as “make the rifle smooth/rounded”. The reference itself is voxel-styled. The unwanted blockiness is coarse, undifferentiated massing. Target a fine-grained, deliberately layered stepped-voxel construction: smaller bevel-free square-faced armour tiers, recessed dark mechanical channels, inset panel borders, narrow rail teeth, layered magazine/stock plates, and sharply stepped transitions. Reserve cylinders/rounded geometry only for genuinely cylindrical hardware if present in the reference; preserve square segmented energy collars and crisp pixel effects.
+- Stage 3 hybrid hard-surface geometry is a useful technical prototype but is not the correct final art direction. Its smooth armour shells, rounded energy rings, large smooth optic and circular-section stock struts depart from the supplied three-angle reference. Next coordinated geometry pass should restore a fine voxel-grid primary construction and use the new side/rear views to correct depth, magazine cant, stock triangulation, and the spacing/section of the three energy hoops.
+- Run #36 completed successfully: Blender build and validation, GLB package persistence, Godot 4.8 import/showcase smoke test, Mobile/Vulkan turntable recording, review artifact upload and committed package verification all passed. This is technical success only; visual acceptance remains pending. The Run #36 mask IoU was 0.5229 and bbox IoU 0.9542; the image-space fit alone does not override the visible style mismatch.
+- The uploaded multi-angle raster is currently available in the conversation as `/mnt/data/572867.jpg`; the hash above records its identity. Do not claim the binary raster has been committed into the repository unless a later repository tree check confirms it.
+
