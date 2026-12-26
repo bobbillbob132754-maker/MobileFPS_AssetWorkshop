@@ -3,9 +3,6 @@ on:
   push:
     branches:
       - temp/issue-8-v6-build
-    paths:
-      - .github/workflows/issue-8-v6.yml
-      - asset_builder_v6.zip
   workflow_dispatch:
 permissions:
   contents: read
