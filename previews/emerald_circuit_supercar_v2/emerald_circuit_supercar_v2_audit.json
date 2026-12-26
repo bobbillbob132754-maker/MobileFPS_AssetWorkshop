@@ -1,0 +1,60 @@
+{
+  "asset": "VEH-001 V2 \u2014 Issue #6 plain grid-block shape",
+  "stage": 1,
+  "source_script": "blender/build_emerald_supercar_v2.py",
+  "grid_size_m": 0.1,
+  "body_occupied_cells": 18514,
+  "body_exposed_faces": 8382,
+  "body_vertices": 33528,
+  "wheel_occupied_cells_each": 719,
+  "wheel_exposed_faces_total": 4184,
+  "static_material_batches": 1,
+  "static_body_material": "V2_Plain_Block_Neutral_Grey",
+  "all_car_parts_neutral_grey": true,
+  "remesh_or_voxel_filter_modifiers": 0,
+  "hidden_body_faces_emitted": 0,
+  "wheel_pivots": [
+    "FrontLeft_WheelPivot",
+    "FrontRight_WheelPivot",
+    "RearLeft_WheelPivot",
+    "RearRight_WheelPivot"
+  ],
+  "dimensions_xyz_m": [
+    3.5,
+    2.28,
+    6.5
+  ],
+  "bounds_xyz_m": {
+    "min": [
+      -1.75,
+      -0.029999971389770508,
+      -3.25
+    ],
+    "max": [
+      1.75,
+      2.25,
+      3.25
+    ]
+  },
+  "render_size": [
+    1280,
+    720
+  ],
+  "fixed_views": {
+    "front": "previews/emerald_circuit_supercar_v2/v2_front.png",
+    "side": "previews/emerald_circuit_supercar_v2/v2_side.png",
+    "rear": "previews/emerald_circuit_supercar_v2/v2_rear.png",
+    "top": "previews/emerald_circuit_supercar_v2/v2_top.png",
+    "front_three_quarter": "previews/emerald_circuit_supercar_v2/v2_front_three_quarter.png",
+    "rear_three_quarter": "previews/emerald_circuit_supercar_v2/v2_rear_three_quarter.png"
+  },
+  "side_view_reference": "inferred from Issue #6 top-right three-quarter panel; no true side view",
+  "top_view_reference": "inferred from Issue #6 top-right three-quarter panel; no true top view",
+  "front_three_quarter_reference": "Issue #6 top-right panel is the tie-breaker",
+  "notes": [
+    "Grid-aligned 0.10 m cubes built from scratch; no old vehicle body or police geometry is imported.",
+    "Body, nose, arches, cockpit, sills and wing are one exposed-face mesh batch.",
+    "Four wheel meshes remain independently attached to the exact controller pivot names.",
+    "Stage 1 has no paint, lights, emissives, particles, holograms or boost effects."
+  ]
+}

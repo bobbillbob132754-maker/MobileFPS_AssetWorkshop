@@ -1,0 +1,20 @@
+{
+  "issue": "https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/issues/6",
+  "image_url": "https://github.com/user-attachments/assets/c011492e-8f90-4d2a-8eed-34211fdeaf98",
+  "source_dimensions": [
+    1248,
+    832
+  ],
+  "panels": {
+    "front": "issue-6-front.jpg",
+    "front_three_quarter": "issue-6-front_three_quarter.jpg",
+    "rear_three_quarter": "issue-6-rear_three_quarter.jpg",
+    "rear": "issue-6-rear.jpg"
+  },
+  "tie_breaker": "top-right front-three-quarter view",
+  "missing_orthographic_views": [
+    "side",
+    "top"
+  ],
+  "inference_note": "Side and top must be inferred from the top-right three-quarter panel and vehicle symmetry."
+}

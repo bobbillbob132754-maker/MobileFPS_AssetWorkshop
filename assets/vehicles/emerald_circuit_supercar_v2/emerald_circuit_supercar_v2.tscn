@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/emerald_supercar_procedural.gd" id="1_vehicle"]
+
+[node name="EmeraldCircuitSupercarV2" type="CharacterBody3D"]
+script = ExtResource("1_vehicle")
+drive_enabled = false
+showroom_wheel_idle = false
+effects_enabled = false
+prefer_imported_model = true
+imported_model_path = "res://assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2_model.glb"
+chassis_collision_size = Vector3(3.55, 2.30, 6.55)
+chassis_collision_position = Vector3(0, 1.08, 0)
