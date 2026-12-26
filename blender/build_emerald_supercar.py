@@ -3273,7 +3273,10 @@ def apply_v15_palette_overrides():
         },
         "red_orange_rear_energy": {
             "colour": (0.72, 0.018, 0.002), "metallic": 0.02, "roughness": 0.16,
-            "coat": 0.0, "emission": (0.82, 0.018, 0.001), "strength": 15.0,
+            # glTF normalises emissive RGB and multiplies strength by its
+            # brightest channel. Keep that channel at 1.0 so exported
+            # KHR_materials_emissive_strength remains the requested 15.
+            "coat": 0.0, "emission": (1.0, 0.022, 0.0012), "strength": 15.0,
         },
         "particle_fire_orange": {
             "colour": (1.0, 0.20, 0.008), "metallic": 0.02, "roughness": 0.17,
