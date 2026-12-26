@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build WPN-001 Magenta Pulse Assault Rifle with hybrid hard-surface geometry.
+"""Build WPN-001 Magenta Pulse Assault Rifle, Stage 1 neutral geometry.
 
-Primary structure uses shaped armour shells, precision bevels and turned mechanical
-components. Pixel geometry is retained for the signature magenta energy accents.
+Source of truth: Blender Python. All structural geometry is grid-aligned, square-faced
+voxel construction. No remesh, voxel filters, or post-export geometry edits are used.
 """
 from __future__ import annotations
 
@@ -23,34 +23,6 @@ AUDIT_PATH = PREVIEW_DIR / "magenta_pulse_assault_rifle_stage1_audit.json"
 GRID = 0.009
 SOURCE_SHA256 = "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
 
-# Reference-fit transforms use a 9 mm detail grid. The legacy 18 mm silhouette
-# blocks are represented as 2x2x2 cells so their world dimensions stay unchanged.
-# The fore-end transform remains shared by structural voxels and world-space FX.
-FORE_END_ANCHOR = -26
-FORE_END_X_SCALE = 0.85
-FORE_END_ANCHOR_M = FORE_END_ANCHOR * GRID
-
-
-def map_asset_voxel(name: str, x: int, y: int, z: int):
-    if x < FORE_END_ANCHOR:
-        x = round(FORE_END_ANCHOR + (x - FORE_END_ANCHOR) * FORE_END_X_SCALE)
-    if name in ("Mag", "MagazineDetails", "MagazineMicroDetail"):
-        x += 6
-        z = round(-8 + (z + 8) * 0.75 + 6)
-    elif name in ("PistolGrip", "GripTexture", "GripMicroDetail"):
-        x += 8
-        z = round(-16 + (z + 16) * 0.75 + 6)
-    elif name in ("Optic", "OpticEnergy", "OpticMicroDetail"):
-        x += 12
-        z = round(22 + (z - 22) * 0.80)
-    return (x, y, z)
-
-
-def map_asset_world_x(x: float) -> float:
-    if x < FORE_END_ANCHOR_M:
-        return FORE_END_ANCHOR_M + (x - FORE_END_ANCHOR_M) * FORE_END_X_SCALE
-    return x
-
 # Face corners are expressed in voxel-local [0, 1] coordinates, ordered outwards.
 FACES = [
     ((1, 0, 0), ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1))),
@@ -69,26 +41,31 @@ class Voxels:
         self.cells: set[tuple[int, int, int]] = set()
 
     def box(self, x0, x1, y0, y1, z0, z1):
-        """Add an 18 mm silhouette cuboid as 2x2x2 cells on the 9 mm grid."""
-        x0, x1, y0, y1, z0, z1 = (int(v) * 2 for v in (x0, x1, y0, y1, z0, z1))
-        for x in range(x0, x1):
-            for y in range(y0, y1):
-                for z in range(z0, z1):
-                    self.cells.add((x, y, z))
+        """Add an 18 mm design-grid cuboid as 8 connected 9 mm cells."""
+        self.fine_box(int(x0) * 2, int(x1) * 2,
+                      int(y0) * 2, int(y1) * 2,
+                      int(z0) * 2, int(z1) * 2)
 
     def fine_box(self, x0, x1, y0, y1, z0, z1):
-        """Add a half-open 9 mm detail cuboid in fine-grid coordinates."""
+        """Add a half-open cuboid directly on the 9 mm detail grid."""
         for x in range(int(x0), int(x1)):
             for y in range(int(y0), int(y1)):
                 for z in range(int(z0), int(z1)):
                     self.cells.add((x, y, z))
 
+    def discard_box(self, x0, x1, y0, y1, z0, z1):
+        """Remove a half-open cuboid directly on the 9 mm detail grid."""
+        for x in range(int(x0), int(x1)):
+            for y in range(int(y0), int(y1)):
+                for z in range(int(z0), int(z1)):
+                    self.cells.discard((x, y, z))
+
     def beam(self, a, b, width=1, depth=1):
-        """Add a stepped legacy beam on the doubled fine grid."""
+        """Add a stepped beam from 18 mm design-grid points on the 9 mm grid."""
         ax, ay, az = (int(v) * 2 for v in a)
         bx, by, bz = (int(v) * 2 for v in b)
-        width = int(width) * 2
-        depth = int(depth) * 2
+        width *= 2
+        depth *= 2
         steps = max(abs(bx - ax), abs(by - ay), abs(bz - az), 1)
         offsets_w = range(-(width // 2), -(width // 2) + width)
         offsets_d = range(-(depth // 2), -(depth // 2) + depth)
@@ -120,13 +97,12 @@ def make_voxel_object(name: str, vox: Voxels, collection, material, pivot=(0, 0,
         raise RuntimeError(f"No geometry generated for {name}")
     verts = []
     faces = []
-    mapped_cells = {map_asset_voxel(name, *cell) for cell in vox.cells}
-    p = Vector(map_asset_voxel(name, *(int(v) * 2 for v in pivot))) * GRID
-    for cell in sorted(mapped_cells):
+    p = Vector(pivot) * (2 * GRID)
+    for cell in sorted(vox.cells):
         cx, cy, cz = cell
         for direction, corners in FACES:
             neighbor = (cx + direction[0], cy + direction[1], cz + direction[2])
-            if neighbor in mapped_cells:
+            if neighbor in vox.cells:
                 continue
             start = len(verts)
             for vx, vy, vz in corners:
@@ -200,9 +176,7 @@ def make_cube_batch(name, specs, material, collection):
     cube_faces = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
                   (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
     for location, dimensions in specs:
-        original_x, y, z = location
-        # Keep particle/plasma batches aligned with the same fore-end transform as the voxel shell.
-        x = map_asset_world_x(original_x)
+        x, y, z = location
         sx, sy, sz = (d * 0.5 for d in dimensions)
         base = len(vertices)
         vertices.extend(((x-sx,y-sy,z-sz),(x+sx,y-sy,z-sz),(x+sx,y+sy,z-sz),(x-sx,y+sy,z-sz),
@@ -217,191 +191,6 @@ def make_cube_batch(name, specs, material, collection):
         mesh.materials.append(material)
     obj["asset_id"] = "WPN-001"
     obj["construction"] = "batched pixel-block geometry"
-    return obj
-
-
-def add_profile_mesh(name, points_xz, depth, material, collection, y_center=0.0,
-                     bevel=0.007, bevel_segments=3, pivot=(0.0, 0.0, 0.0)):
-    """Extrude a designed X/Z armour profile, then machine the perimeter with a real bevel."""
-    import bmesh
-    px, py, pz = pivot
-    count = len(points_xz)
-    vertices = []
-    for y in (y_center - depth * 0.5, y_center + depth * 0.5):
-        vertices.extend((x - px, y - py, z - pz) for x, z in points_xz)
-    faces = [tuple(range(count)), tuple(range(count, count * 2))[::-1]]
-    for index in range(count):
-        nxt = (index + 1) % count
-        faces.append((index, nxt, count + nxt, count + index))
-    mesh = bpy.data.meshes.new(name + "_ProfileMesh")
-    mesh.from_pydata(vertices, [], faces)
-    mesh.update(calc_edges=True)
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.update()
-    obj = bpy.data.objects.new(name, mesh)
-    collection.objects.link(obj)
-    obj.location = pivot
-    mesh.materials.append(material)
-    if bevel > 0:
-        mod = obj.modifiers.new("Machined perimeter radii", "BEVEL")
-        mod.width = bevel
-        mod.segments = bevel_segments
-        mod.limit_method = "ANGLE"
-        mod.angle_limit = math.radians(28.0)
-        mod.harden_normals = True
-        normal = obj.modifiers.new("Weighted hard-surface normals", "WEIGHTED_NORMAL")
-        normal.keep_sharp = True
-    obj["asset_id"] = "WPN-001"
-    obj["construction"] = "bevelled_extruded_hard_surface_profile"
-    obj["profile_depth_m"] = depth
-    return obj
-
-
-def add_rounded_box(name, location, dimensions, material, collection, bevel=0.006, segments=3):
-    """A small number of chamfered machined parts; never used as the primary body silhouette."""
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
-    obj = bpy.context.object
-    obj.name = name
-    obj.dimensions = dimensions
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    for owner in list(obj.users_collection):
-        owner.objects.unlink(obj)
-    collection.objects.link(obj)
-    if material:
-        obj.data.materials.append(material)
-    if bevel > 0:
-        mod = obj.modifiers.new("Precision chamfers", "BEVEL")
-        mod.width = min(bevel, min(dimensions) * 0.22)
-        mod.segments = segments
-        mod.limit_method = "ANGLE"
-        mod.harden_normals = True
-        obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
-    obj["asset_id"] = "WPN-001"
-    obj["construction"] = "chamfered_precision_detail"
-    return obj
-
-
-def add_cylinder_x(name, x, y, z, radius, length, material, collection, sides=48, bevel=0.003):
-    """Machined barrel/collar cylinder whose axis is the weapon's X axis."""
-    bpy.ops.mesh.primitive_cylinder_add(
-        vertices=sides, radius=radius, depth=length,
-        end_fill_type="NGON", location=(x, y, z),
-        rotation=(0.0, math.pi * 0.5, 0.0),
-    )
-    obj = bpy.context.object
-    obj.name = name
-    for owner in list(obj.users_collection):
-        owner.objects.unlink(obj)
-    collection.objects.link(obj)
-    if material:
-        obj.data.materials.append(material)
-    for polygon in obj.data.polygons:
-        polygon.use_smooth = True
-    if bevel > 0:
-        mod = obj.modifiers.new("Turned edge radius", "BEVEL")
-        mod.width = bevel
-        mod.segments = 3
-        mod.limit_method = "ANGLE"
-        obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
-    obj["asset_id"] = "WPN-001"
-    obj["construction"] = "turned_cylindrical_mechanical_part"
-    return obj
-
-
-def add_rod_between(name, point_a, point_b, radius, material, collection, sides=12):
-    """Taper-free low-poly structural strut with a rounded machined cross-section."""
-    a, b = Vector(point_a), Vector(point_b)
-    delta = b - a
-    length = delta.length
-    if length < 1e-5:
-        raise ValueError("Structural rod has zero length: " + name)
-    bpy.ops.mesh.primitive_cylinder_add(
-        vertices=sides, radius=radius, depth=length,
-        location=(a + b) * 0.5,
-        rotation=delta.to_track_quat("Z", "Y").to_euler(),
-    )
-    obj = bpy.context.object
-    obj.name = name
-    for owner in list(obj.users_collection):
-        owner.objects.unlink(obj)
-    collection.objects.link(obj)
-    if material:
-        obj.data.materials.append(material)
-    for polygon in obj.data.polygons:
-        polygon.use_smooth = True
-    mod = obj.modifiers.new("Strut end radii", "BEVEL")
-    mod.width = min(radius * 0.22, 0.006)
-    mod.segments = 2
-    obj.modifiers.new("Strut weighted normals", "WEIGHTED_NORMAL")
-    obj["asset_id"] = "WPN-001"
-    obj["construction"] = "circular_section_skeletal_strut"
-    return obj
-
-
-def add_torus_arc(name, x, y, z, major_radius, tube_radius, angle_start, angle_end,
-                  material, collection, arc_segments=36, tube_segments=10):
-    """Build a true circular X-axis energy collar or a separated luminous arc segment."""
-    import bmesh
-    vertices, faces = [], []
-    for i in range(arc_segments + 1):
-        theta = angle_start + (angle_end - angle_start) * (i / arc_segments)
-        ct, st = math.cos(theta), math.sin(theta)
-        # Rounded-square superellipse gives the collars a machined, faceted energy profile.
-        ct = math.copysign(abs(ct) ** 0.82, ct)
-        st = math.copysign(abs(st) ** 0.82, st)
-        for j in range(tube_segments):
-            phi = (2.0 * math.pi * j) / tube_segments
-            radial = major_radius + tube_radius * math.sin(phi)
-            vertices.append((
-                x + tube_radius * math.cos(phi),
-                y + radial * ct,
-                z + radial * st,
-            ))
-    for i in range(arc_segments):
-        for j in range(tube_segments):
-            jn = (j + 1) % tube_segments
-            a = i * tube_segments + j
-            b = (i + 1) * tube_segments + j
-            c = (i + 1) * tube_segments + jn
-            d = i * tube_segments + jn
-            faces.append((a, b, c, d))
-    mesh = bpy.data.meshes.new(name + "_ArcMesh")
-    mesh.from_pydata(vertices, [], faces)
-    mesh.update(calc_edges=True)
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.update()
-    obj = bpy.data.objects.new(name, mesh)
-    collection.objects.link(obj)
-    mesh.materials.append(material)
-    for polygon in mesh.polygons:
-        polygon.use_smooth = True
-    obj["asset_id"] = "WPN-001"
-    obj["construction"] = "segmented_circular_energy_collar"
-    return obj
-
-
-def add_small_fastener(name, location, radius, material, collection):
-    bpy.ops.mesh.primitive_uv_sphere_add(
-        segments=16, ring_count=8, radius=radius, location=location
-    )
-    obj = bpy.context.object
-    obj.name = name
-    for owner in list(obj.users_collection):
-        owner.objects.unlink(obj)
-    collection.objects.link(obj)
-    obj.data.materials.append(material)
-    for polygon in obj.data.polygons:
-        polygon.use_smooth = True
-    obj["asset_id"] = "WPN-001"
-    obj["construction"] = "low_profile_fastener"
     return obj
 
 
@@ -434,19 +223,19 @@ def build_weapon(asset_collection, materials):
     # Lower receiver and magazine well.
     body.box(-12, 17, -6, 6, -13, -7)
     body.box(-10, 15, -7, 7, -10, -5)
-    body.box(-7, 7, -8, 8, -12, -8)
-    body.box(-5, 6, -7, 7, -15, -11)
+    body.box(-10, 4, -8, 8, -12, -8)
+    body.box(-8, 3, -7, 7, -15, -11)
     # Buffer bridge and the stock's open triangular structural frame.
     body.box(17, 27, -5, 5, -4, 7)
     body.box(22, 29, -4, 4, 5, 9)
     body.box(25, 56, -4, 4, 7, 9)
-    body.beam((25, 0, -5), (50, 0, -14), width=4, depth=4)
-    body.beam((48, 0, -13), (53, 0, 8), width=3, depth=3)
+    body.beam((25, 0, -5), (49, 0, -10), width=5, depth=4)
+    body.beam((43, 0, -9), (53, 0, 7), width=4, depth=4)
     body.beam((25, 0, -4), (32, 0, -10), width=4, depth=4)
     body.box(51, 59, -5, 5, -10, 10)
     body.box(53, 60, -6, 6, -11, 11)
     body.box(29, 34, -3, 3, -8, -5)
-    body.box(30, 48, -3, 3, -15, -12)
+    body.box(30, 48, -3, 3, -11, -8)
 
     # Layered wine-coloured fore-end armour with repeated stepped ribs and inset wells.
     hand = part("HandguardArmour", "Burgundy")
@@ -487,7 +276,7 @@ def build_weapon(asset_collection, materials):
     stock.box(32, 53, 5, 6, 5, 8)
     stock.box(53, 59, -6, 6, -10, 10)
     stock.box(55, 61, -6, 6, -9, 9)
-    stock.box(43, 52, -5, 5, -15, -12)
+    stock.box(45, 53, -5, 5, -10, -7)
     stock.box(26, 32, -5, 5, -7, -4)
     # Top cheek rest, stepped butt cap and small upper rear armour plates.
     stock.box(30, 55, -6, 6, 10, 12)
@@ -520,8 +309,8 @@ def build_weapon(asset_collection, materials):
         slide.box(x, x + 1, -13, -11, -1, 5)
     for x in range(2, 9):
         for z in range(1, 5):
-            slide.cells.discard((x, -11, z))
-            slide.cells.discard((x, -10, z))
+            slide.discard_box(x * 2, (x + 1) * 2, -22, -20, z * 2, (z + 1) * 2)
+            slide.discard_box(x * 2, (x + 1) * 2, -20, -18, z * 2, (z + 1) * 2)
 
     # Functional trigger pivot.
     trigger = part("Trigger", "BlackSteel", pivot=(6, 0, -9))
@@ -548,54 +337,50 @@ def build_weapon(asset_collection, materials):
 
     # Magazine channel/window and the distinctive stepped pistol grip.
     mag_detail = part("MagazineDetails", "PlumHighlight")
-    # One continuous stepped power conduit instead of stacked glowing blocks.
-    mag_detail.box(-5, -4, -6, -5, -29, -13)
-    mag_detail.box(-4, -2, -6, -5, -23, -21)
-    mag_detail.box(-6, -5, -6, -5, -18, -15)
+    mag_detail.box(-5, -3, -5, -4, -27, -12)
+    mag_detail.box(-4, 0, -6, -5, -20, -18)
     grip = part("PistolGrip", "ArmorShadow", pivot=(14, 0, -8))
     grip.beam((13, 0, -8), (20, 0, -25), width=9, depth=8)
     grip.box(13, 21, -5, 5, -27, -23)
     grip.box(13, 20, -5, 5, -23, -19)
     grip.box(12, 19, -6, 6, -19, -13)
     grip.box(11, 16, -7, -6, -13, -7)
-    grip_detail = part("GripTexture", "BlackSteel")
-    # Non-emissive stepped grip ribs and inset traction pads, matching the dark grip.
+    grip_detail = part("GripTexture", "PlumHighlight")
     for z in (-24, -21, -18, -15):
-        grip_detail.box(16, 20, -7, -6, z, z + 1)
-    for x in (15, 18, 20):
-        grip_detail.box(x, x + 1, -7, -6, -23, -16)
-    grip_detail.box(14, 19, -7, -6, -25, -24)
+        grip_detail.box(17, 20, -7, -6, z, z + 1)
+    for x in (15, 18):
+        grip_detail.box(x, x + 1, -7, -6, -23, -17)
 
-    # Three thick, stepped energy collars with a dark machined support behind the light.
+    # Three prominent segmented square energy hoops, each built from fine-grid bars.
+    # Dark frames are thicker than luminous inlays, preserving crisp voxel edges.
     coil_base = part("EnergyCoilFrames", "BlackSteel")
     coil_glow = part("EnergyCoils", "EnergyMagenta")
-    for x in (-39, -31, -23):
-        # Square support frames, with separated luminous voxel segments.
-        coil_base.box(x - 1, x + 3, -10, 10, 9, 11)
-        coil_base.box(x - 1, x + 3, -10, 10, -11, -9)
-        coil_base.box(x - 1, x + 3, -11, -9, -9, 9)
-        coil_base.box(x - 1, x + 3, 9, 11, -9, 9)
-        xh = x * 2
-        for y0, y1 in ((-20, -13), (-9, 9), (13, 20)):
-            coil_glow.fine_box(xh, xh + 4, y0, y1, 22, 24)
-            coil_glow.fine_box(xh, xh + 4, y0, y1, -24, -22)
-        for z0, z1 in ((-16, -8), (-4, 4), (8, 16)):
-            coil_glow.fine_box(xh, xh + 4, -24, -22, z0, z1)
-            coil_glow.fine_box(xh, xh + 4, 22, 24, z0, z1)
-        coil_glow.fine_box(xh, xh + 4, -26, -24, 10, 16)
+    coil_terminals = part("EnergyCoilTerminals", "EnergyHotPink")
+    for x in (-40, -32, -24):
+        xf = x * 2
+        coil_base.fine_box(xf - 2, xf + 6, -18, 18, 18, 21)
+        coil_base.fine_box(xf - 2, xf + 6, -18, 18, -21, -18)
+        coil_base.fine_box(xf - 2, xf + 6, -21, -18, -18, 18)
+        coil_base.fine_box(xf - 2, xf + 6, 18, 21, -18, 18)
+        coil_glow.fine_box(xf, xf + 4, -14, 14, 21, 23)
+        coil_glow.fine_box(xf, xf + 4, -14, 14, -23, -21)
+        coil_glow.fine_box(xf, xf + 4, -23, -21, -14, 14)
+        coil_glow.fine_box(xf, xf + 4, 21, 23, -14, 14)
+        coil_terminals.fine_box(xf + 1, xf + 5, -25, -22, 6, 10)
+        coil_terminals.fine_box(xf + 2, xf + 4, -5, 5, 23, 25)
 
     # Optic housing and separate luminous lens/core, raised above the receiver.
     optic = part("Optic", "BlackSteel", pivot=(-1, 0, 12))
-    optic.box(-9, 7, -6, 6, 11, 16)
-    optic.box(-7, 5, -7, 7, 14, 18)
-    optic.box(-5, 3, -8, 8, 17, 20)
-    optic.box(-8, 6, -7, 7, 20, 21)
-    optic.box(-10, -7, -7, 7, 13, 18)
-    optic.box(5, 8, -7, 7, 13, 18)
+    optic.box(-9, 7, -6, 6, 11, 17)
+    optic.box(-7, 5, -7, 7, 15, 20)
+    optic.box(-5, 3, -8, 8, 19, 22)
+    optic.box(-8, 6, -7, 7, 22, 24)
+    optic.box(-10, -7, -7, 7, 14, 20)
+    optic.box(5, 8, -7, 7, 14, 20)
     optic_lens = part("OpticEnergy", "EnergyHotPink")
-    optic_lens.box(-2, 1, -8, -7, 15, 18)
-    optic_lens.box(-1, 1, -8, -7, 18, 19)
-    optic_lens.box(-1, 1, -8, 8, 19, 20)
+    optic_lens.box(-3, 2, -8, -7, 17, 20)
+    optic_lens.box(-2, 1, -8, -7, 20, 22)
+    optic_lens.box(-2, 1, -8, 8, 22, 23)
 
     # Front and rear iron sights with squared apertures.
     sights = part("Sights", "MachinedSteel")
@@ -608,10 +393,6 @@ def build_weapon(asset_collection, materials):
 
     # Integrated luminous routes and pixel-glyphs on the near and far armour panels.
     channels = part("EnergyChannels", "EnergyHotPink")
-    # A continuous fore-end conduit ties the three power collars into the receiver.
-    channels.box(-47, -11, -10, -9, 3, 4)
-    for x in (-39, -31, -23):
-        channels.box(x, x + 1, -12, -10, 3, 8)
     # Long stepped receiver route, broken into deliberate bright segments.
     channels.box(-12, -8, -10, -9, 4, 5)
     channels.box(-7, 4, -10, -9, 5, 6)
@@ -632,24 +413,9 @@ def build_weapon(asset_collection, materials):
     for x, z in ((-3, -2), (-1, -2), (1, -2), (-3, -1), (1, -1), (-3, 0), (-1, 0), (1, 0),
                  (-2, 1), (0, 1), (2, 1), (-2, 2), (0, 2)):
         channels.box(x, x + 1, -10, -9, z, z + 1)
-    # Magazine power stripe, deliberately continuous with two stepped terminals.
-    channels.box(3, 4, -6, -5, -18, -7)
-    channels.box(4, 5, -6, -5, -13, -11)
-    channels.box(2, 3, -6, -5, -9, -7)
-
-    # Extra mechanical layering: vents, fasteners and machined receiver hardware.
-    vents = part("HandguardVents", "BlackSteel")
-    for x in (-44, -36, -28, -20):
-        vents.box(x, x + 3, -10, -9, -3, 1)
-        vents.box(x + 1, x + 4, 9, 10, -3, 1)
-    receiver_hardware = part("ReceiverHardware", "MachinedSteel")
-    for x, z in ((-10, 5), (-7, -4), (0, -5), (8, -4), (14, 5)):
-        receiver_hardware.box(x, x + 1, -11, -10, z, z + 1)
-    receiver_hardware.box(6, 10, -12, -11, 0, 2)
-    receiver_hardware.box(11, 13, -11, -10, 1, 4)
-    stock_hardware = part("StockHardware", "MachinedSteel")
-    for x, z in ((31, 9), (39, 9), (47, 9), (55, 7), (55, -8)):
-        stock_hardware.box(x, x + 1, -7, -6, z, z + 1)
+    for z in (-27, -24, -21, -18, -15):
+        channels.box(-5, -4, -6, -5, z, z + 2)
+        channels.box(-4, -2, -6, -5, z + 1, z + 2)
 
     # Machined collars, ports, screws and dark lower barrel rails.
     metal_detail = part("BarrelAndReceiverDetails", "MachinedSteel")
@@ -660,20 +426,50 @@ def build_weapon(asset_collection, materials):
     metal_detail.box(-9, 8, -10, -9, -7, -6)
     metal_detail.box(-8, 7, 9, 10, -7, -6)
 
+    # Fine-grid layered armour, inset borders, mechanical vents and compact fasteners.
+    micro_trim = part("MicroArmourTrim", "PlumHighlight")
+    for x in range(-94, -30, 12):
+        micro_trim.fine_box(x, x + 7, -19, -18, -10, -8)
+        micro_trim.fine_box(x + 2, x + 8, 18, 19, -10, -8)
+        micro_trim.fine_box(x, x + 5, -19, -18, 8, 10)
+    micro_vents = part("MicroHandguardVents", "BlackSteel")
+    for x in (-88, -76, -64, -52, -40):
+        micro_vents.fine_box(x, x + 5, -20, -19, -7, 5)
+        micro_vents.fine_box(x + 1, x + 6, 19, 20, -7, 5)
+    micro_rail = part("RailFineTeeth", "MachinedSteel")
+    for x in range(-98, 54, 8):
+        micro_rail.fine_box(x, x + 3, -2, 2, 24, 27)
+    micro_receiver = part("ReceiverMicroHardware", "MachinedSteel")
+    for x, z in ((-20, 8), (-10, -5), (3, -7), (15, 5), (28, -2)):
+        micro_receiver.fine_box(x, x + 3, -21, -19, z, z + 3)
+    micro_mag = part("MagazineFineRibs", "BlackSteel")
+    for z in range(-56, -16, 8):
+        micro_mag.fine_box(-16, -12, -13, -11, z, z + 2)
+        micro_mag.fine_box(2, 6, -13, -11, z, z + 2)
+    micro_grip = part("GripFineTexture", "BlackSteel")
+    for z in range(-49, -23, 5):
+        micro_grip.fine_box(28, 39, -15, -14, z, z + 2)
+    micro_stock = part("StockMicroArmour", "PlumHighlight")
+    for x in (58, 72, 86, 100):
+        micro_stock.fine_box(x, x + 4, -12, -11, 14, 18)
+    micro_optic = part("OpticFineLayers", "MachinedSteel")
+    micro_optic.fine_box(-17, -13, -15, 15, 39, 42)
+    micro_optic.fine_box(7, 11, -15, 15, 39, 42)
+
     # Muzzle point is a true exportable origin for the host game's firing system.
     muzzle = bpy.data.objects.new("MuzzlePoint", None)
     asset_collection.objects.link(muzzle)
     muzzle.empty_display_type = 'SPHERE'
     muzzle.empty_display_size = 0.035
-    muzzle.location = (map_asset_world_x(-63 * 2 * GRID), 0.0, 2 * 2 * GRID)
+    muzzle.location = (-126 * GRID, 0.0, 4 * GRID)
     muzzle["role"] = "barrel-tip muzzle flash / projectile origin"
     parts["MuzzlePoint"] = (None, None, (0, 0, 0))
 
     # Render-visible muzzle plasma: one batched beam/core, not dozens of scene objects.
     muzzle_specs = [
-        ((-1.155, 0.0, 0.036), (0.135, 0.050, 0.042)),
-        ((-1.235, 0.0, 0.036), (0.052, 0.069, 0.054)),
-        ((-1.285, 0.0, 0.036), (0.018, 0.036, 0.036)),
+        ((-1.155, 0.0, 0.036), (0.17, 0.060, 0.050)),
+        ((-1.235, 0.0, 0.036), (0.070, 0.085, 0.067)),
+        ((-1.285, 0.0, 0.036), (0.024, 0.045, 0.045)),
     ]
     make_cube_batch("MuzzlePlasma", muzzle_specs, materials["EnergyCore"], asset_collection)
 
@@ -699,8 +495,6 @@ def build_weapon(asset_collection, materials):
         ("OpticEnergyCrystal", (-0.025, -0.105, 0.385), 0.060),
     ]
     for name, location, size in diamonds:
-        location = (map_asset_world_x(location[0]), location[1], location[2])
-        size = size * (0.86 if name == "ForeguardEnergyCrystal" else 0.82)
         obj = add_cube(name, location, (size, size, size), materials["EnergyHotPink"], asset_collection)
         obj.rotation_euler[0] = math.radians(45)
         obj["asset_id"] = "WPN-001"
@@ -716,61 +510,9 @@ def build_weapon(asset_collection, materials):
     ]
     make_cube_batch("EnergyStreaks", streaks, materials["EnergyPale"], asset_collection)
 
-    # Fine 9 mm stepped detailing layers onto the 18 mm silhouette structures.
-    micro_armour = part("MicroArmourTiers", "PlumHighlight")
-    for x in range(-44, -16, 4):
-        xx = x * 2
-        micro_armour.fine_box(xx, xx + 5, -19, -18, -8, -7)
-        micro_armour.fine_box(xx, xx + 5, 16, 17, -8, -7)
-        micro_armour.fine_box(xx + 1, xx + 4, -19, -18, 8, 9)
-        micro_armour.fine_box(xx + 1, xx + 4, 16, 17, 8, 9)
-    for x in (-13, -7, 1, 9, 15):
-        xx = x * 2
-        micro_armour.fine_box(xx, xx + 5, -21, -20, -6, -5)
-        micro_armour.fine_box(xx, xx + 5, 18, 19, -6, -5)
-
-    recessed = part("RecessedMechanicalChannels", "BlackSteel")
-    for x in range(-42, -17, 6):
-        xx = x * 2
-        recessed.fine_box(xx, xx + 4, -20, -19, -2, 3)
-        recessed.fine_box(xx + 2, xx + 6, 17, 18, -2, 3)
-    recessed.fine_box(-10, 18, -22, -21, -1, 5)
-    recessed.fine_box(18, 27, -22, -21, -1, 3)
-    recessed.fine_box(-18, 22, -20, -19, -17, -16)
-
-    magazine_micro = part("MagazineMicroDetail", "PlumHighlight")
-    for z in range(-28, -8, 4):
-        zz = z * 2
-        magazine_micro.fine_box(-14, -9, -11, -10, zz, zz + 2)
-        magazine_micro.fine_box(-14, -9, 10, 11, zz, zz + 2)
-    magazine_micro.fine_box(-8, -2, -11, -10, -20, -18)
-    magazine_micro.fine_box(-8, -2, 10, 11, -20, -18)
-
-    grip_micro = part("GripMicroDetail", "BlackSteel")
-    for z in (-24, -21, -18, -15):
-        zz = z * 2
-        grip_micro.fine_box(28, 40, -15, -14, zz, zz + 1)
-        grip_micro.fine_box(28, 40, 13, 14, zz, zz + 1)
-    grip_micro.fine_box(30, 38, -15, -14, -52, -50)
-    grip_micro.fine_box(30, 38, 13, 14, -52, -50)
-
-    optic_micro = part("OpticMicroDetail", "MachinedSteel")
-    optic_micro.fine_box(-14, -10, -15, -14, 33, 38)
-    optic_micro.fine_box(10, 14, -15, -14, 33, 38)
-    optic_micro.fine_box(-12, 12, -15, -14, 40, 42)
-    optic_micro.fine_box(-12, 12, 13, 14, 40, 42)
-
-    rail_micro = part("RailMicroTeeth", "MachinedSteel")
-    for x in range(-48, 26, 2):
-        xx = x * 2
-        rail_micro.fine_box(xx, xx + 2, -3, 3, 23, 25)
-    for x in range(28, 55, 4):
-        xx = x * 2
-        rail_micro.fine_box(xx, xx + 3, -3, 3, 21, 23)
-
     for obj in asset_collection.objects:
         obj["asset_id"] = "WPN-001"
-        obj["stage"] = "Reference-matched fine-grained voxel art"
+        obj["stage"] = "Stage 4 — fine-grid layered voxel reference match"
     for name, (vox, material, pivot) in parts.items():
         if vox is None:
             continue
@@ -833,7 +575,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     scene.view_settings.view_transform = "AgX"
     scene.render.film_transparent = False
 
-    # Controlled compositor glow: keep bright pixel cores crisp and bloom only their edges.
+    # Restrained compositor glow keeps the 9 mm pixel channels sharp.
     scene.use_nodes = True
     tree = scene.node_tree
     tree.nodes.clear()
@@ -841,17 +583,15 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     glare = tree.nodes.new("CompositorNodeGlare")
     glare.glare_type = "FOG_GLOW"
     glare.quality = "HIGH"
-    glare.threshold = 1.25
-    glare.size = 7
+    glare.threshold = 1.40
+    glare.size = 6
     composite = tree.nodes.new("CompositorNodeComposite")
     tree.links.new(render_layers.outputs["Image"], glare.inputs["Image"])
     tree.links.new(glare.outputs["Image"], composite.inputs["Image"])
 
     cameras = {
         "hero_three_quarter": ((-1.8284, -4.0244, 1.6720), (0.0716, -0.0244, -0.0580), 2.6931, -3.879),
-        "front_left_three_quarter": ((-2.70, -3.55, 1.20), (0.02, 0.0, -0.05), 3.02, -3.2),
-        "side_reference": ((0.0, -4.35, 0.78), (0.0, 0.0, -0.07), 2.48, 0.0),
-        "rear_right_three_quarter": ((2.52, -3.48, 1.18), (0.06, 0.0, -0.05), 3.02, -1.6),
+        "side_inferred": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35, 0.0),
         "front_inferred": ((-4.3, -0.45, 0.72), (-0.05, 0.0, -0.08), 2.15, 0.0),
         "rear_inferred": ((4.3, -0.45, 0.72), (0.05, 0.0, -0.08), 2.15, 0.0),
         "top_inferred": ((0.0, -0.05, 4.5), (0.0, 0.0, -0.08), 2.45, 0.0),
@@ -878,14 +618,14 @@ def main():
     materials = {
         "Gunmetal": make_material("Gunmetal", srgb_hex("34343D"), metallic=0.72, roughness=0.34),
         "BlackSteel": make_material("BlackSteel", srgb_hex("1B1B24"), metallic=0.62, roughness=0.30),
-        "Burgundy": make_material("Armor_Burgundy", srgb_hex("621D37"), metallic=0.38, roughness=0.34),
+        "Burgundy": make_material("Armor_Burgundy", srgb_hex("50182D"), metallic=0.38, roughness=0.34),
         "ArmorShadow": make_material("Armor_ShadowPlum", srgb_hex("301322"), metallic=0.42, roughness=0.32),
         "PlumHighlight": make_material("Plum_Highlight", srgb_hex("742A4C"), metallic=0.45, roughness=0.30),
         "MachinedSteel": make_material("Machined_Steel", srgb_hex("8B7B83"), metallic=0.78, roughness=0.26),
         "EnergyMagenta": make_material("Energy_Magenta", srgb_hex("FF36B7"), metallic=0.12, roughness=0.22,
                                        emission=srgb_hex("FF36B7"), emission_strength=4.5),
         "EnergyHotPink": make_material("Energy_HotPink", srgb_hex("FF79D8"), metallic=0.05, roughness=0.20,
-                                       emission=srgb_hex("FF46BC"), emission_strength=5.2),
+                                       emission=srgb_hex("FF46BC"), emission_strength=6.0),
         "EnergyCore": make_material("Energy_CoreWhite", srgb_hex("FFF0FB"), metallic=0.0, roughness=0.12,
                                     emission=srgb_hex("FFF0FB"), emission_strength=9.0),
         "EnergyPale": make_material("Energy_PaleTrail", srgb_hex("EBC8E7"), metallic=0.0, roughness=0.28,
@@ -946,7 +686,7 @@ def main():
     audit = {
         "asset_id": "WPN-001",
         "asset_name": "Magenta Pulse Assault Rifle",
-        "stage": "Stage 4 — fine-grained voxel reconstruction from three-angle reference",
+        "stage": "Stage 4 — fine-grid layered voxel reference match",
         "reference_sha256": SOURCE_SHA256,
         "reference_dimensions_px": [1536, 864],
         "reference_landmarks_px": {
@@ -956,9 +696,9 @@ def main():
         },
         "hero_camera": {"location": [-1.8284, -4.0244, 1.6720], "target": [0.0716, -0.0244, -0.0580],
                         "orthographic_scale": 2.6931, "roll_degrees": -3.879},
-        "construction": "hybrid hard-surface profiles, bevelled armour shells, turned cylinders, segmented superellipse energy collars and restrained pixel accents",
+        "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
+        "design_grid_size_m": 0.018,
         "grid_size_m": GRID,
-        "geometry_method": "fine-grained 9 mm voxel grid with doubled 18 mm structural cells, exposed-face culling, micro-tier armour, recessed channels and segmented square energy collars",
         "mesh_objects": len(all_mesh_objects),
         "mesh_names": [o.name for o in all_mesh_objects],
         "vertices": vertices,
@@ -971,16 +711,8 @@ def main():
         "muzzle_point_m": list(weapon_objects["MuzzlePoint"].location),
         "materials": material_names,
         "emissive_materials": ["Energy_Magenta", "Energy_HotPink", "Energy_CoreWhite", "Energy_PaleTrail"],
-        "angle_reference_sha256": "04065b30a40f925318143017b480f014b050d698715e89217ada4b4b22c88c49",
-        "angle_reference_dimensions_px": [1536, 864],
-        "reference_views": {
-            "hero_three_quarter": "direct original hero reference",
-            "front_left_three_quarter": "direct three-angle reference",
-            "side_reference": "direct three-angle reference",
-            "rear_right_three_quarter": "direct three-angle reference",
-            "side_inferred": "inferred", "front_inferred": "inferred",
-            "rear_inferred": "inferred", "top_inferred": "inferred"
-        },
+        "reference_views": {"hero_three_quarter": "direct source image; additional three-angle raster is documented in project memory but not present in this checkout",
+                            "side/front/rear/top": "inferred from available hero reference and documented three-angle design constraints"},
         "renders": ["magenta_pulse_rifle_final_" + n + ".png" for n in cameras],
         "blender_version": bpy.app.version_string,
         "glb_bytes": GLB_PATH.stat().st_size,
@@ -990,7 +722,7 @@ def main():
     }
     AUDIT_PATH = PREVIEW_DIR / "magenta_pulse_assault_rifle_final_audit.json"
     AUDIT_PATH.write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8")
-    print("WPN001_FINAL_BUILD_OK=" + json.dumps({k: audit[k] for k in
+    print("WPN001_FINE_VOXEL_BUILD_OK=" + json.dumps({k: audit[k] for k in
           ("vertices", "faces", "mesh_objects", "bounds_m", "materials", "glb_bytes", "blend_bytes")}))
 
 
