@@ -331,3 +331,12 @@ Append new entries at the top. Record only confirmed changes and test results.
 - V17 source is committed to `vfx/emerald-energy-refinement`; Actions run `51938083142` (run 52) is currently in Blender generation after successful checkout and dependency installation. Preview/audit checks and exact-GLB Godot validation are pending. `main` and `asset/voxel-police-car` remain untouched.
 - The Issue #6 image attachment URL is present in the issue body, but the raster itself could not be inspected in this session. Shape work follows `docs/ART_DIRECTION.md` and the user's explicit geometry requirements; direct 1:1 visual approval remains outstanding.
 
+
+## 2026-12-26 — Issue #6 image review, V17 rejection and V18 refinement
+
+- The user supplied the actual four-view Issue #6 image (front, front three-quarter, rear three-quarter and rear) at 1536×1024. It is now the direct visual reference; no further reliance on inferred issue text is needed.
+- V17 workflow `51938083142` passed Blender generation, GLB hierarchy/geometry and 1920×1080 preview validation. Generated model commit `48979473b9e4f4747d821edb6d21a375a7ab6aea`; review artifact `17907998058`. Audit: 22,346 source grid cells, 9,154 exposed quads, 81,912 vertices, 88,626 faces, 19 batches, 15 materials, four wheel pivots, 3.7697 × 1.8537 × 6.3834 m.
+- Visual inspection against the newly supplied image rejects V17: body reads too flat and elongated, roof is an oversized slab that hides the glasshouse, front end is too square, wheel arches need stronger shoulder flares, and roof/rear deck louvres overlap into a cluttered top surface. Keep V15.1 as last accepted visual checkpoint.
+- V18 source commit `94f4dfc640638d4c8ec03576a116f800546bc809` makes a coordinated correction: +0.145 m arch flare profile (up from +0.075 m), deletes old solid roof shell/inset and overlapping roof/deck louvre sets, adds compact smoked roof glass with edge rails/cross-braces, and adds one nine-row stepped louvre bank beginning behind the cockpit.
+- Keep the graphite/carbon/gunmetal + emerald/mint Emerald Circuit colours, ivory tiled stage, and four wheel pivots. V18 build/preview/audit and Godot checks are pending. Do not accept without inspecting the next generated preview against the four-view reference.
+
