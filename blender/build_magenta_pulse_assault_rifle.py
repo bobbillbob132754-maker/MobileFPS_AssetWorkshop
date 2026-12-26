@@ -215,9 +215,13 @@ def build_weapon(asset_collection, materials):
     body.box(-59, -47, -3, 3, -2, -1)
     body.box(-59, -47, -4, -3, -1, 3)
     body.box(-59, -47, 3, 4, -1, 3)
-    # Handguard core and the reinforced connection into the receiver.
-    body.box(-50, -13, -7, 7, -6, 6)
-    body.box(-48, -15, -8, 8, -7, 7)
+    # Hollow handguard spine: four stepped rails around a narrow central backbone.
+    # Open side channels expose the segmented energy collars instead of burying them.
+    body.box(-50, -13, -4, 4, -3, 3)
+    body.box(-48, -15, -8, 8, 3, 5)
+    body.box(-48, -15, -8, 8, -5, -3)
+    body.box(-48, -15, -8, -6, -3, 3)
+    body.box(-48, -15, 6, 8, -3, 3)
     body.box(-17, 20, -7, 7, -7, 7)
     body.box(-14, 19, -8, 8, -9, 9)
     # Lower receiver and magazine well.
@@ -229,40 +233,51 @@ def build_weapon(asset_collection, materials):
     body.box(17, 27, -5, 5, -4, 7)
     body.box(22, 29, -4, 4, 5, 9)
     body.box(25, 53, -3, 3, 7, 8)
-    body.beam((25, 0, -5), (48, 0, -9), width=2, depth=2)
-    body.beam((43, 0, -8), (53, 0, 7), width=2, depth=2)
-    body.beam((25, 0, -4), (32, 0, -9), width=2, depth=2)
-    body.box(52, 58, -4, 4, -9, 9)
-    body.box(54, 59, -4, 4, -8, 8)
+    body.beam((25, 0, -5), (48, 0, -9), width=1, depth=1)
+    body.beam((43, 0, -8), (53, 0, 7), width=1, depth=1)
+    body.beam((25, 0, -4), (32, 0, -9), width=1, depth=1)
+    body.box(52, 58, -3, 3, -8, 8)
+    body.box(54, 59, -4, 4, -7, 7)
     body.box(29, 33, -2, 2, -7, -5)
     body.box(31, 47, -2, 2, -10, -8)
 
     # Layered wine-coloured fore-end armour with repeated stepped ribs and inset wells.
     hand = part("HandguardArmour", "Burgundy")
-    # Split the broad side skins into stepped upper/lower plates; the dark waist
-    # channel keeps the handguard from reading as one uninterrupted cuboid.
-    hand.box(-49, -15, -8, -7, -5, -1)
-    hand.box(-49, -15, -8, -7, 1, 5)
-    hand.box(-49, -15, 7, 8, -5, -1)
-    hand.box(-49, -15, 7, 8, 1, 5)
-    hand.box(-46, -18, -8, 8, 5, 7)
-    hand.box(-45, -18, -8, 8, -7, -5)
-    for x in (-46, -40, -34, -28, -22):
-        hand.box(x, x + 3, -9, -8, -4, 5)
-        hand.box(x + 1, x + 4, 8, 9, -4, 5)
-        hand.box(x, x + 3, -7, 7, 7, 8)
+    # Four short armour stations leave deliberate gaps at the three energy collars.
+    # Each side is split into upper/lower plates rather than one uninterrupted slab.
+    panel_spans = ((-49, -44), (-40, -32), (-28, -20), (-16, -13))
+    for x0, x1 in panel_spans:
+        hand.box(x0, x1, -8, -7, -5, -2)
+        hand.box(x0, x1, -8, -7, 2, 5)
+        hand.box(x0, x1, 7, 8, -5, -2)
+        hand.box(x0, x1, 7, 8, 2, 5)
+        hand.box(x0 + 1, x1 - 1, -9, -8, -4, 4)
+        hand.box(x0 + 1, x1 - 1, 8, 9, -4, 4)
+    # Top and lower skins follow the same separated panel rhythm.
+    for x0, x1 in panel_spans:
+        hand.box(x0, x1, -8, 8, 5, 7)
+        hand.box(x0, x1, -8, 8, -7, -5)
+    for x in (-47, -38, -26, -14):
+        hand.box(x, x + 2, -9, -8, -3, 4)
+        hand.box(x, x + 2, 8, 9, -3, 4)
     # Raised, angular front and rear handguard shoulders.
-    hand.box(-50, -45, -9, 9, -6, 7)
-    hand.box(-19, -14, -9, 9, -6, 7)
-    hand.box(-44, -20, -9, -8, -7, -5)
-    hand.box(-44, -20, 8, 9, -7, -5)
+    hand.box(-50, -46, -8, 8, -5, 5)
+    hand.box(-16, -13, -8, 8, -5, 5)
+    for x0, x1 in ((-46, -43), (-34, -31), (-22, -19)):
+        hand.box(x0, x1, -9, -8, -7, -6)
+        hand.box(x0, x1, 8, 9, -7, -6)
 
     # Receiver side armour: long upper plate, lower cheek, stepped angular borders.
     receiver = part("ReceiverArmour", "Burgundy")
-    receiver.box(-15, 17, -9, -8, 1, 7)
+    for x0, x1, z0, z1 in (
+        (-15, -8, 1, 7), (-7, 0, 2, 8), (1, 8, 1, 7), (9, 17, 0, 6)
+    ):
+        receiver.box(x0, x1, -9, -8, z0, z1)
+        receiver.box(x0, x1, 8, 10, z0, z1)
+        receiver.box(x0 + 1, x1 - 1, -10, -9, z0 - 1, z1 - 1)
+    # Lower cheek plates are broken around the magazine well and trigger group.
     receiver.box(-13, 15, -10, -9, -5, 1)
-    receiver.box(-12, 14, 8, 10, 1, 7)
-    receiver.box(-11, 13, 9, 10, -5, 1)
+    receiver.box(-12, 14, 9, 10, -5, 1)
     receiver.box(-15, -11, -9, -8, -5, 6)
     receiver.box(13, 18, -9, -8, -5, 6)
     receiver.box(-13, 13, -8, 8, 8, 10)
@@ -273,23 +288,24 @@ def build_weapon(asset_collection, materials):
     receiver.box(17, 22, -8, 8, -4, 7)
     receiver.box(19, 24, -9, -8, -2, 5)
 
-    # Stock surface treatment leaves a clear negative-space triangle through the centre.
+    # Stock surface treatment keeps the triangular lower frame open and the cheek segmented.
     stock = part("StockArmour", "Burgundy")
-    # Thin upper rail cheek and a narrower, open butt structure.
-    stock.box(28, 52, -4, 4, 8, 9)
-    stock.box(33, 50, -5, -4, 6, 8)
-    stock.box(33, 50, 4, 5, 6, 8)
-    stock.box(53, 58, -4, 4, -9, 9)
-    stock.box(54, 59, -5, 5, -9, 9)
-    stock.box(44, 51, -4, 4, -9, -7)
-    stock.box(27, 32, -4, 4, -7, -5)
-    # Two fine-grid cheek tiers replace the broad slab visible in the prior pass.
-    stock.box(29, 50, -5, 5, 9, 10)
-    stock.box(32, 49, -6, 6, 10, 11)
-    stock.box(51, 56, -5, 5, 8, 10)
-    for x in (31, 38, 45):
-        stock.box(x, x + 3, -7, -6, 8, 10)
-        stock.box(x, x + 3, 6, 7, 8, 10)
+    for x0, x1 in ((28, 35), (36, 43), (44, 50)):
+        stock.box(x0, x1, -4, 4, 8, 9)
+        stock.box(x0 + 1, x1 - 1, -5, -4, 6, 8)
+        stock.box(x0 + 1, x1 - 1, 4, 5, 6, 8)
+    # Three short upper cheek caps give the stock a stepped, non-monolithic top edge.
+    for x0, x1 in ((32, 37), (39, 44), (46, 49)):
+        stock.box(x0, x1, -4, 4, 9, 10)
+        stock.box(x0 + 1, x1 - 1, -5, 5, 10, 11)
+    # A narrow butt pad replaces the thick rectangular end block.
+    stock.box(53, 58, -3, 3, -8, 8)
+    stock.box(54, 59, -4, 4, -7, 7)
+    stock.box(44, 51, -3, 3, -8, -7)
+    stock.box(27, 32, -3, 3, -7, -5)
+    for x in (31, 40, 48):
+        stock.box(x, x + 2, -6, -5, 8, 10)
+        stock.box(x, x + 2, 5, 6, 8, 10)
 
     # Picatinny top spine, individual teeth and under-barrel rail system.
     rails = part("Rails", "BlackSteel")
@@ -324,59 +340,62 @@ def build_weapon(asset_collection, materials):
     trigger.box(9, 12, -5, 5, -13, -10)
     trigger.beam((6, 0, -9), (8, 0, -14), width=2, depth=2)
 
-    # Separate detachable curved magazine with a long stepped floor plate.
+    # Separate curved magazine with a narrower shell and a tapered floor plate.
     mag = part("Mag", "Burgundy", pivot=(-3, 0, -3))
-    # Curved stepped magazine with a shorter toe and finer shell taper.
-    mag.box(-10, 4, -4, 4, -7, -4)
-    mag.box(-9, 3, -4, 4, -10, -7)
-    mag.box(-8, 3, -4, 4, -15, -10)
-    mag.box(-7, 2, -4, 4, -20, -15)
-    mag.box(-6, 1, -4, 4, -24, -20)
-    mag.box(-5, 0, -4, 4, -27, -24)
-    mag.box(-10, -8, -5, -4, -24, -8)
-    mag.box(2, 4, -5, 5, -23, -9)
-    mag.box(-7, 2, -5, 5, -29, -27)
-    mag.box(-8, 3, -5, 5, -27, -24)
+    mag.box(-9, 3, -3, 3, -7, -4)
+    mag.box(-8, 2, -3, 3, -10, -7)
+    mag.box(-7, 2, -3, 3, -15, -10)
+    mag.box(-6, 1, -3, 3, -20, -15)
+    mag.box(-5, 0, -3, 3, -24, -20)
+    mag.box(-4, -1, -3, 3, -27, -24)
+    mag.box(-9, -7, -4, -3, -24, -8)
+    mag.box(1, 3, -4, 4, -23, -9)
+    mag.box(-6, 1, -4, 4, -29, -27)
+    mag.box(-7, 2, -4, 4, -27, -24)
     for z in range(-24, -9, 3):
-        mag.box(-8, -6, -6, -5, z, z + 2)
-        mag.box(1, 3, -6, -5, z, z + 2)
+        mag.box(-7, -5, -4, -3, z, z + 2)
+        mag.box(0, 2, 3, 4, z, z + 2)
 
-    # Magazine channel/window and the distinctive stepped pistol grip.
+    # Magazine channel/window and narrower stepped pistol grip.
     mag_detail = part("MagazineDetails", "PlumHighlight")
-    mag_detail.box(-5, -3, -5, -4, -24, -11)
-    mag_detail.box(-4, 0, -6, -5, -18, -16)
+    mag_detail.box(-4, -2, -4, -3, -24, -11)
+    mag_detail.box(-3, 0, -5, -4, -18, -16)
     grip = part("PistolGrip", "ArmorShadow", pivot=(14, 0, -8))
-    grip.beam((13, 0, -8), (19, 0, -22), width=7, depth=6)
-    grip.box(13, 20, -5, 5, -24, -21)
-    grip.box(13, 19, -5, 5, -21, -18)
-    grip.box(12, 18, -6, 6, -18, -12)
-    grip.box(11, 16, -7, -6, -13, -7)
+    grip.beam((13, 0, -8), (18, 0, -22), width=5, depth=4)
+    grip.box(13, 19, -4, 4, -24, -21)
+    grip.box(13, 18, -4, 4, -21, -18)
+    grip.box(12, 17, -5, 5, -18, -12)
+    grip.box(11, 15, -6, -5, -13, -7)
     grip_detail = part("GripTexture", "PlumHighlight")
     for z in (-22, -19, -16, -13):
-        grip_detail.box(17, 20, -7, -6, z, z + 1)
-    for x in (15, 18):
-        grip_detail.box(x, x + 1, -7, -6, -23, -17)
+        grip_detail.box(16, 18, -5, -4, z, z + 1)
+    for x in (14, 17):
+        grip_detail.box(x, x + 1, -5, -4, -23, -17)
 
-    # Five slim square energy collars echo the close-set segmented loops in the views.
-    # Each collar uses a two-cell dark frame and a one-cell broken emissive inlay.
+    # Three distinct square energy collars match the supplied weapon reference.
+    # Each dark structural frame carries separated magenta bars and hot-pink corner nodes.
     coil_base = part("EnergyCoilFrames", "BlackSteel")
     coil_glow = part("EnergyCoils", "EnergyMagenta")
     coil_terminals = part("EnergyCoilTerminals", "EnergyHotPink")
-    for x in (-44, -37, -30, -23, -16):
+    for x in (-42, -30, -18):
         xf = x * 2
         coil_base.fine_box(xf - 1, xf + 1, -16, 16, 16, 18)
         coil_base.fine_box(xf - 1, xf + 1, -16, 16, -18, -16)
         coil_base.fine_box(xf - 1, xf + 1, -18, -16, -16, 16)
         coil_base.fine_box(xf - 1, xf + 1, 16, 18, -16, 16)
-        # The luminous strips stop short of the corners and are split into pixels.
-        for ya, yb in ((-12, -5), (5, 12)):
+        # Four broken runs leave dark corner gaps on each square face.
+        for ya, yb in ((-13, -6), (6, 13)):
             coil_glow.fine_box(xf, xf + 1, ya, yb, 18, 19)
             coil_glow.fine_box(xf, xf + 1, ya, yb, -19, -18)
-        for za, zb in ((-12, -5), (5, 12)):
+        for za, zb in ((-13, -6), (6, 13)):
             coil_glow.fine_box(xf, xf + 1, -19, -18, za, zb)
             coil_glow.fine_box(xf, xf + 1, 18, 19, za, zb)
-        coil_terminals.fine_box(xf, xf + 1, -3, 3, 19, 20)
-        coil_terminals.fine_box(xf, xf + 1, -3, 3, -20, -19)
+        for ya, yb in ((-15, -12), (12, 15)):
+            coil_terminals.fine_box(xf, xf + 1, ya, yb, 18, 20)
+            coil_terminals.fine_box(xf, xf + 1, ya, yb, -20, -18)
+        for za, zb in ((-15, -12), (12, 15)):
+            coil_terminals.fine_box(xf, xf + 1, -20, -18, za, zb)
+            coil_terminals.fine_box(xf, xf + 1, 18, 20, za, zb)
 
     # Compact stepped optic with a small raised lens, not a tall solid block.
     optic = part("Optic", "BlackSteel", pivot=(-1, 0, 12))
@@ -386,10 +405,11 @@ def build_weapon(asset_collection, materials):
     optic.box(-6, 4, -6, 6, 19, 20)
     optic.box(-8, -6, -6, 6, 13, 17)
     optic.box(4, 6, -6, 6, 13, 17)
+    # Carve a real sight window through the stacked housing; the upper frame stays square.
+    optic.discard_box(-8, 4, -6, 6, 29, 36)
     optic_lens = part("OpticEnergy", "EnergyHotPink")
-    optic_lens.box(-2, 1, -7, -6, 14, 17)
-    optic_lens.box(-2, 1, -7, -6, 17, 19)
-    optic_lens.box(-2, 1, -7, 7, 19, 20)
+    optic_lens.box(-1, 1, -7, -6, 15, 18)
+    optic_lens.box(-1, 1, -7, -6, 18, 19)
 
     # Front and rear iron sights with squared apertures.
     sights = part("Sights", "MachinedSteel")
@@ -438,13 +458,13 @@ def build_weapon(asset_collection, materials):
     # Fine-grid layered armour, inset borders, mechanical vents and compact fasteners.
     micro_trim = part("MicroArmourTrim", "PlumHighlight")
     for x in range(-94, -30, 12):
-        micro_trim.fine_box(x, x + 7, -19, -18, -10, -8)
-        micro_trim.fine_box(x + 2, x + 8, 18, 19, -10, -8)
+        micro_trim.fine_box(x, x + 7, -18, -17, -10, -8)
+        micro_trim.fine_box(x + 2, x + 8, 17, 18, -10, -8)
         micro_trim.fine_box(x, x + 5, -19, -18, 8, 10)
     micro_vents = part("MicroHandguardVents", "BlackSteel")
     for x in (-88, -76, -64, -52, -40):
-        micro_vents.fine_box(x, x + 5, -20, -19, -7, 5)
-        micro_vents.fine_box(x + 1, x + 6, 19, 20, -7, 5)
+        micro_vents.fine_box(x, x + 5, -18, -17, -7, 5)
+        micro_vents.fine_box(x + 1, x + 6, 17, 18, -7, 5)
     micro_rail = part("RailFineTeeth", "MachinedSteel")
     for x in range(-98, 54, 8):
         micro_rail.fine_box(x, x + 3, -2, 2, 24, 27)
@@ -453,11 +473,11 @@ def build_weapon(asset_collection, materials):
         micro_receiver.fine_box(x, x + 3, -21, -19, z, z + 3)
     micro_mag = part("MagazineFineRibs", "BlackSteel")
     for z in range(-48, -14, 6):
-        micro_mag.fine_box(-16, -12, -13, -11, z, z + 2)
-        micro_mag.fine_box(2, 6, -13, -11, z, z + 2)
+        micro_mag.fine_box(-12, -9, -8, -7, z, z + 2)
+        micro_mag.fine_box(-1, 2, 7, 8, z, z + 2)
     micro_grip = part("GripFineTexture", "BlackSteel")
     for z in range(-42, -20, 4):
-        micro_grip.fine_box(28, 39, -15, -14, z, z + 2)
+        micro_grip.fine_box(28, 37, -10, -9, z, z + 2)
     micro_stock = part("StockMicroArmour", "PlumHighlight")
     for x in (58, 72, 86, 100):
         micro_stock.fine_box(x, x + 4, -12, -11, 14, 18)
@@ -481,10 +501,10 @@ def build_weapon(asset_collection, materials):
 
     fine_channels = part("FineMechanicalChannels", "BlackSteel")
     for x in (-86, -74, -62, -50, -38):
-        fine_channels.fine_box(x, x + 5, -19, -18, -2, 0)
-    fine_channels.fine_box(-22, 18, -21, -20, 5, 6)
-    fine_channels.fine_box(-16, -14, -21, -20, 2, 12)
-    fine_channels.fine_box(12, 14, -21, -20, 2, 12)
+        fine_channels.fine_box(x, x + 5, -18, -17, -2, 0)
+    fine_channels.fine_box(-22, 18, -19, -18, 5, 6)
+    fine_channels.fine_box(-16, -14, -19, -18, 2, 12)
+    fine_channels.fine_box(12, 14, -19, -18, 2, 12)
     fine_channels.fine_box(60, 100, -12, -11, 10, 11)
 
     # Muzzle point is a true exportable origin for the host game's firing system.
@@ -498,9 +518,9 @@ def build_weapon(asset_collection, materials):
 
     # Render-visible muzzle plasma: one batched beam/core, not dozens of scene objects.
     muzzle_specs = [
-        ((-1.155, 0.0, 0.036), (0.085, 0.040, 0.036)),
-        ((-1.215, 0.0, 0.036), (0.040, 0.052, 0.050)),
-        ((-1.258, 0.0, 0.036), (0.018, 0.030, 0.030)),
+        ((-1.155, 0.0, 0.036), (0.064, 0.032, 0.030)),
+        ((-1.215, 0.0, 0.036), (0.032, 0.042, 0.042)),
+        ((-1.258, 0.0, 0.036), (0.015, 0.024, 0.024)),
     ]
     make_cube_batch("MuzzlePlasma", muzzle_specs, materials["EnergyCore"], asset_collection)
 
@@ -521,9 +541,9 @@ def build_weapon(asset_collection, materials):
 
     # Soft magenta glints as small diamond-cut voxel cubes, rotated in the side plane.
     diamonds = [
-        ("ForeguardEnergyCrystal", (-0.48, -0.205, 0.060), 0.075),
-        ("ReceiverEnergyCrystal", (0.16, -0.205, 0.135), 0.067),
-        ("OpticEnergyCrystal", (-0.025, -0.105, 0.385), 0.060),
+        ("ForeguardEnergyCrystal", (-0.48, -0.205, 0.060), 0.052),
+        ("ReceiverEnergyCrystal", (0.16, -0.205, 0.135), 0.048),
+        ("OpticEnergyCrystal", (-0.025, -0.105, 0.385), 0.043),
     ]
     for name, location, size in diamonds:
         obj = add_cube(name, location, (size, size, size), materials["EnergyHotPink"], asset_collection)
@@ -659,11 +679,11 @@ def main():
         "PlumHighlight": make_material("Plum_Highlight", srgb_hex("742A4C"), metallic=0.45, roughness=0.30),
         "MachinedSteel": make_material("Machined_Steel", srgb_hex("8B7B83"), metallic=0.78, roughness=0.26),
         "EnergyMagenta": make_material("Energy_Magenta", srgb_hex("FF36B7"), metallic=0.12, roughness=0.22,
-                                       emission=srgb_hex("FF36B7"), emission_strength=3.2),
+                                       emission=srgb_hex("FF36B7"), emission_strength=2.8),
         "EnergyHotPink": make_material("Energy_HotPink", srgb_hex("FF79D8"), metallic=0.05, roughness=0.20,
-                                       emission=srgb_hex("FF46BC"), emission_strength=3.8),
+                                       emission=srgb_hex("FF46BC"), emission_strength=3.2),
         "EnergyCore": make_material("Energy_CoreWhite", srgb_hex("FFF0FB"), metallic=0.0, roughness=0.12,
-                                    emission=srgb_hex("FFF0FB"), emission_strength=5.2),
+                                    emission=srgb_hex("FFF0FB"), emission_strength=3.8),
         "EnergyPale": make_material("Energy_PaleTrail", srgb_hex("EBC8E7"), metallic=0.0, roughness=0.28,
                                     emission=srgb_hex("DCA5D9"), emission_strength=1.0),
     }
@@ -733,7 +753,7 @@ def main():
         "hero_camera": {"location": [-1.8284, -4.0244, 1.6720], "target": [0.0716, -0.0244, -0.0580],
                         "orthographic_scale": 2.6931, "roll_degrees": -3.879},
         "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, five narrow segmented square energy collars, and hand-authored stepped micro-layers",
+        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, three slim segmented square energy collars, open stepped armour stations, and hand-authored micro-layers",
         "design_grid_size_m": 0.018,
         "grid_size_m": GRID,
         "mesh_objects": len(all_mesh_objects),
