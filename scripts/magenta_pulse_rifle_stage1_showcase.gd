@@ -11,6 +11,9 @@ var camera: Camera3D
 func _ready() -> void:
 	turntable = get_node_or_null("Turntable")
 	model = get_node_or_null("Turntable/Model")
+	if turntable != null:
+		# Begin from the reference-matching muzzle-left / stock-right hero side.
+		turntable.rotation.y = PI
 	if turntable == null or model == null:
 		push_error("WPN001_SHOWCASE_INVALID: missing Turntable or imported Model node")
 		return
@@ -108,8 +111,8 @@ func _build_camera_and_lighting() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "Stage1HeroCamera"
-	camera.position = Vector3(-2.6, 1.85, -2.65)
-	camera.fov = 40.0
+	camera.position = Vector3(-3.8, 1.7, -1.8)
+	camera.fov = 34.0
 	add_child(camera)
 	camera.look_at(Vector3(0.0, -0.08, 0.0), Vector3.UP)
 	camera.current = true

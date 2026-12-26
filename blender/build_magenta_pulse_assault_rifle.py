@@ -152,15 +152,29 @@ def build_weapon(asset_collection, neutral):
 
     # Main body: barrel, long fore-end, receiver, upper/lower spine and the stock frame.
     body = Voxels("Body")
-    # Long barrel and muzzle assembly.
-    body.box(-58, -47, -2, 3, -1, 3)
-    body.box(-61, -57, -3, 4, -2, 4)
-    body.box(-60, -56, -4, 5, -3, 5)
-    body.box(-61, -58, -2, 3, -1, 3)
-    body.box(-56, -53, -3, 4, -2, 4)
-    # Ported muzzle brake: square side apertures are formed as recesses in the stepped shell.
-    body.box(-58, -55, -4, -2, -1, 3)
-    body.box(-58, -55, 3, 5, -1, 3)
+    # Long stepped barrel with an open square bore. The bore stays clear through
+    # the muzzle device; exposed-face culling also builds its inner walls.
+    body.box(-58, -47, -2, 3, 2, 3)       # top barrel wall
+    body.box(-58, -47, -2, 3, -1, 0)      # lower barrel wall
+    body.box(-58, -47, -2, -1, 0, 2)     # left bore wall
+    body.box(-58, -47, 2, 3, 0, 2)       # right bore wall
+
+    # Stepped muzzle brake: square outer frame around a visible 2×2 bore.
+    body.box(-61, -57, -4, 5, 2, 5)      # upper crown
+    body.box(-61, -57, -4, 5, -3, 0)     # lower crown
+    body.box(-61, -57, -4, -1, 0, 2)    # left cheek
+    body.box(-61, -57, 2, 5, 0, 2)      # right cheek
+    # Recessed side port lips and top/bottom stepped bands.
+    body.box(-60, -57, -5, -4, -1, 3)
+    body.box(-60, -57, 4, 5, -1, 3)
+    body.box(-60, -57, -4, 5, 5, 6)
+    body.box(-60, -57, -4, 5, -4, -3)
+
+    # Secondary square collar transitions from the brake to the handguard.
+    body.box(-57, -54, -3, 4, 3, 5)
+    body.box(-57, -54, -3, 4, -3, -1)
+    body.box(-57, -54, -3, -1, -1, 3)
+    body.box(-57, -54, 2, 4, -1, 3)
 
     # Long handguard and full-height upper receiver transition.
     body.box(-49, -10, -6, 6, -5, 6)
@@ -191,6 +205,17 @@ def build_weapon(asset_collection, neutral):
         body.box(x, x + 2, -9, -8, -1, 2)
         body.box(x, x + 2, 8, 9, -1, 2)
 
+    # Recessed ejection-port cut-out on the receiver's near side. The slide
+    # geometry is notched to expose the inset chamber and its raised square rim.
+    for x in range(1, 9):
+        for z in range(1, 5):
+            body.cells.discard((x, -8, z))
+    body.box(1, 9, -9, -8, 4, 5)
+    body.box(1, 9, -9, -8, 0, 1)
+    body.box(1, 2, -9, -8, 1, 4)
+    body.box(8, 9, -9, -8, 1, 4)
+    body.box(3, 7, -7, -6, 2, 3)
+
     # Stepped upper rail runs almost the full barrel/receiver length.
     body.box(-50, 26, -3, 3, 7, 9)
     body.box(-49, 25, -2, 2, 9, 10)
@@ -215,43 +240,43 @@ def build_weapon(asset_collection, neutral):
     body.box(-10, 4, -8, 8, -9, -6)
     body.box(-9, 3, -8, 8, -3, 0)
 
-    # Long, high rear spine and deliberately open skeletal stock (upper/lower rails + angled strut).
+    # Open skeletal stock with a slimmer upper spine, triangular cut-out,
+    # stepped cheek rest, angled lower return and a compact reinforced buttpad.
     body.box(21, 30, -5, 5, 3, 8)
-    body.box(24, 54, -4, 4, 7, 10)
-    body.box(25, 54, -4, 4, 5, 7)
-    body.beam((24, 0, -5), (49, 0, -9), width=6, depth=4)
-    body.beam((44, 0, -8), (52, 0, 7), width=4, depth=4)
-    body.beam((25, 0, -4), (31, 0, -10), width=4, depth=4)
-    # Stock cheek piece and butt pad.
-    body.box(34, 51, -5, 5, 10, 13)
-    body.box(50, 57, -5, 5, -10, 12)
-    body.box(52, 58, -6, 6, -11, 13)
-    # Stock's open inner triangle has a visible lower return and rear vertical spine.
-    body.box(27, 31, -4, 4, -6, 7)
+    body.box(24, 54, -4, 4, 7, 9)
+    body.box(25, 54, -4, 4, 6, 7)
+    body.beam((24, 0, -5), (49, 0, -9), width=5, depth=3)
+    body.beam((44, 0, -8), (52, 0, 7), width=3, depth=3)
+    body.beam((25, 0, -4), (31, 0, -10), width=3, depth=3)
+    body.box(34, 51, -5, 5, 9, 12)
+    body.box(50, 57, -5, 5, -9, 10)
+    body.box(52, 58, -6, 6, -10, 11)
+    # Keep the inner triangle visibly open; these are only its forward joint and lower rail.
+    body.box(27, 30, -4, 4, -6, 7)
     body.box(29, 45, -3, 3, -9, -6)
 
     objects["Body"] = make_voxel_object("Body", body, asset_collection, neutral)
 
-    # Separate magazine with pivot at the feed lips / attachment point.
+    # Separate, compact curved box magazine. Its lower edge sits just below
+    # the grip so the weapon's overall profile stays close to the reference.
     mag = Voxels("Mag")
     mag.box(-10, 4, -4, 4, -4, -1)
-    # Slightly tapered, curved-in profile represented through successive grid tiers.
-    mag.box(-9, 3, -4, 4, -9, -4)
-    mag.box(-8, 3, -4, 4, -15, -9)
-    mag.box(-7, 2, -4, 4, -22, -15)
-    mag.box(-6, 1, -4, 4, -28, -22)
-    mag.box(-5, 0, -4, 4, -32, -28)
-    # Reinforced front/back spines and stepped floor plate.
-    mag.box(-10, -8, -5, 5, -30, -6)
-    mag.box(2, 4, -5, 5, -29, -7)
-    mag.box(-6, 1, -5, 5, -34, -32)
-    mag.box(-7, 2, -5, 5, -32, -30)
-    # Raised magazine side ribs and central cartridge-window panel frame.
-    for z in range(-28, -7, 5):
-        mag.box(-8, -6, -6, -5, z, z + 3)
-        mag.box(1, 3, -6, -5, z, z + 3)
-    mag.box(-4, 0, -6, -5, -25, -11)
-    mag.box(-3, -1, -7, -6, -23, -13)
+    mag.box(-9, 3, -4, 4, -8, -4)
+    mag.box(-8, 3, -4, 4, -13, -8)
+    mag.box(-7, 2, -4, 4, -18, -13)
+    mag.box(-6, 1, -4, 4, -23, -18)
+    mag.box(-5, 0, -4, 4, -26, -23)
+    # Reinforced front/back spines and a stepped floorplate.
+    mag.box(-10, -8, -5, 5, -24, -6)
+    mag.box(2, 4, -5, 5, -23, -7)
+    mag.box(-6, 1, -5, 5, -28, -26)
+    mag.box(-7, 2, -5, 5, -26, -24)
+    # Raised ribs and recessed cartridge-window frame remain distinct at gameplay scale.
+    for z in range(-23, -7, 4):
+        mag.box(-8, -6, -6, -5, z, z + 2)
+        mag.box(1, 3, -6, -5, z, z + 2)
+    mag.box(-4, 0, -6, -5, -21, -9)
+    mag.box(-3, -1, -7, -6, -19, -11)
     objects["Mag"] = make_voxel_object("Mag", mag, asset_collection, neutral, pivot=(-3, 0, -3))
 
     # Moving upper slide / bolt cover on the receiver's visible side.
@@ -266,6 +291,11 @@ def build_weapon(asset_collection, neutral):
     # Side charging handle projects outward, but remains a crisp block form.
     slide.box(12, 15, -14, -11, 0, 2)
     slide.box(14, 16, -15, -13, -1, 3)
+    # Clear the bolt window so the recessed port and chamber remain visible.
+    for x in range(2, 9):
+        for z in range(1, 5):
+            slide.cells.discard((x, -10, z))
+            slide.cells.discard((x, -9, z))
     objects["Slide"] = make_voxel_object("Slide", slide, asset_collection, neutral, pivot=(1, -9, 2))
 
     # Trigger / trigger bow are a separate pivotable mesh.
@@ -396,7 +426,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     scene.camera = None
 
     cameras = {
-        "hero_three_quarter": ((-2.35, -3.2, 1.78), (0.0, 0.0, -0.08), 2.4),
+        "hero_three_quarter": ((-3.8, -2.0, 1.8), (0.0, 0.0, -0.08), 2.9),
         "side_inferred": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35),
         "front_inferred": ((-4.3, -0.45, 0.72), (-0.05, 0.0, -0.08), 2.15),
         "rear_inferred": ((4.3, -0.45, 0.72), (0.05, 0.0, -0.08), 2.15),
