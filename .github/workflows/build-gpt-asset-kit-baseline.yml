@@ -196,8 +196,8 @@ jobs:
           from PIL import Image, ImageDraw, ImageFont
           import json
           root = Path("build/gpt_asset_kit/gpt_asset_kit")
-          ref = Image.open(review / "branch_uploaded_reference.jpg").convert("RGB")
           review = Path("build/kit-review")
+          ref = Image.open(review / "branch_uploaded_reference.jpg").convert("RGB")
           w, h = ref.size
           boxes = {
               "front_left": (0, int(h*.17), int(w*.34), int(h*.82)),
