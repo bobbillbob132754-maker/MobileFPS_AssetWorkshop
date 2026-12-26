@@ -8,7 +8,7 @@ on:
       - asset_kit_universal_v3.zip
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: issue-7-asset-kit-v3-inspection
   cancel-in-progress: false
@@ -31,7 +31,6 @@ jobs:
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
           import hashlib, json, stat
-
           archive = Path("asset_kit_universal_v3.zip")
           root = Path("build/issue-7-kit/extracted").resolve()
           root.mkdir(parents=True, exist_ok=True)
@@ -100,19 +99,50 @@ jobs:
               print("METHOD_AND_PROMPT_READ=PASS")
               print("EXAMPLE_PINK_RIFLE_ROLE=DEMONSTRATION_BASELINE_ONLY")
           PY
+      - name: Save the exact Issue 7 reference image in the repository
+        shell: bash
+        env:
+          REFERENCE_URL: https://github.com/user-attachments/assets/62ff966f-dc35-4e3e-b8c1-c178a82344ba
+        run: |
+          set -euo pipefail
+          mkdir -p references/characters build/issue-7-kit
+          curl --fail --location --retry 3 --retry-delay 2 "$REFERENCE_URL" --output /tmp/issue-7-reference
+          mime="$(file --brief --mime-type /tmp/issue-7-reference)"
+          case "$mime" in
+            image/png) ext=png ;;
+            image/jpeg) ext=jpg ;;
+            image/webp) ext=webp ;;
+            *) echo "Unexpected reference MIME type: $mime"; file /tmp/issue-7-reference; exit 1 ;;
+          esac
+          dest="references/characters/issue_7_armored_character_reference.$ext"
+          cp /tmp/issue-7-reference "$dest"
+          cp "$dest" "build/issue-7-kit/issue_7_armored_character_reference.$ext"
+          echo "REFERENCE_PATH=$dest"
+          echo "REFERENCE_MIME=$mime"
+          file "$dest"
+          sha256sum "$dest"
+          git add "$dest"
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add Issue 7 armored character reference image"
+            git push origin HEAD:asset/issue-7-armored-character
+          else
+            echo "REFERENCE_COMMIT=UNCHANGED"
+          fi
       - name: Run the asset kit self-test
         shell: bash
         run: |
           set -euo pipefail
           python3 -m venv build/issue-7-kit/.venv
-          PY="build/issue-7-kit/.venv/bin/python"
-          KIT="build/issue-7-kit/extracted/gpt_asset_kit"
+          PY="$GITHUB_WORKSPACE/build/issue-7-kit/.venv/bin/python"
+          KIT="$GITHUB_WORKSPACE/build/issue-7-kit/extracted/gpt_asset_kit"
           "$PY" -m pip install --disable-pip-version-check -r "$KIT/requirements.txt"
           cd "$KIT"
-          "$GITHUB_WORKSPACE/build/issue-7-kit/.venv/bin/python" selftest.py 2>&1 | tee "$GITHUB_WORKSPACE/build/issue-7-kit/selftest.log"
-          "$GITHUB_WORKSPACE/build/issue-7-kit/.venv/bin/python" assetcheck.py --help 2>&1 | tee "$GITHUB_WORKSPACE/build/issue-7-kit/assetcheck-help.log"
+          "$PY" selftest.py 2>&1 | tee "$GITHUB_WORKSPACE/build/issue-7-kit/selftest.log"
+          "$PY" assetcheck.py --help 2>&1 | tee "$GITHUB_WORKSPACE/build/issue-7-kit/assetcheck-help.log"
           echo "KIT_SELFTEST=PASS"
-      - name: Upload extracted v3 kit, instructions, and self-test output
+      - name: Upload extracted v3 kit, instructions, reference, and self-test output
         uses: actions/upload-artifact@v4
         with:
           name: issue-7-asset-kit-v3-inspection
