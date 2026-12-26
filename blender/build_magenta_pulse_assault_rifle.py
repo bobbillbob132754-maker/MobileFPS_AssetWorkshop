@@ -23,9 +23,9 @@ AUDIT_PATH = PREVIEW_DIR / "magenta_pulse_assault_rifle_stage1_audit.json"
 GRID = 0.009
 SOURCE_SHA256 = "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
 
-# Reference-fit transforms preserve the uniform 18 mm voxel grid. The forward
-# assembly is shortened toward the receiver; lower modules are proportioned and
-# seated closer to the receiver; optic and grip remain separately pivotable.
+# Reference-fit transforms use a 9 mm detail grid. The legacy 18 mm silhouette
+# blocks are represented as 2x2x2 cells so their world dimensions stay unchanged.
+# The fore-end transform remains shared by structural voxels and world-space FX.
 FORE_END_ANCHOR = -26
 FORE_END_X_SCALE = 0.85
 FORE_END_ANCHOR_M = FORE_END_ANCHOR * GRID
@@ -200,7 +200,9 @@ def make_cube_batch(name, specs, material, collection):
     cube_faces = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
                   (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
     for location, dimensions in specs:
-        x, y, z = location
+        original_x, y, z = location
+        # Keep particle/plasma batches aligned with the same fore-end transform as the voxel shell.
+        x = map_asset_world_x(original_x)
         sx, sy, sz = (d * 0.5 for d in dimensions)
         base = len(vertices)
         vertices.extend(((x-sx,y-sy,z-sz),(x+sx,y-sy,z-sz),(x+sx,y+sy,z-sz),(x-sx,y+sy,z-sz),
@@ -663,7 +665,7 @@ def build_weapon(asset_collection, materials):
     asset_collection.objects.link(muzzle)
     muzzle.empty_display_type = 'SPHERE'
     muzzle.empty_display_size = 0.035
-    muzzle.location = (map_asset_world_x(-63 * GRID), 0.0, 2 * GRID)
+    muzzle.location = (map_asset_world_x(-63 * 2 * GRID), 0.0, 2 * 2 * GRID)
     muzzle["role"] = "barrel-tip muzzle flash / projectile origin"
     parts["MuzzlePoint"] = (None, None, (0, 0, 0))
 
