@@ -2,8 +2,8 @@
   "method": "reference polygons + HSV dark/pink segmentation + all connected rifle components >= scaled source threshold; PCA axis/extent fit",
   "reference_sha256": "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe",
   "render_file": "magenta_pulse_rifle_final_hero_three_quarter.png",
-  "mask_iou": 0.4563,
-  "bbox_iou": 0.9517,
+  "mask_iou": 0.5179,
+  "bbox_iou": 0.8789,
   "target": {
     "angle_deg": -14.007,
     "major_extent_px": 1263.8,
@@ -22,39 +22,37 @@
     "area_px": 256266
   },
   "render": {
-    "angle_deg": -13.907,
-    "major_extent_px": 1232.78,
-    "minor_extent_px": 578.37,
-    "major_minor_ratio": 2.1315,
+    "angle_deg": -13.859,
+    "major_extent_px": 1210.51,
+    "minor_extent_px": 472.03,
+    "major_minor_ratio": 2.5645,
     "center_px": [
-      802.49,
-      417.35
+      812.98,
+      415.88
     ],
     "bbox_px": [
-      188,
-      149,
+      192,
+      151,
       1368,
-      728
+      685
     ],
-    "area_px": 332095
+    "area_px": 318818
   },
-  "render_component_count": 3,
+  "render_component_count": 1,
   "render_component_areas_px": [
-    255662,
-    63968,
-    12465
+    318818
   ],
   "center_delta_render_minus_target_px": [
-    -60.01,
-    -12.23
+    -49.52,
+    -13.7
   ],
   "camera_fit_recommendation": {
     "roll_degrees_current": -3.879,
-    "roll_degrees_suggested": -3.979,
+    "roll_degrees_suggested": -4.027,
     "orthographic_scale_current": 2.6931,
-    "orthographic_scale_suggested": 2.627,
-    "render_to_reference_major_extent_ratio": 0.9755,
-    "render_to_reference_minor_extent_ratio": 1.0
+    "orthographic_scale_suggested": 2.5795,
+    "render_to_reference_major_extent_ratio": 0.9578,
+    "render_to_reference_minor_extent_ratio": 0.8162
   },
   "overlay": "magenta_pulse_rifle_reference_overlay.png"
 }

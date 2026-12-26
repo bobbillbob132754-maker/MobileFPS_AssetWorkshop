@@ -53,7 +53,7 @@
   },
   "construction": "parametric voxel occupancy; uniform grid; exposed-face culling; logical-part material batching",
   "grid_size_m": 0.018,
-  "mesh_objects": 24,
+  "mesh_objects": 27,
   "mesh_names": [
     "MuzzlePlasma",
     "FloatingEnergyPixels",
@@ -78,19 +78,22 @@
     "OpticEnergy",
     "Sights",
     "EnergyChannels",
+    "HandguardVents",
+    "ReceiverHardware",
+    "StockHardware",
     "BarrelAndReceiverDetails"
   ],
-  "vertices": 144192,
-  "faces": 36172,
+  "vertices": 235932,
+  "faces": 59107,
   "bounds_m": {
-    "x": 2.392,
-    "y": 0.474,
-    "z": 1.23
+    "x": 2.2344,
+    "y": 0.4666,
+    "z": 1.032
   },
   "bounds_min_m": [
-    -1.294,
-    -0.258,
-    -0.63
+    -1.1364,
+    -0.2506,
+    -0.432
   ],
   "bounds_max_m": [
     1.098,
@@ -114,13 +117,13 @@
       -0.16200000047683716
     ],
     "Mag": [
-      -0.053999997675418854,
       0.0,
-      -0.053999997675418854
+      0.0,
+      0.0
     ]
   },
   "muzzle_point_m": [
-    -1.1339999437332153,
+    -0.9990000128746033,
     0.0,
     0.035999998450279236
   ],
@@ -154,8 +157,8 @@
     "magenta_pulse_rifle_final_top_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 3927468,
-  "blend_bytes": 8615580,
-  "glb_sha256": "46af2ff778ce4fdc0cfd7015972cc70373f4ae18035a2638b352abbb32e4b502",
-  "blend_sha256": "6d8c6dd54acfb4a34650f40122acfb0d765aa9efb9ad1f8e27d187c62b324621"
+  "glb_bytes": 6406712,
+  "blend_bytes": 12990804,
+  "glb_sha256": "b8da4cd03a44f659de414e1b4095b6361ae9102c5c40d4649d41a823a7d51f46",
+  "blend_sha256": "af6fe78883e857954d939a97444a586d4be1fd2bbad1fae0afb2126c6633aecc"
 }
