@@ -43,6 +43,16 @@ The hero view shows a long, angular, voxel assault rifle in dark plum / burgundy
 - Current corrected generation/persistence run: 51967428656. Required next checks: confirm Blender geometry and comparison pass, commit the .blend/.glb/five views/audit/overlay, then confirm Godot 4.8 import, Mobile/Vulkan 360° video, artifact upload and branch HEAD verification. Inspect the new hero render against the exact image before deciding further geometry changes.
 - Do not claim 1:1 until the image-space overlay and visual comparison support it and the user approves. Keep WPN-001 isolated from VEH-001, VEH-002 and VFX-001; do not switch the showroom main scene.
 
+### Third-pass findings and coordinated refinement — 2026-12-26
+
+- Corrected camera pass completed successfully in workflow 51967428656. Blender generation, GLB/PBR/pivot validation, silhouette comparison, generated file persistence, Godot 4.8 import/showcase smoke test, Mobile/Vulkan 24-second turntable, artifact upload and branch HEAD verification all passed.
+- Hero reference fit from the corrected render: target PCA axis -14.007°, render -13.907°; target major/minor extents 1263.8/578.36 px, render 1232.78/578.37 px; bbox IoU 0.9517; full mask IoU 0.4563; rendered silhouette centroid [802.49,417.35] vs target [862.5,429.58]. The angle is now correct and vertical extent matches, but the overlap and mass distribution still require geometry changes.
+- Orthographic review exposed concrete component gaps: the forward assembly sits too far left/reads overextended; magazine and grip hang too low and are oversized; the optic is too bulky/tall; bright grip glyphs contradict the dark textured reference grip; energy collars and receiver conduits are too disconnected; and the stock's lower brace needs a stronger triangular sweep.
+- Coordinated next pass is committed in the Blender source: non-destructive integer-grid remapping shortens the fore-end toward the receiver while preserving the 18 mm grid and separate pivots; the magwell shifts with the magazine; magazine and grip are raised/shortened; optic moved rearward and shortened; stock lower brace strengthened; continuous fore-end energy conduit and connected collar stems added; magazine glow becomes a continuous stepped stripe; grip ribs are dark non-emissive; handguard vents/receiver fasteners/stock hardware added; emissive strengths reduced so edges remain visible.
+- Godot Mobile showcase bloom is further restrained for legibility. This is a structural/material iteration, not yet approved final art. Inspect the new hero render and comparison overlay after the next successful workflow.
+- Current full build/test run: workflow #34, run id 51969178642. The preceding commits in this sequence were superseded by this queued run; its head includes the coordinated geometry pass and emission refinements.
+- Continue using the exact reference for proportion checks. Do not claim 1:1 until the rendered component placement/energy paths and full silhouette visibly match and the user approves.
+
 ### Final acceptance
 
 - Required: generated Blender project, Godot-ready GLB, five clearly labelled views, geometry/material audit, successful Godot 4.8 Mobile import/showcase, full 360° video, visual comparison against the exact reference, user approval, then target Fold performance profiling.
