@@ -15,6 +15,7 @@ func _ready() -> void:
 	_build_pedestal()
 	_load_asset()
 	_setup_particles()
+	_setup_return_button()
 
 
 func _setup_environment() -> void:
@@ -179,3 +180,56 @@ func _add_ember_emitter(position_value: Vector3, emission_color: Color) -> void:
 	particles.draw_pass_1 = particle_mesh
 
 	add_child(particles)
+
+func _setup_return_button() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.name = "StageNavigation"
+	canvas.layer = 10
+	add_child(canvas)
+
+	var root := Control.new()
+	root.name = "NavigationRoot"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	canvas.add_child(root)
+
+	var back := Button.new()
+	back.name = "BackToProjectButton"
+	back.text = "BACK TO PROJECT"
+	back.anchor_left = 0.025
+	back.anchor_top = 0.025
+	back.offset_left = 0.0
+	back.offset_top = 0.0
+	back.offset_right = 244.0
+	back.offset_bottom = 66.0
+	back.custom_minimum_size = Vector2(224.0, 60.0)
+	back.focus_mode = Control.FOCUS_NONE
+	back.add_theme_font_size_override("font_size", 16)
+	back.add_theme_color_override("font_color", Color(0.88, 0.97, 1.0, 1.0))
+	var normal_style := StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.015, 0.045, 0.075, 0.94)
+	normal_style.border_color = Color(0.22, 0.66, 0.88, 1.0)
+	normal_style.set_border_width_all(2)
+	normal_style.set_corner_radius_all(12)
+	back.add_theme_stylebox_override("normal", normal_style)
+	var hover_style := normal_style.duplicate() as StyleBoxFlat
+	hover_style.bg_color = Color(0.035, 0.11, 0.16, 0.98)
+	back.add_theme_stylebox_override("hover", hover_style)
+	var pressed_style := normal_style.duplicate() as StyleBoxFlat
+	pressed_style.bg_color = Color(0.06, 0.18, 0.24, 1.0)
+	back.add_theme_stylebox_override("pressed", pressed_style)
+	back.pressed.connect(_return_to_project)
+	root.add_child(back)
+
+
+func _return_to_project() -> void:
+	var main_scene := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+	var current_scene_path := get_tree().current_scene.scene_file_path if get_tree().current_scene != null else ""
+	if main_scene.is_empty() or main_scene == current_scene_path:
+		main_scene = "res://scenes/asset_showroom.tscn"
+	if not ResourceLoader.exists(main_scene):
+		push_error("Configured project scene could not be found: " + main_scene)
+		return
+	var change_error := get_tree().change_scene_to_file(main_scene)
+	if change_error != OK:
+		push_error("Could not return to project scene: " + error_string(change_error))
