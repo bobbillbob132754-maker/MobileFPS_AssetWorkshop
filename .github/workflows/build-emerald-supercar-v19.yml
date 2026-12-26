@@ -201,9 +201,62 @@ jobs:
             echo "V19 deterministic vehicle physics regression failed."
             exit 1
           fi
-          grep -q "EMERALD_PHYSICS_TEST_PASS" /tmp/v19-physics.log
+          grep -q "EMERALD_PHYSICS_TEST_PASS; checks=20" /tmp/v19-physics.log
 
-      - name: Upload exact V19 Godot validation logs
+      - name: Run device profile scene smoke test
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_device_profile.tscn 2>&1 | tee /tmp/v19-device-profile.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/v19-device-profile.log; then
+            echo "V19 device profile scene emitted a parse or runtime error."
+            exit 1
+          fi
+          grep -q "EMERALD_DEVICE_PROFILE_READY" /tmp/v19-device-profile.log
+
+      - name: Capture nine vehicle views and four live VFX states against V19
+        run: |
+          mkdir -p artifacts/v19-review
+          set -o pipefail
+          timeout 180s xvfb-run -a -s "-screen 0 1600x1200x24" env LIBGL_ALWAYS_SOFTWARE=1 \
+            "$GODOT_BIN" --path . --rendering-method gl_compatibility --resolution 1280x720 \
+            res://scenes/emerald_supercar_reference_showcase.tscn -- --capture-vfx-review 2>&1 | tee /tmp/v19-capture.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/v19-capture.log; then
+            echo "V19 reference capture emitted a parse or runtime error."
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          import struct
+          source = Path("artifacts/vfx-review")
+          target = Path("artifacts/v19-review")
+          expected = {
+              "00_reference_front.png",
+              "00_reference_front_three_quarter.png",
+              "00_reference_rear_left_three_quarter.png",
+              "00_reference_rear_right_three_quarter.png",
+              "00_reference_left_side_profile.png",
+              "00_reference_top_roof.png",
+              "00_reference_front_left_wheel_detail.png",
+              "00_reference_side_body_detail.png",
+              "00_reference_rear_detail.png",
+              "01_charge.png",
+              "02_ignition.png",
+              "03_peak_boost.png",
+              "04_decay.png",
+          }
+          frames = list(source.glob("*.png"))
+          assert {p.name for p in frames} == expected, f"Unexpected V19 review frames: {[p.name for p in frames]}"
+          for path in frames:
+              data = path.read_bytes()
+              assert data[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), f"{path} is not a PNG"
+              width, height = struct.unpack(">II", data[16:24])
+              assert width >= 1280 and height >= 720 and len(data) > 12000, f"Invalid V19 capture: {path}"
+              shutil.copy2(path, target / path.name)
+              print(f"{path.name}: {width}x{height}, {len(data)} bytes")
+          PY
+
+      - name: Upload V19 visual review board and Godot validation logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -213,5 +266,9 @@ jobs:
             /tmp/v19-showcase.log
             /tmp/v19-drive.log
             /tmp/v19-physics.log
+            /tmp/v19-device-profile.log
+            /tmp/v19-capture.log
+            artifacts/v19-review/*.png
           if-no-files-found: ignore
           retention-days: 14
+
