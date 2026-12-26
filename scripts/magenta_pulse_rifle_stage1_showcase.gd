@@ -1,18 +1,21 @@
 extends Node3D
 
-## WPN-001 Stage 1 inspection scene. Neutral geometry only; no palette or VFX.
+## WPN-001 reference-matched showcase. Keeps final magenta materials readable in Godot Mobile.
 @export var auto_rotate: bool = true
 @export_range(8.0, 60.0, 1.0) var full_rotation_seconds: float = 24.0
+@export_range(0.0, 0.2, 0.005) var energy_pulse_amount: float = 0.06
 
 var turntable: Node3D
 var model: Node3D
 var camera: Camera3D
+var energy_materials: Array[Dictionary] = []
+var animation_clock: float = 0.0
 
 func _ready() -> void:
 	turntable = get_node_or_null("Turntable")
 	model = get_node_or_null("Turntable/Model")
 	if turntable != null:
-		# Begin from the reference-matching muzzle-left / stock-right hero side.
+		# Muzzle-left / stock-right presentation, matching the supplied hero reference.
 		turntable.rotation.y = PI
 	if turntable == null or model == null:
 		push_error("WPN001_SHOWCASE_INVALID: missing Turntable or imported Model node")
@@ -20,14 +23,43 @@ func _ready() -> void:
 	_build_studio()
 	_build_camera_and_lighting()
 	var mesh_count := _count_mesh_instances(model)
-	if mesh_count < 4:
-		push_error("WPN001_IMPORTED_GLB_INVALID: expected multiple mesh parts; found %d" % mesh_count)
+	if mesh_count < 16:
+		push_error("WPN001_IMPORTED_GLB_INVALID: expected layered final-art mesh batches; found %d" % mesh_count)
 		return
-	print("WPN001_IMPORTED_GLB=OK; MESH_PARTS=%d" % mesh_count)
+	_collect_energy_materials(model)
+	print("WPN001_IMPORTED_GLB=OK; MESH_PARTS=%d; EMISSIVE_MATERIALS=%d" % [mesh_count, energy_materials.size()])
 
 func _process(delta: float) -> void:
+	animation_clock += delta
 	if auto_rotate and is_instance_valid(turntable):
 		turntable.rotate_y(TAU * delta / maxf(full_rotation_seconds, 1.0))
+	for entry in energy_materials:
+		var material := entry["material"] as StandardMaterial3D
+		var base_energy: float = float(entry["base"])
+		var phase: float = float(entry["phase"])
+		if is_instance_valid(material):
+			material.emission_energy_multiplier = base_energy * (1.0 - energy_pulse_amount * 0.5 + energy_pulse_amount * 0.5 * sin(animation_clock * 2.2 + phase))
+
+func _collect_energy_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mesh_instance := node as MeshInstance3D
+		if mesh_instance.mesh != null:
+			for surface in range(mesh_instance.mesh.get_surface_count()):
+				var source: Material = mesh_instance.get_surface_override_material(surface)
+				if source == null:
+					source = mesh_instance.mesh.surface_get_material(surface)
+				if source is StandardMaterial3D:
+					var standard := source as StandardMaterial3D
+					if standard.emission_enabled:
+						var runtime_material := standard.duplicate() as StandardMaterial3D
+						mesh_instance.set_surface_override_material(surface, runtime_material)
+						energy_materials.append({
+							"material": runtime_material,
+							"base": runtime_material.emission_energy_multiplier,
+							"phase": float(energy_materials.size()) * 0.73
+						})
+	for child in node.get_children():
+		_collect_energy_materials(child)
 
 func _count_mesh_instances(node: Node) -> int:
 	if node == null:
@@ -61,18 +93,18 @@ func _build_studio() -> void:
 	var tile_top := _material(Color(0.86, 0.81, 0.73))
 	var tile_line := _material(Color(0.68, 0.63, 0.56))
 	_add_box(self, "StudioFloor", Vector3(200.0, 0.08, 200.0), Vector3(0.0, -0.92, 0.0), warm_floor)
-	_add_box(self, "TiledPlinthBase", Vector3(2.65, 0.22, 1.38), Vector3(0.0, -0.76, 0.0), plinth_side)
-	_add_box(self, "TiledPlinthTop", Vector3(2.62, 0.035, 1.35), Vector3(0.0, -0.6325, 0.0), tile_top)
-	var x := -1.27
+	_add_box(self, "TiledPlinthBase", Vector3(3.30, 0.22, 2.30), Vector3(0.0, -0.76, 0.0), plinth_side)
+	_add_box(self, "TiledPlinthTop", Vector3(3.27, 0.035, 2.27), Vector3(0.0, -0.6325, 0.0), tile_top)
+	var x := -1.60
 	var index := 0
-	while x <= 1.27:
-		_add_box(self, "TileLineX_%02d" % index, Vector3(0.0025, 0.0015, 1.33), Vector3(x, -0.611, 0.0), tile_line)
+	while x <= 1.60:
+		_add_box(self, "TileLineX_%03d" % index, Vector3(0.0025, 0.0015, 2.24), Vector3(x, -0.611, 0.0), tile_line)
 		x += 0.075
 		index += 1
-	var z := -0.64
+	var z := -1.10
 	index = 0
-	while z <= 0.64:
-		_add_box(self, "TileLineZ_%02d" % index, Vector3(2.60, 0.0015, 0.0025), Vector3(0.0, -0.610, z), tile_line)
+	while z <= 1.10:
+		_add_box(self, "TileLineZ_%03d" % index, Vector3(3.22, 0.0015, 0.0025), Vector3(0.0, -0.611, z), tile_line)
 		z += 0.075
 		index += 1
 
@@ -89,30 +121,35 @@ func _build_camera_and_lighting() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_energy = 0.72
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.40
+	environment.glow_bloom = 0.07
+	environment.glow_hdr_threshold = 1.15
 	world_environment.environment = environment
 	add_child(world_environment)
 
 	var key := DirectionalLight3D.new()
 	key.name = "WarmKeyLight"
 	key.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	key.light_color = Color(1.0, 0.88, 0.76)
+	key.light_color = Color(1.0, 0.88, 0.80)
 	key.light_energy = 1.5
 	key.shadow_enabled = true
 	add_child(key)
 	var fill := DirectionalLight3D.new()
 	fill.name = "CoolFillLight"
 	fill.rotation_degrees = Vector3(-32.0, 145.0, 0.0)
-	fill.light_color = Color(0.78, 0.85, 1.0)
+	fill.light_color = Color(0.86, 0.78, 0.91)
 	fill.light_energy = 0.55
 	fill.shadow_enabled = false
 	add_child(fill)
 
 	camera = Camera3D.new()
-	camera.name = "Stage1HeroCamera"
+	camera.name = "ReferenceHeroCamera"
 	camera.position = Vector3(-1.05, 1.05, -1.85)
-	camera.fov = 38.0
+	camera.fov = 36.0
 	add_child(camera)
 	camera.look_at(Vector3(0.0, -0.08, 0.0), Vector3.UP)
+	camera.rotate_object_local(Vector3.FORWARD, deg_to_rad(7.0))
 	camera.current = true
