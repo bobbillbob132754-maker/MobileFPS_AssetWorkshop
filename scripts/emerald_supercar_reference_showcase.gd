@@ -23,24 +23,24 @@ func _build_reference_stage() -> void:
 	var plinth_mesh := BoxMesh.new()
 	plinth_mesh.size = Vector3(24.0, 0.56, 24.0)
 	var ceramic := StandardMaterial3D.new()
-	ceramic.albedo_color = Color(0.78, 0.73, 0.64, 1.0)
-	ceramic.roughness = 0.88
-	ceramic.metallic = 0.035
+	ceramic.albedo_color = Color(0.035, 0.050, 0.095, 1.0)
+	ceramic.roughness = 0.32
+	ceramic.metallic = 0.28
 	plinth_mesh.material = ceramic
 	plinth.mesh = plinth_mesh
 	plinth.position.y = -0.28
 	plinth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(plinth)
 
-	# Dark recessed plinth undercut makes the cream top read as a separate tile slab.
+	# Dark recessed undercut separates the reflective navy top from the stage base.
 	var undercut := MeshInstance3D.new()
 	undercut.name = "PlinthShadowReveal"
 	var undercut_mesh := BoxMesh.new()
 	undercut_mesh.size = Vector3(24.18, 0.16, 24.18)
 	var undercut_material := StandardMaterial3D.new()
-	undercut_material.albedo_color = Color(0.18, 0.16, 0.13, 1.0)
-	undercut_material.metallic = 0.20
-	undercut_material.roughness = 0.52
+	undercut_material.albedo_color = Color(0.008, 0.012, 0.030, 1.0)
+	undercut_material.metallic = 0.30
+	undercut_material.roughness = 0.38
 	undercut_mesh.material = undercut_material
 	undercut.mesh = undercut_mesh
 	undercut.position.y = -0.58
@@ -50,7 +50,7 @@ func _build_reference_stage() -> void:
 	# Fine, subdued grout lines; the grid is geometry, not a noisy procedural texture.
 	var grout := StandardMaterial3D.new()
 	grout.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	grout.albedo_color = Color(0.49, 0.45, 0.38, 1.0)
+	grout.albedo_color = Color(0.075, 0.105, 0.18, 1.0)
 	grout.roughness = 1.0
 	for x_index in range(-24, 25):
 		var vertical_line := MeshInstance3D.new()
@@ -76,30 +76,30 @@ func _build_reference_stage() -> void:
 
 func _build_lighting() -> void:
 	var world := WorldEnvironment.new()
-	world.name = "WarmReferenceWorld"
+	world.name = "CoolNeonReferenceWorld"
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.87, 0.83, 0.76, 1.0)
+	environment.background_color = Color(0.018, 0.026, 0.065, 1.0)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.93, 0.88, 0.78, 1.0)
-	environment.ambient_light_energy = 1.10
+	environment.ambient_light_color = Color(0.18, 0.24, 0.42, 1.0)
+	environment.ambient_light_energy = 0.58
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.76
-	environment.glow_strength = 0.48
-	environment.glow_bloom = 0.016
-	environment.glow_hdr_threshold = 1.0
-	environment.set_glow_level(1, 0.68)
-	environment.set_glow_level(2, 0.42)
-	environment.set_glow_level(3, 0.14)
+	environment.glow_intensity = 0.50
+	environment.glow_strength = 0.32
+	environment.glow_bloom = 0.008
+	environment.glow_hdr_threshold = 1.25
+	environment.set_glow_level(1, 0.34)
+	environment.set_glow_level(2, 0.18)
+	environment.set_glow_level(3, 0.06)
 	world.environment = environment
 	add_child(world)
 
 	var key := DirectionalLight3D.new()
 	key.name = "LargeSoftKey"
 	key.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key.light_color = Color(1.0, 0.97, 0.96, 1.0)
-	key.light_energy = 1.48
+	key.light_color = Color(0.48, 0.64, 1.0, 1.0)
+	key.light_energy = 1.25
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 32.0
 	add_child(key)
@@ -107,17 +107,17 @@ func _build_lighting() -> void:
 	var fill := OmniLight3D.new()
 	fill.name = "CoolFrontFill"
 	fill.position = Vector3(-4.5, 4.2, -3.5)
-	fill.light_color = Color(0.76, 0.84, 1.0, 1.0)
-	fill.light_energy = 1.85
+	fill.light_color = Color(0.22, 0.78, 1.0, 1.0)
+	fill.light_energy = 0.95
 	fill.omni_range = 9.0
 	fill.shadow_enabled = false
 	add_child(fill)
 
 	var rear_rim := OmniLight3D.new()
-	rear_rim.name = "GraphiteRearRim"
+	rear_rim.name = "MagentaRearRim"
 	rear_rim.position = Vector3(3.8, 3.2, 3.5)
-	rear_rim.light_color = Color(0.72, 0.92, 0.84, 1.0)
-	rear_rim.light_energy = 1.15
+	rear_rim.light_color = Color(0.78, 0.20, 1.0, 1.0)
+	rear_rim.light_energy = 0.85
 	rear_rim.omni_range = 10.0
 	rear_rim.shadow_enabled = false
 	add_child(rear_rim)
@@ -149,14 +149,14 @@ func _build_hud() -> void:
 	title.text = "VEH-001  /  EMERALD CIRCUIT"
 	title.position = Vector2(26.0, 22.0)
 	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color(0.055, 0.12, 0.10, 1.0))
+	title.add_theme_color_override("font_color", Color(0.78, 0.87, 1.0, 1.0))
 	root.add_child(title)
 
 	var subtitle := Label.new()
 	subtitle.text = "REFERENCE SHOWCASE  •  GODOT 4.8"
 	subtitle.position = Vector2(28.0, 51.0)
 	subtitle.add_theme_font_size_override("font_size", 11)
-	subtitle.add_theme_color_override("font_color", Color(0.20, 0.24, 0.20, 1.0))
+	subtitle.add_theme_color_override("font_color", Color(0.42, 0.57, 0.75, 1.0))
 	root.add_child(subtitle)
 
 	var drive_button := Button.new()
