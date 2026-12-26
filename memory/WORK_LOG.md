@@ -2,6 +2,15 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-26 — V14 Godot 4.8 validation passed
+
+- Registry update commit `194894772c38d6aea67be28ea18532c099d8b5a6` triggered full validation run `51920002760` against the corrected V14 GLB.
+- Godot 4.8 job passed project import/GDScript parsing, startup, standalone Emerald Reactor showcase, integrated supercar reference showcase, drive-test smoke test, deterministic driving-physics regression, device-profile scene smoke test, nine vehicle/detail views plus four VFX states, reusable VFX/package audit and review-artifact upload.
+- Review artifact `17900802482` (13 images; 4,442,836 bytes; SHA-256 `83882ffe3968760d911ce2b353e814e1cec5ba19d5f073ac595d4ff1792f7549`) was downloaded and inspected as a complete contact sheet. It shows front, front three-quarter, wheel detail, left-side profile, rear detail, both rear three-quarter angles, side-body detail, roof/top and charge/ignition/peak-boost/decay states.
+- Initial visual review: V14 pale-titanium/carbon armour is visible across the bonnet, front, shoulders/doors, roof and rear aero while retaining the low-wide dark graphite/emerald supercar identity. Four wheels remain visible; VFX boost wake remains pixelated and integrated. User visual approval against Issue #6 remains outstanding.
+- The dependent Android arm64 device-profile build is still running as of this entry. Do not claim an APK artifact, package-integrity check or handset performance result until that job completes and its output is inspected.
+- VEH-001 and VFX-001 remain `in_progress`; actual Galaxy Z Fold target-device FPS/frame-time/thermal/battery profiling and explicit user sign-off remain release gates.
+
 ## 2026-12-26 — Corrected V14 Blender rebuild passed
 
 - Corrected builder commit `05a0af1e9e0601031b45187d88b8fea48577a001` completed Blender workflow run `51919326454` successfully. Generation, GLB hierarchy/geometry validation, 1920×1080 preview validation, artifact upload and generated-file commit all passed.
