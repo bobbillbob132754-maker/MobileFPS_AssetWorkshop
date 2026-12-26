@@ -35,7 +35,7 @@ AUDIT_PATH = ROOT / "previews" / "emerald_circuit_supercar_audit.json"
 # Vehicle coordinates: X = width, Y = up, Z = length; nose points toward -Z.
 WHEEL_Z = (-1.72, 1.72)
 WHEEL_Y = 0.545
-WHEEL_X = 1.22
+WHEEL_X = 1.31
 PARTS = []
 MATERIALS = {}
 CAR_COLLECTION = None
@@ -46,6 +46,8 @@ V15_GRID_UNIT = 0.07
 V15_BLOCKS_OCTREE_DEPTH = 7
 VOXELIZED_BODY_BATCHES = 0
 VOXEL_PARTICLE_CUBES = 0
+VOXEL_HULL_CELLS = 0
+VOXEL_HULL_SURFACE_FACES = 0
 
 
 def move_to_collection(obj, collection):
@@ -1334,11 +1336,14 @@ def build_v6_reference_finishing():
 
 
 def apply_v7_low_coupe_proportions():
-    """Compress the complete V9 body around the wheel centres; preserve round wheel assemblies."""
+    """Widen the static shell, lower its beltline, lift the fastback cockpit and preserve four moving wheels."""
     wheel_pivots = set(WHEEL_PIVOTS)
     vertical_scale = 0.76
+    lateral_scale = 1.07
     centre_y = WHEEL_Y
+    cockpit_scale = 1.28
     adjusted = 0
+    raised_cockpit = 0
 
     for obj in list(PARTS):
         if obj.type != "MESH":
@@ -1356,22 +1361,28 @@ def apply_v7_low_coupe_proportions():
 
         world_matrix = obj.matrix_world.copy()
         inverse_world = world_matrix.inverted()
+        is_cockpit = any(token in obj.name for token in ("Canopy", "Cockpit", "Roof"))
         for vertex in obj.data.vertices:
             world_vertex = world_matrix @ vertex.co
+            world_vertex.x *= lateral_scale
             world_vertex.y = centre_y + (world_vertex.y - centre_y) * vertical_scale
+            if is_cockpit:
+                world_vertex.y = 1.18 + (world_vertex.y - 1.18) * cockpit_scale
             vertex.co = inverse_world @ world_vertex
         obj.data.update()
         adjusted += 1
+        if is_cockpit:
+            raised_cockpit += 1
 
     bpy.context.view_layer.update()
-    assert adjusted > 0, "V7 body proportion pass did not process any static mesh parts"
+    assert adjusted > 0, "V17 body proportion pass did not process any static mesh parts"
+    assert len(WHEEL_PIVOTS) == 4, f"V17 must preserve exactly four wheel pivots, found {len(WHEEL_PIVOTS)}"
     print(
-        "V7 LOW COUPE PROPORTIONS: "
-        f"compressed {adjusted} static mesh parts by {vertical_scale:.2f} "
-        f"around wheel centre Y={centre_y:.3f}; wheel meshes and pivots preserved"
+        "V17 ISSUE #6 PROPORTIONS: "
+        f"widened static body x{lateral_scale:.2f}, lowered body y{vertical_scale:.2f}, "
+        f"raised {raised_cockpit} cockpit/roof meshes x{cockpit_scale:.2f}; "
+        "four wheel pivots and their assemblies remain independent"
     )
-
-
 
 def build_v8_integrated_exterior():
     """Replace the V5-V7 block clusters with a connected, reference-led exterior pass."""
@@ -1933,6 +1944,14 @@ def write_audit(car_objects):
             "grid_unit_m": V15_GRID_UNIT,
             "voxelized_body_batches": VOXELIZED_BODY_BATCHES,
             "emissive_particle_cubes": VOXEL_PARTICLE_CUBES,
+            "base_hull_grid": {
+                "unit_m": V15_GRID_UNIT,
+                "occupied_cells": VOXEL_HULL_CELLS,
+                "exposed_surface_quads": VOXEL_HULL_SURFACE_FACES,
+                "wheel_track_m": round(WHEEL_X * 2.0, 4),
+                "wheel_arch_radius_m": 0.715,
+                "construction": "single indexed exposed-face voxel mesh",
+            },
         },
         "mesh_batches": len(mesh_objects),
         "wheel_pivots": sorted(p.name for p in WHEEL_PIVOTS),
@@ -2040,7 +2059,7 @@ def build_v9_reference_complete_exterior():
         for wheel_z in WHEEL_Z:
             bpy.ops.mesh.primitive_cylinder_add(
                 vertices=48, radius=0.705, depth=1.45,
-                location=(side * 1.19, WHEEL_Y, wheel_z),
+                location=(side * WHEEL_X, WHEEL_Y, wheel_z),
                 rotation=(0.0, math.pi / 2.0, 0.0),
             )
             cutter = bpy.context.object
@@ -2218,7 +2237,7 @@ def build_v9_reference_complete_exterior():
             x = side * (0.59 + pixel * 0.071)
             box("V9_Headlamp_PixelEmitter", (0.058, 0.050, 0.035),
                 (x, 1.055, -2.973),
-                "mint_energy" if pixel in (0, 7) else "emerald_energy",
+                "white_headlight" if pixel in (0, 7) else ("mint_energy" if pixel in (3, 4) else "emerald_energy"),
                 bevel=0.002)
         box("V9_FrontCorner_IntakeRecess", (0.275, 0.235, 0.070),
             (side * 1.16, 0.795, -2.925), "carbon_black", bevel=0.006)
@@ -2444,13 +2463,13 @@ def build_v9_reference_complete_exterior():
     ]
     plate("V9_RearDeck_GraphiteCoolingPanel", deck_inset,
           0.035, "graphite_mid", 0.005)
-    for index in range(9):
-        z = 1.48 + index * 0.095
-        y = 1.375 - index * 0.006
-        box("V9_RearDeck_RecessedCoolingSlot", (1.02, 0.018, 0.058),
-            (0.0, y, z), "carbon_black", bevel=0.002)
-        box("V9_RearDeck_MachinedLouvre", (0.92, 0.018, 0.024),
-            (0.0, y + 0.018, z - 0.004), "titanium_edge", bevel=0.0015)
+    for index in range(11):
+        z = 1.42 + index * 0.088
+        y = 1.382 - index * 0.005
+        box("V9_RearDeck_RecessedCoolingSlot", (1.14, 0.022, 0.062),
+            (0.0, y, z), "carbon_black", bevel=0.0025)
+        box("V9_RearDeck_MachinedLouvre", (1.02, 0.026, 0.030),
+            (0.0, y + 0.022, z - 0.004), "titanium_edge", bevel=0.0018)
 
     # Continuous pixel tail bar with a centre badge and sculpted corner lamps.
     box("V9_RearFascia_TailLampCarbonPocket", (2.20, 0.155, 0.075),
@@ -2503,15 +2522,15 @@ def build_v9_reference_complete_exterior():
              (side * 0.735, 1.375, 2.12),
              (side * 0.795, 1.670, 2.42),
              0.033, 0.030, "titanium_edge", 0.0025)
-        box("V9_Wing_Endplate", (0.092, 0.205, 0.255),
+        box("V9_Wing_Endplate", (0.145, 0.300, 0.360),
             (side * 1.245, 1.605, 2.44), "carbon_black", bevel=0.008)
-    box("V9_Wing_MainplaneCarbonCore", (2.68, 0.105, 0.255),
+    box("V9_Wing_MainplaneCarbonCore", (2.92, 0.170, 0.350),
         (0.0, 1.690, 2.435), "carbon_black", bevel=0.016)
-    box("V9_Wing_MainplaneGraphiteCrown", (2.54, 0.047, 0.178),
+    box("V9_Wing_MainplaneGraphiteCrown", (2.78, 0.085, 0.255),
         (0.0, 1.765, 2.425), "graphite_mid", bevel=0.009)
-    box("V9_Wing_MachinedLeadingEdge", (2.50, 0.022, 0.038),
+    box("V9_Wing_MachinedLeadingEdge", (2.72, 0.030, 0.052),
         (0.0, 1.785, 2.328), "titanium_edge", bevel=0.0025)
-    box("V9_Wing_EmeraldTrailingPixels", (2.36, 0.018, 0.025),
+    box("V9_Wing_EmeraldTrailingPixels", (2.60, 0.025, 0.035),
         (0.0, 1.790, 2.535), "emerald_energy", bevel=0.0015)
 
 
@@ -3282,6 +3301,193 @@ def apply_v16_exterior_finish_overrides():
     )
 
 
+def build_v17_issue6_voxel_hull():
+    """Replace the lofted chassis with one watertight, exposed-face 0.07 m voxel-grid hull.
+
+    The body is built from occupied integer cells, not a smooth loft subsequently
+    disguised as blocks. Wheel openings are cut from the grid around the four
+    existing pivots; the canopy, surface armour, louvers and aero remain separate
+    authoring parts until the final static BLOCKS merge.
+    """
+    global PARTS, VOXEL_HULL_CELLS, VOXEL_HULL_SURFACE_FACES
+
+    grid = V15_GRID_UNIT
+    # z, half-width, lower edge, shoulder height, centre crown height.
+    stations = [
+        (-3.08, 0.66, 0.460, 0.840, 0.960),
+        (-2.94, 0.90, 0.455, 0.920, 1.060),
+        (-2.70, 1.14, 0.450, 1.020, 1.180),
+        (-2.40, 1.31, 0.445, 1.100, 1.250),
+        (-2.05, 1.43, 0.440, 1.150, 1.310),
+        (-1.72, 1.50, 0.435, 1.180, 1.330),
+        (-1.20, 1.47, 0.430, 1.170, 1.320),
+        (-0.55, 1.45, 0.435, 1.160, 1.300),
+        ( 0.25, 1.46, 0.440, 1.160, 1.300),
+        ( 0.95, 1.50, 0.445, 1.180, 1.330),
+        ( 1.52, 1.60, 0.460, 1.210, 1.360),
+        ( 1.72, 1.66, 0.465, 1.220, 1.370),
+        ( 2.02, 1.62, 0.470, 1.190, 1.330),
+        ( 2.45, 1.46, 0.490, 1.120, 1.250),
+        ( 2.77, 1.20, 0.520, 1.030, 1.130),
+        ( 2.94, 0.96, 0.540, 0.950, 1.020),
+        ( 3.08, 0.68, 0.550, 0.850, 0.900),
+    ]
+
+    removed = 0
+    for obj in list(PARTS):
+        if obj.type == "MESH" and obj.name.startswith("V9_OnePiece_LowWedgeChassisShell"):
+            mesh_data = obj.data
+            PARTS.remove(obj)
+            bpy.data.objects.remove(obj, do_unlink=True)
+            if mesh_data.users == 0:
+                bpy.data.meshes.remove(mesh_data)
+            removed += 1
+    if removed != 1:
+        raise RuntimeError(
+            f"V17 expected to replace one V9 lofted chassis shell, removed {removed}"
+        )
+
+    occupancy = set()
+    min_iz = math.ceil(stations[0][0] / grid)
+    max_iz = math.floor(stations[-1][0] / grid)
+    segment = 0
+
+    for iz in range(min_iz, max_iz + 1):
+        z = iz * grid
+        while segment < len(stations) - 2 and z > stations[segment + 1][0]:
+            segment += 1
+        first = stations[segment]
+        second = stations[segment + 1]
+        blend = max(0.0, min(1.0, (z - first[0]) / (second[0] - first[0])))
+        local = [
+            first[index] + (second[index] - first[index]) * blend
+            for index in range(1, 5)
+        ]
+        half_width, lower_raw, shoulder_raw, crown_raw = local
+
+        # Deep, wide shoulders and rear haunches are built into the body grid.
+        arch_strength = max(
+            (max(0.0, 1.0 - abs(z - wheel_z) / 0.92) for wheel_z in WHEEL_Z),
+            default=0.0,
+        )
+        half_width += 0.075 * arch_strength
+        shoulder_raw += 0.018 * arch_strength
+        crown_raw += 0.028 * arch_strength
+
+        lower_y = WHEEL_Y + (lower_raw - WHEEL_Y) * 0.76
+        shoulder_y = WHEEL_Y + (shoulder_raw - WHEEL_Y) * 0.76
+        crown_y = WHEEL_Y + (crown_raw - WHEEL_Y) * 0.76
+        max_ix = math.floor(half_width / grid)
+
+        for ix in range(-max_ix, max_ix + 1):
+            x = ix * grid
+            ratio = abs(x) / max(half_width, 1e-6)
+            if ratio > 1.0:
+                continue
+            shoulder_blend = max(0.0, min(1.0, (ratio - 0.70) / 0.30))
+            top_y = crown_y + (shoulder_y - crown_y) * shoulder_blend
+            min_iy = math.ceil(lower_y / grid)
+            max_iy = math.floor(top_y / grid)
+
+            for iy in range(min_iy, max_iy + 1):
+                y = iy * grid
+                inside_wheel_well = (
+                    abs(x) >= WHEEL_X - 0.76
+                    and any(
+                        (z - wheel_z) ** 2 + (y - WHEEL_Y) ** 2 < 0.715 ** 2
+                        for wheel_z in WHEEL_Z
+                    )
+                )
+                if not inside_wheel_well:
+                    occupancy.add((ix, iy, iz))
+
+    if not occupancy:
+        raise RuntimeError("V17 Issue #6 voxel hull generated no occupied cells")
+
+    vertex_indices = {}
+    vertices = []
+    faces_by_material = {
+        "graphite_armour": [],
+        "graphite_mid": [],
+        "carbon_black": [],
+    }
+
+    def vertex_index(key):
+        index = vertex_indices.get(key)
+        if index is None:
+            index = len(vertices)
+            vertex_indices[key] = index
+            vertices.append((
+                key[0] * grid * 0.5,
+                key[1] * grid * 0.5,
+                key[2] * grid * 0.5,
+            ))
+        return index
+
+    for ix, iy, iz in occupancy:
+        x0, x1 = 2 * ix - 1, 2 * ix + 1
+        y0, y1 = 2 * iy - 1, 2 * iy + 1
+        z0, z1 = 2 * iz - 1, 2 * iz + 1
+        face_definitions = (
+            ((1, 0, 0), "graphite_armour",
+             ((x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1))),
+            ((-1, 0, 0), "graphite_armour",
+             ((x0, y0, z1), (x0, y1, z1), (x0, y1, z0), (x0, y0, z0))),
+            ((0, 1, 0), "graphite_mid",
+             ((x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0))),
+            ((0, -1, 0), "carbon_black",
+             ((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1))),
+            ((0, 0, 1), "graphite_armour",
+             ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))),
+            ((0, 0, -1), "graphite_armour",
+             ((x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0))),
+        )
+        for (dx, dy, dz), material_name, corners in face_definitions:
+            if (ix + dx, iy + dy, iz + dz) in occupancy:
+                continue
+            faces_by_material[material_name].append(
+                tuple(vertex_index(corner) for corner in corners)
+            )
+
+    mesh = bpy.data.meshes.new("EmeraldCircuit_V17_Issue6_GridVoxelHull")
+    ordered_materials = ("graphite_armour", "graphite_mid", "carbon_black")
+    for name in ordered_materials:
+        mesh.materials.append(MATERIALS[name])
+    all_faces = []
+    all_material_indices = []
+    for material_index, name in enumerate(ordered_materials):
+        for face in faces_by_material[name]:
+            all_faces.append(face)
+            all_material_indices.append(material_index)
+    mesh.from_pydata(vertices, [], all_faces)
+    mesh.update(calc_edges=True)
+    if len(mesh.polygons) != len(all_material_indices):
+        raise RuntimeError("V17 grid hull face/material assignment count mismatch")
+    for polygon, material_index in zip(mesh.polygons, all_material_indices):
+        polygon.material_index = material_index
+        polygon.use_smooth = False
+
+    hull = bpy.data.objects.new("V17_Issue6_GridVoxelHull", mesh)
+    CAR_COLLECTION.objects.link(hull)
+    PARTS.append(hull)
+
+    VOXEL_HULL_CELLS = len(occupancy)
+    VOXEL_HULL_SURFACE_FACES = len(all_faces)
+    hull["issue6_grid_voxel_hull"] = True
+    hull["voxel_grid_unit_m"] = grid
+    hull["occupied_voxel_cells"] = VOXEL_HULL_CELLS
+    hull["exposed_surface_quads"] = VOXEL_HULL_SURFACE_FACES
+    hull["wheel_track_m"] = round(WHEEL_X * 2.0, 4)
+    hull["wheel_arch_radius_m"] = 0.715
+    bpy.context.view_layer.update()
+    print(
+        f"V17 ISSUE #6 GRID HULL: cells={VOXEL_HULL_CELLS:,}, "
+        f"exposed_quads={VOXEL_HULL_SURFACE_FACES:,}, "
+        f"grid={grid:.3f} m, wheel_track={WHEEL_X * 2.0:.3f} m, "
+        "nose=V-wedge, front/rear wheel wells=open"
+    )
+
+
 def voxel_grid_cube(name, coord, mat_name, grid_unit=V15_GRID_UNIT, scale=0.98):
     """Create one crisp cube at integer X/Y/Z grid coordinates."""
     integer_coord = tuple(int(round(value)) for value in coord)
@@ -3539,10 +3745,9 @@ def voxelize_static_body_batches(car_objects):
 
     VOXELIZED_BODY_BATCHES = 1
     print(
-        f"V15 VOXEL REMESH: one unified static exterior, "
-        f"mode=VOXEL, voxel_size={0.07}, "
-        f"adaptivity={0.0}; "
-        "material labels restored from one source BVH; wheel pivots excluded"
+        f"V17 unified static exterior: mode=BLOCKS, grid={V15_GRID_UNIT:.3f} m, "
+        f"body_batches=1, source_grid_cells={VOXEL_HULL_CELLS:,}; "
+        "material labels restored from source BVH; wheel pivots excluded"
     )
     return wheel_objects + [body]
 
@@ -3620,10 +3825,10 @@ def build_v16_connected_exterior_package():
     for side in (-1.0, 1.0):
         beam("V16_Wing_CarbonSupportStay",
              (side * 0.935, 1.285, 2.120), (side * 1.075, 1.715, 2.345),
-             0.105, 0.085, "carbon_black", 0.008)
+             0.160, 0.130, "carbon_black", 0.010)
         beam("V16_Wing_TitaniumSupportEdge",
              (side * 0.995, 1.430, 2.205), (side * 1.105, 1.700, 2.350),
-             0.030, 0.026, "titanium_edge", 0.002)
+             0.045, 0.036, "titanium_edge", 0.0025)
 
 
 def add_v16_voxel_particles():
@@ -3697,8 +3902,10 @@ def main():
     build_v16_connected_exterior_package()
     print("V16_STAGE=connected_exterior", flush=True)
     apply_v7_low_coupe_proportions()
-    # V10 still contains legacy graphite tuning; V15 reapplies its full palette
-    # after every legacy exterior pass so the actual exported materials stay blue.
+    print("V17_STAGE=proportions_and_track", flush=True)
+    build_v17_issue6_voxel_hull()
+    print("V17_STAGE=issue6_grid_hull", flush=True)
+    # Reassert the existing graphite / emerald / mint palette after legacy passes.
     apply_v16_palette_overrides()
     print("V16_STAGE=palette_overrides", flush=True)
     apply_v16_exterior_finish_overrides()
