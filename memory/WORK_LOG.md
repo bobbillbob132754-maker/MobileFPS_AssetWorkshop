@@ -340,3 +340,11 @@ Append new entries at the top. Record only confirmed changes and test results.
 - V18 source commit `94f4dfc640638d4c8ec03576a116f800546bc809` makes a coordinated correction: +0.145 m arch flare profile (up from +0.075 m), deletes old solid roof shell/inset and overlapping roof/deck louvre sets, adds compact smoked roof glass with edge rails/cross-braces, and adds one nine-row stepped louvre bank beginning behind the cockpit.
 - Keep the graphite/carbon/gunmetal + emerald/mint Emerald Circuit colours, ivory tiled stage, and exactly four wheel pivots. V18 source commit `94f4dfc640638d4c8ec03576a116f800546bc809` is being built in Actions run `51939694862` (run 53); checkout passed and dependency installation was in progress. Preview/audit, Godot checks and visual acceptance are pending. Do not accept without inspecting the next generated preview against the four-view reference.
 
+
+## 2026-12-26 — V19 removes duplicate canopy layers and consolidates fastback louvers
+
+- V17's actual review render was extracted from artifact `17907998058` and compared with the user's four-view Issue #6 reference. V17 is rejected visually despite passing its Blender/GLB/preview checks: its roof is obscured by stacked legacy crowns/louvres/deck shells; the overall upper body appears cluttered and flat.
+- V18's run `51939694862` remains reported in progress at the Blender generation step, with no artifacts and live job logs unavailable. Its code cleanup only removed a small subset of older roof layers.
+- V19 source commit `7cf99793b8c4698fcdeccf11f501711090c1283d` expands the cleanup to explicitly remove V8/V9/V10/V14 canopy crowns, spines, rails, roof louvres and overlapping rear-deck shells/cooling rows. It retains the V9 smoked windshield/side/rear glazing and uses the compact V18 roof-glass panel; a single 11-row stepped fastback louvre bank begins behind the cockpit and runs toward the wing.
+- V19 retains the 0.07 m voxel hull, stronger arch flare, Emerald Circuit graphite/carbon/gunmetal + emerald/mint identity, ivory tiled preview stage, and exactly four wheel pivots. Actions run `51940097108` (run 54) is queued/pending. Preview/audit, Godot validation and visual acceptance remain pending.
+
