@@ -1,5 +1,15 @@
 # VEH-001 — Complete exterior redesign brief
 
+## Current authoritative V2 specification — 2026-12-26
+
+The Issue #6 blue four-view image is the end goal for VEH-001 and supersedes the older graphite/emerald brief below. Use the top-right front-three-quarter panel when the four views disagree. Target a low, wide coupe with a pointed stepped nose, thick wheel arches, a sloped dark cockpit and black stepped louvres. Its target palette/details are royal/electric blue bodywork, black trim, grey-white stepped V stripes, cyan stepped headlights, a red square nose light, pink/magenta wheel rings and side strips, a full-width red/pink rear bar, orange exhaust cubes with purple/blue centre trail, pink/blue floating cubes, blue roof hexagon holograms, red/pink roof lights, illuminated mirrors and a grey tiled studio.
+
+Stage 1 is a plain neutral-grey block shape. Use a fresh Blender Python builder and new V2 files, one consistent grid cube size, grid-aligned mirrored geometry and flat square faces. Remove hidden internal faces and merge static geometry by material. Do not reuse police-car or existing supercar body geometry; do not use remesh/voxel filters or hand-edit the exported GLB. Preserve the four exact wheel pivot names and current runtime/controller/boost setup. Do not change live scenes before explicit approval.
+
+Review fixed front, side, rear, top and front-three-quarter views with reference side-by-sides and outline overlays. Side/top are inferences because Issue #6 has no true side/top view. Report the judgements and any remaining weaker areas, then wait for approval.
+
+Only after approval add the target colours, lights and effects, including animated wheel rings, side strips, headlamps, floating cubes, roof holograms/lights, mirrors, rear bar and exhaust. Runtime effects must work in Godot. Recolour boost and ask whether to retain the unpictured rear reactor.
+
 _Date: 2026-12-26. Scope: Emerald Circuit Supercar exterior only._
 
 ## Intent

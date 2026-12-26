@@ -1,5 +1,15 @@
 # MobileFPS Project Memory
 
+## VEH-001 Issue #6 override — 2026-12-26
+
+For the supercar only, the blue four-view image in Issue #6 supersedes every earlier graphite/emerald palette and art-direction note. The separately attached 1536×1024 raster was checked against the 1248×832 Issue #6 image; the four views and composition match. Use the top-right front-three-quarter panel as the tie-breaker where views disagree.
+
+Target royal/electric blue stepped body; black trim, louvres, wing and tyres; dark smoked cockpit; grey-white stepped V bonnet/fender stripes; cyan headlights; a red square nose light; magenta/pink wheel rings and side strips; a full-width red/pink tail bar; orange exhaust cube trails with a purple/blue centre trail; animated pink/blue floating cubes; blue hexagonal roof holograms; small red/pink roof markers; illuminated mirrors; and a grey tiled studio. Glow must not erase the grid-block edges.
+
+V2 Stage 1 is plain neutral-grey geometry only. Create it from scratch in a new Blender Python builder and new V2 output files. Use one consistent grid-aligned cube size, bilateral mirroring, flat square faces, exposed-face culling and material-based static batching. Do not use the police-car or existing supercar body geometry, remesh modifiers, voxel filters or post-export edits. Preserve exactly four named wheel pivots and the existing controller/boost contract. Do not switch live scenes/models until the user approves the completed shape.
+
+Stage 1 review uses fixed front, side, rear, top and front-three-quarter cameras, side-by-side references and outline comparisons. The Issue #6 sheet has front, front-three-quarter, rear-three-quarter and rear panels, but no true side or top orthographic views; infer those two from the top-right panel and symmetry and label the inference. Add the palette, lights, effects and animated Godot runtime only after approval. Ask separately whether the rear reactor should remain because it is not shown in Issue #6.
+
 _Last verified: 2026-12-26_
 
 ## Project identity
