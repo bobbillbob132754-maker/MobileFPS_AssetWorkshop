@@ -1,0 +1,107 @@
+name: Inspect Issue 7 asset kit v3
+on:
+  push:
+    branches:
+      - asset/issue-7-armored-character
+    paths:
+      - .github/workflows/inspect-issue-7-asset-kit-v3.yml
+      - asset_kit_universal_v3.zip
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: issue-7-asset-kit-v3-inspection
+  cancel-in-progress: false
+jobs:
+  extract-and-inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out isolated character branch
+        uses: actions/checkout@v4
+        with:
+          ref: asset/issue-7-armored-character
+      - name: Verify, safely extract, and read v3 kit instructions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s asset_kit_universal_v3.zip
+          mkdir -p build/issue-7-kit
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import hashlib, json, stat
+
+          archive = Path("asset_kit_universal_v3.zip")
+          root = Path("build/issue-7-kit/extracted").resolve()
+          root.mkdir(parents=True, exist_ok=True)
+
+          with ZipFile(archive) as zf:
+              entries = zf.infolist()
+              total_uncompressed = sum(i.file_size for i in entries)
+              if total_uncompressed > 128 * 1024 * 1024:
+                  raise SystemExit(f"Archive expands beyond 128 MiB: {total_uncompressed}")
+              bad = zf.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt archive member: {bad}")
+
+              for item in entries:
+                  p = PurePosixPath(item.filename)
+                  mode = item.external_attr >> 16
+                  if p.is_absolute() or ".." in p.parts or (mode and stat.S_ISLNK(mode)):
+                      raise SystemExit(f"Unsafe archive member: {item.filename}")
+
+              names = [i.filename for i in entries if not i.is_dir()]
+              methods = [n for n in names if PurePosixPath(n).name.lower() == "method.md"]
+              prompts = [n for n in names if PurePosixPath(n).name.lower() == "prompt.txt"]
+              examples = [n for n in names if "example_pink_rifle" in PurePosixPath(n).parts]
+
+              if len(methods) != 1:
+                  raise SystemExit(f"Expected exactly one METHOD.md, found: {methods}")
+              if len(prompts) != 1:
+                  raise SystemExit(f"Expected exactly one PROMPT.txt, found: {prompts}")
+              if not examples:
+                  raise SystemExit("example_pink_rifle demonstration baseline missing")
+
+              zf.extractall(root)
+              method_text = zf.read(methods[0]).decode("utf-8")
+              prompt_text = zf.read(prompts[0]).decode("utf-8")
+              sheet_prompts = [n for n in names if PurePosixPath(n).name.lower() == "sheet_prompt.txt"]
+              sheet_text = zf.read(sheet_prompts[0]).decode("utf-8") if len(sheet_prompts) == 1 else "(not present)"
+              baseline_readmes = [n for n in names if "example_pink_rifle" in PurePosixPath(n).parts and PurePosixPath(n).name.lower() == "readme.txt"]
+              baseline_text = zf.read(baseline_readmes[0]).decode("utf-8") if len(baseline_readmes) == 1 else "(README.txt not uniquely found)"
+
+              inventory = {
+                  "archive": archive.name,
+                  "archive_bytes": archive.stat().st_size,
+                  "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+                  "uncompressed_bytes": total_uncompressed,
+                  "entry_count": len(entries),
+                  "entries": [{"name": i.filename, "size": i.file_size} for i in entries],
+                  "method_path": methods[0],
+                  "prompt_path": prompts[0],
+                  "example_pink_rifle_entries": examples,
+              }
+              Path("build/issue-7-kit/kit_inventory.json").write_text(json.dumps(inventory, indent=2), encoding="utf-8")
+              readout = (
+                  "=== METHOD.md ===\n" + method_text +
+                  "\n\n=== PROMPT.txt ===\n" + prompt_text +
+                  "\n\n=== SHEET_PROMPT.txt ===\n" + sheet_text +
+                  "\n\n=== example_pink_rifle README.txt (demonstration only) ===\n" + baseline_text
+              )
+              Path("build/issue-7-kit/INSTRUCTION_READOUT.txt").write_text(readout, encoding="utf-8")
+
+              print("=== V3 KIT INVENTORY ===")
+              print(json.dumps(inventory, indent=2))
+              print(readout)
+              print("V3_KIT_SAFE_EXTRACTION=PASS")
+              print("METHOD_AND_PROMPT_READ=PASS")
+              print("EXAMPLE_PINK_RIFLE_ROLE=DEMONSTRATION_BASELINE_ONLY")
+          PY
+      - name: Upload extracted v3 kit and instruction readout
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-7-asset-kit-v3-inspection
+          path: build/issue-7-kit/
+          if-no-files-found: error
+          retention-days: 30
