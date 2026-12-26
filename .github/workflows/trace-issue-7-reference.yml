@@ -26,7 +26,10 @@ jobs:
           set -euo pipefail
           python3 -m venv .venv-issue7
           PY="$GITHUB_WORKSPACE/.venv-issue7/bin/python"
-          KIT="$GITHUB_WORKSPACE/gpt_asset_kit"
+          mkdir -p build/issue7-kit
+          python3 -m zipfile -e asset_kit_universal_v3.zip build/issue7-kit
+          KIT="$GITHUB_WORKSPACE/build/issue7-kit/gpt_asset_kit"
+          test -s "$KIT/trace_view.py"
           python3 -m pip --version
           "$PY" -m pip install --disable-pip-version-check -r "$KIT/requirements.txt"
           "$PY" "$KIT/trace_view.py" --help 2>&1 | tee trace_view_help.txt
@@ -37,7 +40,7 @@ jobs:
           im = Image.open(p)
           print("REFERENCE_IMAGE_SIZE=", im.size)
           print("REFERENCE_IMAGE_MODE=", im.mode)
-          print("TRACE_SCRIPT_BYTES=", Path("gpt_asset_kit/trace_view.py").stat().st_size)
+          print("TRACE_SCRIPT_BYTES=", Path("build/issue7-kit/gpt_asset_kit/trace_view.py").stat().st_size)
           PY
       - name: Crop the four actual character views without resizing
         shell: bash
