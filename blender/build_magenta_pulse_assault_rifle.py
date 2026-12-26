@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build WPN-001 Magenta Pulse Assault Rifle, Stage 1 neutral geometry.
+"""Build WPN-001 Magenta Pulse Assault Rifle with hybrid hard-surface geometry.
 
-Source of truth: Blender Python. All structural geometry is grid-aligned, square-faced
-voxel construction. No remesh, voxel filters, or post-export geometry edits are used.
+Primary structure uses shaped armour shells, precision bevels and turned mechanical
+components. Pixel geometry is retained for the signature magenta energy accents.
 """
 from __future__ import annotations
 
@@ -209,321 +209,615 @@ def make_cube_batch(name, specs, material, collection):
     return obj
 
 
+def add_profile_mesh(name, points_xz, depth, material, collection, y_center=0.0,
+                     bevel=0.007, bevel_segments=3, pivot=(0.0, 0.0, 0.0)):
+    """Extrude a designed X/Z armour profile, then machine the perimeter with a real bevel."""
+    import bmesh
+    px, py, pz = pivot
+    count = len(points_xz)
+    vertices = []
+    for y in (y_center - depth * 0.5, y_center + depth * 0.5):
+        vertices.extend((x - px, y - py, z - pz) for x, z in points_xz)
+    faces = [tuple(range(count)), tuple(range(count, count * 2))[::-1]]
+    for index in range(count):
+        nxt = (index + 1) % count
+        faces.append((index, nxt, count + nxt, count + index))
+    mesh = bpy.data.meshes.new(name + "_ProfileMesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update(calc_edges=True)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    obj.location = pivot
+    mesh.materials.append(material)
+    if bevel > 0:
+        mod = obj.modifiers.new("Machined perimeter radii", "BEVEL")
+        mod.width = bevel
+        mod.segments = bevel_segments
+        mod.limit_method = "ANGLE"
+        mod.angle_limit = math.radians(28.0)
+        mod.harden_normals = True
+        normal = obj.modifiers.new("Weighted hard-surface normals", "WEIGHTED_NORMAL")
+        normal.keep_sharp = True
+    obj["asset_id"] = "WPN-001"
+    obj["construction"] = "bevelled_extruded_hard_surface_profile"
+    obj["profile_depth_m"] = depth
+    return obj
+
+
+def add_rounded_box(name, location, dimensions, material, collection, bevel=0.006, segments=3):
+    """A small number of chamfered machined parts; never used as the primary body silhouette."""
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
+    obj = bpy.context.object
+    obj.name = name
+    obj.dimensions = dimensions
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    for owner in list(obj.users_collection):
+        owner.objects.unlink(obj)
+    collection.objects.link(obj)
+    if material:
+        obj.data.materials.append(material)
+    if bevel > 0:
+        mod = obj.modifiers.new("Precision chamfers", "BEVEL")
+        mod.width = min(bevel, min(dimensions) * 0.22)
+        mod.segments = segments
+        mod.limit_method = "ANGLE"
+        mod.harden_normals = True
+        obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
+    obj["asset_id"] = "WPN-001"
+    obj["construction"] = "chamfered_precision_detail"
+    return obj
+
+
+def add_cylinder_x(name, x, y, z, radius, length, material, collection, sides=48, bevel=0.003):
+    """Machined barrel/collar cylinder whose axis is the weapon's X axis."""
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=sides, radius=radius, depth=length,
+        end_fill_type="NGON", location=(x, y, z),
+        rotation=(0.0, math.pi * 0.5, 0.0),
+    )
+    obj = bpy.context.object
+    obj.name = name
+    for owner in list(obj.users_collection):
+        owner.objects.unlink(obj)
+    collection.objects.link(obj)
+    if material:
+        obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    if bevel > 0:
+        mod = obj.modifiers.new("Turned edge radius", "BEVEL")
+        mod.width = bevel
+        mod.segments = 3
+        mod.limit_method = "ANGLE"
+        obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
+    obj["asset_id"] = "WPN-001"
+    obj["construction"] = "turned_cylindrical_mechanical_part"
+    return obj
+
+
+def add_rod_between(name, point_a, point_b, radius, material, collection, sides=12):
+    """Taper-free low-poly structural strut with a rounded machined cross-section."""
+    a, b = Vector(point_a), Vector(point_b)
+    delta = b - a
+    length = delta.length
+    if length < 1e-5:
+        raise ValueError("Structural rod has zero length: " + name)
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=sides, radius=radius, depth=length,
+        location=(a + b) * 0.5,
+        rotation=delta.to_track_quat("Z", "Y").to_euler(),
+    )
+    obj = bpy.context.object
+    obj.name = name
+    for owner in list(obj.users_collection):
+        owner.objects.unlink(obj)
+    collection.objects.link(obj)
+    if material:
+        obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    mod = obj.modifiers.new("Strut end radii", "BEVEL")
+    mod.width = min(radius * 0.22, 0.006)
+    mod.segments = 2
+    obj.modifiers.new("Strut weighted normals", "WEIGHTED_NORMAL")
+    obj["asset_id"] = "WPN-001"
+    obj["construction"] = "circular_section_skeletal_strut"
+    return obj
+
+
+def add_torus_arc(name, x, y, z, major_radius, tube_radius, angle_start, angle_end,
+                  material, collection, arc_segments=36, tube_segments=10):
+    """Build a true circular X-axis energy collar or a separated luminous arc segment."""
+    import bmesh
+    vertices, faces = [], []
+    for i in range(arc_segments + 1):
+        theta = angle_start + (angle_end - angle_start) * (i / arc_segments)
+        ct, st = math.cos(theta), math.sin(theta)
+        # Rounded-square superellipse gives the collars a machined, faceted energy profile.
+        ct = math.copysign(abs(ct) ** 0.82, ct)
+        st = math.copysign(abs(st) ** 0.82, st)
+        for j in range(tube_segments):
+            phi = (2.0 * math.pi * j) / tube_segments
+            radial = major_radius + tube_radius * math.sin(phi)
+            vertices.append((
+                x + tube_radius * math.cos(phi),
+                y + radial * ct,
+                z + radial * st,
+            ))
+    for i in range(arc_segments):
+        for j in range(tube_segments):
+            jn = (j + 1) % tube_segments
+            a = i * tube_segments + j
+            b = (i + 1) * tube_segments + j
+            c = (i + 1) * tube_segments + jn
+            d = i * tube_segments + jn
+            faces.append((a, b, c, d))
+    mesh = bpy.data.meshes.new(name + "_ArcMesh")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update(calc_edges=True)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    mesh.materials.append(material)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    obj["asset_id"] = "WPN-001"
+    obj["construction"] = "segmented_circular_energy_collar"
+    return obj
+
+
+def add_small_fastener(name, location, radius, material, collection):
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=16, ring_count=8, radius=radius, location=location
+    )
+    obj = bpy.context.object
+    obj.name = name
+    for owner in list(obj.users_collection):
+        owner.objects.unlink(obj)
+    collection.objects.link(obj)
+    obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    obj["asset_id"] = "WPN-001"
+    obj["construction"] = "low_profile_fastener"
+    return obj
+
+
 def build_weapon(asset_collection, materials):
-    """Reference-led WPN-001 rebuild: connected armour, modular mechanics and energy."""
-    parts = {}
+    """Hybrid hard-surface WPN-001: shaped shells, turned mechanisms and retained pixel-energy accents."""
+    # Longitudinal X axis: muzzle negative, shoulder stock positive. Z is vertical.
+    # The named receiver, magazine, slide and trigger remain independent functional parts.
+    objects = {}
 
-    def part(name, material, pivot=(0, 0, 0)):
-        vox = Voxels(name)
-        parts[name] = (vox, materials[material], pivot)
-        return vox
+    # Main receiver: a single faceted, bevelled shell rather than stacked cuboids.
+    body = add_profile_mesh(
+        "Body",
+        [(-0.345, 0.070), (-0.275, 0.132), (-0.190, 0.153),
+         (0.190, 0.145), (0.315, 0.100), (0.405, 0.028),
+         (0.386, -0.080), (0.275, -0.145), (-0.205, -0.145),
+         (-0.300, -0.105), (-0.352, -0.018)],
+        0.285, materials["Gunmetal"], asset_collection, bevel=0.012,
+        bevel_segments=4,
+    )
+    body["pivot_role"] = "receiver centre / weapon datum"
+    objects["Body"] = body
 
-    # Structural datum: long barrel, full handguard, receiver bridge and open stock.
-    body = part("Body", "Gunmetal")
-    # Hollow stepped muzzle and the long barrel tube. The 2x2 bore stays open.
-    body.box(-63, -59, -5, 5, 4, 6)
-    body.box(-63, -59, -5, -3, -4, 4)
-    body.box(-63, -59, 3, 5, -4, 4)
-    body.box(-63, -59, -3, 3, -5, -4)
-    body.box(-63, -59, -3, 3, 6, 7)
-    body.box(-59, -47, -3, 3, 3, 4)
-    body.box(-59, -47, -3, 3, -2, -1)
-    body.box(-59, -47, -4, -3, -1, 3)
-    body.box(-59, -47, 3, 4, -1, 3)
-    # Handguard core and the reinforced connection into the receiver.
-    body.box(-50, -13, -7, 7, -6, 6)
-    body.box(-48, -15, -8, 8, -7, 7)
-    body.box(-17, 20, -7, 7, -7, 7)
-    body.box(-14, 19, -8, 8, -9, 9)
-    # Lower receiver and magazine well.
-    body.box(-12, 17, -6, 6, -13, -7)
-    body.box(-10, 15, -7, 7, -10, -5)
-    body.box(-7, 7, -8, 8, -12, -8)
-    body.box(-5, 6, -7, 7, -15, -11)
-    # Buffer bridge and the stock's open triangular structural frame.
-    body.box(17, 27, -5, 5, -4, 7)
-    body.box(22, 29, -4, 4, 5, 9)
-    body.box(25, 56, -4, 4, 7, 9)
-    body.beam((25, 0, -5), (50, 0, -14), width=4, depth=4)
-    body.beam((48, 0, -13), (53, 0, 8), width=3, depth=3)
-    body.beam((25, 0, -4), (32, 0, -10), width=4, depth=4)
-    body.box(51, 59, -5, 5, -10, 10)
-    body.box(53, 60, -6, 6, -11, 11)
-    body.box(29, 34, -3, 3, -8, -5)
-    body.box(30, 48, -3, 3, -15, -12)
+    # Forward barrel and concentric machined muzzle hardware.
+    add_cylinder_x("BarrelCore", -0.665, 0.0, 0.012, 0.060, 0.970,
+                   materials["BlackSteel"], asset_collection, sides=64, bevel=0.004)
+    add_cylinder_x("BarrelForwardSleeve", -1.045, 0.0, 0.012, 0.073, 0.285,
+                   materials["Gunmetal"], asset_collection, sides=64, bevel=0.006)
+    add_cylinder_x("MuzzleBrakeOuter", -1.177, 0.0, 0.012, 0.091, 0.105,
+                   materials["MachinedSteel"], asset_collection, sides=48, bevel=0.008)
+    add_cylinder_x("MuzzleBrakeCore", -1.225, 0.0, 0.012, 0.059, 0.020,
+                   materials["BlackSteel"], asset_collection, sides=48, bevel=0.002)
+    add_cylinder_x("MuzzleInnerBore", -1.238, 0.0, 0.012, 0.035, 0.008,
+                   materials["EnergyCore"], asset_collection, sides=48, bevel=0.001)
+    for index, x in enumerate((-1.115, -1.070, -0.920)):
+        add_cylinder_x("BarrelTurnedCollar_%02d" % index, x, 0.0, 0.012,
+                       0.078, 0.012, materials["BlackSteel"], asset_collection,
+                       sides=48, bevel=0.002)
 
-    # Layered wine-coloured fore-end armour with repeated stepped ribs and inset wells.
-    hand = part("HandguardArmour", "Burgundy")
-    hand.box(-49, -15, -8, -7, -5, 5)
-    hand.box(-49, -15, 7, 8, -5, 5)
-    hand.box(-46, -18, -8, 8, 5, 7)
-    hand.box(-45, -18, -8, 8, -7, -5)
-    for x in (-46, -40, -34, -28, -22):
-        hand.box(x, x + 3, -9, -8, -4, 5)
-        hand.box(x + 1, x + 4, 8, 9, -4, 5)
-        hand.box(x, x + 3, -7, 7, 7, 8)
-    # Raised, angular front and rear handguard shoulders.
-    hand.box(-50, -45, -9, 9, -6, 7)
-    hand.box(-19, -14, -9, 9, -6, 7)
-    hand.box(-44, -20, -9, -8, -7, -5)
-    hand.box(-44, -20, 8, 9, -7, -5)
+    # Sculpted fore-end chassis and wine-red outer armour fairings.
+    add_profile_mesh(
+        "HandguardChassis",
+        [(-1.005, 0.048), (-0.958, 0.105), (-0.875, 0.119),
+         (-0.365, 0.116), (-0.288, 0.068), (-0.294, -0.062),
+         (-0.380, -0.105), (-0.925, -0.094), (-1.015, -0.035)],
+        0.218, materials["BlackSteel"], asset_collection, bevel=0.010,
+        bevel_segments=4,
+    )
+    hand_pts = [
+        (-0.975, 0.062), (-0.914, 0.094), (-0.405, 0.094),
+        (-0.330, 0.056), (-0.355, -0.048), (-0.900, -0.075),
+        (-0.988, -0.030),
+    ]
+    add_profile_mesh("HandguardArmourNear", hand_pts, 0.030,
+                     materials["Burgundy"], asset_collection, y_center=-0.128,
+                     bevel=0.008, bevel_segments=4)
+    add_profile_mesh("HandguardArmourFar", hand_pts, 0.030,
+                     materials["Burgundy"], asset_collection, y_center=0.128,
+                     bevel=0.008, bevel_segments=4)
+    # Lower fore-end and upper shoulder inserts break the long shell into designed surfaces.
+    add_profile_mesh(
+        "HandguardLowerSkid",
+        [(-0.900, -0.075), (-0.820, -0.112), (-0.435, -0.112),
+         (-0.355, -0.070), (-0.395, -0.052), (-0.840, -0.066)],
+        0.035, materials["ArmorShadow"], asset_collection, y_center=-0.125,
+        bevel=0.006, bevel_segments=3,
+    )
+    add_profile_mesh(
+        "HandguardUpperShoulder",
+        [(-0.915, 0.095), (-0.850, 0.139), (-0.425, 0.139),
+         (-0.360, 0.098), (-0.400, 0.082), (-0.850, 0.086)],
+        0.045, materials["PlumHighlight"], asset_collection, y_center=0.0,
+        bevel=0.006, bevel_segments=3,
+    )
 
-    # Receiver side armour: long upper plate, lower cheek, stepped angular borders.
-    receiver = part("ReceiverArmour", "Burgundy")
-    receiver.box(-15, 17, -9, -8, 1, 7)
-    receiver.box(-13, 15, -10, -9, -5, 1)
-    receiver.box(-12, 14, 8, 10, 1, 7)
-    receiver.box(-11, 13, 9, 10, -5, 1)
-    receiver.box(-15, -11, -9, -8, -5, 6)
-    receiver.box(13, 18, -9, -8, -5, 6)
-    receiver.box(-13, 13, -8, 8, 8, 10)
-    receiver.box(-10, 11, -7, 7, -14, -12)
-    # Stepped side ribs, fasteners and rear receiver cap.
-    for x in (-11, -5, 2, 9, 15):
-        receiver.box(x, x + 2, -10, -9, -2, 5)
-    receiver.box(17, 22, -8, 8, -4, 7)
-    receiver.box(19, 24, -9, -8, -2, 5)
+    # True circular segmented energy collars. Six separated hot-pink arc bars per ring.
+    for ring_index, x in enumerate((-0.835, -0.685, -0.535)):
+        add_torus_arc("EnergyCoilFrame_%02d" % ring_index, x, 0.0, 0.010,
+                      0.126, 0.014, 0.0, 2.0 * math.pi,
+                      materials["BlackSteel"], asset_collection,
+                      arc_segments=72, tube_segments=12)
+        add_torus_arc("EnergyCoilInnerTrim_%02d" % ring_index, x, 0.0, 0.010,
+                      0.112, 0.0055, 0.0, 2.0 * math.pi,
+                      materials["MachinedSteel"], asset_collection,
+                      arc_segments=64, tube_segments=8)
+        for segment in range(6):
+            start = (2.0 * math.pi * segment / 6.0) + 0.075
+            end = (2.0 * math.pi * (segment + 1) / 6.0) - 0.075
+            add_torus_arc(
+                "EnergyCoilGlow_%02d_%02d" % (ring_index, segment),
+                x, 0.0, 0.010, 0.133, 0.0095, start, end,
+                materials["EnergyMagenta"], asset_collection,
+                arc_segments=14, tube_segments=10,
+            )
+    # Discrete hot-pink terminals make the rings read as powered segmented hardware.
+    for index, x in enumerate((-0.835, -0.685, -0.535)):
+        add_rounded_box("CoilTerminal_%02d" % index, (x, -0.137, 0.015),
+                        (0.055, 0.014, 0.020), materials["EnergyHotPink"],
+                        asset_collection, bevel=0.005, segments=3)
 
-    # Stock surface treatment leaves a clear negative-space triangle through the centre.
-    stock = part("StockArmour", "Burgundy")
-    stock.box(27, 55, -5, 5, 8, 10)
-    stock.box(32, 53, -6, -5, 5, 8)
-    stock.box(32, 53, 5, 6, 5, 8)
-    stock.box(53, 59, -6, 6, -10, 10)
-    stock.box(55, 61, -6, 6, -9, 9)
-    stock.box(43, 52, -5, 5, -15, -12)
-    stock.box(26, 32, -5, 5, -7, -4)
-    # Top cheek rest, stepped butt cap and small upper rear armour plates.
-    stock.box(30, 55, -6, 6, 10, 12)
-    stock.box(34, 52, -7, 7, 12, 13)
-    stock.box(52, 59, -7, 7, 8, 11)
-    for x in (31, 39, 47):
-        stock.box(x, x + 3, -7, -6, 8, 10)
-        stock.box(x, x + 3, 6, 7, 8, 10)
+    # Side fairing details: inset vent field, tapered rails, screws and segmented energy trace.
+    add_profile_mesh(
+        "HandguardVentInset",
+        [(-0.845, 0.027), (-0.785, 0.050), (-0.470, 0.050),
+         (-0.420, 0.022), (-0.460, -0.018), (-0.800, -0.018)],
+        0.012, materials["ArmorShadow"], asset_collection, y_center=-0.151,
+        bevel=0.003, bevel_segments=2,
+    )
+    for i in range(5):
+        x = -0.785 + i * 0.064
+        add_rounded_box("ForeguardVentFin_%02d" % i, (x, -0.160, 0.014),
+                        (0.034, 0.010, 0.010), materials["MachinedSteel"],
+                        asset_collection, bevel=0.003, segments=2)
+    for i, x in enumerate((-0.910, -0.455, -0.355)):
+        add_small_fastener("ForeguardFastener_%02d" % i, (x, -0.153, -0.052),
+                           0.009, materials["MachinedSteel"], asset_collection)
+    add_rounded_box("ForeguardEnergyChannel", (-0.665, -0.157, -0.061),
+                    (0.375, 0.012, 0.009), materials["EnergyHotPink"],
+                    asset_collection, bevel=0.004, segments=3)
 
-    # Picatinny top spine, individual teeth and under-barrel rail system.
-    rails = part("Rails", "BlackSteel")
-    rails.box(-51, 27, -3, 3, 7, 9)
-    rails.box(-50, 26, -2, 2, 9, 10)
-    for x in range(-48, 26, 3):
-        rails.box(x, x + 2, -2, 2, 10, 12)
-    rails.box(-44, -17, -2, 2, -10, -8)
-    for x in range(-41, -17, 4):
-        rails.box(x, x + 2, -2, 2, -12, -10)
-    rails.box(24, 54, -2, 2, 9, 10)
-    for x in range(27, 54, 5):
-        rails.box(x, x + 2, -2, 2, 10, 11)
+    # Machined top and lower rails. The tooth profile remains small and deliberate.
+    add_rounded_box("TopRailSpine", (-0.625, 0.0, 0.158),
+                    (0.720, 0.078, 0.035), materials["BlackSteel"],
+                    asset_collection, bevel=0.008, segments=3)
+    for i in range(15):
+        x = -0.955 + i * 0.047
+        add_rounded_box("TopRailTooth_%02d" % i, (x, 0.0, 0.181),
+                        (0.024, 0.094, 0.020), materials["MachinedSteel"],
+                        asset_collection, bevel=0.004, segments=2)
+    add_rounded_box("LowerRailSpine", (-0.650, 0.0, -0.118),
+                    (0.560, 0.060, 0.026), materials["BlackSteel"],
+                    asset_collection, bevel=0.006, segments=3)
+    for i in range(9):
+        x = -0.880 + i * 0.055
+        add_rounded_box("LowerRailLug_%02d" % i, (x, 0.0, -0.137),
+                        (0.022, 0.078, 0.014), materials["MachinedSteel"],
+                        asset_collection, bevel=0.003, segments=2)
 
-    # Moving side slide remains independent, with an open, recessed ejection port.
-    slide = part("Slide", "BlackSteel", pivot=(1, -9, 2))
-    slide.box(-7, 14, -11, -9, 3, 7)
-    slide.box(-5, 12, -12, -11, 4, 8)
-    slide.box(0, 10, -13, -12, 1, 5)
-    slide.box(11, 15, -12, -10, 0, 4)
-    for x in range(-5, 10, 3):
-        slide.box(x, x + 1, -13, -11, -1, 5)
-    for x in range(2, 9):
-        for z in range(1, 5):
-            slide.cells.discard((x, -11, z))
-            slide.cells.discard((x, -10, z))
+    # Receiver side armour is a shaped shell with bevelled shoulders and inset mechanical bays.
+    receiver_pts = [
+        (-0.302, 0.062), (-0.235, 0.112), (0.175, 0.113),
+        (0.285, 0.070), (0.332, 0.022), (0.292, -0.040),
+        (0.170, -0.076), (-0.190, -0.086), (-0.287, -0.052),
+    ]
+    add_profile_mesh("ReceiverArmourNear", receiver_pts, 0.034,
+                     materials["Burgundy"], asset_collection, y_center=-0.157,
+                     bevel=0.009, bevel_segments=4)
+    add_profile_mesh("ReceiverArmourFar", receiver_pts, 0.034,
+                     materials["Burgundy"], asset_collection, y_center=0.157,
+                     bevel=0.009, bevel_segments=4)
+    add_profile_mesh(
+        "ReceiverLowerCheek",
+        [(-0.190, -0.082), (-0.090, -0.127), (0.190, -0.127),
+         (0.270, -0.080), (0.180, -0.060), (-0.115, -0.060)],
+        0.026, materials["ArmorShadow"], asset_collection, y_center=-0.165,
+        bevel=0.006, bevel_segments=3,
+    )
+    # Recessed ejection port and a separate raised sliding cover with a true opening.
+    add_rounded_box("EjectionPortRecess", (0.124, -0.179, 0.027),
+                    (0.190, 0.012, 0.070), materials["ArmorShadow"],
+                    asset_collection, bevel=0.010, segments=4)
+    add_rounded_box("EjectionPortWell", (0.124, -0.187, 0.027),
+                    (0.138, 0.006, 0.038), materials["BlackSteel"],
+                    asset_collection, bevel=0.009, segments=4)
+    slide = add_profile_mesh(
+        "Slide",
+        [(0.005, 0.045), (0.058, 0.084), (0.215, 0.079),
+         (0.267, 0.041), (0.225, -0.002), (0.055, 0.004)],
+        0.026, materials["MachinedSteel"], asset_collection, y_center=-0.194,
+        bevel=0.006, bevel_segments=3, pivot=(0.085, -0.194, 0.040),
+    )
+    slide["pivot_role"] = "charging-slide travel axis"
+    objects["Slide"] = slide
+    # Three angled vent apertures and narrow lower inlay, avoiding blocky ornament bands.
+    for i in range(3):
+        x = 0.015 + i * 0.052
+        add_rod_between("ReceiverVent_%02d" % i, (x, -0.190, -0.020),
+                        (x + 0.026, -0.190, 0.005), 0.0045,
+                        materials["BlackSteel"], asset_collection, sides=8)
+    add_rounded_box("ReceiverEnergyRoute", (0.004, -0.181, -0.058),
+                    (0.285, 0.012, 0.012), materials["EnergyHotPink"],
+                    asset_collection, bevel=0.005, segments=3)
+    for i, x in enumerate((-0.245, -0.190, 0.245, 0.300)):
+        add_small_fastener("ReceiverFastener_%02d" % i, (x, -0.180, 0.083),
+                           0.008, materials["MachinedSteel"], asset_collection)
 
-    # Functional trigger pivot.
-    trigger = part("Trigger", "BlackSteel", pivot=(6, 0, -9))
-    trigger.box(3, 6, -5, 5, -13, -10)
-    trigger.box(6, 9, -5, 5, -14, -12)
-    trigger.box(9, 12, -5, 5, -13, -10)
-    trigger.beam((6, 0, -9), (8, 0, -14), width=2, depth=2)
+    # Optic: sloped shroud, dark glass surround and a luminous inset lens.
+    add_rounded_box("OpticMount", (0.005, 0.0, 0.173),
+                    (0.215, 0.112, 0.045), materials["BlackSteel"],
+                    asset_collection, bevel=0.009, segments=4)
+    add_profile_mesh(
+        "OpticHousing",
+        [(-0.145, 0.202), (-0.112, 0.285), (-0.066, 0.355),
+         (0.076, 0.355), (0.137, 0.294), (0.151, 0.210),
+         (0.080, 0.194), (-0.080, 0.194)],
+        0.148, materials["BlackSteel"], asset_collection,
+        bevel=0.012, bevel_segments=4,
+    )
+    add_profile_mesh(
+        "OpticLensRim",
+        [(-0.094, 0.290), (-0.052, 0.324), (0.055, 0.324),
+         (0.100, 0.280), (0.070, 0.260), (-0.065, 0.274)],
+        0.012, materials["MachinedSteel"], asset_collection,
+        y_center=-0.081, bevel=0.006, bevel_segments=3,
+    )
+    add_profile_mesh(
+        "OpticEnergyLens",
+        [(-0.066, 0.294), (-0.036, 0.306), (0.040, 0.306),
+         (0.074, 0.278), (0.048, 0.265), (-0.045, 0.285)],
+        0.009, materials["EnergyHotPink"], asset_collection,
+        y_center=-0.091, bevel=0.004, bevel_segments=3,
+    )
+    add_rounded_box("OpticTopArmor", (0.005, 0.0, 0.365),
+                    (0.184, 0.170, 0.028), materials["ArmorShadow"],
+                    asset_collection, bevel=0.009, segments=3)
+    add_rounded_box("OpticTopLens", (0.005, -0.002, 0.381),
+                    (0.086, 0.096, 0.010), materials["EnergyMagenta"],
+                    asset_collection, bevel=0.008, segments=3)
 
-    # Separate detachable curved magazine with a long stepped floor plate.
-    mag = part("Mag", "Burgundy", pivot=(-3, 0, -3))
-    mag.box(-10, 4, -4, 4, -7, -4)
-    mag.box(-9, 3, -4, 4, -12, -7)
-    mag.box(-8, 3, -4, 4, -18, -12)
-    mag.box(-7, 2, -4, 4, -24, -18)
-    mag.box(-6, 1, -4, 4, -30, -24)
-    mag.box(-5, 0, -4, 4, -33, -30)
-    mag.box(-10, -8, -5, -4, -30, -8)
-    mag.box(2, 4, -5, 5, -29, -9)
-    mag.box(-7, 2, -5, 5, -35, -33)
-    mag.box(-8, 3, -5, 5, -33, -30)
-    for z in range(-29, -9, 4):
-        mag.box(-8, -6, -6, -5, z, z + 2)
-        mag.box(1, 3, -6, -5, z, z + 2)
+    # Front and rear iron sights with tapered posts and thin apertures.
+    add_profile_mesh(
+        "FrontIronSight",
+        [(-0.988, 0.177), (-0.974, 0.236), (-0.946, 0.236),
+         (-0.930, 0.177), (-0.946, 0.169)],
+        0.040, materials["MachinedSteel"], asset_collection,
+        bevel=0.004, bevel_segments=3,
+    )
+    add_profile_mesh(
+        "RearIronSight",
+        [(0.293, 0.166), (0.309, 0.220), (0.336, 0.220),
+         (0.350, 0.166), (0.333, 0.157)],
+        0.040, materials["MachinedSteel"], asset_collection,
+        bevel=0.004, bevel_segments=3,
+    )
 
-    # Magazine channel/window and the distinctive stepped pistol grip.
-    mag_detail = part("MagazineDetails", "PlumHighlight")
-    # One continuous stepped power conduit instead of stacked glowing blocks.
-    mag_detail.box(-5, -4, -6, -5, -29, -13)
-    mag_detail.box(-4, -2, -6, -5, -23, -21)
-    mag_detail.box(-6, -5, -6, -5, -18, -15)
-    grip = part("PistolGrip", "ArmorShadow", pivot=(14, 0, -8))
-    grip.beam((13, 0, -8), (20, 0, -25), width=9, depth=8)
-    grip.box(13, 21, -5, 5, -27, -23)
-    grip.box(13, 20, -5, 5, -23, -19)
-    grip.box(12, 19, -6, 6, -19, -13)
-    grip.box(11, 16, -7, -6, -13, -7)
-    grip_detail = part("GripTexture", "BlackSteel")
-    # Non-emissive stepped grip ribs and inset traction pads, matching the dark grip.
-    for z in (-24, -21, -18, -15):
-        grip_detail.box(16, 20, -7, -6, z, z + 1)
-    for x in (15, 18, 20):
-        grip_detail.box(x, x + 1, -7, -6, -23, -16)
-    grip_detail.box(14, 19, -7, -6, -25, -24)
+    # Magazine: tapered, gently swept shell with a recessed central well and slim rails.
+    mag = add_profile_mesh(
+        "Mag",
+        [(-0.207, -0.148), (-0.172, -0.211), (-0.165, -0.365),
+         (-0.120, -0.455), (-0.055, -0.500), (0.048, -0.483),
+         (0.084, -0.438), (0.075, -0.210), (0.020, -0.153)],
+        0.142, materials["Burgundy"], asset_collection,
+        bevel=0.012, bevel_segments=4, pivot=(-0.055, 0.0, -0.160),
+    )
+    mag["pivot_role"] = "magazine well release / detach axis"
+    objects["Mag"] = mag
+    add_profile_mesh(
+        "MagazineInsetNear",
+        [(-0.137, -0.236), (-0.102, -0.252), (-0.092, -0.410),
+         (-0.050, -0.455), (0.020, -0.438), (0.035, -0.252),
+         (-0.010, -0.236)],
+        0.010, materials["ArmorShadow"], asset_collection,
+        y_center=-0.078, bevel=0.006, bevel_segments=3,
+    )
+    add_profile_mesh(
+        "MagazineInsetFar",
+        [(-0.137, -0.236), (-0.102, -0.278), (-0.092, -0.490),
+         (-0.050, -0.540), (0.020, -0.523), (0.035, -0.278),
+         (-0.010, -0.236)],
+        0.010, materials["ArmorShadow"], asset_collection,
+        y_center=0.078, bevel=0.006, bevel_segments=3,
+    )
+    for i in range(5):
+        z = -0.270 - i * 0.040
+        add_rounded_box("MagazineEnergySegment_%02d" % i,
+                        (-0.040, -0.087, z), (0.026, 0.009, 0.022),
+                        materials["EnergyHotPink"], asset_collection,
+                        bevel=0.006, segments=3)
+    for i, z in enumerate((-0.300, -0.380, -0.460)):
+        add_rod_between("MagazineSideRib_%02d" % i,
+                        (-0.153, -0.086, z), (0.047, -0.086, z - 0.010),
+                        0.006, materials["PlumHighlight"], asset_collection, sides=8)
+    add_profile_mesh(
+        "MagazineFloorplate",
+        [(-0.132, -0.475), (-0.093, -0.520), (0.020, -0.522),
+         (0.092, -0.480), (0.060, -0.466), (-0.070, -0.466)],
+        0.156, materials["ArmorShadow"], asset_collection,
+        bevel=0.009, bevel_segments=4,
+    )
 
-    # Three thick, stepped energy collars with a dark machined support behind the light.
-    coil_base = part("EnergyCoilFrames", "BlackSteel")
-    coil_glow = part("EnergyCoils", "EnergyMagenta")
-    for x in (-39, -31, -23):
-        coil_base.box(x - 1, x + 3, -10, 10, 9, 11)
-        coil_base.box(x - 1, x + 3, -10, 10, -11, -9)
-        coil_base.box(x - 1, x + 3, -11, -9, -9, 9)
-        coil_base.box(x - 1, x + 3, 9, 11, -9, 9)
-        coil_glow.box(x, x + 2, -10, 10, 11, 12)
-        coil_glow.box(x, x + 2, -10, 10, -12, -11)
-        coil_glow.box(x, x + 2, -12, -10, -11, 11)
-        coil_glow.box(x, x + 2, 10, 12, -11, 11)
-        # Hot-pink terminal caps on the visible side of every ring.
-        coil_glow.box(x, x + 2, -13, -11, 6, 10)
+    # Pistol grip: swept ergonomic outline and a shaped stippled side insert.
+    grip = add_profile_mesh(
+        "PistolGrip",
+        [(0.130, -0.132), (0.304, -0.128), (0.365, -0.184),
+         (0.408, -0.330), (0.382, -0.405), (0.300, -0.440),
+         (0.225, -0.405), (0.202, -0.300), (0.164, -0.220)],
+        0.150, materials["ArmorShadow"], asset_collection,
+        bevel=0.014, bevel_segments=4, pivot=(0.270, 0.0, -0.180),
+    )
+    grip["pivot_role"] = "grip attachment / animation datum"
+    add_profile_mesh(
+        "GripSideInset",
+        [(0.202, -0.205), (0.302, -0.196), (0.351, -0.245),
+         (0.373, -0.342), (0.350, -0.378), (0.286, -0.400),
+         (0.239, -0.375)],
+        0.012, materials["BlackSteel"], asset_collection,
+        y_center=-0.084, bevel=0.008, bevel_segments=3,
+    )
+    for i in range(4):
+        z = -0.255 - i * 0.030
+        add_rod_between("GripTextureRidge_%02d" % i,
+                        (0.235, -0.094, z), (0.346, -0.094, z - 0.014),
+                        0.0045, materials["PlumHighlight"], asset_collection, sides=8)
 
-    # Optic housing and separate luminous lens/core, raised above the receiver.
-    optic = part("Optic", "BlackSteel", pivot=(-1, 0, 12))
-    optic.box(-9, 7, -6, 6, 11, 16)
-    optic.box(-7, 5, -7, 7, 14, 18)
-    optic.box(-5, 3, -8, 8, 17, 20)
-    optic.box(-8, 6, -7, 7, 20, 21)
-    optic.box(-10, -7, -7, 7, 13, 18)
-    optic.box(5, 8, -7, 7, 13, 18)
-    optic_lens = part("OpticEnergy", "EnergyHotPink")
-    optic_lens.box(-2, 1, -8, -7, 15, 18)
-    optic_lens.box(-1, 1, -8, -7, 18, 19)
-    optic_lens.box(-1, 1, -8, 8, 19, 20)
+    # Trigger and a curved guard, both separate from the grip and receiver.
+    trigger = add_profile_mesh(
+        "Trigger",
+        [(0.100, -0.145), (0.125, -0.190), (0.170, -0.245),
+         (0.199, -0.238), (0.188, -0.202), (0.151, -0.155)],
+        0.040, materials["MachinedSteel"], asset_collection,
+        y_center=0.0, bevel=0.006, bevel_segments=3,
+        pivot=(0.145, 0.0, -0.170),
+    )
+    trigger["pivot_role"] = "trigger pivot"
+    objects["Trigger"] = trigger
+    add_rod_between("TriggerGuardFront", (0.075, -0.122, -0.152),
+                    (0.055, -0.122, -0.273), 0.012,
+                    materials["BlackSteel"], asset_collection, sides=12)
+    add_rod_between("TriggerGuardLower", (0.055, -0.122, -0.273),
+                    (0.232, -0.122, -0.287), 0.012,
+                    materials["BlackSteel"], asset_collection, sides=12)
+    add_rod_between("TriggerGuardRear", (0.232, -0.122, -0.287),
+                    (0.235, -0.122, -0.184), 0.012,
+                    materials["BlackSteel"], asset_collection, sides=12)
 
-    # Front and rear iron sights with squared apertures.
-    sights = part("Sights", "MachinedSteel")
-    sights.box(-49, -46, -3, 3, 11, 17)
-    sights.box(-51, -44, -4, 4, 16, 18)
-    sights.box(-49, -47, -5, 5, 14, 17)
-    sights.box(21, 24, -3, 3, 11, 15)
-    sights.box(19, 26, -4, 4, 14, 16)
-    sights.box(20, 22, -5, 5, 12, 15)
+    # Skeletal stock: a negative-space frame made from rounded struts, not voxel beams.
+    add_rod_between("StockUpperRail_A", (0.365, 0.0, 0.075),
+                    (0.565, 0.0, 0.123), 0.037,
+                    materials["BlackSteel"], asset_collection, sides=12)
+    add_rod_between("StockUpperRail_B", (0.565, 0.0, 0.123),
+                    (0.955, 0.0, 0.105), 0.035,
+                    materials["BlackSteel"], asset_collection, sides=12)
+    add_rod_between("StockLowerRail_A", (0.385, 0.0, -0.105),
+                    (0.592, 0.0, -0.210), 0.034,
+                    materials["BlackSteel"], asset_collection, sides=12)
+    add_rod_between("StockLowerRail_B", (0.592, 0.0, -0.210),
+                    (0.955, 0.0, -0.112), 0.034,
+                    materials["BlackSteel"], asset_collection, sides=12)
+    add_rod_between("StockDiagonalBrace", (0.440, 0.0, -0.082),
+                    (0.948, 0.0, 0.061), 0.022,
+                    materials["Burgundy"], asset_collection, sides=10)
+    add_rod_between("StockRearBrace", (0.715, 0.0, -0.174),
+                    (0.835, 0.0, 0.090), 0.018,
+                    materials["PlumHighlight"], asset_collection, sides=10)
+    add_profile_mesh(
+        "StockCheekShell",
+        [(0.500, 0.100), (0.570, 0.151), (0.925, 0.139),
+         (0.998, 0.086), (0.930, 0.055), (0.570, 0.069)],
+        0.170, materials["Burgundy"], asset_collection,
+        bevel=0.012, bevel_segments=4,
+    )
+    add_profile_mesh(
+        "StockButtPad",
+        [(0.955, 0.112), (1.020, 0.170), (1.105, 0.131),
+         (1.115, -0.095), (1.070, -0.157), (0.985, -0.130),
+         (0.947, -0.075)],
+        0.188, materials["ArmorShadow"], asset_collection,
+        bevel=0.014, bevel_segments=4,
+    )
+    add_profile_mesh(
+        "StockButtOuterCap",
+        [(1.060, 0.108), (1.112, 0.124), (1.123, -0.075),
+         (1.087, -0.121), (1.060, -0.086)],
+        0.194, materials["BlackSteel"], asset_collection,
+        bevel=0.009, bevel_segments=3,
+    )
+    add_rounded_box("StockEnergyConduit", (0.755, -0.091, 0.090),
+                    (0.315, 0.012, 0.012), materials["EnergyHotPink"],
+                    asset_collection, bevel=0.005, segments=3)
 
-    # Integrated luminous routes and pixel-glyphs on the near and far armour panels.
-    channels = part("EnergyChannels", "EnergyHotPink")
-    # A continuous fore-end conduit ties the three power collars into the receiver.
-    channels.box(-47, -11, -10, -9, 3, 4)
-    for x in (-39, -31, -23):
-        channels.box(x, x + 1, -12, -10, 3, 8)
-    # Long stepped receiver route, broken into deliberate bright segments.
-    channels.box(-12, -8, -10, -9, 4, 5)
-    channels.box(-7, 4, -10, -9, 5, 6)
-    channels.box(5, 9, -10, -9, 4, 5)
-    channels.box(10, 15, -10, -9, 3, 4)
-    channels.box(-12, -10, -10, -9, 1, 3)
-    channels.box(12, 15, -10, -9, 0, 2)
-    # Stock energy conduit and angular end marker.
-    channels.box(32, 49, -6, -5, 9, 10)
-    channels.box(47, 51, -6, -5, 6, 10)
-    channels.box(50, 53, -6, -5, 6, 8)
-    channels.box(37, 40, 5, 6, 9, 10)
-    # Fore-end thin indicator strips.
-    channels.box(-43, -36, -9, -8, -3, -2)
-    channels.box(-32, -26, -9, -8, -3, -2)
-    channels.box(-22, -17, -9, -8, -3, -2)
-    # Pixel rune on receiver and down the magazine.
-    for x, z in ((-3, -2), (-1, -2), (1, -2), (-3, -1), (1, -1), (-3, 0), (-1, 0), (1, 0),
-                 (-2, 1), (0, 1), (2, 1), (-2, 2), (0, 2)):
-        channels.box(x, x + 1, -10, -9, z, z + 1)
-    # Magazine power stripe, deliberately continuous with two stepped terminals.
-    channels.box(3, 4, -6, -5, -18, -7)
-    channels.box(4, 5, -6, -5, -13, -11)
-    channels.box(2, 3, -6, -5, -9, -7)
-
-    # Extra mechanical layering: vents, fasteners and machined receiver hardware.
-    vents = part("HandguardVents", "BlackSteel")
-    for x in (-44, -36, -28, -20):
-        vents.box(x, x + 3, -10, -9, -3, 1)
-        vents.box(x + 1, x + 4, 9, 10, -3, 1)
-    receiver_hardware = part("ReceiverHardware", "MachinedSteel")
-    for x, z in ((-10, 5), (-7, -4), (0, -5), (8, -4), (14, 5)):
-        receiver_hardware.box(x, x + 1, -11, -10, z, z + 1)
-    receiver_hardware.box(6, 10, -12, -11, 0, 2)
-    receiver_hardware.box(11, 13, -11, -10, 1, 4)
-    stock_hardware = part("StockHardware", "MachinedSteel")
-    for x, z in ((31, 9), (39, 9), (47, 9), (55, 7), (55, -8)):
-        stock_hardware.box(x, x + 1, -7, -6, z, z + 1)
-
-    # Machined collars, ports, screws and dark lower barrel rails.
-    metal_detail = part("BarrelAndReceiverDetails", "MachinedSteel")
-    for x in (-56, -52, -14, 18, 24):
-        metal_detail.box(x, x + 1, -9, -8, -4, 4)
-    metal_detail.box(-48, -43, -4, 4, 4, 5)
-    metal_detail.box(-48, -43, -4, 4, -4, -3)
-    metal_detail.box(-9, 8, -10, -9, -7, -6)
-    metal_detail.box(-8, 7, 9, 10, -7, -6)
-
-    # Muzzle point is a true exportable origin for the host game's firing system.
+    # Functional muzzle datum and the signature pixelated energy plume.
     muzzle = bpy.data.objects.new("MuzzlePoint", None)
     asset_collection.objects.link(muzzle)
-    muzzle.empty_display_type = 'SPHERE'
+    muzzle.empty_display_type = "SPHERE"
     muzzle.empty_display_size = 0.035
-    muzzle.location = (map_asset_world_x(-63 * GRID), 0.0, 2 * GRID)
+    muzzle.location = (-1.245, 0.0, 0.012)
     muzzle["role"] = "barrel-tip muzzle flash / projectile origin"
-    parts["MuzzlePoint"] = (None, None, (0, 0, 0))
+    muzzle["asset_id"] = "WPN-001"
+    objects["MuzzlePoint"] = muzzle
 
-    # Render-visible muzzle plasma: one batched beam/core, not dozens of scene objects.
     muzzle_specs = [
-        ((-1.155, 0.0, 0.036), (0.135, 0.050, 0.042)),
-        ((-1.235, 0.0, 0.036), (0.052, 0.069, 0.054)),
-        ((-1.285, 0.0, 0.036), (0.018, 0.036, 0.036)),
+        ((-1.255, 0.000, 0.035), (0.115, 0.042, 0.035)),
+        ((-1.320, 0.000, 0.035), (0.050, 0.054, 0.045)),
+        ((-1.365, 0.000, 0.035), (0.018, 0.030, 0.030)),
     ]
     make_cube_batch("MuzzlePlasma", muzzle_specs, materials["EnergyCore"], asset_collection)
-
-    # A deterministic cluster of bright pink pixel fragments around the muzzle and coils.
     pixels = [
-        ((-1.17,-0.11,0.08),(0.022,0.022,0.022)), ((-1.12,-0.16,0.11),(0.018,0.018,0.018)),
-        ((-1.03,-0.13,0.19),(0.024,0.024,0.024)), ((-0.99,-0.20,0.10),(0.020,0.020,0.020)),
-        ((-0.93,-0.18,0.24),(0.018,0.018,0.018)), ((-0.86,-0.20,0.16),(0.026,0.026,0.026)),
-        ((-0.78,-0.19,0.28),(0.014,0.014,0.014)), ((-0.72,-0.21,0.18),(0.020,0.020,0.020)),
-        ((-0.66,-0.19,0.32),(0.018,0.018,0.018)), ((-0.58,-0.21,0.22),(0.026,0.026,0.026)),
-        ((-0.52,-0.20,0.31),(0.016,0.016,0.016)), ((-0.44,-0.18,0.20),(0.022,0.022,0.022)),
-        ((-0.38,-0.19,0.28),(0.015,0.015,0.015)), ((-0.31,-0.16,0.18),(0.020,0.020,0.020)),
-        ((-1.20,0.08,0.13),(0.018,0.018,0.018)), ((-1.02,0.12,0.24),(0.020,0.020,0.020)),
-        ((-0.83,0.10,0.31),(0.016,0.016,0.016)), ((-0.62,0.11,0.26),(0.020,0.020,0.020)),
-        ((-0.47,0.08,0.33),(0.015,0.015,0.015)), ((-0.25,0.10,0.24),(0.018,0.018,0.018)),
+        ((-1.26,-0.105,0.075),(0.020,0.020,0.020)),
+        ((-1.19,-0.145,0.112),(0.016,0.016,0.016)),
+        ((-1.08,-0.132,0.185),(0.022,0.022,0.022)),
+        ((-1.00,-0.175,0.103),(0.018,0.018,0.018)),
+        ((-0.94,-0.155,0.235),(0.017,0.017,0.017)),
+        ((-0.86,-0.177,0.158),(0.022,0.022,0.022)),
+        ((-0.76,-0.178,0.285),(0.014,0.014,0.014)),
+        ((-0.66,-0.182,0.190),(0.019,0.019,0.019)),
+        ((-0.56,-0.178,0.305),(0.016,0.016,0.016)),
+        ((-0.46,-0.184,0.218),(0.022,0.022,0.022)),
+        ((-0.35,-0.170,0.275),(0.014,0.014,0.014)),
+        ((-1.21,0.075,0.130),(0.017,0.017,0.017)),
+        ((-1.00,0.105,0.238),(0.018,0.018,0.018)),
+        ((-0.77,0.100,0.310),(0.014,0.014,0.014)),
+        ((-0.54,0.090,0.260),(0.018,0.018,0.018)),
     ]
     make_cube_batch("FloatingEnergyPixels", pixels, materials["EnergyHotPink"], asset_collection)
-
-    # Soft magenta glints as small diamond-cut voxel cubes, rotated in the side plane.
-    diamonds = [
-        ("ForeguardEnergyCrystal", (-0.48, -0.205, 0.060), 0.075),
-        ("ReceiverEnergyCrystal", (0.16, -0.205, 0.135), 0.067),
-        ("OpticEnergyCrystal", (-0.025, -0.105, 0.385), 0.060),
-    ]
-    for name, location, size in diamonds:
-        location = (map_asset_world_x(location[0]), location[1], location[2])
-        size = size * (0.86 if name == "ForeguardEnergyCrystal" else 0.82)
-        obj = add_cube(name, location, (size, size, size), materials["EnergyHotPink"], asset_collection)
+    for name, location, size in (
+        ("ForeguardEnergyCrystal", (-0.50, -0.190, 0.055), 0.060),
+        ("ReceiverEnergyCrystal", (0.17, -0.190, 0.135), 0.054),
+        ("OpticEnergyCrystal", (-0.025, -0.100, 0.405), 0.050),
+    ):
+        obj = add_cube(name, location, (size, size, size), materials["EnergyHotPink"],
+                       asset_collection, bevel=size * 0.16)
         obj.rotation_euler[0] = math.radians(45)
         obj["asset_id"] = "WPN-001"
-        obj["detail_role"] = "diamond-cut emissive energy insert"
+        obj["detail_role"] = "faceted emissive energy insert"
 
-    # Six restrained vertical energy flecks echo the reference image's falling light trails.
     streaks = [
-        ((-0.90, 0.10, 0.52), (0.009, 0.009, 0.16)),
-        ((-0.64, 0.12, 0.48), (0.008, 0.008, 0.13)),
-        ((-0.31, 0.12, 0.49), (0.008, 0.008, 0.15)),
-        ((0.15, 0.10, 0.42), (0.008, 0.008, 0.14)),
-        ((0.56, 0.11, 0.20), (0.009, 0.009, 0.12)),
+        ((-0.93, 0.100, 0.500), (0.008, 0.008, 0.130)),
+        ((-0.65, 0.115, 0.475), (0.007, 0.007, 0.110)),
+        ((-0.34, 0.100, 0.485), (0.007, 0.007, 0.120)),
+        ((0.14, 0.090, 0.420), (0.008, 0.008, 0.115)),
+        ((0.62, 0.100, 0.220), (0.008, 0.008, 0.100)),
     ]
     make_cube_batch("EnergyStreaks", streaks, materials["EnergyPale"], asset_collection)
 
+    # Keep all named parts and detail objects clearly tagged for audit and Godot import.
     for obj in asset_collection.objects:
         obj["asset_id"] = "WPN-001"
-        obj["stage"] = "Reference-matched final art"
-    for name, (vox, material, pivot) in parts.items():
-        if vox is None:
-            continue
-        make_voxel_object(name, vox, asset_collection, material, pivot=pivot)
+        obj["stage"] = "Stage 3 — hybrid hard-surface geometry refinement"
     return {obj.name: obj for obj in asset_collection.objects}
 
 
@@ -693,7 +987,7 @@ def main():
     audit = {
         "asset_id": "WPN-001",
         "asset_name": "Magenta Pulse Assault Rifle",
-        "stage": "Stage 2 — reference-matched materials, energy channels and muzzle effects",
+        "stage": "Stage 3 — hybrid hard-surface geometry refinement",
         "reference_sha256": SOURCE_SHA256,
         "reference_dimensions_px": [1536, 864],
         "reference_landmarks_px": {
@@ -703,8 +997,9 @@ def main():
         },
         "hero_camera": {"location": [-1.8284, -4.0244, 1.6720], "target": [0.0716, -0.0244, -0.0580],
                         "orthographic_scale": 2.6931, "roll_degrees": -3.879},
-        "construction": "parametric voxel occupancy; uniform grid; exposed-face culling; logical-part material batching",
+        "construction": "hybrid hard-surface profiles, bevelled armour shells, turned cylinders, segmented superellipse energy collars and restrained pixel accents",
         "grid_size_m": GRID,
+        "geometry_method": "hybrid hard-surface profile meshes and turned mechanical parts; voxel/pixel geometry reserved for emissive accents",
         "mesh_objects": len(all_mesh_objects),
         "mesh_names": [o.name for o in all_mesh_objects],
         "vertices": vertices,

@@ -186,12 +186,13 @@ def main() -> None:
     assert REFERENCE_MASK.is_file(), "Reference silhouette mask is missing"
     audit = json.loads(AUDIT.read_text(encoding="utf-8"))
     assert audit["asset_id"] == "WPN-001"
-    assert audit["stage"].startswith("Stage 2")
+    assert audit["stage"].startswith("Stage 3")
     assert audit["reference_sha256"] == "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
     assert audit["grid_size_m"] > 0
-    assert audit["vertices"] >= 30_000, audit["vertices"]
-    assert audit["faces"] >= 10_000, audit["faces"]
-    assert audit["mesh_objects"] >= 16, audit["mesh_objects"]
+    assert "hybrid hard-surface" in audit.get("geometry_method", "")
+    assert audit["vertices"] >= 12_000, audit["vertices"]
+    assert audit["faces"] >= 5_000, audit["faces"]
+    assert audit["mesh_objects"] >= 28, audit["mesh_objects"]
     assert audit["bounds_m"]["x"] > 2.0, audit["bounds_m"]
     assert audit["bounds_m"]["z"] > 0.9, audit["bounds_m"]
     assert set(audit["required_pivots"]) == {"Body", "Mag", "Slide", "Trigger"}
@@ -208,7 +209,7 @@ def main() -> None:
     missing = REQUIRED_NODES - names
     assert not missing, f"Missing required GLB nodes: {sorted(missing)}"
     meshes = glb.get("meshes", [])
-    assert len(meshes) >= 16, len(meshes)
+    assert len(meshes) >= 28, len(meshes)
     glb_materials = glb.get("materials", [])
     glb_names = {material.get("name") for material in glb_materials}
     assert REQUIRED_MATERIALS.issubset(glb_names), glb_names

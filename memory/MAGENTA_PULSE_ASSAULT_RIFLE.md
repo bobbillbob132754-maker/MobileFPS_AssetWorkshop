@@ -53,6 +53,16 @@ The hero view shows a long, angular, voxel assault rifle in dark plum / burgundy
 - Current full build/test run: workflow #34, run id 51969178642. The preceding commits in this sequence were superseded by this queued run; its head includes the coordinated geometry pass and emission refinements.
 - Continue using the exact reference for proportion checks. Do not claim 1:1 until the rendered component placement/energy paths and full silhouette visibly match and the user approves.
 
+
+### Hybrid hard-surface geometry redesign — 2026-12-26
+
+- The user reviewed the proportion-adjusted Stage 2 hero image and explicitly said the rifle still looked too blocky; the remaining source voxel-grid primary construction is the cause. Do not treat the incremental voxel remapping as sufficient.
+- Run #34 (51969178642) completed Blender geometry validation and persistence, and Godot 4.8 import/showcase smoke test passed. The new proportion pass improved full silhouette mask IoU from 0.4563 to 0.5179, with PCA axis -13.859° vs target -14.007°, but bbox IoU is 0.8789 and vertical extent is still only 0.8162 of target. The new render still reads as stacked rectangular construction. Its full Mobile/Vulkan turntable remains the final running stage at time of this note.
+- Next geometry source revision replaces primary structural voxels with a hybrid hard-surface assembly: extruded, bevelled armour profiles for receiver/handguard/magazine/grip/optic/butt components; turned barrel and muzzle hardware; low-profile fasteners, precision chamfered controls and tapered rails; and circular-section skeletal stock/guard struts. Three separated rounded-square/superellipse magenta energy collars replace the large square hoops. Retain small pixelated muzzle particles, glyph accents and energy streaks as the distinctive visual signature.
+- Functional named nodes Body, Mag, Slide, Trigger and MuzzlePoint remain; attachment pivots remain separate. Preserve the isolated rifle package and existing showcase scene; do not change the main/root showroom or any car assets/branches.
+- Validator is revised for Stage 3 hybrid geometry: retain material/emission, node, pivot, bounds, five view and reference-mask tests; lower the voxel-derived vertex/face minimums and raise the expected mesh batch count to reflect the more detailed multi-part hybrid model.
+- This is a substantive geometry redesign, not a final acceptance milestone. The generated hero image and mask/bounds comparison must be inspected after the next workflow. Do not claim 1:1 or finished until user approval.
+
 ### Final acceptance
 
 - Required: generated Blender project, Godot-ready GLB, five clearly labelled views, geometry/material audit, successful Godot 4.8 Mobile import/showcase, full 360° video, visual comparison against the exact reference, user approval, then target Fold performance profiling.
