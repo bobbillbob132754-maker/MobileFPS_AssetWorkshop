@@ -2,6 +2,16 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-26 — V14 complete exterior generated; material naming correction underway
+
+- V14 source commit `6feba31242fa4504b48e4b1c00064a31e225de8d` adds a coordinated armour package across the bonnet, front bumper/grille/cheeks, shoulders and doors, roof cooling louvres/spine, rear wing/endplates, rear corners and diffuser. It retains the low-wide silhouette, dark graphite/carbon structure and emerald/mint energy identity.
+- Blender workflow run `51855461629` completed successfully. Generation, GLB hierarchy/geometry validation, 1920×1080 studio preview validation, review-artifact upload and generated-model commit all passed. Generated output commit: `23da39af20c45cae4d9c5f6faa1f8d681551cafe`; artifact `17876086956`.
+- V14 audit: 58,406 vertices; 60,134 faces; 26 mesh batches; 12 exported materials; four named wheel pivots; bounds 3.446 × 1.5639 × 6.1865 m. The preview was opened and reviewed.
+- The audit exposed a duplicate `pale_titanium_armour` declaration, which gave the exported material a `.001` suffix. Removed the duplicate in builder-only commit `05a0af1e9e0601031b45187d88b8fea48577a001`; no geometry or VFX logic was changed by this cleanup.
+- Corrected Blender rebuild run `51919326454` is underway. Its generated audit/material list, preview, upload and generated-file commit must be verified before recording the naming fix as complete.
+- Updated the root README and VEH-001 README to describe V14, refreshed the project-memory branch state and work queue, and marked older V7/V11 sections in the asset status as historical. V14 Godot 4.8 validation has not yet run at this work-log checkpoint. The latest completed Godot/Android validation is V13 run `51855184749`; it must not be presented as V14 validation.
+- VEH-001 remains `in_progress`; user visual approval and actual target-device profiling remain outstanding. `main` and `asset/voxel-police-car` remain untouched.
+
 ## 2026-12-25 — V7 final Godot + Android CI green
 
 - Follow-up Godot run `51847643219` completed with success on both jobs after the V7 roof-route correction `96f28eddaf12fb5b2582f67fd7c50ccdefe97ac9`.
