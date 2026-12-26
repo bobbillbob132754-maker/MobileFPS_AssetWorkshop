@@ -34,7 +34,7 @@ The V15.1 `BLOCKS` output remains the last accepted crisp voxel visual checkpoin
 
 V16 adds connected door/sill/fender/rear-quarter structures, handles and hinge details, cooling pockets and louvres, rear-haunch transitions and strengthened wing supports. It replaces the old colour identity with graphite/carbon/gunmetal and emerald/mint, restructures the small energy fragments around real perimeter routes, and replaces dark neon staging with a warm ivory tiled product stage. The preview compositor no longer applies broad fog-glow.
 
-The V16 build is workflow `51934104268` from source commit `dddcac8c3d90c101841030ffc0f16990c90a1e04`. Its output is pending direct preview/audit inspection and exact-GLB Godot validation.
+The first V16 build attempt `51934104268` failed before generation due to a duplicate partial function declaration; the builder was corrected in commit `9fde7f77fb0a17e49c89568ffd89a24a8b997863`. Corrected workflow `51934221329` is now running from that exact source commit. Its preview/audit and exact-GLB Godot validation are pending.
 
 
 ## V15 VOXEL technical experiment — visually rejected (2026-12-26)
