@@ -196,7 +196,7 @@ jobs:
           from PIL import Image, ImageDraw, ImageFont
           import json
           root = Path("build/gpt_asset_kit/gpt_asset_kit")
-          ref = Image.open(root / "example_pink_rifle/reference.jpg").convert("RGB")
+          ref = Image.open(review / "branch_uploaded_reference.jpg").convert("RGB")
           review = Path("build/kit-review")
           w, h = ref.size
           boxes = {
@@ -215,7 +215,7 @@ jobs:
                   font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
               except OSError:
                   font = ImageFont.load_default()
-              draw.text((32, 18), f"{labels[view]} — ORIGINAL REFERENCE", fill=(40,25,35), font=font)
+              draw.text((32, 18), f"{labels[view]} — BRANCH-UPLOADED REFERENCE", fill=(40,25,35), font=font)
               draw.text((872, 18), f"{labels[view]} — GPT KIT BASELINE RENDER", fill=(40,25,35), font=font)
               def contain(image, size):
                   image = image.copy()
@@ -232,7 +232,7 @@ jobs:
           for i, row in enumerate(row_images):
               contact.paste(row, (0, i*920))
           contact.save(review / "comparison_all_three_views.png")
-          ref.save(review / "kit_original_three_view_reference.jpg", quality=95)
+          ref.save(review / "comparison_reference_used.jpg", quality=95)
           print("COMPARISON_SHEETS=PASS")
           for p in sorted(review.glob("comparison_*.png")):
               print(p, p.stat().st_size)
