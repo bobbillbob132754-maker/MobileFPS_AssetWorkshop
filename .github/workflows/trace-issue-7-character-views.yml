@@ -46,7 +46,7 @@ jobs:
           # Keep this first pass on the measured four-column crops; review the check images before tuning thresholds.
           "$PY" "$TOOL" "$REF" --crop 0 0 900 1280 --cube 12 --out checks/trace_views/front 2>&1 | tee checks/trace_views/front.log
           "$PY" "$TOOL" "$REF" --crop 900 0 1500 1280 --cube 12 --out checks/trace_views/left_side 2>&1 | tee checks/trace_views/left_side.log
-          "$PY" "$TOOL" "$REF" --crop 1500 0 680 1280 --cube 12 --out checks/trace_views/left_side_arm_removed 2>&1 | tee checks/trace_views/left_side_arm_removed.log
+          "$PY" "$TOOL" "$REF" --crop 1500 0 2180 1280 --cube 12 --out checks/trace_views/left_side_arm_removed 2>&1 | tee checks/trace_views/left_side_arm_removed.log
           "$PY" "$TOOL" "$REF" --crop 2180 0 2986 1280 --cube 12 --out checks/trace_views/back 2>&1 | tee checks/trace_views/back.log
           echo "TRACE_RUNS=PASS"
           find checks/trace_views -maxdepth 2 -type f -printf '%p %s bytes\n' | sort
