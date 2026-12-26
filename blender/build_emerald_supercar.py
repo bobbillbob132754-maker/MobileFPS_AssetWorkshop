@@ -3397,9 +3397,11 @@ def voxelize_static_body_batches(car_objects):
     PARTS.append(body)
 
     VOXELIZED_BODY_BATCHES = 1
-    print("V15 BLOCK VOXEL REMESH: one unified static exterior, 
-          f"mode=BLOCKS, octree_depth={V15_BLOCKS_OCTREE_DEPTH}; "
-          f"restored {len(source_materials)} material regions; wheel pivots excluded")
+    print(
+        f"V15 BLOCK VOXEL REMESH: one unified static exterior, "
+        f"mode=BLOCKS, octree_depth={V15_BLOCKS_OCTREE_DEPTH}; "
+        "material labels restored from one source BVH; wheel pivots excluded"
+    )
     return wheel_objects + [body]
 
 
