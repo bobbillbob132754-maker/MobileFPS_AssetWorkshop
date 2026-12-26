@@ -1,0 +1,57 @@
+name: Issue 8 V6 Builder
+on:
+  push:
+    branches:
+      - temp/issue-8-v6-build
+    paths:
+      - .github/workflows/issue-8-v6.yml
+      - asset_builder_v6.zip
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  v6-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated build branch
+        uses: actions/checkout@v4
+      - name: Install Blender and system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil
+      - name: Extract V6 builder
+        run: |
+          mkdir -p work/v6
+          unzip -q asset_builder_v6.zip -d work/v6
+          find work/v6 -maxdepth 4 -type f -print | sort | tee work/v6-files.txt
+      - name: Fetch Issue 8 four-view reference
+        run: |
+          curl -fL --retry 3 'https://github.com/user-attachments/assets/df4e521b-df28-4285-b8fa-49b844a3013f' -o work/issue-8-reference.png
+          file work/issue-8-reference.png
+      - name: Read V6 instructions and inspect entry points
+        run: |
+          find work/v6 -type f \( -iname 'START_HERE*' -o -iname 'METHOD*' -o -iname 'PROMPT*' -o -iname 'PROGRESS*' -o -iname 'README*' \) -print -exec sh -c 'echo "===== $1 ====="; sed -n "1,260p" "$1"' _ {} \; | tee work/v6-instructions.txt
+          find work/v6 -type f -name '*.py' -print | sort
+          for f in $(find work/v6 -type f \( -name 'make.py' -o -name 'build_from_sheet.py' -o -name 'selftest.py' \)); do
+            echo "===== $f --help ====="
+            python3 "$f" --help || true
+          done 2>&1 | tee work/v6-cli-inspection.txt
+      - name: Run V6 self-test if present
+        run: |
+          SELFTEST="$(find work/v6 -type f -name selftest.py -print -quit)"
+          if [ -n "$SELFTEST" ]; then
+            python3 "$SELFTEST"
+          else
+            echo "No selftest.py found"
+          fi
+      - name: Save preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-8-v6-preflight
+          path: |
+            work/
+          if-no-files-found: warn
+          retention-days: 7
