@@ -3297,6 +3297,21 @@ def apply_v16_exterior_finish_overrides():
             PARTS.remove(obj)
             removed_tail_pixels += 1
             continue
+        if obj.name.startswith("V18_RearDeck_"):
+            # Preserve the deliberate three-level material stack on the new bank:
+            # recessed air channels, graphite blades, and machined titanium caps.
+            if "LouvreRecess" in obj.name:
+                target_material = "carbon_black"
+            elif "SteppedCoolingLouvre" in obj.name:
+                target_material = "graphite_mid"
+            elif "LouvreEndCap" in obj.name:
+                target_material = "titanium_edge"
+            else:
+                target_material = "carbon_black"
+            obj.data.materials.clear()
+            obj.data.materials.append(MATERIALS[target_material])
+            carbon_louvres += 1
+            continue
         if "Louvre" in obj.name or "Louver" in obj.name:
             obj.data.materials.clear()
             obj.data.materials.append(MATERIALS["carbon_black"])
