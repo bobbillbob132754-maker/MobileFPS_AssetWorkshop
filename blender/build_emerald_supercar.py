@@ -3585,7 +3585,7 @@ def voxelize_static_body_batches(car_objects):
     remesh = body.modifiers.new("V15_TRUE_VOXEL_REMESH", "REMESH")
     remesh.mode = "VOXEL"
     remesh.voxel_size = V15_REMESH_VOXEL_SIZE
-    remesh.voxel_adaptivity = V15_REMESH_VOXEL_ADAPTIVITY
+    remesh.adaptivity = V15_REMESH_VOXEL_ADAPTIVITY
     remesh.scale = 0.99
     remesh.use_remove_disconnected = False
     bpy.context.view_layer.objects.active = body
