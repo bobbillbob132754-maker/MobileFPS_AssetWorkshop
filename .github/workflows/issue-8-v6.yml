@@ -27,6 +27,36 @@ jobs:
         run: |
           curl -fL --retry 3 'https://github.com/user-attachments/assets/df4e521b-df28-4285-b8fa-49b844a3013f' -o work/issue-8-reference.jpg
           file work/issue-8-reference.png
+      - name: Repack the 2x2 reference into V6 four-view strip
+        run: |
+          python3 - <<'PY'
+          from PIL import Image
+          source = Image.open("work/issue-8-reference.jpg").convert("RGB")
+          if source.size != (2048, 2048):
+              raise SystemExit(f"Unexpected reference size: {source.size}")
+          # Issue 8 is arranged as a 2x2 sheet: front, left side, rear, right side.
+          # Crop each actual view, preserve native pixel scale, and repack in V6's
+          # required horizontal order: front | left | right | back.
+          crops = [
+              ("front", (65, 175, 470, 475)),
+              ("left_side", (470, 215, 1260, 480)),
+              ("right_side", (470, 825, 1260, 1100)),
+              ("back", (65, 800, 470, 1100)),
+          ]
+          bg = source.getpixel((8, 8))
+          sheet = Image.new("RGB", (4096, 1024), bg)
+          for index, (name, bounds) in enumerate(crops):
+              view = source.crop(bounds)
+              if view.width > 1024 or view.height > 1024:
+                  raise SystemExit(f"{name} crop exceeds a V6 panel: {view.size}")
+              x = index * 1024 + (1024 - view.width) // 2
+              y = (1024 - view.height) // 2
+              sheet.paste(view, (x, y))
+              view.save(f"work/issue-8-{name}.jpg", quality=98, subsampling=0)
+          sheet.save("work/issue-8-four-view.jpg", quality=98, subsampling=0)
+          print("Created 4096x1024 V6 sheet in front | left | right | back order.")
+          PY
+          file work/issue-8-four-view.jpg
       - name: Read V6 instructions and inspect entry points
         run: |
           find work/v6 -type f \( -iname 'START_HERE*' -o -iname 'METHOD*' -o -iname 'PROMPT*' -o -iname 'PROGRESS*' -o -iname 'README*' \) -print -exec sh -c 'echo "===== $1 ====="; sed -n "1,260p" "$1"' _ {} \; | tee work/v6-instructions.txt
@@ -47,15 +77,16 @@ jobs:
       - name: Build Issue 8 car with V6
         run: |
           cd work/v6/gpt_asset_kit
-          "$V6_PY" make.py ../../issue-8-reference.jpg issue8_cyberpunk_car --sparks
+          "$V6_PY" make.py ../../issue-8-four-view.jpg issue8_cyberpunk_car --sparks
           MODEL="$(find issue8_cyberpunk_car -maxdepth 3 -type f -name '*.glb' -print -quit)"
           test -n "$MODEL"
           echo "V6_MODEL=$MODEL" >> "$GITHUB_ENV"
-          "$V6_PY" assetcheck.py "$MODEL" ../../issue-8-reference.jpg --views 4 --save-best
+          "$V6_PY" assetcheck.py "$MODEL" ../../issue-8-four-view.jpg --views 4 --save-best
           mkdir -p issue8_cyberpunk_car/delivery
           blender --background --python-expr "import bpy; bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')"
           cp "$MODEL" issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.glb
           cp ../../issue-8-reference.jpg issue8_cyberpunk_car/delivery/reference.jpg
+          cp ../../issue-8-four-view.jpg issue8_cyberpunk_car/delivery/four-view-sheet.jpg
           cp -R issue8_cyberpunk_car/checks issue8_cyberpunk_car/delivery/ 2>/dev/null || true
           cp issue8_cyberpunk_car/studio.png issue8_cyberpunk_car/delivery/ 2>/dev/null || true
           cp ../../v6/asset_builder_v6.zip issue8_cyberpunk_car/delivery/ 2>/dev/null || true
