@@ -22,7 +22,7 @@ Model file: Not built yet.
 - The arm-removed view retains the tool's largest connected component only; it is used to understand the exposed torso and shoulder depth, not as a separately modelled detached arm.
 
 ## Not tested
-- No Blender character build or .blend/.glb export yet.
+- First Blender build generated the editable .blend and four renders, with 56,869 voxels, 28 named voxel-part meshes and 22 crystal meshes. GLB export then failed because the Blender system Python could not import NumPy; the workflow now installs the system NumPy package and exposes its dist-packages to Blender for the next export attempt.
 - No character assetcheck result yet.
 - No Godot 4.8 Mobile import, scene launch, or turntable test yet.
 - No mobile-device test.
