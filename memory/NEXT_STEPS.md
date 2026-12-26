@@ -2,28 +2,28 @@
 
 The user wants substantial coordinated whole-asset exterior improvements toward Issue #6, not small isolated cosmetic changes. Keep the cockpit/interior parked. Preserve all four wheel pivots, the reusable Godot vehicle scene/controller and gameplay/boost authority.
 
-## Latest build pipeline repair — V15 source / fixed VOXEL remesh
+## Latest build pipeline state — V15 VOXEL attempt
 
-- Active branch: `vfx/emerald-energy-refinement`.
-- Latest builder source commit: `daa4f432969ef79c60252c11ab3daf6bf4a91f6f` (`blender/build_emerald_supercar.py`).
-- The new path uses Blender `VOXEL` remesh, 0.07 m voxel size and zero adaptivity, with a one-piece static body and four separate wheel assemblies.
-- Blender runs `51929849930` and `51930788587` both failed with exit code 139 at the second whole-body `bpy.ops.object.join()` call, before remeshing/export. The traceback places the crash in Blender 4.0.2's object-join operator after per-material batching had succeeded.
-- Commit `daa4f432` replaces that second join with direct Python mesh-data assembly. It applies source world transforms, preserves per-face material indices/slots, corrects face winding for negative transforms, and keeps the source BVH/material restoration and 0.07 m VOXEL remesh.
-- Run `51931481495` proved the direct merge works: 42,222 vertices, 42,260 faces and 12 materials were assembled, then the source BVH was built. It failed next because Blender 4.0.2 names the RemeshModifier property `adaptivity`, not `voxel_adaptivity`.
-- Commit `8fd99265` fixes the property to `remesh.adaptivity = 0.0`; the voxel size stays 0.07 m. This matches the Blender 4.0 Python API.
-- Latest Blender run: `51932305776`, against builder commit `8fd99265`. Check its completion and audit before any further asset edits. No generated model, preview or audit from the corrected run is confirmed yet.
-- The last accepted asset files and measurements remain the V15.1 checkpoint recorded in `ASSET_STATUS.md` and the registry. Do not overwrite those historical measurements with assumptions about the new build. Only update the registry and asset documentation after inspecting the actual generated audit and preview.
-- The inspected V15.1 render has a strong low-wide voxel silhouette and dense front construction, but it visibly diverges from `docs/ART_DIRECTION.md`: royal-blue bodywork and cyan/magenta/red-orange energy on a dark-navy stage instead of graphite/emerald identity and warm ivory tiled presentation. Cyan highlights bloom toward white. The V15.1 design is not recorded as user-approved. Carry this into the next full-vehicle art-direction pass after the exact VOXEL model has been generated and reviewed in Godot: palette/material hierarchy, controlled emissives, warm studio staging, and connected side/door/rear armour together.
+- Active branch: `vfx/emerald-energy-refinement`; branch HEAD before these memory updates was `b27458dd0437662e8d908a1a3c93cace3ec691b7`. The protected branches remain unchanged: `main` at `cb5c1438dc34bce0c7b1e7f9aa1cb69bec464d17`, and `asset/voxel-police-car` at `844b84f38d41646db9b73432304fc509b7e95d44`.
+- Latest builder source commit: `8fd99265a4c4cd259e95bdc916104cf1402d6ed3` (`blender/build_emerald_supercar.py`). It includes the direct Python mesh-data merge replacing the crashing second `bpy.ops.object.join()`, plus the Blender 4.0 property correction `remesh.adaptivity = 0.0`. VOXEL size remains 0.07 m.
+- Earlier run `51931481495` proved the manual merge and BVH construction work: 42,222 vertices, 42,260 faces, 12 material slots, then `V15_VOXEL_STAGE=source_bvh_ready`. It failed at the unsupported `voxel_adaptivity` property, before remeshing.
+- Latest run `51932305776` uses source commit `8fd99265`. At the latest check GitHub still reports the `build-glb` job and Blender generation step as `in_progress`; the step started at 10:07:28 UTC. No artifacts have been published and the live job log endpoint is not yet available. Do not claim the corrected remesh, GLB, preview or audit has passed until it completes.
+- Do not trigger another builder edit while this run is genuinely active: the workflow has `cancel-in-progress: true` for this branch. If the job remains active beyond its configured 45-minute timeout or returns no progress, inspect its final status/logs and diagnose the hang before deciding whether a source change should supersede it.
+- The accepted model remains V15.1 until a new build produces and passes its own audit. Keep the old V15.1 sizes, hashes, dimensions and validation history as historical data; do not infer new metrics.
+
+## Whole-vehicle exterior revision brief
+
+Use `memory/EXTERIOR_REDESIGN_BRIEF.md` as the coordinated visual and modelling specification. The next pass must correct the overall material identity, connected exterior construction, embedded energy treatment and complete studio presentation together. It is not a request for unrelated one-feature patches.
 
 ## Immediate work queue
 
-1. Check run `51931481495` and inspect its log. Confirm whether the manual mesh merge reaches `V15_VOXEL_STAGE=manual_merge`, source BVH creation and VOXEL remesh.
-2. If Blender generation passes, verify GLB v2 header, node hierarchy, exactly four wheel pivots, geometry/material audit and 1920×1080 preview. Inspect the complete rendered asset; do not infer quality from a successful process exit.
-3. Verify the generated `.blend` and GLB are committed to this branch. Record exact sizes, hashes, metrics and artifact IDs.
-4. Update `registry/ASSET_REGISTER.csv`, the root and asset READMEs, `ASSET_STATUS.md`, `PROJECT_MEMORY.md`, and this work queue using only verified new output values.
-5. Run Godot 4.8 validation against the exact generated GLB: import/parse, startup, standalone and integrated showcases, drive test, deterministic physics, device-profile smoke test, all 13 exterior/detail/VFX captures and package audit.
-6. Inspect the new Godot review captures against Issue #6 as a complete vehicle. Prioritise silhouette, stance, front/side/rear construction, wheel integration, panel continuity, materials and lighting together.
-7. Verify the matching Android arm64 diagnostic artifact. Real handset FPS/frame-time/thermal/battery measurements and explicit user visual approval remain separate release gates.
+1. Finish and inspect run `51932305776`. Confirm `manual_merge`, `source_bvh_ready`, `apply_voxel`, `voxel_applied`, preview render, GLB export and audit completion from logs and uploaded artifacts.
+2. Verify GLB v2 header, hierarchy, exactly four named wheel pivots, actual mesh geometry/material counts, dimensions, 1920×1080 preview and editable `.blend`. Inspect the render rather than assuming a successful process exit means the look is correct.
+3. If the VOXEL remesh stage is abnormally slow or fails, isolate the actual expensive/failing operation from logs. Preserve the known-good V15.1 outputs and do not reduce artistic detail as a workaround.
+4. Once the current build has resolved, implement the complete exterior brief in the Blender Python builder. Keep the old preview available for direct visual comparison.
+5. Commit generated Blender source/model and verify actual sizes, hashes and audit. Update registry, root/asset READMEs and memory from those measured values only.
+6. Run Godot 4.8 against the exact new GLB: import/parse, startup, standalone/integrated showcases, drive test, deterministic physics, device-profile smoke test, 13 exterior/detail/VFX captures and reusable package audit. Inspect all four primary vehicle directions.
+7. Verify the matching Android arm64 diagnostic package; separately retain user visual approval and real Galaxy Z Fold target-device FPS/frame-time/thermal/battery profiling as pending gates.
 
 ## Standing release gates
 
