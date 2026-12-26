@@ -1,0 +1,255 @@
+{
+  "asset": "VEH-001",
+  "revision": "V19 versioned Emerald Circuit refinement",
+  "design_revision": {
+    "smoked_roof_glass": "compact pane with graphite edge rails and three cross braces",
+    "rear_deck_louvre_rows": 9,
+    "rear_deck_louvre_style": "single stepped fastback bank"
+  },
+  "generator": "Blender Python BLOCKS remesh with integer-grid cube accents and emissive particles",
+  "voxel_build": {
+    "body_mode": "BLOCKS",
+    "body_octree_depth": 7,
+    "grid_unit_m": 0.07,
+    "voxelized_body_batches": 1,
+    "emissive_particle_cubes": 80,
+    "base_hull_grid": {
+      "unit_m": 0.07,
+      "occupied_cells": 22446,
+      "exposed_surface_quads": 9214,
+      "wheel_track_m": 2.62,
+      "wheel_arch_radius_m": 0.715,
+      "construction": "single indexed exposed-face voxel mesh"
+    }
+  },
+  "mesh_batches": 19,
+  "wheel_pivots": [
+    "FrontLeftWheelPivot",
+    "FrontRightWheelPivot",
+    "RearLeftWheelPivot",
+    "RearRightWheelPivot"
+  ],
+  "vertices": 80956,
+  "faces": 87338,
+  "materials": [
+    "carbon_black",
+    "dark_glass",
+    "deep_emerald_armour",
+    "emerald_energy",
+    "graphite_armour",
+    "graphite_mid",
+    "gunmetal",
+    "mint_energy",
+    "pale_titanium_armour",
+    "particle_emerald",
+    "particle_mint",
+    "rubber",
+    "titanium_edge",
+    "wheel_energy",
+    "white_headlight"
+  ],
+  "material_palette": {
+    "rubber": {
+      "base_color": [
+        0.003,
+        0.005,
+        0.006
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "gunmetal": {
+      "base_color": [
+        0.105,
+        0.128,
+        0.132
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "titanium_edge": {
+      "base_color": [
+        0.32,
+        0.38,
+        0.37
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "wheel_energy": {
+      "base_color": [
+        0.008,
+        0.31,
+        0.15
+      ],
+      "emission_color": [
+        0.008,
+        0.48,
+        0.22
+      ],
+      "emission_strength": 6.0
+    },
+    "carbon_black": {
+      "base_color": [
+        0.004,
+        0.008,
+        0.01
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "dark_glass": {
+      "base_color": [
+        0.004,
+        0.01,
+        0.012
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "deep_emerald_armour": {
+      "base_color": [
+        0.008,
+        0.105,
+        0.066
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "emerald_energy": {
+      "base_color": [
+        0.004,
+        0.22,
+        0.105
+      ],
+      "emission_color": [
+        0.004,
+        0.42,
+        0.18
+      ],
+      "emission_strength": 6.5
+    },
+    "graphite_armour": {
+      "base_color": [
+        0.024,
+        0.032,
+        0.036
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "graphite_mid": {
+      "base_color": [
+        0.052,
+        0.066,
+        0.07
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "mint_energy": {
+      "base_color": [
+        0.065,
+        0.76,
+        0.43
+      ],
+      "emission_color": [
+        0.035,
+        0.9,
+        0.52
+      ],
+      "emission_strength": 8.0
+    },
+    "pale_titanium_armour": {
+      "base_color": [
+        0.43,
+        0.48,
+        0.45
+      ],
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emission_strength": 0.0
+    },
+    "white_headlight": {
+      "base_color": [
+        0.88,
+        0.94,
+        0.89
+      ],
+      "emission_color": [
+        0.82,
+        0.94,
+        0.86
+      ],
+      "emission_strength": 4.5
+    },
+    "particle_mint": {
+      "base_color": [
+        0.06,
+        0.66,
+        0.38
+      ],
+      "emission_color": [
+        0.04,
+        0.78,
+        0.46
+      ],
+      "emission_strength": 5.0
+    },
+    "particle_emerald": {
+      "base_color": [
+        0.004,
+        0.2,
+        0.09
+      ],
+      "emission_color": [
+        0.006,
+        0.36,
+        0.14
+      ],
+      "emission_strength": 4.2
+    }
+  },
+  "dimensions_xyz": [
+    3.7697,
+    1.8537,
+    6.3834
+  ],
+  "glb": "assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19_model.glb",
+  "preview": "previews/emerald_circuit_supercar_v19.png"
+}
