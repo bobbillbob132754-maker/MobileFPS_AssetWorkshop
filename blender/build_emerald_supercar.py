@@ -3444,7 +3444,7 @@ def build_v15_voxel_exterior_pass():
 
 
 def voxelize_static_body_batches(car_objects):
-    """Join the whole static exterior and remesh it on one shared BLOCKS lattice.
+    """Merge the static exterior and remesh it on one fixed 0.07 m VOXEL lattice.
 
     Material regions are restored after remeshing by assigning each new voxel
     face to the nearest pre-remesh material surface. Wheel meshes stay parented
@@ -3464,21 +3464,102 @@ def voxelize_static_body_batches(car_objects):
     if not static_objects:
         raise RuntimeError("No static exterior batches found for V15 voxel remesh")
 
-    # One BVH over the joined source surface gives nearest material labels
-    # without looping through one tree per material for every output face.
-    bpy.ops.object.select_all(action="DESELECT")
-    for source in static_objects:
-        source.select_set(True)
-    bpy.context.view_layer.objects.active = static_objects[0]
-    bpy.ops.object.join()
-    body = bpy.context.object
-    body.name = "EmeraldSupercar_V15_BlockVoxelBody"
-    body.parent = None
 
-    # Validate the joined mesh, then copy the source surface into independent
-    # Python arrays before creating the BVH. Do not retain a BVHTree built from
-    # a BMesh that has already been freed: Blender 4.0's native BLOCKS remesher
-    # can segfault while that dangling BMesh-backed tree is still alive.
+    # Merge the material batches without bpy.ops.object.join(). The static
+    # exterior contains many large batches; Blender 4.0's join operator can
+    # segfault on this combined selection in headless Linux. Build one mesh
+    # from transformed source vertices/faces instead, preserving material
+    # indices and applying each source object's world transform explicitly.
+    all_materials = {}
+    source_meshes = []
+    for source in static_objects:
+        source_mesh = source.data
+        source_meshes.append(source_mesh)
+        source_mesh.validate(verbose=False, clean_customdata=True)
+        for material in source_mesh.materials:
+            if material is not None:
+                all_materials[material.name_full] = material
+
+    fallback_slot = MATERIALS.get("royal_blue_body")
+    if fallback_slot is None:
+        raise RuntimeError("V15 voxel merge requires royal_blue_body fallback material")
+    all_materials.setdefault(fallback_slot.name_full, fallback_slot)
+
+    material_names = sorted(all_materials)
+    merged_materials = [all_materials[name] for name in material_names]
+    material_slot_index = {name: index for index, name in enumerate(material_names)}
+    fallback_index = material_slot_index[fallback_slot.name_full]
+
+    merged_vertices = []
+    merged_faces = []
+    merged_face_materials = []
+    for source in static_objects:
+        source_mesh = source.data
+        vertex_offset = len(merged_vertices)
+        world_matrix = source.matrix_world.copy()
+        reverse_winding = world_matrix.to_3x3().determinant() < 0.0
+        merged_vertices.extend(
+            tuple(world_matrix @ vertex.co)
+            for vertex in source_mesh.vertices
+        )
+
+        local_material_indices = [
+            material_slot_index.get(material.name_full, fallback_index)
+            if material is not None else fallback_index
+            for material in source_mesh.materials
+        ]
+        for polygon in source_mesh.polygons:
+            face = tuple(vertex_offset + int(index) for index in polygon.vertices)
+            if len(face) < 3:
+                continue
+            if reverse_winding:
+                face = tuple(reversed(face))
+            merged_faces.append(face)
+            source_material_index = int(polygon.material_index)
+            if 0 <= source_material_index < len(local_material_indices):
+                merged_face_materials.append(local_material_indices[source_material_index])
+            else:
+                merged_face_materials.append(fallback_index)
+
+    if not merged_vertices or not merged_faces:
+        raise RuntimeError("Manual V15 static-body merge produced no geometry")
+
+    merged_mesh = bpy.data.meshes.new("EmeraldSupercar_V15_VoxelBodyMesh")
+    merged_mesh.from_pydata(merged_vertices, [], merged_faces)
+    merged_mesh.update(calc_edges=True)
+    if len(merged_mesh.polygons) != len(merged_face_materials):
+        raise RuntimeError(
+            "Manual V15 static-body merge changed face count: "
+            f"{len(merged_mesh.polygons)} != {len(merged_face_materials)}"
+        )
+    for material in merged_materials:
+        merged_mesh.materials.append(material)
+    for polygon, material_index in zip(merged_mesh.polygons, merged_face_materials):
+        polygon.material_index = material_index
+        polygon.use_smooth = False
+
+    body = bpy.data.objects.new("EmeraldSupercar_V15_VoxelBody", merged_mesh)
+    CAR_COLLECTION.objects.link(body)
+    body.matrix_world = Matrix.Identity(4)
+    print(
+        f"V15_VOXEL_STAGE=manual_merge vertices={len(merged_mesh.vertices)} "
+        f"faces={len(merged_mesh.polygons)} materials={len(merged_mesh.materials)}",
+        flush=True
+    )
+
+    # Remove source batches only after the new combined mesh has been created.
+    static_object_ptrs = {source.as_pointer() for source in static_objects}
+    PARTS[:] = [
+        obj for obj in PARTS
+        if obj.as_pointer() not in static_object_ptrs
+    ]
+    for source, source_mesh in zip(static_objects, source_meshes):
+        bpy.data.objects.remove(source, do_unlink=True)
+        if source_mesh.users == 0:
+            bpy.data.meshes.remove(source_mesh)
+
+    # The manually merged mesh is already in world space with an identity
+    # object transform. Preserve original material regions through a source BVH.
     body.data.validate(verbose=True, clean_customdata=True)
     body.data.update()
     source_face_materials = [
@@ -3491,8 +3572,6 @@ def voxelize_static_body_batches(car_objects):
     source_tree = BVHTree.FromPolygons(
         source_vertices, source_polygons, all_triangles=False, epsilon=0.0
     )
-    # The tree owns its acceleration data; release the copied input arrays
-    # before the native modifier allocates its voxel grid.
     del source_vertices
     del source_polygons
     if source_tree is None:
@@ -3518,7 +3597,7 @@ def voxelize_static_body_batches(car_objects):
     )
     bpy.ops.object.modifier_apply(modifier=remesh.name)
     print(
-        f"V15_VOXEL_STAGE=blocks_applied output_vertices={len(body.data.vertices)} "
+        f"V15_VOXEL_STAGE=voxel_applied output_vertices={len(body.data.vertices)} "
         f"output_faces={len(body.data.polygons)}",
         flush=True
     )
@@ -3667,7 +3746,7 @@ def main():
     car_objects = batch_by_material()
     print("V15_STAGE=material_batches", flush=True)
     car_objects = voxelize_static_body_batches(car_objects)
-    print("V15_STAGE=unified_block_remesh", flush=True)
+    print("V15_STAGE=unified_voxel_remesh", flush=True)
 
     # Add the small VFX cubes after the body remesh so every particle stays a
     # discrete cube. A final material batch keeps the exported draw-call count low.
