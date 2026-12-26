@@ -10,6 +10,7 @@ This folder is the durable continuity record for the MobileFPS Asset Workshop. R
 4. [NEXT_STEPS.md](NEXT_STEPS.md) — current work queue and release gates.
 5. [EXTERIOR_REDESIGN_BRIEF.md](EXTERIOR_REDESIGN_BRIEF.md) — coordinated whole-vehicle visual and modelling specification for VEH-001.
 6. [WORK_LOG.md](WORK_LOG.md) — dated project milestones and branch/commit context.
+7. [MAGENTA_PULSE_ASSAULT_RIFLE.md](MAGENTA_PULSE_ASSAULT_RIFLE.md) — WPN-001 direct-reference specification, branch isolation and stage gates.
 
 ## Maintenance rules
 
