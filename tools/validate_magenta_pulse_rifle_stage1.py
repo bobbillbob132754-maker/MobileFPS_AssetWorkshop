@@ -22,7 +22,10 @@ REQUIRED_MATERIALS = {
     "Energy_HotPink", "Energy_CoreWhite", "Energy_PaleTrail",
 }
 VIEWS = {
-    "hero_three_quarter": "direct source view",
+    "hero_three_quarter": "direct original hero reference",
+    "front_left_three_quarter": "direct three-angle reference",
+    "side_reference": "direct three-angle reference",
+    "rear_right_three_quarter": "direct three-angle reference",
     "side_inferred": "inferred",
     "front_inferred": "inferred",
     "rear_inferred": "inferred",
@@ -186,13 +189,16 @@ def main() -> None:
     assert REFERENCE_MASK.is_file(), "Reference silhouette mask is missing"
     audit = json.loads(AUDIT.read_text(encoding="utf-8"))
     assert audit["asset_id"] == "WPN-001"
-    assert audit["stage"].startswith("Stage 3")
+    assert audit["stage"].startswith("Stage 4")
+    assert audit.get("angle_reference_sha256") == "04065b30a40f925318143017b480f014b050d698715e89217ada4b4b22c88c49"
+    assert audit.get("angle_reference_dimensions_px") == [1536, 864]
     assert audit["reference_sha256"] == "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
     assert audit["grid_size_m"] > 0
-    assert "hybrid hard-surface" in audit.get("geometry_method", "")
-    assert audit["vertices"] >= 8_000, audit["vertices"]
-    assert audit["faces"] >= 5_000, audit["faces"]
-    assert audit["mesh_objects"] >= 28, audit["mesh_objects"]
+    assert "fine-grained 9 mm voxel grid" in audit.get("geometry_method", "")
+    assert audit["grid_size_m"] == 0.009, audit["grid_size_m"]
+    assert audit["vertices"] >= 30_000, audit["vertices"]
+    assert audit["faces"] >= 10_000, audit["faces"]
+    assert audit["mesh_objects"] >= 24, audit["mesh_objects"]
     assert audit["bounds_m"]["x"] > 2.0, audit["bounds_m"]
     assert audit["bounds_m"]["z"] > 0.9, audit["bounds_m"]
     assert set(audit["required_pivots"]) == {"Body", "Mag", "Slide", "Trigger"}
@@ -209,7 +215,7 @@ def main() -> None:
     missing = REQUIRED_NODES - names
     assert not missing, f"Missing required GLB nodes: {sorted(missing)}"
     meshes = glb.get("meshes", [])
-    assert len(meshes) >= 28, len(meshes)
+    assert len(meshes) >= 24, len(meshes)
     glb_materials = glb.get("materials", [])
     glb_names = {material.get("name") for material in glb_materials}
     assert REQUIRED_MATERIALS.issubset(glb_names), glb_names
@@ -227,8 +233,10 @@ def main() -> None:
         assert render.is_file() and render.stat().st_size > 20_000, str(render)
         with Image.open(render) as image:
             assert image.size == (1600, 900), (view, image.size)
-        if view != "hero_three_quarter":
-            assert classification == "inferred"
+        if classification == "inferred":
+            assert view.endswith("_inferred")
+        else:
+            assert classification.startswith("direct")
         if view == "hero_three_quarter":
             comparisons.append(compare_reference_silhouette(render, audit))
 

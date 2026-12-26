@@ -80,3 +80,14 @@ _Last updated: 2026-12-26. Repository truth and workflow results supersede this 
 - Run #36 completed successfully: Blender build and validation, GLB package persistence, Godot 4.8 import/showcase smoke test, Mobile/Vulkan turntable recording, review artifact upload and committed package verification all passed. This is technical success only; visual acceptance remains pending. The Run #36 mask IoU was 0.5229 and bbox IoU 0.9542; the image-space fit alone does not override the visible style mismatch.
 - The uploaded multi-angle raster is currently available in the conversation as `/mnt/data/572867.jpg`; the hash above records its identity. Do not claim the binary raster has been committed into the repository unless a later repository tree check confirms it.
 
+
+
+### Stage 4 — fine-grained voxel reconstruction and three-angle validation — 2026-12-26
+
+- The user clarified that the supplied front-left / side / rear-right image shows the same WPN-001 design from additional angles. It is not a different weapon and does not authorize a smooth redesign.
+- Stage 3 smooth hard-surface geometry is retained as a technical experiment, but is not the current visual direction. Restore square-faced, exposed-face-culled voxel construction and increase refinement through smaller stepped layers, inset borders, mechanical channels and deliberate panel separation.
+- New working grid: 9 mm. Existing 18 mm silhouette structures are represented as 2×2×2 fine-grid occupancy to preserve their world dimensions; armour tiers, channels, magazine/grip/optic details and segmented square energy-coil accents use individual 9 mm cells.
+- Preserve the long stepped barrel, compact receiver, three square segmented magenta hoops, vertical magazine and sharply angled grip, raised compact optic, open triangular stock with solid upper cheek/butt, and crisp floating muzzle pixels. Do not round the energy hoops or replace the voxel stock with cylindrical struts.
+- Builder exports direct review cameras for front-left three-quarter, side and rear-right three-quarter, in addition to the original hero and inferred orthographic views. The additional direct-view reference is the user's 1536×864 image, SHA-256 `04065b30a40f925318143017b480f014b050d698715e89217ada4b4b22c88c49`.
+- The 9 mm grid retains exposed-face culling, logical material batching, the Body/Mag/Slide/Trigger functional nodes and MuzzlePoint. Neighbor culling must operate in the mapped voxel coordinate set.
+- This stage is pending Blender generation, reference-fit review, Godot 4.8 Mobile/Vulkan import and turntable, and user visual approval. Automated validation does not establish final visual acceptance.
