@@ -28,9 +28,16 @@ The GLB is loaded dynamically through `GLTFDocument.append_from_file(IMPORTED_MO
 
 ## Exterior construction
 
-The current V11 exterior is a low-wedge voxel coupe with a one-piece tapered hull and true wheel-well cut-outs, continuous stepped fender shells, broad twin-chevron bonnet armour and central emerald crest, double-row pixel headlamps, connected shoulder and diagonal layered door armour, stepped side ribs and sill circuitry, smoked fastback canopy, rear haunch/deck, segmented tailbar, twin turbine exhausts, deep diffuser and broad supported wing. V10's full-body panel layering is retained and V11 strengthens the hood, front lamp signature and door-side structure. Emerald/mint emissives contrast against dark blue-black graphite. Four turbine-style wheel assemblies retain independent named pivots.
+The current V14 exterior is a low, wide wedge-shaped voxel coupe built around a tapered hull, true wheel-well cut-outs and four independently articulated turbine-style wheel pivots. It retains the smoked fastback canopy, stepped fender shells, twin-chevron bonnet identity, double-row pixel headlamps, connected door/sill armour, rear haunches, segmented tailbar, twin exhausts, deep diffuser and supported rear wing. V14 adds a coordinated higher-contrast armour package across the whole exterior: carbon-backed pale-titanium bonnet chevrons and step locks; a layered bumper, recessed grille, louvres and front corner cheeks; connected upper shoulder and door armour with an emerald/mint side blade; stepped roof cooling louvres and centre spine; and a double-plane rear wing with layered endplates, rear-corner caps and diffuser edge armour. The underlying graphite/carbon structure and emerald/mint energy identity remain the visual anchors.
 
 Static exterior meshes are batched by material for a compact exported hierarchy while wheel pivots remain separate. The Emerald / mint energy palette is integrated into the body panels rather than applied as one continuous neon outline.
+
+## V14 build checkpoint
+
+- V14 complete exterior source: builder commit `6feba31242fa4504b48e4b1c00064a31e225de8d`.
+- The first V14 Blender workflow, run `51855461629`, passed generation, GLB hierarchy/geometry validation, 1920×1080 preview validation and artifact upload. Its audit recorded 58,406 vertices, 60,134 faces, 26 mesh batches, 12 exported materials, four wheel pivots and bounds of 3.446 × 1.5639 × 6.1865 m.
+- A duplicate pale-titanium material registration was then removed in builder commit `05a0af1e9e0601031b45187d88b8fea48577a001`. Corrected rebuild run `51919326454` is the current Blender verification for the clean material name; update this checkpoint with its final artifact and generated-file commit when complete.
+- V14 has not yet been Godot-validated at this checkpoint. Keep the asset `in_progress` until Godot 4.8 import, showcase, drive/physics checks, full multi-angle review, user approval and target-device profiling are complete.
 
 ## Runtime and controls
 
