@@ -542,7 +542,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     tree.links.new(glare.outputs["Image"], composite.inputs["Image"])
 
     cameras = {
-        "hero_three_quarter": ((-1.8745, -3.9965, 1.686), (0.0255, 0.0035, -0.044), 2.704, 19.0),
+        "hero_three_quarter": ((-1.8284, -4.0244, 1.6720), (0.0716, -0.0244, -0.0580), 2.6931, -3.879),
         "side_inferred": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35, 0.0),
         "front_inferred": ((-4.3, -0.45, 0.72), (-0.05, 0.0, -0.08), 2.15, 0.0),
         "rear_inferred": ((4.3, -0.45, 0.72), (0.05, 0.0, -0.08), 2.15, 0.0),
@@ -646,8 +646,8 @@ def main():
             "optic_top": [871, 181], "magazine_floorplate": [780, 657], "grip_floor": [1008, 572],
             "stock_butt": [1320, 174]
         },
-        "hero_camera": {"location": [-1.8745, -3.9965, 1.686], "target": [0.0255, 0.0035, -0.044],
-                        "orthographic_scale": 2.704, "roll_degrees": 19.0},
+        "hero_camera": {"location": [-1.8284, -4.0244, 1.6720], "target": [0.0716, -0.0244, -0.0580],
+                        "orthographic_scale": 2.6931, "roll_degrees": -3.879},
         "construction": "parametric voxel occupancy; uniform grid; exposed-face culling; logical-part material batching",
         "grid_size_m": GRID,
         "mesh_objects": len(all_mesh_objects),
