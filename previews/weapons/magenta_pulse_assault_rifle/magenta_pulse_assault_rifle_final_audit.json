@@ -39,17 +39,17 @@
   },
   "hero_camera": {
     "location": [
-      -1.9,
-      -4.0,
-      1.65
+      -1.8284,
+      -4.0244,
+      1.672
     ],
     "target": [
-      0.0,
-      0.0,
-      -0.08
+      0.0716,
+      -0.0244,
+      -0.058
     ],
-    "orthographic_scale": 2.75,
-    "roll_degrees": 7.0
+    "orthographic_scale": 2.6931,
+    "roll_degrees": -3.879
   },
   "construction": "parametric voxel occupancy; uniform grid; exposed-face culling; logical-part material batching",
   "grid_size_m": 0.018,
@@ -83,12 +83,12 @@
   "vertices": 144192,
   "faces": 36172,
   "bounds_m": {
-    "x": 2.395,
+    "x": 2.392,
     "y": 0.474,
     "z": 1.23
   },
   "bounds_min_m": [
-    -1.297,
+    -1.294,
     -0.258,
     -0.63
   ],
@@ -154,8 +154,8 @@
     "magenta_pulse_rifle_final_top_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 3927476,
+  "glb_bytes": 3927468,
   "blend_bytes": 8615580,
-  "glb_sha256": "2f05492b41f7d117ce3479b13ddbd51571740bcf31c978dc8476517226a2fdc5",
-  "blend_sha256": "54949a6cfad2592ffff92a85346880a8da69f8159fdf28e3f6898685568a3f81"
+  "glb_sha256": "46af2ff778ce4fdc0cfd7015972cc70373f4ae18035a2638b352abbb32e4b502",
+  "blend_sha256": "6d8c6dd54acfb4a34650f40122acfb0d765aa9efb9ad1f8e27d187c62b324621"
 }
