@@ -80,8 +80,8 @@
     "magenta_pulse_rifle_stage1_top_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 2096988,
+  "glb_bytes": 2096992,
   "blend_bytes": 5013364,
-  "glb_sha256": "586ed314495701df86bf408eb577af37da5a1c3df0918ef194b16114aed9b4bc",
-  "blend_sha256": "60f68b05e4284bdc588af21b9c6124e1130124a9baf0e1e0c6bd52707b1ec364"
+  "glb_sha256": "b04eb6549139489324a0aa5b845694b604c20b8ae075e4563b6019dc6df83b8c",
+  "blend_sha256": "b99e6c7b16a2917c08c9f35a10c6041b8df3294ca9b35ca5ad2a40d218af384e"
 }
