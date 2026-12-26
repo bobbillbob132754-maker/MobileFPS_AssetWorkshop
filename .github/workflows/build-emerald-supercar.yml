@@ -62,7 +62,7 @@ jobs:
           nodes = doc.get("nodes", [])
           names = {node.get("name", "") for node in nodes}
           assert meshes and materials and nodes, "GLB must contain meshes, materials and nodes"
-          assert 8 <= len(materials) <= 16, f"Unexpected material count: {len(materials)}"
+          assert 8 <= len(materials) <= 24, f"Unexpected material count: {len(materials)}"
           # Keep batching for good export hygiene, but do not constrain visual detail to a low-end device budget.
           assert len(meshes) <= 64, f"Unexpectedly fragmented export: {len(meshes)} mesh batches"
           assert len(doc.get("accessors", [])) > 30, "Expected detailed geometry accessors"
@@ -81,8 +81,17 @@ jobs:
           # V9 is deliberately lower and wider than the previous armoured prototype.
           assert 1.45 < dims[1] < 2.0, f"Unexpected V9 coupe height: {dims}"
           assert 5.6 < dims[2] < 6.7, f"Unexpected length: {dims}"
-          assert any("emerald" in name for name in audit["materials"]), audit
-          assert any("mint" in name for name in audit["materials"]), audit
+          voxel = audit["voxel_build"]
+          assert voxel["body_mode"] == "BLOCKS", voxel
+          assert voxel["voxelized_body_batches"] > 0, voxel
+          assert voxel["emissive_particle_cubes"] == 80, voxel
+          material_names = audit["materials"]
+          assert "royal_blue_body" in material_names, material_names
+          assert "electric_blue_energy" in material_names, material_names
+          assert "electric_cyan_energy" in material_names, material_names
+          assert "magenta_purple_energy" in material_names, material_names
+          assert "red_orange_rear_energy" in material_names, material_names
+          assert "white_stepped_armour" in material_names, material_names
           print(f"GLB OK: {len(meshes)} mesh batches, {len(materials)} materials, {len(nodes)} nodes, {len(data):,} bytes")
           print(f"Geometry audit OK: {audit['vertices']:,} vertices, {audit['faces']:,} faces, bounds={dims}")
           PY
