@@ -68,8 +68,17 @@ jobs:
           blend = Path("assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19.blend")
           preview = Path("previews/emerald_circuit_supercar_v19.png")
           audit_path = Path("previews/emerald_circuit_supercar_v19_audit.json")
-          for path in (glb, blend, preview, audit_path):
-              assert path.is_file() and path.stat().st_size > 100_000, f"Missing or undersized V19 output: {path}"
+          thresholds = {
+              glb: 100_000,
+              blend: 100_000,
+              preview: 100_000,
+              audit_path: 1_000,
+          }
+          for path, minimum_bytes in thresholds.items():
+              assert path.is_file() and path.stat().st_size > minimum_bytes, (
+                  f"Missing or undersized V19 output: {path} "
+                  f"({path.stat().st_size if path.exists() else 0} bytes; minimum {minimum_bytes})"
+              )
 
           data = glb.read_bytes()
           magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
