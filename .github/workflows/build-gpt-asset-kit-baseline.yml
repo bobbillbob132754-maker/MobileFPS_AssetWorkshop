@@ -1,0 +1,247 @@
+name: Build WPN-001 from GPT asset kit baseline
+on:
+  push:
+    branches:
+      - asset/magenta-pulse-assault-rifle
+    paths:
+      - gpt_asset_kit.zip
+      - 1798300444894.jpg
+      - .github/workflows/build-gpt-asset-kit-baseline.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wpn001-gpt-asset-kit-baseline
+  cancel-in-progress: false
+jobs:
+  build-test-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out isolated rifle branch
+        uses: actions/checkout@v4
+        with:
+          ref: asset/magenta-pulse-assault-rifle
+      - name: Install kit preview and Blender dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender python3-numpy python3-pil python3-scipy libegl1 libgl1-mesa-dri libgbm1 xvfb
+          blender --background --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string)"
+      - name: Extract kit and read METHOD.md
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s gpt_asset_kit.zip
+          test -s 1798300444894.jpg
+          mkdir -p build/gpt_asset_kit build/kit-review
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import hashlib, json
+          archive = Path("gpt_asset_kit.zip")
+          root = Path("build/gpt_asset_kit").resolve()
+          with ZipFile(archive) as zf:
+              entries = zf.infolist()
+              names = [item.filename for item in entries]
+              for name in names:
+                  p = PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise SystemExit(f"Unsafe archive member: {name}")
+              methods = [name for name in names if PurePosixPath(name).name.lower() == "method.md"]
+              examples = [name for name in names if "example_pink_rifle" in PurePosixPath(name).parts]
+              if len(methods) != 1 or not examples:
+                  raise SystemExit(f"Kit incomplete: METHOD={methods}, example count={len(examples)}")
+              zf.extractall(root)
+              kit_root = next(root / p for p in [Path("gpt_asset_kit"), Path(".")] if (root / p / "preview.py").exists())
+              method_path = next(kit_root.rglob("METHOD.md"))
+              baseline = kit_root / "example_pink_rifle"
+              if not (baseline / "build_pink_rifle.py").is_file():
+                  raise SystemExit("example_pink_rifle builder missing")
+              method_text = method_path.read_text(encoding="utf-8")
+              Path("build/kit-review/METHOD.md").write_text(method_text, encoding="utf-8")
+              Path("build/kit-review/kit_inventory.json").write_text(json.dumps({
+                  "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+                  "archive_bytes": archive.stat().st_size,
+                  "method_path": str(method_path.relative_to(root)),
+                  "baseline_path": str(baseline.relative_to(root)),
+                  "entries": [{"name": item.filename, "size": item.file_size} for item in entries],
+              }, indent=2))
+              print("=== METHOD.md (read before building) ===")
+              print(method_text)
+              print("=== BASELINE README ===")
+              print((baseline / "README.txt").read_text(encoding="utf-8"))
+              print("=== BASELINE FILES ===")
+              for item in sorted(baseline.iterdir()):
+                  print(item.name, item.stat().st_size if item.is_file() else "DIR")
+              map_lines = [line for line in (baseline / "side_map.txt").read_text().splitlines() if line and not line.startswith("#")]
+              if len(map_lines) != 60 or any(len(line) != 162 for line in map_lines):
+                  raise SystemExit(f"Expected 162x60 cube map, got rows={len(map_lines)} widths={sorted(set(map(len,map_lines)))}")
+              repo_map = Path("references/weapon_reference/magenta_pulse_assault_rifle_side_voxel_map_162x60.txt")
+              if repo_map.exists() and repo_map.read_bytes() != (baseline / "side_map.txt").read_bytes():
+                  raise SystemExit("Kit side_map.txt does not match the committed user cube map")
+              print("SIDE_MAP=162x60; matches committed user map")
+              print("BRANCH_REFERENCE_SHA256=" + hashlib.sha256(Path("1798300444894.jpg").read_bytes()).hexdigest())
+              print("KIT_REFERENCE_SHA256=" + hashlib.sha256((baseline / "reference.jpg").read_bytes()).hexdigest())
+          PY
+          cp 1798300444894.jpg build/kit-review/branch_uploaded_reference.jpg
+      - name: Render baseline with the kit preview workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build/gpt_asset_kit/gpt_asset_kit
+          python3 preview.py example_pink_rifle/build_pink_rifle.py | tee ../../kit-review/preview.log
+          for view in side front_left rear_right; do
+            test -s "build_pink_rifle_${view}.png"
+            cp "build_pink_rifle_${view}.png" "../../kit-review/baseline_${view}.png"
+          done
+      - name: Build the example baseline in Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd build/gpt_asset_kit/gpt_asset_kit
+          export PYTHONUNBUFFERED=1
+          blender --background --factory-startup --python-exit-code 1 \
+            --python example_pink_rifle/build_pink_rifle.py 2>&1 | tee ../../kit-review/blender-build.log
+          test -s example_pink_rifle/pink_rifle.blend
+          test -s example_pink_rifle/pink_rifle.glb
+          cp example_pink_rifle/pink_rifle.blend ../../kit-review/
+          cp example_pink_rifle/pink_rifle.glb ../../kit-review/
+      - name: Validate baseline GLB and separate moving energy nodes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, struct
+          p = Path("build/kit-review/pink_rifle.glb")
+          data = p.read_bytes()
+          magic, version, length = struct.unpack_from("<4sII", data, 0)
+          if magic != b"glTF" or version != 2 or length != len(data):
+              raise SystemExit("Invalid GLB header")
+          chunk_len, chunk_type = struct.unpack_from("<I4s", data, 12)
+          if chunk_type != b"JSON":
+              raise SystemExit("GLB first chunk is not JSON")
+          doc = json.loads(data[20:20+chunk_len].decode("utf-8").rstrip(" \t\r\n\0"))
+          node_names = {n.get("name") for n in doc.get("nodes", [])}
+          required = {"Body","Magazine","Trigger","EnergyCore","Ring1","Ring2","Ring3","Ring4","Ring5","FloatingCubes","LightStreaks","MuzzleFlash","MuzzlePoint"}
+          missing = sorted(required - node_names)
+          if missing:
+              raise SystemExit("Missing named nodes: " + ", ".join(missing))
+          if not doc.get("meshes") or not doc.get("materials"):
+              raise SystemExit("GLB contains no meshes or materials")
+          audit = {
+              "glb_bytes": len(data),
+              "nodes": len(doc.get("nodes", [])),
+              "meshes": len(doc.get("meshes", [])),
+              "materials": [m.get("name") for m in doc.get("materials", [])],
+              "required_separate_nodes": sorted(required),
+          }
+          Path("build/kit-review/glb-audit.json").write_text(json.dumps(audit, indent=2))
+          print("BASELINE_GLB_VALID=PASS")
+          print(json.dumps(audit, indent=2))
+          PY
+      - name: Prepare isolated Godot validation project from kit files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/godot_project/pink_rifle
+          cp build/gpt_asset_kit/gpt_asset_kit/example_pink_rifle/pink_rifle.glb build/godot_project/pink_rifle/
+          cp build/gpt_asset_kit/gpt_asset_kit/example_pink_rifle/pink_rifle.gd build/godot_project/pink_rifle/
+          cp build/gpt_asset_kit/gpt_asset_kit/example_pink_rifle/pink_rifle.tscn build/godot_project/pink_rifle/
+          cp build/gpt_asset_kit/gpt_asset_kit/example_pink_rifle/showcase.gd build/godot_project/pink_rifle/
+          cp build/gpt_asset_kit/gpt_asset_kit/example_pink_rifle/showcase.tscn build/godot_project/pink_rifle/
+          cat > build/godot_project/project.godot <<'EOF'
+          config_version=5
+          [application]
+          config/name="WPN-001 GPT Asset Kit Baseline Validation"
+          run/main_scene="res://pink_rifle/showcase.tscn"
+          [rendering]
+          renderer/rendering_method="mobile"
+          renderer/rendering_method.mobile="mobile"
+          EOF
+      - name: Install Godot 4.8 stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output /tmp/godot-4.8.zip
+          mkdir -p /tmp/godot-4.8
+          unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
+          GODOT_BIN="$(find /tmp/godot-4.8 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+      - name: Import the GLB and smoke-test the Godot showcase
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path build/godot_project --editor --import --quit 2>&1 | tee build/kit-review/godot-import.log
+          "$GODOT_BIN" --headless --path build/godot_project --quit-after 8 res://pink_rifle/showcase.tscn 2>&1 | tee build/kit-review/godot-showcase.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|ERROR:" build/kit-review/godot-import.log build/kit-review/godot-showcase.log; then
+            echo "Godot reported a script, parse, or resource error."
+            exit 1
+          fi
+          echo "GODOT_4_8_IMPORT_AND_SHOWCASE=PASS" | tee build/kit-review/godot-result.txt
+      - name: Create reference-to-render comparison sheets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          import json
+          root = Path("build/gpt_asset_kit/gpt_asset_kit")
+          ref = Image.open(root / "example_pink_rifle/reference.jpg").convert("RGB")
+          review = Path("build/kit-review")
+          w, h = ref.size
+          boxes = {
+              "front_left": (0, int(h*.17), int(w*.34), int(h*.82)),
+              "side": (int(w*.33), int(h*.17), int(w*.68), int(h*.82)),
+              "rear_right": (int(w*.66), int(h*.17), w, int(h*.82)),
+          }
+          labels = {"front_left":"FRONT-LEFT 3/4", "side":"SIDE VIEW", "rear_right":"REAR-RIGHT 3/4"}
+          row_images = []
+          for view, box in boxes.items():
+              src = ref.crop(box)
+              render = Image.open(review / f"baseline_{view}.png").convert("RGB")
+              canvas = Image.new("RGB", (1680, 920), (236,224,207))
+              draw = ImageDraw.Draw(canvas)
+              try:
+                  font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+              except OSError:
+                  font = ImageFont.load_default()
+              draw.text((32, 18), f"{labels[view]} — ORIGINAL REFERENCE", fill=(40,25,35), font=font)
+              draw.text((872, 18), f"{labels[view]} — GPT KIT BASELINE RENDER", fill=(40,25,35), font=font)
+              def contain(image, size):
+                  image = image.copy()
+                  image.thumbnail(size, Image.Resampling.LANCZOS)
+                  return image
+              a = contain(src, (800, 840))
+              b = contain(render, (800, 840))
+              canvas.paste(a, (32 + (800-a.width)//2, 62 + (840-a.height)//2))
+              canvas.paste(b, (872 + (800-b.width)//2, 62 + (840-b.height)//2))
+              dest = review / f"comparison_{view}.png"
+              canvas.save(dest)
+              row_images.append(canvas)
+          contact = Image.new("RGB", (1680, 920*3), (236,224,207))
+          for i, row in enumerate(row_images):
+              contact.paste(row, (0, i*920))
+          contact.save(review / "comparison_all_three_views.png")
+          ref.save(review / "kit_original_three_view_reference.jpg", quality=95)
+          print("COMPARISON_SHEETS=PASS")
+          for p in sorted(review.glob("comparison_*.png")):
+              print(p, p.stat().st_size)
+          PY
+      - name: Upload baseline build, tests, and reference comparisons
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpn001-gpt-asset-kit-baseline-review
+          path: |
+            build/kit-review/*
+            build/gpt_asset_kit/gpt_asset_kit/METHOD.md
+            build/gpt_asset_kit/gpt_asset_kit/PROMPT.txt
+            build/gpt_asset_kit/gpt_asset_kit/example_pink_rifle/*
+          if-no-files-found: error
+          retention-days: 30
