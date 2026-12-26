@@ -19,16 +19,15 @@ _Last verified: 2026-12-25_
 The current working baseline is **`vfx/emerald-energy-refinement`**.
 
 - Branch URL: [vfx/emerald-energy-refinement](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/vfx/emerald-energy-refinement)
-- Latest exterior geometry source commit: `27904f6d3fa3f0ab9f9ff2969bf494af328a628a` — adds layered stepped armour over all four wheel arches.
-- Latest builder/audit correction: `54659e2bde306b9a5608163ad999dda7cf00da9a` — measures world bounds using actual transformed mesh vertices after the previous over-fender build failed its old AABB-based height check.
-- Recent refinements also include `40d9972e55b57ad66a0bc8fb1f2c8b4b104f7735` (seats the hood V armour flush into the bonnet) and `b37c7ca7260722a265d31b1257aadd18e222842d` (faceted emerald hood V armour and sculpted headlamp brows).
-- The latest over-fender source has not yet produced an accepted generated model; see `ASSET_STATUS.md` for the current rebuild and validation state.
+- V14 complete exterior source: `6feba31242fa4504b48e4b1c00064a31e225de8d`. This adds a coordinated pale-titanium/carbon armour package across the bonnet, fascia, shoulders, doors, roof, rear wing, rear corners and diffuser while retaining the graphite and emerald/mint identity.
+- First V14 Blender build: run `51855461629` succeeded and generated model commit `23da39af20c45cae4d9c5f6faa1f8d681551cafe`. Audit: 58,406 vertices, 60,134 faces, 26 mesh batches, 12 exported materials and four wheel pivots; bounds 3.446 × 1.5639 × 6.1865 m. The first audit exposed the duplicate-name suffix `pale_titanium_armour.001`.
+- Builder cleanup: commit `05a0af1e9e0601031b45187d88b8fea48577a001` removes the duplicate pale-titanium material declaration. Corrected rebuild run `51919326454` is underway; treat the corrected model/export as pending until its audit and generated-file commit pass.
+- Latest completed full Godot/Android validation remains V13 run `51855184749`, which passed Godot 4.8 import/parse, startup, standalone and integrated showcases, drive test, deterministic physics, device-profile smoke test, 13 visual captures, VFX audit and Android arm64 diagnostic APK export. V14 has not yet passed Godot validation at this checkpoint.
 - Default branch: `main`, last verified at `cb5c1438dc34bce0c7b1e7f9aa1cb69bec464d17`.
 - Other working branch: `asset/voxel-police-car`, last verified at `844b84f38d41646db9b73432304fc509b7e95d44`.
-- At the last comparison, the police-car branch was 43 commits ahead of main. The VFX branch was 97 commits ahead of main and 54 commits ahead of the police-car branch. The merge base of VFX and police-car was the police-car branch HEAD, so VFX carries that work plus subsequent refinements and VFX/supercar additions.
-- The two working branches are preserved. Do not delete either branch or rewrite history.
+- The working branches remain separate. Do not delete either branch or rewrite history.
 - Keep `main` untouched unless the user explicitly directs otherwise.
-- Do not create a substitute `development` branch merely because an older discussion used that name. The verified active baseline is the VFX branch above.
+- Do not create a substitute `development` branch merely because an older discussion used that name. The verified active baseline remains the VFX branch above.
 
 ## User's durable production priorities
 
