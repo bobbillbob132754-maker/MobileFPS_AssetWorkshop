@@ -124,9 +124,9 @@ func _build_camera_and_lighting() -> void:
 	environment.ambient_light_energy = 0.72
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.34
-	environment.glow_bloom = 0.05
-	environment.glow_hdr_threshold = 1.15
+	environment.glow_intensity = 0.26
+	environment.glow_bloom = 0.035
+	environment.glow_hdr_threshold = 1.30
 	world_environment.environment = environment
 	add_child(world_environment)
 
