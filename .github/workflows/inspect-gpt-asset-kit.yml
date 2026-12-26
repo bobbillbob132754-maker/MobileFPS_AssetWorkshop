@@ -1,0 +1,72 @@
+name: Inspect and extract GPT asset kit
+on:
+  push:
+    branches:
+      - asset/magenta-pulse-assault-rifle
+    paths:
+      - gpt_asset_kit.zip
+      - .github/workflows/inspect-gpt-asset-kit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wpn001-gpt-asset-kit-inspect
+  cancel-in-progress: false
+jobs:
+  extract-and-inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out rifle branch
+        uses: actions/checkout@v4
+        with:
+          ref: asset/magenta-pulse-assault-rifle
+      - name: Verify and safely extract uploaded kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s gpt_asset_kit.zip
+          mkdir -p build/gpt_asset_kit
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import json
+          archive = Path("gpt_asset_kit.zip")
+          root = Path("build/gpt_asset_kit").resolve()
+          with ZipFile(archive) as zf:
+              entries = zf.infolist()
+              names = [i.filename for i in entries]
+              for name in names:
+                  p = PurePosixPath(name)
+                  if p.is_absolute() or ".." in p.parts:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+              method = [n for n in names if PurePosixPath(n).name.lower() == "method.md"]
+              examples = [n for n in names if "example_pink_rifle" in PurePosixPath(n).parts]
+              if len(method) != 1:
+                  raise SystemExit(f"Expected exactly one METHOD.md; found {method}")
+              if not examples:
+                  raise SystemExit("example_pink_rifle baseline not found in kit")
+              zf.extractall(root)
+              inventory = {
+                  "archive": str(archive),
+                  "archive_bytes": archive.stat().st_size,
+                  "entries": [{"name": i.filename, "size": i.file_size} for i in entries],
+                  "method_path": method[0],
+                  "example_pink_rifle_entries": examples,
+              }
+              Path("build/gpt_asset_kit/kit_inventory.json").write_text(json.dumps(inventory, indent=2))
+              method_text = zf.read(method[0]).decode("utf-8")
+              Path("build/gpt_asset_kit/METHOD_READOUT.md").write_text(method_text)
+              print("=== GPT ASSET KIT INVENTORY ===")
+              print(json.dumps(inventory, indent=2))
+              print("=== METHOD.md ===")
+              print(method_text)
+          PY
+          echo "GPT_ASSET_KIT_EXTRACTED=PASS"
+      - name: Publish extracted kit for review and baseline inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpn001-gpt-asset-kit-extracted
+          path: build/gpt_asset_kit/
+          if-no-files-found: error
+          retention-days: 30
