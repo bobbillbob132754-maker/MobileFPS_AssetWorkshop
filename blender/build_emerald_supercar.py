@@ -369,13 +369,13 @@ def add_wheel(side, z):
             (x + side * 0.356, sy, sz), "titanium_edge",
             rotation=(angle, 0.0, 0.0), bevel=0.010)
         box("Rim_SpindleEmeraldInlay", (0.026, 0.040, 0.14),
-            (x + side * 0.398, sy, sz), "wheel_energy",
+            (x + side * 0.398, sy, sz), "blue_metal_detail",
             rotation=(angle, 0.0, 0.0), bevel=0.003)
 
     cylinder("Rim_CentralLock", 0.18, 0.10, (x + side * 0.37, y, z),
              "gunmetal", axle, 16, 0.008)
     cylinder("Rim_CentreCap", 0.11, 0.11, (x + side * 0.43, y, z),
-             "wheel_energy", axle, 16, 0.007)
+             "blue_metal_detail", axle, 16, 0.007)
     torus("Rim_HubRetainer", 0.135, 0.012, (x + side * 0.438, y, z),
           "titanium_edge", axle)
     for bolt in range(10):
@@ -1879,8 +1879,8 @@ def make_preview(car_objects):
     glow = compositor.nodes.new("CompositorNodeGlare")
     glow.glare_type = "FOG_GLOW"
     glow.quality = "HIGH"
-    glow.threshold = 0.80
-    glow.size = 8
+    glow.threshold = 1.20
+    glow.size = 7
     glow.location = (-40, 40)
     composite = compositor.nodes.new("CompositorNodeComposite")
     composite.location = (220, 40)
@@ -3257,15 +3257,15 @@ def apply_v15_palette_overrides():
         },
         "electric_blue_energy": {
             "colour": (0.008, 0.10, 0.95), "metallic": 0.04, "roughness": 0.16,
-            "coat": 0.0, "emission": (0.008, 0.20, 1.0), "strength": 24.0,
+            "coat": 0.0, "emission": (0.008, 0.20, 1.0), "strength": 18.0,
         },
         "electric_cyan_energy": {
             "colour": (0.01, 0.72, 1.0), "metallic": 0.02, "roughness": 0.13,
-            "coat": 0.0, "emission": (0.01, 0.78, 1.0), "strength": 22.0,
+            "coat": 0.0, "emission": (0.01, 0.78, 1.0), "strength": 16.0,
         },
         "magenta_purple_energy": {
             "colour": (0.56, 0.018, 0.92), "metallic": 0.08, "roughness": 0.18,
-            "coat": 0.0, "emission": (0.68, 0.015, 1.0), "strength": 22.0,
+            "coat": 0.0, "emission": (0.68, 0.015, 1.0), "strength": 16.0,
         },
         "white_headlight": {
             "colour": (0.92, 0.97, 1.0), "metallic": 0.02, "roughness": 0.14,
@@ -3277,23 +3277,23 @@ def apply_v15_palette_overrides():
         },
         "particle_fire_orange": {
             "colour": (1.0, 0.20, 0.008), "metallic": 0.02, "roughness": 0.17,
-            "coat": 0.0, "emission": (1.0, 0.13, 0.002), "strength": 27.0,
+            "coat": 0.0, "emission": (1.0, 0.13, 0.002), "strength": 20.0,
         },
         "particle_fire_yellow": {
             "colour": (1.0, 0.72, 0.012), "metallic": 0.01, "roughness": 0.18,
-            "coat": 0.0, "emission": (1.0, 0.56, 0.006), "strength": 22.0,
+            "coat": 0.0, "emission": (1.0, 0.56, 0.006), "strength": 18.0,
         },
         "particle_fire_red": {
             "colour": (0.95, 0.012, 0.004), "metallic": 0.02, "roughness": 0.17,
-            "coat": 0.0, "emission": (1.0, 0.018, 0.002), "strength": 25.0,
+            "coat": 0.0, "emission": (1.0, 0.018, 0.002), "strength": 20.0,
         },
         "particle_neon_cyan": {
             "colour": (0.015, 0.62, 1.0), "metallic": 0.02, "roughness": 0.16,
-            "coat": 0.0, "emission": (0.01, 0.72, 1.0), "strength": 20.0,
+            "coat": 0.0, "emission": (0.01, 0.72, 1.0), "strength": 18.0,
         },
         "particle_neon_magenta": {
             "colour": (0.76, 0.01, 0.95), "metallic": 0.02, "roughness": 0.17,
-            "coat": 0.0, "emission": (0.78, 0.008, 1.0), "strength": 20.0,
+            "coat": 0.0, "emission": (0.78, 0.008, 1.0), "strength": 18.0,
         },
     }
     for name, values in palette.items():
@@ -3319,6 +3319,38 @@ def apply_v15_palette_overrides():
     print(
         "V15 PALETTE OVERRIDE: royal blue body 0.70 metallic / 0.25 roughness / "
         "0.80 coat; cyan, blue, magenta and rear red/orange emissions restored"
+    )
+
+
+def apply_v15_exterior_finish_overrides():
+    """Remove superseded tail pixels and give every louvre the dark-navy trim finish."""
+    global PARTS
+    obsolete_tail_prefixes = (
+        "V6_Rear_ContinuousTailLightPixel",
+        "Rear_TailLampUpperPixel",
+        "Rear_TailLampLowerPixel",
+        "V9_RearFascia_ContinuousEmeraldTailPixel",
+        "V10_RearTailbar_SecondPixelRow",
+        "V11_RearTailbar_CornerMintMarker",
+    )
+    removed_tail_pixels = 0
+    navy_louvres = 0
+    for obj in list(PARTS):
+        if obj.type != "MESH":
+            continue
+        if any(obj.name.startswith(prefix) for prefix in obsolete_tail_prefixes):
+            bpy.data.objects.remove(obj, do_unlink=True)
+            PARTS.remove(obj)
+            removed_tail_pixels += 1
+            continue
+        if "Louvre" in obj.name or "Louver" in obj.name:
+            obj.data.materials.clear()
+            obj.data.materials.append(MATERIALS["midnight_navy_trim"])
+            navy_louvres += 1
+
+    print(
+        f"V15.1 EXTERIOR FINISH: removed {removed_tail_pixels} legacy green tail pixels; "
+        f"reassigned {navy_louvres} louvre parts to midnight navy"
     )
 
 
@@ -3388,7 +3420,7 @@ def build_v15_voxel_exterior_pass():
         for step in range(28):
             z = -0.98 + step * 0.105
             y = 0.83 + 0.035 * math.sin(step * math.pi / 27.0)
-            mat_name = "magenta_purple_energy" if step % 7 in (0, 1) else "electric_cyan_energy"
+            mat_name = "magenta_purple_energy" if step % 5 in (0, 1, 2) else "electric_cyan_energy"
             voxel_grid_cube_at("V15_Side_NeonVoxelStrip",
                                (side * 1.66, y, z), mat_name, grid)
 
@@ -3588,6 +3620,8 @@ def main():
     # after every legacy exterior pass so the actual exported materials stay blue.
     apply_v15_palette_overrides()
     print("V15_STAGE=palette_overrides", flush=True)
+    apply_v15_exterior_finish_overrides()
+    print("V15_STAGE=exterior_finish_overrides", flush=True)
     build_v15_voxel_exterior_pass()
     print("V15_STAGE=voxel_details", flush=True)
 
