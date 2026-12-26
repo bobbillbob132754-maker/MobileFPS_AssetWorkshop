@@ -2,6 +2,14 @@
 
 Append new entries at the top. Record only confirmed changes and test results.
 
+## 2026-12-26 — V14 Android arm64 diagnostic build passed
+
+- V14 Godot workflow `51920002760` completed successfully on corrected model/registry state `194894772c38d6aea67be28ea18532c099d8b5a6`. Both jobs passed: Godot 4.8 validation and Android arm64 device-profile build.
+- Android job passed Godot 4.8/Android template setup, signing configuration, profile-scene smoke test, temporary export preset creation, arm64 APK export/verification and artifact upload.
+- Android artifact `17900314093` contains `emerald_circuit_android_device_profile.apk` (31,319,166 bytes), package `com.mobilefps.emeraldprofile`, SHA-256 `dfba9b19404c7d5218fbfd1b370f19b39b660cba5f01ffcecd328133bf8b68a6`. Downloaded the artifact and locally verified the outer ZIP and APK archive integrity, APK SHA-256 against the included `.sha256` file, arm64-only native libraries and presence of `lib/arm64-v8a/libgodot_android.so`. Workflow additionally passed apksigner and package-ID checks.
+- This is an instrumented diagnostic package and CI/export validation, not actual Galaxy Z Fold 8 FPS/frame-time/thermal/battery data. The user still needs to install/run it and share the profile report and thermal/battery observations.
+- V14 Blender, Godot and Android CI gates are now green. VEH-001 and VFX-001 remain `in_progress` pending explicit visual approval and real handset profiling; `main` and `asset/voxel-police-car` remain untouched.
+
 ## 2026-12-26 — V14 Godot 4.8 validation passed
 
 - Registry update commit `194894772c38d6aea67be28ea18532c099d8b5a6` triggered full validation run `51920002760` against the corrected V14 GLB.
