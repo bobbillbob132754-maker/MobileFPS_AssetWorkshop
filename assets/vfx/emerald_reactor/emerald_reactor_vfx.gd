@@ -57,10 +57,13 @@ var _current_boost := 0.0
 
 var _mat_dark: StandardMaterial3D
 var _mat_alloy: StandardMaterial3D
-var _mat_emerald: StandardMaterial3D
-var _mat_mint: StandardMaterial3D
-var _mat_core: StandardMaterial3D
-var _mat_particle: StandardMaterial3D
+var _mat_cyan: StandardMaterial3D
+var _mat_magenta: StandardMaterial3D
+var _mat_blue_core: StandardMaterial3D
+var _mat_particle_cyan: StandardMaterial3D
+var _mat_exhaust_orange: StandardMaterial3D
+var _mat_exhaust_yellow: StandardMaterial3D
+var _mat_exhaust_red: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -144,13 +147,18 @@ func _sync_local_boost(delta: float) -> void:
 
 
 func _create_materials() -> void:
-	_mat_dark = _make_material(Color(0.012, 0.035, 0.030), Color(0.015, 0.12, 0.075), 0.9, 0.28)
-	_mat_alloy = _make_material(Color(0.30, 0.43, 0.39), Color(0.08, 0.32, 0.22), 1.15, 0.48)
-	_mat_emerald = _make_material(Color(0.035, 0.42, 0.24), Color(0.03, 0.88, 0.40), 1.65, 0.22)
-	_mat_mint = _make_material(Color(0.25, 0.92, 0.63), Color(0.12, 0.88, 0.56), 1.85, 0.17)
-	_mat_core = _make_material(Color(0.66, 0.96, 0.78), Color(0.34, 0.92, 0.62), 3.2, 0.13)
-	_mat_particle = _make_material(Color(0.34, 0.92, 0.62), Color(0.08, 0.78, 0.44), 1.45, 0.15)
-	_boost_wave_material = _make_material(Color(0.12, 1.0, 0.65, 0.72), Color(0.12, 1.0, 0.65), 2.4, 0.08)
+	# V15.2 energy palette: royal blue core, cyan and magenta circuitry, and
+	# three warm exhaust tones. Keep emission distinct under the darker stage.
+	_mat_dark = _make_material(Color(0.004, 0.009, 0.030), Color(0.002, 0.012, 0.045), 0.55, 0.34)
+	_mat_alloy = _make_material(Color(0.18, 0.28, 0.50), Color(0.03, 0.12, 0.40), 0.80, 0.42)
+	_mat_cyan = _make_material(Color(0.01, 0.54, 0.90), Color(0.01, 0.72, 1.0), 1.25, 0.18)
+	_mat_magenta = _make_material(Color(0.52, 0.015, 0.82), Color(0.72, 0.01, 1.0), 1.30, 0.17)
+	_mat_blue_core = _make_material(Color(0.08, 0.22, 0.90), Color(0.08, 0.30, 1.0), 1.80, 0.13)
+	_mat_particle_cyan = _make_material(Color(0.01, 0.58, 0.90), Color(0.01, 0.72, 1.0), 1.20, 0.15)
+	_mat_exhaust_orange = _make_material(Color(1.0, 0.16, 0.01), Color(1.0, 0.12, 0.002), 1.50, 0.17)
+	_mat_exhaust_yellow = _make_material(Color(1.0, 0.56, 0.015), Color(1.0, 0.48, 0.005), 1.50, 0.17)
+	_mat_exhaust_red = _make_material(Color(0.85, 0.012, 0.002), Color(1.0, 0.015, 0.001), 1.40, 0.16)
+	_boost_wave_material = _make_material(Color(0.85, 0.08, 0.008, 0.60), Color(1.0, 0.04, 0.002), 1.40, 0.08)
 	_boost_wave_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 
@@ -177,8 +185,8 @@ func _build_core() -> void:
 	_add_box(_core_root, "CassetteAlloyFrame", Vector3(1.02, 0.055, 0.38), Vector3(0.0, -0.355, 0.06), _mat_alloy)
 	_add_box(_core_root, "CassetteInnerRecess", Vector3(0.72, 0.06, 0.24), Vector3(0.0, -0.31, 0.16), _mat_dark)
 	for side in [-1.0, 1.0]:
-		_add_box(_core_root, "CassetteSideEmeraldRail", Vector3(0.045, 0.12, 0.36), Vector3(side * 0.54, -0.31, 0.07), _mat_emerald)
-		_add_box(_core_root, "CassetteContactBlock", Vector3(0.12, 0.045, 0.09), Vector3(side * 0.36, -0.27, 0.22), _mat_mint)
+		_add_box(_core_root, "CassetteSideCyanRail", Vector3(0.045, 0.12, 0.36), Vector3(side * 0.54, -0.31, 0.07), _mat_cyan)
+		_add_box(_core_root, "CassetteContactBlock", Vector3(0.12, 0.045, 0.09), Vector3(side * 0.36, -0.27, 0.22), _mat_magenta)
 	for slat_index in range(7):
 		_add_box(_core_root, "CassettePixelCoolingSlat", Vector3(0.72, 0.028, 0.035), Vector3(0.0, -0.26, -0.12 + float(slat_index) * 0.065), _mat_alloy)
 
@@ -188,17 +196,17 @@ func _build_core() -> void:
 	_core_root.add_child(_core_rotor)
 	var rotor_mesh := BoxMesh.new()
 	rotor_mesh.size = Vector3(0.16, 0.035, 0.045)
-	var rotor_batch := _make_multimesh(_core_rotor, "RearRotorPixelBlades", 4, rotor_mesh, _mat_emerald)
+	var rotor_batch := _make_multimesh(_core_rotor, "RearRotorPixelBlades", 4, rotor_mesh, _mat_cyan)
 	for index in range(4):
 		var angle := TAU * float(index) / 4.0
 		var position := Vector3(cos(angle) * 0.12, sin(angle) * 0.12, 0.0)
 		rotor_batch.multimesh.set_instance_transform(index, Transform3D(Basis(Vector3.FORWARD, angle), position))
 
-	_core_crystal = _add_box(_core_root, "EmeraldRearPowerLens", Vector3(0.18, 0.10, 0.045), Vector3(0.0, -0.24, 0.34), _mat_core)
+	_core_crystal = _add_box(_core_root, "BlueRearPowerLens", Vector3(0.18, 0.10, 0.045), Vector3(0.0, -0.24, 0.34), _mat_blue_core)
 	_core_light = OmniLight3D.new()
 	_core_light.name = "RearDeckPowerGlow"
 	_core_light.position = Vector3(0.0, -0.20, 0.32)
-	_core_light.light_color = Color(0.14, 1.0, 0.62)
+	_core_light.light_color = Color(0.08, 0.28, 1.0)
 	_core_light.light_energy = 0.55
 	_core_light.omni_range = 2.2
 	_core_light.shadow_enabled = false
@@ -209,12 +217,12 @@ func _build_core() -> void:
 		nozzle_root.name = "LowRearNozzleEnergy"
 		nozzle_root.position = Vector3(side * 0.58, -1.18, 0.75)
 		add_child(nozzle_root)
-		_nozzle_rings.append(_build_segmented_ring(nozzle_root, "SegmentedEmeraldNozzle", 0.145, 12, Vector3(0.055, 0.028, 0.035), _mat_mint, true))
-		_add_box(nozzle_root, "NozzleEmeraldCore", Vector3(0.105, 0.105, 0.055), Vector3(0.0, 0.0, 0.045), _mat_core)
+		_nozzle_rings.append(_build_segmented_ring(nozzle_root, "SegmentedMagentaNozzle", 0.145, 12, Vector3(0.055, 0.028, 0.035), _mat_magenta, true))
+		_add_box(nozzle_root, "NozzleBlueCore", Vector3(0.105, 0.105, 0.055), Vector3(0.0, 0.0, 0.045), _mat_blue_core)
 
 	var charge_mesh := BoxMesh.new()
 	charge_mesh.size = Vector3(0.065, 0.045, 0.09)
-	_charge_shards = _make_multimesh(_core_root, "RearCassetteChargePixels", 12, charge_mesh, _mat_mint)
+	_charge_shards = _make_multimesh(_core_root, "RearCassetteChargePixels", 12, charge_mesh, _mat_magenta)
 	_charge_shards.visible = false
 
 
@@ -257,7 +265,7 @@ func _build_motes() -> void:
 	var count := 6 if effects_quality == 1 else (8 if effects_quality == 2 else 10)
 	var mote_mesh := BoxMesh.new()
 	mote_mesh.size = Vector3.ONE
-	_ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle)
+	_ambient_motes = _make_multimesh(self, "VehiclePerimeterEnergyMotes", count, mote_mesh, _mat_particle_cyan)
 	_ambient_origins.resize(count)
 	for index in range(count):
 		var angle := TAU * float(index) / float(count)
@@ -284,31 +292,31 @@ func _build_base_energy_routes() -> void:
 		for index in range(12):
 			var progress := float(index) / 11.0
 			sill_points.append(Vector3(side * 1.47, 0.58, lerpf(-1.03, 1.30, progress)))
-		_add_base_route("BaseSillEnergyLeft" if side < 0.0 else "BaseSillEnergyRight", sill_points, _mat_mint, Vector3(0.065, 0.052, 0.15), 0.0 if side < 0.0 else PI)
+		_add_base_route("BaseSillEnergyLeft" if side < 0.0 else "BaseSillEnergyRight", sill_points, _mat_magenta, Vector3(0.065, 0.052, 0.15), 0.0 if side < 0.0 else PI)
 
 		var door_points := PackedVector3Array()
 		for index in range(8):
 			var progress := float(index) / 7.0
 			door_points.append(Vector3(side * 1.38, 1.02, lerpf(-0.52, 0.92, progress)))
-		_add_base_route("DoorCircuitFlowLeft" if side < 0.0 else "DoorCircuitFlowRight", door_points, _mat_emerald, Vector3(0.048, 0.052, 0.13), PI if side < 0.0 else 0.0)
+		_add_base_route("DoorCircuitFlowLeft" if side < 0.0 else "DoorCircuitFlowRight", door_points, _mat_cyan, Vector3(0.048, 0.052, 0.13), PI if side < 0.0 else 0.0)
 
 		var hood_branch := PackedVector3Array()
 		for index in range(7):
 			var progress := float(index) / 6.0
 			hood_branch.append(Vector3(side * 0.91, 1.175, lerpf(-2.34, -1.69, progress)))
-		_add_base_route("HoodCircuitFeedLeft" if side < 0.0 else "HoodCircuitFeedRight", hood_branch, _mat_mint, Vector3(0.058, 0.045, 0.11), PI if side < 0.0 else 0.0)
+		_add_base_route("HoodCircuitFeedLeft" if side < 0.0 else "HoodCircuitFeedRight", hood_branch, _mat_magenta, Vector3(0.058, 0.045, 0.11), PI if side < 0.0 else 0.0)
 
 		var rear_feed := PackedVector3Array()
 		for index in range(6):
 			var progress := float(index) / 5.0
 			rear_feed.append(Vector3(side * 0.745, 1.34, lerpf(1.48, 2.22, progress)))
-		_add_base_route("RearPowerFeedLeft" if side < 0.0 else "RearPowerFeedRight", rear_feed, _mat_mint, Vector3(0.06, 0.045, 0.12), 0.65 if side < 0.0 else -0.65)
+		_add_base_route("RearPowerFeedLeft" if side < 0.0 else "RearPowerFeedRight", rear_feed, _mat_magenta, Vector3(0.06, 0.045, 0.12), 0.65 if side < 0.0 else -0.65)
 
 	var hood_spine := PackedVector3Array()
 	for index in range(9):
 		var progress := float(index) / 8.0
 		hood_spine.append(Vector3(0.0, 1.285, lerpf(-2.30, -1.18, progress)))
-	_add_base_route("HoodSpineEnergyFlow", hood_spine, _mat_core, Vector3(0.042, 0.032, 0.10), 0.4)
+	_add_base_route("HoodSpineEnergyFlow", hood_spine, _mat_blue_core, Vector3(0.042, 0.032, 0.10), 0.4)
 
 	var roof_spine := PackedVector3Array()
 	for index in range(7):
@@ -316,7 +324,7 @@ func _build_base_energy_routes() -> void:
 		# V7 compresses the static body around the wheel centres; keep this
 		# route on the lowered canopy instead of its pre-V7 floating height.
 		roof_spine.append(Vector3(0.0, 1.42, lerpf(-0.58, 0.16, progress)))
-	_add_base_route("RoofSpineEnergyFlow", roof_spine, _mat_mint, Vector3(0.05, 0.032, 0.10), 1.15)
+	_add_base_route("RoofSpineEnergyFlow", roof_spine, _mat_magenta, Vector3(0.05, 0.032, 0.10), 1.15)
 
 
 func _add_base_route(node_name: String, vehicle_points: PackedVector3Array, material: Material, segment_size: Vector3, phase: float) -> void:
@@ -353,13 +361,13 @@ func _update_base_energy_routes(energy_intensity: float) -> void:
 func _build_boost_system() -> void:
 	var unit_box := BoxMesh.new()
 	unit_box.size = Vector3.ONE
-	_plume_outer = _make_multimesh(self, "SegmentedBoostPlumeOuter", PLUME_SEGMENTS * 2, unit_box, _mat_emerald)
-	_plume_inner = _make_multimesh(self, "SegmentedBoostPlumeCore", INNER_PLUME_SEGMENTS * 2, unit_box, _mat_mint)
-	_plume_swirl = _make_multimesh(self, "BoostPlumeSpiralRails", PLUME_SEGMENTS * 2, unit_box, _mat_core)
+	_plume_outer = _make_multimesh(self, "SegmentedBoostPlumeOuter", PLUME_SEGMENTS * 2, unit_box, _mat_exhaust_orange)
+	_plume_inner = _make_multimesh(self, "SegmentedBoostPlumeCore", INNER_PLUME_SEGMENTS * 2, unit_box, _mat_exhaust_yellow)
+	_plume_swirl = _make_multimesh(self, "BoostPlumeSpiralRails", PLUME_SEGMENTS * 2, unit_box, _mat_blue_core)
 	# Two separately-batched pixel wakes break the boost plume into visible cubes
 	# that scatter out behind each nozzle instead of reading as solid light beams.
-	_plume_voxel_wake = _make_multimesh(self, "BoostVoxelWakeFragments", PLUME_SEGMENTS * 4, unit_box, _mat_particle)
-	_plume_hot_pixels = _make_multimesh(self, "BoostVoxelHotCorePixels", PLUME_SEGMENTS * 2, unit_box, _mat_mint)
+	_plume_voxel_wake = _make_multimesh(self, "BoostVoxelWakeFragments", PLUME_SEGMENTS * 4, unit_box, _mat_exhaust_orange)
+	_plume_hot_pixels = _make_multimesh(self, "BoostVoxelHotCorePixels", PLUME_SEGMENTS * 2, unit_box, _mat_exhaust_red)
 	_plume_outer.visible = false
 	_plume_inner.visible = false
 	_plume_swirl.visible = false
@@ -368,7 +376,7 @@ func _build_boost_system() -> void:
 
 	var particle_count := 56 if effects_quality >= 3 else (40 if effects_quality == 2 else (20 if effects_quality == 1 else 0))
 	if particle_count > 0:
-		_boost_embers = _make_multimesh(self, "BoostPixelEmbers", particle_count, unit_box, _mat_particle)
+		_boost_embers = _make_multimesh(self, "BoostPixelEmbers", particle_count, unit_box, _mat_exhaust_yellow)
 		_boost_particle_lives.resize(particle_count)
 		_boost_particle_max_lives.resize(particle_count)
 		for index in range(particle_count):
@@ -396,7 +404,7 @@ func _build_boost_system() -> void:
 	_boost_light = OmniLight3D.new()
 	_boost_light.name = "BoostFlashLight"
 	_boost_light.position = Vector3(0.0, -1.02, 0.62)
-	_boost_light.light_color = Color(0.10, 1.0, 0.58)
+	_boost_light.light_color = Color(1.0, 0.18, 0.02)
 	_boost_light.light_energy = 0.0
 	_boost_light.omni_range = 4.4
 	_boost_light.shadow_enabled = false
@@ -449,7 +457,7 @@ func _start_boost_burst() -> void:
 	var wave_color := _boost_wave_material.albedo_color
 	wave_color.a = 0.72
 	_boost_wave_material.albedo_color = wave_color
-	_boost_wave_material.emission_energy_multiplier = 2.25
+	_boost_wave_material.emission_energy_multiplier = 1.35
 	if is_instance_valid(_boost_embers):
 		for index in range(_boost_particle_lives.size()):
 			var angle := TAU * float(index) / float(maxi(1, _boost_particle_lives.size()))
@@ -480,12 +488,15 @@ func _update_effects(delta: float) -> void:
 		_nozzle_rings[index].rotation.z += delta * (0.45 + idle_pulse * 0.30 + energy_intensity * 2.2)
 
 	_core_crystal.scale = Vector3.ONE * (1.0 + idle_pulse * 0.045 + energy_intensity * 0.12)
-	_core_light.light_energy = 0.38 + idle_pulse * 0.30 + charge_intensity * 1.55 + boost_intensity * 2.5
-	_boost_light.light_energy = boost_intensity * 3.2 + charge_intensity * 0.7
-	_mat_core.emission_energy_multiplier = 2.65 + idle_pulse * 0.35 + energy_intensity * 1.8
-	_mat_mint.emission_energy_multiplier = 1.60 + idle_pulse * 0.20 + energy_intensity * 1.5
-	_mat_emerald.emission_energy_multiplier = 1.15 + energy_intensity * 1.4
-	_mat_particle.emission_energy_multiplier = 1.20 + energy_intensity * 1.8
+	_core_light.light_energy = 0.30 + idle_pulse * 0.20 + charge_intensity * 1.10 + boost_intensity * 1.80
+	_boost_light.light_energy = boost_intensity * 2.40 + charge_intensity * 0.50
+	_mat_blue_core.emission_energy_multiplier = 1.75 + idle_pulse * 0.18 + energy_intensity * 0.95
+	_mat_magenta.emission_energy_multiplier = 1.00 + idle_pulse * 0.12 + energy_intensity * 0.80
+	_mat_cyan.emission_energy_multiplier = 0.95 + energy_intensity * 0.75
+	_mat_particle_cyan.emission_energy_multiplier = 0.90 + energy_intensity * 0.60
+	_mat_exhaust_orange.emission_energy_multiplier = 1.00 + energy_intensity * 0.80
+	_mat_exhaust_yellow.emission_energy_multiplier = 1.10 + energy_intensity * 0.85
+	_mat_exhaust_red.emission_energy_multiplier = 0.95 + energy_intensity * 0.70
 
 	if is_instance_valid(_ambient_motes):
 		_ambient_motes.visible = effects_enabled and energy_intensity > 0.18
@@ -625,5 +636,5 @@ func _update_shockwave(delta: float, boost_intensity: float) -> void:
 	var wave_color := _boost_wave_material.albedo_color
 	wave_color.a = 0.80 * fade
 	_boost_wave_material.albedo_color = wave_color
-	_boost_wave_material.emission_energy_multiplier = 2.25 * fade
+	_boost_wave_material.emission_energy_multiplier = 1.35 * fade
 	_boost_wave_root.visible = effects_enabled and _shockwave_time_left > 0.0
