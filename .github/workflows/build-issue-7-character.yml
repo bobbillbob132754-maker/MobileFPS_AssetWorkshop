@@ -23,8 +23,10 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y blender xvfb libgl1-mesa-dri libegl1
+          sudo apt-get install -y blender xvfb libgl1-mesa-dri libegl1 python3-numpy
           blender --version
+          export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
+          blender --background --factory-startup --python-expr "import numpy; print('BLENDER_NUMPY=', numpy.__version__)"
       - name: Extract v3 kit and install check dependencies
         shell: bash
         run: |
@@ -39,6 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           export LIBGL_ALWAYS_SOFTWARE=1
+          export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
           xvfb-run -a blender --background --factory-startup --python blender/build_issue_007_armored_character.py 2>&1 | tee build/issue7-blender-build.log
           ASSET="assets/characters/issue_007_armored_character"
           test -s "$ASSET/armored_crystal_character.blend"
