@@ -116,3 +116,19 @@ _Last updated: 2026-12-26. Repository truth and workflow results supersede this 
 - Segment receiver cheeks into smaller stepped armour tiles; split the stock cheek into short upper tiers and reduce the butt block. Thin the triangular stock braces without closing the negative-space opening.
 - Narrow the magazine and angled pistol grip, open a genuine window through the optic housing, pull detached-looking detail strips onto the shell surfaces, and reduce muzzle/diamond energy bloom.
 - Keep WPN-001 isolated. Do not touch the supercar branch or shared showroom. Regenerate all eight views and the Vulkan turntable, then visually compare against the references before claiming acceptance.
+
+### Run #44 technical completion and visual review — 2026-12-26
+
+- Run #44 (`51979036133`) completed successfully. Source commit: `9062b0b1a0e32dc4c8e44f85289775380abade23`; workflow-generated package commit: `6335af90cb028bd92a9d47fe83e6c5a790814171`.
+- Technical audit: 9 mm grid, 477,592 vertices, 119,522 faces, 35 mesh objects / GLB meshes, 10 GLB materials, eight 1600×900 renders, valid required pivots and emissive materials. GLB size 13,551,696 bytes; Blender file size 24,530,408 bytes.
+- Hero-mask IoU was `0.5079` (down from Run #43's `0.5128`); bounding-box IoU was `0.9226` (down from `0.9428`). Rendered silhouette centre is 122.84 px left of reference centre. The direct views show improved handguard panel separation and a restored three-collar layout, but the receiver chassis still reads as a continuous slab and the stock butt/cheek remain too heavy. The camera framing is also misaligned.
+- Godot 4.8 import and showcase smoke test passed with 35 mesh parts and 10 emissive materials. Mobile/Vulkan produced a valid 24-second 1280×720 30 fps H.264 turntable (720 frames). CI uses llvmpipe software Vulkan; this is a pipeline check, not a performance test on the user's Fold.
+- Blender artifact size 20,983,603 bytes; full review artifact size 111,330,750 bytes. All workflow steps and committed package verification passed. User visual approval remains pending.
+
+### Next coordinated voxel refinement — receiver cage, stock taper and camera fit
+
+- Replace the two continuous receiver body blocks with a ribbed open chassis: a narrow central spine, upper/lower rails, and front/rear crossmembers. Keep a clear side window through the receiver; break lower cheek armour into shorter stepped plates with visible gaps and preserve the moving Slide and Trigger pivots.
+- Reduce the butt block height and depth and break the cheek/upper stock rail into short stepped panels. Preserve the open triangular lower stock frame and the three square segmented energy collars.
+- Retain the separated handguard armour stations; improve their depth and micro-step contrast without making the design smooth or rounded. Keep the narrowed magazine/grip, open optic, 9 mm base grid, and 35-part modular export where possible.
+- Refit the hero orthographic camera using the Run #44 audit: suggested orthographic scale `2.5605`, roll `-4.209°`, and shift the camera framing to the right by about 123 px. Update the camera record in the audit to match the actual render setup.
+- Regenerate all eight views and the Mobile/Vulkan turntable. Judge visual progress from all three supplied angles and the overlay, not from CI green alone. Never claim final/accepted until user approval.
