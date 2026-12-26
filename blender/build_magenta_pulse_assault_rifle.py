@@ -190,8 +190,7 @@ def make_cube_batch(name, specs, material, collection):
     cube_faces = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
                   (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
     for location, dimensions in specs:
-        original_x, y, z = location
-        x = map_asset_world_x(original_x)
+        x, y, z = location
         sx, sy, sz = (d * 0.5 for d in dimensions)
         base = len(vertices)
         vertices.extend(((x-sx,y-sy,z-sz),(x+sx,y-sy,z-sz),(x+sx,y+sy,z-sz),(x-sx,y+sy,z-sz),

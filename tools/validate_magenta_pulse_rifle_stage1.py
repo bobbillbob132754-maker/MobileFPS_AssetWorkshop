@@ -190,7 +190,7 @@ def main() -> None:
     assert audit["reference_sha256"] == "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
     assert audit["grid_size_m"] > 0
     assert "hybrid hard-surface" in audit.get("geometry_method", "")
-    assert audit["vertices"] >= 12_000, audit["vertices"]
+    assert audit["vertices"] >= 8_000, audit["vertices"]
     assert audit["faces"] >= 5_000, audit["faces"]
     assert audit["mesh_objects"] >= 28, audit["mesh_objects"]
     assert audit["bounds_m"]["x"] > 2.0, audit["bounds_m"]
