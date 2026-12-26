@@ -4,6 +4,15 @@ _Last checked against `registry/ASSET_REGISTER.csv` on 2026-12-26._
 
 The CSV registry is the live showroom catalogue. This document provides the fuller continuity summary; update both when an asset changes.
 
+
+
+### Current Blender pipeline state — 2026-12-26
+
+- Builder fix commit `8fd99265a4c4cd259e95bdc916104cf1402d6ed3` corrects Blender 4.0's RemeshModifier API to `adaptivity`; the previous run had already proven the manual static-mesh merge (42,222 vertices / 42,260 faces / 12 materials) and source BVH could be built.
+- Workflow `51932305776` is the active attempt against that fix. Latest GitHub check still reports the Blender generation step as `in_progress`; no Blender review artifact, output GLB, editable project or new audit is available yet. The job log endpoint is unavailable while this step is running.
+- Keep V15.1 as the accepted checkpoint until run `51932305776` completes and its new GLB, `.blend`, audit and preview are directly inspected. Do not replace the old measured V15.1 data with expected output.
+- The next whole-vehicle art pass is specified in `memory/EXTERIOR_REDESIGN_BRIEF.md`: graphite/emerald identity, coherent front-to-rear armour/door construction, integrated wheels and aero, embedded controlled energy details, and warm ivory tiled presentation.
+
 ## VEH-001 — Emerald Circuit Supercar
 
 ### Current V15.1 exterior and V13 boost effects — 2026-12-26
