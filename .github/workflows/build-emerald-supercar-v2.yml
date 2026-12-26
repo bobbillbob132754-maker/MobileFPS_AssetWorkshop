@@ -10,7 +10,6 @@ on:
       - tools/compare_issue6_v2.py
       - tools/prepare_issue6_reference.py
       - tools/validate_emerald_supercar_v2.py
-      - .github/workflows/build-emerald-supercar-v2.yml
   workflow_dispatch:
 
 permissions:
@@ -40,7 +39,7 @@ jobs:
             test -d .v2-bootstrap
             cat .v2-bootstrap/part-*.b64 | base64 --decode > /tmp/issue6-v2-bootstrap.zip
             unzip -t /tmp/issue6-v2-bootstrap.zip
-            unzip -oq /tmp/issue6-v2-bootstrap.zip -d .
+            unzip -nq /tmp/issue6-v2-bootstrap.zip -d .
             if [ -f assets/vehicles/emerald_circuit_supercar_v2/READMA.md ]; then
               mv assets/vehicles/emerald_circuit_supercar_v2/READMA.md assets/vehicles/emerald_circuit_supercar_v2/README.md
             fi
