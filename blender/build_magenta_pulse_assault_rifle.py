@@ -419,9 +419,9 @@ def build_weapon(asset_collection, materials):
 
     # Render-visible muzzle plasma: one batched beam/core, not dozens of scene objects.
     muzzle_specs = [
-        ((-1.155, 0.0, 0.036), (0.17, 0.060, 0.050)),
-        ((-1.235, 0.0, 0.036), (0.070, 0.085, 0.067)),
-        ((-1.285, 0.0, 0.036), (0.024, 0.045, 0.045)),
+        ((-1.155, 0.0, 0.036), (0.135, 0.050, 0.042)),
+        ((-1.235, 0.0, 0.036), (0.052, 0.069, 0.054)),
+        ((-1.285, 0.0, 0.036), (0.018, 0.036, 0.036)),
     ]
     make_cube_batch("MuzzlePlasma", muzzle_specs, materials["EnergyCore"], asset_collection)
 
@@ -542,7 +542,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     tree.links.new(glare.outputs["Image"], composite.inputs["Image"])
 
     cameras = {
-        "hero_three_quarter": ((-1.9, -4.0, 1.65), (0.0, 0.0, -0.08), 2.75, 7.0),
+        "hero_three_quarter": ((-1.8745, -3.9965, 1.686), (0.0255, 0.0035, -0.044), 2.704, 19.0),
         "side_inferred": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35, 0.0),
         "front_inferred": ((-4.3, -0.45, 0.72), (-0.05, 0.0, -0.08), 2.15, 0.0),
         "rear_inferred": ((4.3, -0.45, 0.72), (0.05, 0.0, -0.08), 2.15, 0.0),
@@ -570,16 +570,16 @@ def main():
     materials = {
         "Gunmetal": make_material("Gunmetal", srgb_hex("34343D"), metallic=0.72, roughness=0.34),
         "BlackSteel": make_material("BlackSteel", srgb_hex("1B1B24"), metallic=0.62, roughness=0.30),
-        "Burgundy": make_material("Armor_Burgundy", srgb_hex("50182D"), metallic=0.38, roughness=0.34),
+        "Burgundy": make_material("Armor_Burgundy", srgb_hex("621D37"), metallic=0.38, roughness=0.34),
         "ArmorShadow": make_material("Armor_ShadowPlum", srgb_hex("301322"), metallic=0.42, roughness=0.32),
         "PlumHighlight": make_material("Plum_Highlight", srgb_hex("742A4C"), metallic=0.45, roughness=0.30),
         "MachinedSteel": make_material("Machined_Steel", srgb_hex("8B7B83"), metallic=0.78, roughness=0.26),
         "EnergyMagenta": make_material("Energy_Magenta", srgb_hex("FF36B7"), metallic=0.12, roughness=0.22,
-                                       emission=srgb_hex("FF36B7"), emission_strength=7.5),
+                                       emission=srgb_hex("FF36B7"), emission_strength=6.0),
         "EnergyHotPink": make_material("Energy_HotPink", srgb_hex("FF79D8"), metallic=0.05, roughness=0.20,
-                                       emission=srgb_hex("FF46BC"), emission_strength=10.0),
+                                       emission=srgb_hex("FF46BC"), emission_strength=7.0),
         "EnergyCore": make_material("Energy_CoreWhite", srgb_hex("FFF0FB"), metallic=0.0, roughness=0.12,
-                                    emission=srgb_hex("FFF0FB"), emission_strength=15.0),
+                                    emission=srgb_hex("FFF0FB"), emission_strength=12.0),
         "EnergyPale": make_material("Energy_PaleTrail", srgb_hex("EBC8E7"), metallic=0.0, roughness=0.28,
                                     emission=srgb_hex("DCA5D9"), emission_strength=1.5),
     }
@@ -646,8 +646,8 @@ def main():
             "optic_top": [871, 181], "magazine_floorplate": [780, 657], "grip_floor": [1008, 572],
             "stock_butt": [1320, 174]
         },
-        "hero_camera": {"location": [-1.9, -4.0, 1.65], "target": [0.0, 0.0, -0.08],
-                        "orthographic_scale": 2.75, "roll_degrees": 7.0},
+        "hero_camera": {"location": [-1.8745, -3.9965, 1.686], "target": [0.0255, 0.0035, -0.044],
+                        "orthographic_scale": 2.704, "roll_degrees": 19.0},
         "construction": "parametric voxel occupancy; uniform grid; exposed-face culling; logical-part material batching",
         "grid_size_m": GRID,
         "mesh_objects": len(all_mesh_objects),
