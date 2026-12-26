@@ -49,70 +49,133 @@ def parse_glb(path: Path) -> dict:
     return document
 
 
-def largest_component(mask: np.ndarray) -> np.ndarray:
-    count, labels, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
-    assert count > 1, "No rifle silhouette was found in the hero render"
-    index = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-    return labels == index
+def silhouette_stats(mask: np.ndarray) -> dict:
+    ys, xs = np.where(mask)
+    assert len(xs) > 100, "Silhouette mask is empty or too small"
+    points = np.column_stack((xs, ys)).astype(np.float64)
+    center = points.mean(axis=0)
+    covariance = np.cov(points.T)
+    values, vectors = np.linalg.eigh(covariance)
+    order = np.argsort(values)[::-1]
+    major_axis = vectors[:, order[0]]
+    angle = float(np.degrees(np.arctan2(major_axis[1], major_axis[0])))
+    if angle >= 90.0:
+        angle -= 180.0
+    if angle < -90.0:
+        angle += 180.0
+    axes = vectors[:, order]
+    projected = (points - center) @ axes
+    extents = projected.max(axis=0) - projected.min(axis=0)
+    return {
+        "angle_deg": round(angle, 3),
+        "major_extent_px": round(float(extents[0]), 2),
+        "minor_extent_px": round(float(extents[1]), 2),
+        "major_minor_ratio": round(float(extents[0] / max(extents[1], 1e-6)), 4),
+        "center_px": [round(float(center[0]), 2), round(float(center[1]), 2)],
+        "bbox_px": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
+        "area_px": int(mask.sum()),
+    }
 
 
-def compare_reference_silhouette(render_path: Path) -> dict:
-    """Compare the main rendered body silhouette to the exact reference's binary mask."""
+def compare_reference_silhouette(render_path: Path, audit: dict) -> dict:
+    """Compare all meaningful reference/render silhouette components and measure camera fit."""
     reference = json.loads(REFERENCE_MASK.read_text(encoding="utf-8"))
     assert reference["reference_sha256"] == "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
     width, height = int(reference["width"]), int(reference["height"])
-    polygon = np.asarray(reference["target_polygon_px"], dtype=np.int32)
-    assert polygon.ndim == 2 and polygon.shape[1] == 2 and len(polygon) >= 100
+    polygons = [np.asarray(polygon, dtype=np.int32) for polygon in reference["target_polygons_px"]]
+    assert len(polygons) >= 1 and all(p.ndim == 2 and p.shape[1] == 2 and len(p) >= 3 for p in polygons)
     target_u8 = np.zeros((height, width), dtype=np.uint8)
-    cv2.fillPoly(target_u8, [polygon.reshape((-1, 1, 2))], 1)
-    target = target_u8.astype(bool)
+    cv2.fillPoly(target_u8, [polygon.reshape((-1, 1, 2)) for polygon in polygons], 1)
     render_width, render_height = 1600, 900
-    target_image = Image.fromarray((target * 255).astype(np.uint8))
-    target_resized = np.asarray(target_image.resize((render_width, render_height), Image.Resampling.NEAREST)) > 0
+    target_resized = cv2.resize(target_u8, (render_width, render_height), interpolation=cv2.INTER_NEAREST) > 0
 
     rgb = np.asarray(Image.open(render_path).convert("RGB"))
+    assert rgb.shape[:2] == (render_height, render_width), rgb.shape
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
-    maximum = rgb.max(axis=2)
     segmentation = reference["segmentation"]
-    mask = (maximum < int(segmentation["max_rgb_below"])) | (
-        (hsv[:, :, 1] > int(segmentation["saturation_above"])) &
-        (hsv[:, :, 2] < int(segmentation["value_below"]))
+    hue_low, hue_high = segmentation["pink_hue_range"]
+    mask = (hsv[:, :, 2] < int(segmentation["value_below"])) | (
+        (hsv[:, :, 0] >= int(hue_low)) &
+        (hsv[:, :, 0] <= int(hue_high)) &
+        (hsv[:, :, 1] > int(segmentation["pink_saturation_above"]))
     )
     x0, y0, x1, y1 = segmentation["roi"]
     sx, sy = render_width / width, render_height / height
     crop = np.zeros_like(mask, dtype=bool)
     crop[round(y0 * sy):round(y1 * sy), round(x0 * sx):round(x1 * sx)] = True
-    rendered_component = largest_component(mask & crop)
+    kernel = int(segmentation.get("morphology_close_kernel", 3))
+    kernel = max(1, kernel if kernel % 2 else kernel + 1)
+    rendered_candidates = cv2.morphologyEx(
+        (mask & crop).astype(np.uint8),
+        cv2.MORPH_CLOSE,
+        np.ones((kernel, kernel), dtype=np.uint8),
+    )
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(rendered_candidates, connectivity=8)
+    min_area = max(1, round(int(segmentation["min_component_area"]) * sx * sy))
+    rendered_mask = np.zeros_like(rendered_candidates, dtype=bool)
+    included_components = []
+    for index in range(1, count):
+        area = int(stats[index, cv2.CC_STAT_AREA])
+        if area >= min_area:
+            rendered_mask |= labels == index
+            included_components.append(area)
+    assert rendered_mask.any(), "No significant rifle pixels were found in the hero render"
 
-    intersection = int(np.logical_and(target_resized, rendered_component).sum())
-    union = int(np.logical_or(target_resized, rendered_component).sum())
-    iou = intersection / max(union, 1)
-    target_area = int(target_resized.sum())
-    rendered_area = int(rendered_component.sum())
-    ty, tx = np.where(target_resized)
-    ry, rx = np.where(rendered_component)
-    target_bbox = [int(tx.min()), int(ty.min()), int(tx.max()), int(ty.max())]
-    render_bbox = [int(rx.min()), int(ry.min()), int(rx.max()), int(ry.max())]
-    tw, th = target_bbox[2] - target_bbox[0] + 1, target_bbox[3] - target_bbox[1] + 1
-    rw, rh = render_bbox[2] - render_bbox[0] + 1, render_bbox[3] - render_bbox[1] + 1
-    bbox_intersection_w = max(0, min(target_bbox[2], render_bbox[2]) - max(target_bbox[0], render_bbox[0]) + 1)
-    bbox_intersection_h = max(0, min(target_bbox[3], render_bbox[3]) - max(target_bbox[1], render_bbox[1]) + 1)
-    bbox_intersection = bbox_intersection_w * bbox_intersection_h
+    intersection = int(np.logical_and(target_resized, rendered_mask).sum())
+    union = int(np.logical_or(target_resized, rendered_mask).sum())
+    mask_iou = intersection / max(union, 1)
+    target_stats = silhouette_stats(target_resized)
+    render_stats = silhouette_stats(rendered_mask)
+    tb = target_stats["bbox_px"]
+    rb = render_stats["bbox_px"]
+    tw, th = tb[2] - tb[0] + 1, tb[3] - tb[1] + 1
+    rw, rh = rb[2] - rb[0] + 1, rb[3] - rb[1] + 1
+    intersection_w = max(0, min(tb[2], rb[2]) - max(tb[0], rb[0]) + 1)
+    intersection_h = max(0, min(tb[3], rb[3]) - max(tb[1], rb[1]) + 1)
+    bbox_intersection = intersection_w * intersection_h
     bbox_union = tw * th + rw * rh - bbox_intersection
     bbox_iou = bbox_intersection / max(bbox_union, 1)
-    return {
-        "method": "largest-component silhouette IoU after matching RGB/HSV segmentation",
+
+    camera = audit["hero_camera"]
+    angle_delta = render_stats["angle_deg"] - target_stats["angle_deg"]
+    major_ratio = render_stats["major_extent_px"] / max(target_stats["major_extent_px"], 1e-6)
+    minor_ratio = render_stats["minor_extent_px"] / max(target_stats["minor_extent_px"], 1e-6)
+    target_center = target_stats["center_px"]
+    render_center = render_stats["center_px"]
+    overlay = np.full((render_height, render_width, 3), (242, 232, 220), dtype=np.uint8)
+    overlay[target_resized] = (247, 76, 135)
+    overlay[rendered_mask] = (38, 192, 182)
+    overlay[target_resized & rendered_mask] = (255, 218, 132)
+    overlay_path = PREVIEW / "magenta_pulse_rifle_reference_overlay.png"
+    Image.fromarray(overlay).save(overlay_path)
+
+    comparison = {
+        "method": "reference polygons + HSV dark/pink segmentation + all connected rifle components >= scaled source threshold; PCA axis/extent fit",
         "reference_sha256": reference["reference_sha256"],
         "render": render_path.name,
-        "mask_iou": round(iou, 4),
+        "mask_iou": round(mask_iou, 4),
         "bbox_iou": round(bbox_iou, 4),
-        "target_bbox_1600x900": target_bbox,
-        "render_bbox_1600x900": render_bbox,
-        "target_area_px": target_area,
-        "render_area_px": rendered_area,
-        "width_ratio_render_to_reference": round(rw / max(tw, 1), 4),
-        "height_ratio_render_to_reference": round(rh / max(th, 1), 4),
+        "target": target_stats,
+        "render": render_stats,
+        "render_component_count": len(included_components),
+        "render_component_areas_px": sorted(included_components, reverse=True),
+        "center_delta_render_minus_target_px": [
+            round(render_center[0] - target_center[0], 2),
+            round(render_center[1] - target_center[1], 2),
+        ],
+        "camera_fit_recommendation": {
+            "roll_degrees_current": float(camera["roll_degrees"]),
+            "roll_degrees_suggested": round(float(camera["roll_degrees"]) + angle_delta, 3),
+            "orthographic_scale_current": float(camera["orthographic_scale"]),
+            "orthographic_scale_suggested": round(
+                float(camera["orthographic_scale"]) * major_ratio, 4
+            ),
+            "render_to_reference_major_extent_ratio": round(major_ratio, 4),
+            "render_to_reference_minor_extent_ratio": round(minor_ratio, 4),
+        },
+        "overlay": overlay_path.name,
     }
+    return comparison
 
 
 def main() -> None:
@@ -166,7 +229,7 @@ def main() -> None:
         if view != "hero_three_quarter":
             assert classification == "inferred"
         if view == "hero_three_quarter":
-            comparisons.append(compare_reference_silhouette(render))
+            comparisons.append(compare_reference_silhouette(render, audit))
 
     comparison = comparisons[0]
     COMPARISON.write_text(json.dumps(comparison, indent=2) + "\n", encoding="utf-8")
