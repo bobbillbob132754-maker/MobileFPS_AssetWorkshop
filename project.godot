@@ -33,3 +33,6 @@ textures/vram_compression/import_etc2_astc=true
 [physics]
 
 3d/default_gravity=9.8
+
+[filesystem]
+import/blender/enabled=false

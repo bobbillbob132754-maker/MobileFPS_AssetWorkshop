@@ -10,6 +10,7 @@ on:
       - scenes/magenta_pulse_rifle_stage1_showcase.tscn
       - tools/validate_magenta_pulse_rifle_stage1.py
       - assets/weapons/magenta_pulse_assault_rifle/README.md
+      - project.godot
       - .github/workflows/build-magenta-pulse-rifle-stage1.yml
   workflow_dispatch:
 
@@ -58,6 +59,39 @@ jobs:
           set -euo pipefail
           export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
           python3 tools/validate_magenta_pulse_rifle_stage1.py | tee build-debug/stage1-validation.log
+
+      - name: Persist validated Blender geometry package before Godot integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.blend \
+                  assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.glb \
+                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_stage1_audit.json
+          git commit -m "Build WPN-001 neutral-grid rifle model and audit"
+          git add previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_hero_three_quarter.png \
+                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_side_inferred.png \
+                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_front_inferred.png
+          git commit -m "Add WPN-001 hero, side and front geometry renders"
+          git add previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_rear_inferred.png \
+                  previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_top_inferred.png
+          git commit -m "Add WPN-001 rear and top inferred geometry renders"
+          git fetch origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - name: Upload Blender geometry review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpn001-magenta-pulse-rifle-blender-stage1
+          path: |
+            assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.blend
+            assets/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle.glb
+            previews/weapons/magenta_pulse_assault_rifle/*
+            build-debug/blender-stage1.log
+            build-debug/stage1-validation.log
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Install Godot 4.8 stable
         run: |

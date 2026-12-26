@@ -9,8 +9,11 @@ var model: Node3D
 var camera: Camera3D
 
 func _ready() -> void:
-	turntable = get_node("Turntable")
-	model = get_node("Turntable/Model")
+	turntable = get_node_or_null("Turntable")
+	model = get_node_or_null("Turntable/Model")
+	if turntable == null or model == null:
+		push_error("WPN001_SHOWCASE_INVALID: missing Turntable or imported Model node")
+		return
 	_build_studio()
 	_build_camera_and_lighting()
 	var mesh_count := _count_mesh_instances(model)
@@ -24,6 +27,8 @@ func _process(delta: float) -> void:
 		turntable.rotate_y(TAU * delta / maxf(full_rotation_seconds, 1.0))
 
 func _count_mesh_instances(node: Node) -> int:
+	if node == null:
+		return 0
 	var count := 1 if node is MeshInstance3D else 0
 	for child in node.get_children():
 		count += _count_mesh_instances(child)
@@ -105,6 +110,6 @@ func _build_camera_and_lighting() -> void:
 	camera.name = "Stage1HeroCamera"
 	camera.position = Vector3(-2.6, 1.85, -2.65)
 	camera.fov = 40.0
+	add_child(camera)
 	camera.look_at(Vector3(0.0, -0.08, 0.0), Vector3.UP)
 	camera.current = true
-	add_child(camera)
