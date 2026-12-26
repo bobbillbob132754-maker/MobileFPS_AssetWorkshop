@@ -69,6 +69,7 @@ jobs:
                   previews/weapons/magenta_pulse_assault_rifle/
           git commit -m "Build WPN-001 reference-matched magenta pulse rifle"
           git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:asset/magenta-pulse-assault-rifle"
       - name: Upload Blender final-art package
         uses: actions/upload-artifact@v4
