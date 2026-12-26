@@ -348,8 +348,14 @@ def add_wheel(side, z):
           "titanium_edge", axle)
     cylinder("Brake_Rotor", 0.335, 0.046, (x + side * 0.292, y, z),
              "gunmetal", axle, 32, 0.006)
-    torus("Rim_EmeraldEnergyTrack", 0.312, 0.020,
-          (x + side * 0.355, y, z), "wheel_energy", axle)
+    # 24 independent magenta voxel segments form the illuminated wheel ring.
+    for pixel in range(24):
+        angle = math.tau * pixel / 24.0
+        box("V15_Rim_NeonVoxelPixel", (0.024, 0.052, 0.052),
+            (x + side * 0.355,
+             y + math.cos(angle) * 0.312,
+             z + math.sin(angle) * 0.312),
+            "wheel_energy", bevel=0.0012)
     for spoke in range(8):
         angle = math.tau * spoke / 8.0 + 0.12
         sy, sz = y + math.cos(angle) * 0.205, z + math.sin(angle) * 0.205
@@ -3319,26 +3325,8 @@ def voxelize_static_body_batches(car_objects):
     if not static_objects:
         raise RuntimeError("No static exterior batches found for V15 voxel remesh")
 
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    source_records = []
-    source_materials = {}
-    for source in static_objects:
-        source_mats = [mat for mat in source.data.materials if mat is not None]
-        if not source_mats:
-            continue
-        source_mat = source_mats[0]
-        source_matrix = source.matrix_world.copy()
-        source_inverse = source_matrix.inverted()
-        tree = BVHTree.FromObject(source, depsgraph, deform=True, cage=False, epsilon=0.0)
-        if tree is not None:
-            source_records.append((source_inverse, source_matrix, tree, source_mat.name))
-            source_materials[source_mat.name] = source_mat
-
-    if not source_records:
-        raise RuntimeError("Could not build material-sampling BVHs for V15 body remesh")
-
-    # One join means every material region shares the same voxel origin and
-    # octree resolution. This is the actual continuous exterior voxel lattice.
+    # One BVH over the joined source surface gives nearest material labels
+    # without looping through one tree per material for every output face.
     bpy.ops.object.select_all(action="DESELECT")
     for source in static_objects:
         source.select_set(True)
@@ -3348,15 +3336,15 @@ def voxelize_static_body_batches(car_objects):
     body.name = "EmeraldSupercar_V15_BlockVoxelBody"
     body.parent = None
 
-    # Ensure every source material has a slot on the joined result.
-    material_slots = {
-        mat.name: index for index, mat in enumerate(body.data.materials)
-        if mat is not None
-    }
-    for name, mat in source_materials.items():
-        if name not in material_slots:
-            body.data.materials.append(mat)
-            material_slots[name] = len(body.data.materials) - 1
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.faces.ensure_lookup_table()
+    bm.faces.index_update()
+    source_face_materials = [face.material_index for face in bm.faces]
+    source_tree = BVHTree.FromBMesh(bm, epsilon=0.0)
+    bm.free()
+    if source_tree is None or not source_face_materials:
+        raise RuntimeError("Could not build a material-labelled BVH for the V15 source body")
 
     remesh = body.modifiers.new("V15_TRUE_BLOCK_VOXEL_REMESH", "REMESH")
     remesh.mode = "BLOCKS"
@@ -3366,25 +3354,24 @@ def voxelize_static_body_batches(car_objects):
     bpy.context.view_layer.objects.active = body
     bpy.ops.object.modifier_apply(modifier=remesh.name)
 
-    # The remesher produces one coherent block grid. Recover per-face colours
-    # from the closest source material surface rather than flattening the car
-    # to one paint material.
-    world_matrix = body.matrix_world.copy()
-    fallback_slot = material_slots.get("royal_blue_body", 0)
+    # The remesher produces one coherent block grid. For each new face, one
+    # nearest-source query restores its original material region.
+    fallback_slot = MATERIALS.get("royal_blue_body")
+    fallback_index = next(
+        (index for index, mat in enumerate(body.data.materials)
+         if mat == fallback_slot),
+        0
+    )
     for polygon in body.data.polygons:
-        world_center = world_matrix @ polygon.center
-        best_distance = float("inf")
-        best_slot = fallback_slot
-        for source_inverse, source_matrix, tree, material_name in source_records:
-            nearest = tree.find_nearest(source_inverse @ world_center)
-            if nearest is None or nearest[0] is None:
-                continue
-            nearest_world = source_matrix @ nearest[0]
-            distance = (nearest_world - world_center).length
-            if distance < best_distance:
-                best_distance = distance
-                best_slot = material_slots.get(material_name, fallback_slot)
-        polygon.material_index = best_slot
+        nearest = source_tree.find_nearest(polygon.center)
+        if nearest is not None and nearest[2] is not None:
+            source_index = int(nearest[2])
+            if 0 <= source_index < len(source_face_materials):
+                polygon.material_index = source_face_materials[source_index]
+            else:
+                polygon.material_index = fallback_index
+        else:
+            polygon.material_index = fallback_index
         polygon.use_smooth = False
 
     # A tiny edge bevel keeps each block crisp without turning the silhouette
