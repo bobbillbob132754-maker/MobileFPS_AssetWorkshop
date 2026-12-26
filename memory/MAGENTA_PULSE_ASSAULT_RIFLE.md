@@ -28,10 +28,11 @@ The hero view shows a long, angular, voxel assault rifle in dark plum / burgundy
 - Still pending: store the uploaded source raster in the repository and create the requested Git tag. The available GitHub connector does not expose tag creation; the backup branch is a recovery pointer, not a Git tag.
 
 ### Stage 1 — plain neutral-grey geometry
-- Status: not started.
+- Status: in progress — Stage 1 builder, standalone Godot showcase scene, GLB/pivot/render validator and CI workflow are committed on `asset/magenta-pulse-assault-rifle`. Initial CI attempt `51956589028` reached the first Cycles render and failed because the hosted Blender package lacks OpenImageDenoiser. Source was corrected to disable denoising; retry `51956770073` is still running in the Blender build step. No `.blend`, `.glb`, preview, audit, or Godot validation has been accepted yet.
 - Approved: none.
 - Known weaknesses: not yet assessed; source currently provides only a single three-quarter hero view.
-- Next: write and run a dedicated Blender Python builder, generate .blend and .glb, preview renders, geometric audit, and the Godot showroom/video validation.
+- Current source: `blender/build_magenta_pulse_assault_rifle.py`; review scene: `scenes/magenta_pulse_rifle_stage1_showcase.tscn`; validation: `tools/validate_magenta_pulse_rifle_stage1.py`; workflow: `.github/workflows/build-magenta-pulse-rifle-stage1.yml`.
+- Next: complete the current Blender build, inspect all five geometry renders and audit data, then complete Godot 4.8 Mobile import and the 360-degree review capture. Keep Stage 2 blocked until explicit Stage 1 approval.
 
 ### Stage 2 — materials and runtime effects
 - Status: blocked until explicit Stage 1 approval.
