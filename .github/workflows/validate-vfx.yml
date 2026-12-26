@@ -21,6 +21,9 @@ on:
       - scripts/emerald_supercar_physics_test.gd
       - scenes/emerald_supercar_physics_test.tscn
       - project.godot
+      - scripts/asset_showroom_controller.gd
+      - godot/scripts/stage_setup.gd
+      - godot/scenes/main.tscn
       - .github/workflows/validate-vfx.yml
   workflow_dispatch:
 
@@ -70,6 +73,59 @@ jobs:
           "$GODOT_BIN" --headless --path . --quit-after 4 2>&1 | tee /tmp/godot-startup.log
           if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-startup.log; then
             echo "Project startup emitted a script or parse error."
+            exit 1
+          fi
+
+      - name: Audit touch controls, camera, showroom gestures, orientation and police install manifest
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import csv
+
+          project = Path("project.godot").read_text()
+          drive = Path("scripts/emerald_supercar_drive_test.gd").read_text()
+          showroom = Path("scripts/asset_showroom_controller.gd").read_text()
+          police_stage = Path("godot/scripts/stage_setup.gd").read_text()
+          police_scene = Path("godot/scenes/main.tscn").read_text()
+
+          assert "window/handheld/orientation=4" in project, "Handheld orientation is not sensor landscape"
+          for marker in ("InputEventScreenTouch", "InputEventScreenDrag", "_touch_action_by_index", "_touch_action_counts", "_layout_touch_controls"):
+              assert marker in drive, f"Multitouch control implementation missing: {marker}"
+          assert "button_down.connect" not in drive and "button_up.connect" not in drive, "Touch action handling must not rely on single-press Button signals"
+          assert "vehicle.global_transform.basis.z" in drive and "1.0 - exp(-5.5 * delta)" in drive, "Heading-relative smoothed chase camera missing"
+          for marker in ("DEVICE_ID_EMULATION", "_is_over_interactive_ui", "_control_blocks_pointer", "_pinch_active"):
+              assert marker in showroom, f"Showroom gesture safeguard missing: {marker}"
+          assert "BackToProjectButton" in police_stage and "func _return_to_project()" in police_stage, "Police stage navigation button missing"
+          assert "res://godot/scripts/stage_setup.gd" in police_scene, "Police stage no longer uses the navigation-enabled script"
+
+          with Path("registry/ASSET_REGISTER.csv").open(newline="") as handle:
+              rows = list(csv.DictReader(handle))
+          entry = next((row for row in rows if row["asset_id"] == "VEH-002"), None)
+          assert entry is not None, "Police car VEH-002 registry row missing"
+          installed = {value for value in entry["install_files"].split(";") if value}
+          required = {
+              "godot/scenes/main.tscn",
+              "godot/scripts/stage_setup.gd",
+              "godot/assets/vehicles/voxel_police_car/voxel_police_car.tscn",
+              "godot/assets/voxel_police_car.glb",
+          }
+          assert required.issubset(installed), f"Police install manifest missing: {required - installed}"
+          for relative_path in installed:
+              assert Path(relative_path).is_file(), f"Police install manifest contains missing file: {relative_path}"
+          print("Orientation, multi-touch, chase-camera, showroom gesture and police install-manifest source audits passed.")
+          PY
+
+      - name: Run showroom and police test scenes
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 5 res://scenes/asset_showroom.tscn 2>&1 | tee /tmp/godot-showroom.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-showroom.log; then
+            echo "Asset showroom emitted a script or parse error."
+            exit 1
+          fi
+          "$GODOT_BIN" --headless --path . --quit-after 5 res://godot/scenes/main.tscn 2>&1 | tee /tmp/godot-police-stage.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot-police-stage.log; then
+            echo "Police-car stage emitted a script or parse error."
             exit 1
           fi
 
