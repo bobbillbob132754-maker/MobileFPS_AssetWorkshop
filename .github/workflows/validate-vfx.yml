@@ -96,6 +96,8 @@ jobs:
           for marker in ("DEVICE_ID_EMULATION", "_is_over_interactive_ui", "_control_blocks_pointer", "_pinch_active"):
               assert marker in showroom, f"Showroom gesture safeguard missing: {marker}"
           assert "BackToProjectButton" in police_stage and "func _return_to_project()" in police_stage, "Police stage navigation button missing"
+          assert "GLTFDocument.new()" in police_stage and "append_from_file(model_path, gltf_state)" in police_stage, "Police stage must load the tracked GLB directly"
+          assert 'model_path: String = "res://godot/assets/voxel_police_car.glb"' in police_stage, "Police stage default must point at the tracked police GLB"
           assert "res://godot/scripts/stage_setup.gd" in police_scene, "Police stage no longer uses the navigation-enabled script"
 
           with Path("registry/ASSET_REGISTER.csv").open(newline="") as handle:
