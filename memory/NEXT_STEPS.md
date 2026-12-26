@@ -17,13 +17,12 @@ Use `memory/EXTERIOR_REDESIGN_BRIEF.md` as the coordinated visual and modelling 
 
 ## Immediate work queue
 
-1. Finish and inspect run `51932305776`. Confirm `manual_merge`, `source_bvh_ready`, `apply_voxel`, `voxel_applied`, preview render, GLB export and audit completion from logs and uploaded artifacts.
-2. Verify GLB v2 header, hierarchy, exactly four named wheel pivots, actual mesh geometry/material counts, dimensions, 1920×1080 preview and editable `.blend`. Inspect the render rather than assuming a successful process exit means the look is correct.
-3. If the VOXEL remesh stage is abnormally slow or fails, isolate the actual expensive/failing operation from logs. Preserve the known-good V15.1 outputs and do not reduce artistic detail as a workaround.
-4. Once the current build has resolved, implement the complete exterior brief in the Blender Python builder. Keep the old preview available for direct visual comparison.
-5. Commit generated Blender source/model and verify actual sizes, hashes and audit. Update registry, root/asset READMEs and memory from those measured values only.
-6. Run Godot 4.8 against the exact new GLB: import/parse, startup, standalone/integrated showcases, drive test, deterministic physics, device-profile smoke test, 13 exterior/detail/VFX captures and reusable package audit. Inspect all four primary vehicle directions.
-7. Verify the matching Android arm64 diagnostic package; separately retain user visual approval and real Galaxy Z Fold target-device FPS/frame-time/thermal/battery profiling as pending gates.
+1. Check workflow `51934104268` and inspect the V16 Blender build log, audit, generated GLB and warm-ivory preview. Confirm the BLOCKS remesh, new material names, real PBR palette audit, four pivots, bounds and mesh density.
+2. If generation passes, inspect the V16 preview against the V15.1 BLOCKS comparison. Confirm that the whole exterior reads as a low/wide voxel coupe, the side armour is connected, the door/sill/rear-quarter has real structure, emerald is dominant and glow does not wash out the steps.
+3. Verify GLB v2, hierarchy, exactly four pivots, geometry/material counts, dimensions, editable .blend, hashes and CI artifact. Record actual values.
+4. Update registry and project READMEs/memory only from verified V16 results. The V15 VOXEL trial remains a rejected technical experiment, not an accepted asset revision.
+5. Run Godot 4.8 against the exact V16 GLB: import/parse, startup, standalone/integrated showcases, drive test, deterministic physics, device-profile smoke test, all 13 captures and package audit. Inspect all four principal vehicle directions.
+6. Verify matching Android arm64 diagnostic build. User visual approval and real Galaxy Z Fold FPS/frame-time/thermal/battery measurements remain independent release gates.
 
 ## Standing release gates
 

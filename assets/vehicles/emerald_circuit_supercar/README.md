@@ -28,9 +28,20 @@ The GLB is loaded dynamically through `GLTFDocument.append_from_file(IMPORTED_MO
 
 ## Exterior construction
 
-The current V15.1 exterior is a low, wide royal-blue voxel supercar built around the established tapered coupe hull, true wheel-well cut-outs and four independently articulated turbine-style wheel pivots. The whole static exterior is joined and remeshed once in Blender `BLOCKS` mode at octree depth 7; the 0.07 m lattice yields crisp voxel faces, with discrete 0.98-scale cube accents. The exterior retains the fastback canopy, connected door/sill armour, layered wheel arches, supported rear wing, diffuser and twin exhausts. Its signature is now a glossy royal-blue body (Metallic 0.70 / Roughness 0.25 / Clearcoat 0.80), dark navy trim and louvres, white stair-step bonnet/fender armour, angled cyan/blue LED pixels, magenta/purple stepped side and wheel-ring lights, one red/orange rear light bar, and 80 small emissive cube particles around the rear exhausts, roof and sides.
+V16 is the current coordinated exterior revision being generated from the Blender Python builder. The design target is a low, wide Issue #6-inspired voxel coupe with differentiated graphite, carbon and gunmetal bodywork; controlled emerald/mint energy integrated into functional channels; and connected front, bonnet, shoulder, door, sill, fender, rear-quarter and diffuser armour. The four wheel assemblies remain independent and articulated. The cockpit/interior remains out of scope.
 
-The static body remesh preserves material regions from the original surfaces. Four wheel assemblies remain separate from the remesh so their pivots and runtime articulation are retained. The mesh is batched by material for export; the Blender render uses a dark navy world at strength 0.20, a reflective floor and a `FOG_GLOW` compositor node.
+The V15.1 `BLOCKS` output remains the last accepted crisp voxel visual checkpoint. The later V15 `VOXEL` remesh experiment (workflow `51932305776`) passed the technical GLB and preview checks but was rejected in visual review: its body surface became broadly faceted instead of distinctly stepped, and it retained the blue/cyan/magenta/red-orange palette and dark-navy presentation. V16 restores the proven `BLOCKS` remesh at octree depth 7 and 0.07 m detail lattice, retaining the manual Python mesh-data merge that avoids the earlier Blender 4.0 join crash.
+
+V16 adds connected door/sill/fender/rear-quarter structures, handles and hinge details, cooling pockets and louvres, rear-haunch transitions and strengthened wing supports. It replaces the old colour identity with graphite/carbon/gunmetal and emerald/mint, restructures the small energy fragments around real perimeter routes, and replaces dark neon staging with a warm ivory tiled product stage. The preview compositor no longer applies broad fog-glow.
+
+The V16 build is workflow `51934104268` from source commit `dddcac8c3d90c101841030ffc0f16990c90a1e04`. Its output is pending direct preview/audit inspection and exact-GLB Godot validation.
+
+
+## V15 VOXEL technical experiment — visually rejected (2026-12-26)
+
+- Workflow `51932305776` passed Blender generation, GLB hierarchy/geometry, four wheel pivots, material-count, dimensions and 1920×1080 preview checks. Source commit `8fd99265a4c4cd259e95bdc916104cf1402d6ed3`; artifact `17906381442` (4,811,533-byte ZIP, SHA-256 `28bdaa9be85ed346080664923f34a7cdfcfea0b3877054959c55c40ddc9b3e89`).
+- Audit: 36,570 vertices, 36,502 faces, 22 batches, 18 materials, four named wheel pivots, 80 particle cubes, bounds 3.4139 × 1.5506 × 6.2849 m. GLB 4,000,772 bytes (SHA-256 `c9389de73c64f201c834eb3f0629abdd81d75f4c1cf5e0cc720486f3bba5d5e9`); editable .blend 4,399,284 bytes (SHA-256 `c2fd5f55d0e8ce0222e49eafd229e9721e9116e749a12bd5288330aa90c9d196`); preview 2,732,128 bytes (SHA-256 `e5f0b980875254b2e9ce7e7cc1191cbd0a8d813ff9d529115d50e802cdbf0b8`).
+- Render inspection rejected the result: the `VOXEL` remesh looked broadly faceted and lost crisp BLOCKS construction; blue/cyan/magenta/red-orange materials and the dark-navy stage were also still present. No Godot validation was run for this exact GLB. Keep V15.1 BLOCKS as last accepted visual checkpoint.
 
 ## V15.1 build checkpoint
 

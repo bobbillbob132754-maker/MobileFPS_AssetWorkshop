@@ -13,6 +13,14 @@ The CSV registry is the live showroom catalogue. This document provides the full
 - Keep V15.1 as the accepted checkpoint until run `51932305776` completes and its new GLB, `.blend`, audit and preview are directly inspected. Do not replace the old measured V15.1 data with expected output.
 - The next whole-vehicle art pass is specified in `memory/EXTERIOR_REDESIGN_BRIEF.md`: graphite/emerald identity, coherent front-to-rear armour/door construction, integrated wheels and aero, embedded controlled energy details, and warm ivory tiled presentation.
 
+### Current V16 pipeline — 2026-12-26
+
+- The V15 `VOXEL` technical experiment workflow `51932305776` passed export and file gates, but visual inspection rejected its broadly faceted geometry and obsolete blue/cyan/magenta/red-orange palette/studio. Audit: 36,570 vertices, 36,502 faces, 22 batches, 18 materials, four pivots, 80 particles, bounds 3.4139 × 1.5506 × 6.2849 m. No Godot test was run against that GLB.
+- V15.1 `BLOCKS` remains the last accepted crisp-voxel checkpoint.
+- V16 builder and workflow changes are committed together as `dddcac8c3d90c101841030ffc0f16990c90a1e04`. V16 restores `BLOCKS` octree depth 7 and adds canonical graphite/carbon/gunmetal and emerald/mint materials, a real palette audit, connected door/sill/front-fender/rear-quarter armour, restrained perimeter particles, strengthened wing supports and a warm ivory tiled studio without fog-glow.
+- New Blender workflow `51934104268` is running against the V16 source commit. Wait for its generated audit and preview, inspect them, and only then update the measured status. The active branch currently contains the previous VOXEL trial's generated GLB until this V16 build commits.
+- Preserve `in_progress`. Exact V16 Godot 4.8 validation, user visual approval and real target-device performance profiling are still pending.
+
 ## VEH-001 — Emerald Circuit Supercar
 
 ### Current V15.1 exterior and V13 boost effects — 2026-12-26
