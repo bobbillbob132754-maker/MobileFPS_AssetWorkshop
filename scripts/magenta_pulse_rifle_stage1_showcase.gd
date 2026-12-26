@@ -151,5 +151,5 @@ func _build_camera_and_lighting() -> void:
 	camera.fov = 36.0
 	add_child(camera)
 	camera.look_at(Vector3(0.0, -0.08, 0.0), Vector3.UP)
-	camera.rotate_object_local(Vector3.FORWARD, deg_to_rad(19.0))
+	camera.rotate_object_local(Vector3.FORWARD, deg_to_rad(-3.9))
 	camera.current = true
