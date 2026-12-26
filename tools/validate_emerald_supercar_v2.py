@@ -52,7 +52,7 @@ def main() -> None:
     assert "bpy.ops.object.modifier_add" not in source, "V2 source must not stack geometry modifiers"
     assert "build_emerald_supercar.py" not in source, "V2 must not import the previous supercar builder"
     assert "build_voxel_police_car.py" not in source, "V2 must not reuse police-car builder code"
-    assert "for side in (-1, 1)" in source, "Explicit left/right mirrored construction missing"
+    assert re.search(r"for\s+side\s+in\s+\(\s*-1(?:\.0)?\s*,\s*1(?:\.0)?\s*\)", source), "Explicit left/right mirrored construction missing"
 
     document = read_glb(GLB)
     meshes = document.get("meshes", [])
