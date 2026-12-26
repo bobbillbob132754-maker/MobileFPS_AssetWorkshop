@@ -21,3 +21,6 @@ Geometry is built from one uniform grid using square faces and exposed-face cull
 **Stage 2 — after explicit Stage 1 approval:** burgundy/plum/black material hierarchy, hot-pink energy channels and segmented rings, optic/glass treatment, muzzle glow, floating pixel cubes and runtime energy/muzzle animation. Do not apply Stage 2 colours or effects before geometry approval.
 
 The asset remains \`in_progress\` until the geometry is reviewed, then Stage 2 is completed and the final Godot package is validated. Do not alter the active showroom or existing vehicle assets as part of this package.
+
+
+Stage 1 hosted renders use Cycles without denoising so the build remains compatible with Blender packages that omit OpenImageDenoiser. This does not change the geometry or exported material data.
