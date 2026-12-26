@@ -124,8 +124,8 @@ func _build_camera_and_lighting() -> void:
 	environment.ambient_light_energy = 0.72
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.40
-	environment.glow_bloom = 0.07
+	environment.glow_intensity = 0.34
+	environment.glow_bloom = 0.05
 	environment.glow_hdr_threshold = 1.15
 	world_environment.environment = environment
 	add_child(world_environment)
@@ -151,5 +151,5 @@ func _build_camera_and_lighting() -> void:
 	camera.fov = 36.0
 	add_child(camera)
 	camera.look_at(Vector3(0.0, -0.08, 0.0), Vector3.UP)
-	camera.rotate_object_local(Vector3.FORWARD, deg_to_rad(7.0))
+	camera.rotate_object_local(Vector3.FORWARD, deg_to_rad(19.0))
 	camera.current = true
