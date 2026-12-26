@@ -17,7 +17,7 @@ jobs:
       - name: Install Blender and system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil python3-opencv
+          sudo apt-get install -y blender python3-numpy python3-scipy python3-pil python3-opencv python3-venv
       - name: Extract V6 builder
         run: |
           mkdir -p work/v6
@@ -35,18 +35,23 @@ jobs:
             echo "===== $f --help ====="
             python3 "$f" --help || true
           done 2>&1 | tee work/v6-cli-inspection.txt
+      - name: Install V6 Python requirements
+        run: |
+          python3 -m venv work/v6/.venv
+          work/v6/.venv/bin/python -m pip install --upgrade pip
+          work/v6/.venv/bin/python -m pip install -r work/v6/gpt_asset_kit/requirements.txt
+          echo "V6_PY=$GITHUB_WORKSPACE/work/v6/.venv/bin/python" >> "$GITHUB_ENV"
       - name: Run V6 self-test
         run: |
-          cd work/v6/gpt_asset_kit
-          python3 selftest.py
+          "$V6_PY" work/v6/gpt_asset_kit/selftest.py
       - name: Build Issue 8 car with V6
         run: |
           cd work/v6/gpt_asset_kit
-          python3 make.py ../../issue-8-reference.jpg issue8_cyberpunk_car --sparks
+          "$V6_PY" make.py ../../issue-8-reference.jpg issue8_cyberpunk_car --sparks
           MODEL="$(find issue8_cyberpunk_car -maxdepth 3 -type f -name '*.glb' -print -quit)"
           test -n "$MODEL"
           echo "V6_MODEL=$MODEL" >> "$GITHUB_ENV"
-          python3 assetcheck.py "$MODEL" ../../issue-8-reference.jpg --views 4 --save-best
+          "$V6_PY" assetcheck.py "$MODEL" ../../issue-8-reference.jpg --views 4 --save-best
           mkdir -p issue8_cyberpunk_car/delivery
           blender --background --python-expr "import bpy; bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')"
           cp "$MODEL" issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.glb
