@@ -1,0 +1,217 @@
+name: Build Emerald Circuit Supercar V19 — isolated review
+
+on:
+  push:
+    branches:
+      - asset/emerald-circuit-supercar-v19
+    paths:
+      - .github/workflows/build-emerald-supercar-v19.yml
+      - blender/build_emerald_supercar_v19.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: emerald-supercar-v19-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out the isolated V19 branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Install Blender and render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender python3-numpy libegl1 libgl1-mesa-dri libgbm1
+          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages \
+            blender --background --python-use-system-env --python-expr "import bpy, numpy; print('Blender', bpy.app.version_string, '| NumPy', numpy.__version__)"
+
+      - name: Snapshot the existing accepted V1 source and model hashes
+        run: |
+          set -euo pipefail
+          sha256sum \
+            blender/build_emerald_supercar.py \
+            assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar.blend \
+            assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb \
+            > /tmp/emerald-v1-before.sha256
+          cat /tmp/emerald-v1-before.sha256
+
+      - name: Build V19 Blender source, editable project, GLB and preview
+        shell: bash
+        run: |
+          set -o pipefail
+          export PYTHONUNBUFFERED=1
+          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages \
+            blender --background --python-use-system-env --python-exit-code 1 \
+            --python blender/build_emerald_supercar_v19.py 2>&1 | tee /tmp/emerald-v19-build.log
+          grep -q "9-row stepped fastback louvre bank" /tmp/emerald-v19-build.log
+
+      - name: Confirm the existing V1 files were not changed
+        run: sha256sum --check /tmp/emerald-v1-before.sha256
+
+      - name: Validate V19 GLB, audit, materials, pivots and preview
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import struct
+
+          glb = Path("assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19_model.glb")
+          blend = Path("assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19.blend")
+          preview = Path("previews/emerald_circuit_supercar_v19.png")
+          audit_path = Path("previews/emerald_circuit_supercar_v19_audit.json")
+          for path in (glb, blend, preview, audit_path):
+              assert path.is_file() and path.stat().st_size > 100_000, f"Missing or undersized V19 output: {path}"
+
+          data = glb.read_bytes()
+          magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
+          assert magic == b"glTF" and version == 2 and declared_length == len(data)
+          json_length, chunk_type = struct.unpack_from("<I4s", data, 12)
+          assert chunk_type == b"JSON"
+          doc = json.loads(data[20:20 + json_length].decode("utf-8").rstrip())
+          meshes, materials, nodes = doc.get("meshes", []), doc.get("materials", []), doc.get("nodes", [])
+          names = {node.get("name", "") for node in nodes}
+          expected = {"FrontLeftWheelPivot", "FrontRightWheelPivot", "RearLeftWheelPivot", "RearRightWheelPivot"}
+          assert meshes and materials and nodes
+          assert expected.issubset(names), f"Missing V19 wheel pivots: {expected - names}"
+          assert sum(name.endswith("WheelPivot") for name in names) == 4
+          assert 8 <= len(materials) <= 24
+          assert len(meshes) <= 64
+          assert len(doc.get("accessors", [])) > 30
+
+          audit = json.loads(audit_path.read_text())
+          assert audit["asset"] == "VEH-001"
+          assert audit["revision"] == "V19 versioned Emerald Circuit refinement"
+          assert audit["design_revision"]["rear_deck_louvre_rows"] == 9
+          assert audit["voxel_build"]["body_mode"] == "BLOCKS"
+          assert audit["voxel_build"]["body_octree_depth"] == 7
+          assert abs(audit["voxel_build"]["grid_unit_m"] - 0.07) < 1e-6
+          assert audit["voxel_build"]["voxelized_body_batches"] == 1
+          assert audit["voxel_build"]["emissive_particle_cubes"] == 80
+          assert len(audit["wheel_pivots"]) == 4
+          assert audit["vertices"] > 50_000 and audit["faces"] > 50_000
+          width, height, length = audit["dimensions_xyz"]
+          assert 2.7 < width < 4.0 and 1.4 < height < 2.1 and 5.6 < length < 6.8
+          required_materials = {
+              "graphite_armour", "graphite_mid", "carbon_black", "gunmetal",
+              "deep_emerald_armour", "titanium_edge", "pale_titanium_armour",
+              "emerald_energy", "mint_energy", "wheel_energy", "dark_glass",
+              "rubber", "white_headlight", "particle_emerald", "particle_mint",
+          }
+          assert required_materials.issubset(set(audit["materials"]))
+          obsolete_materials = {
+              "royal_blue_body", "royal_blue_secondary", "electric_blue_energy",
+              "electric_cyan_energy", "magenta_purple_energy", "red_orange_rear_energy",
+              "midnight_navy_trim",
+          }
+          assert not (obsolete_materials & set(audit["materials"]))
+          preview_data = preview.read_bytes()
+          assert preview_data[:8] == b"\x89PNG\r\n\x1a\n"
+          preview_width, preview_height = struct.unpack(">II", preview_data[16:24])
+          assert (preview_width, preview_height) == (1920, 1080)
+          print(f"V19 GLB OK: {len(meshes)} mesh batches, {len(materials)} materials, {len(nodes)} nodes")
+          print(f"V19 geometry: {audit['vertices']:,} vertices, {audit['faces']:,} faces, bounds={audit['dimensions_xyz']}")
+          print("V19 design audit OK: smoked roof pane, nine-row fastback louvres, four pivots, emerald palette.")
+          PY
+
+      - name: Upload V19 Blender review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: emerald-circuit-supercar-v19-blender-review
+          path: |
+            assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19.blend
+            assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19_model.glb
+            previews/emerald_circuit_supercar_v19.png
+            previews/emerald_circuit_supercar_v19_audit.json
+            /tmp/emerald-v19-build.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit the isolated V19 editable source and export
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19.blend \
+            assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19_model.glb \
+            previews/emerald_circuit_supercar_v19.png \
+            previews/emerald_circuit_supercar_v19_audit.json
+          if git diff --cached --quiet; then
+            echo "V19 outputs are already committed."
+            exit 0
+          fi
+          git commit -m "Generate isolated Emerald Circuit Supercar V19 model and review"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - name: Install Godot 4.8 stable for exact V19 GLB validation
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes xvfb libgl1-mesa-dri
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output /tmp/godot-4.8.zip
+          mkdir -p /tmp/godot-4.8
+          unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
+          GODOT_BIN="$(find /tmp/godot-4.8 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+
+      - name: Temporarily stage V19 GLB at the existing runtime import path
+        run: |
+          cp assets/vehicles/emerald_circuit_supercar_v19/emerald_circuit_supercar_v19_model.glb \
+             assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+          sha256sum assets/vehicles/emerald_circuit_supercar/emerald_circuit_supercar_model.glb
+          echo "The V1 path replacement exists only in this disposable workflow checkout; only V19 paths are committed."
+
+      - name: Import project and parse all GDScript against V19
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path . --import --quit 2>&1 | tee /tmp/v19-godot-import.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/v19-godot-import.log; then
+            echo "V19 project import emitted a GDScript error."
+            exit 1
+          fi
+
+      - name: Smoke-test integrated V19 showcase and drive test
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_reference_showcase.tscn 2>&1 | tee /tmp/v19-showcase.log
+          grep -q "IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4" /tmp/v19-showcase.log
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_drive_test.tscn 2>&1 | tee /tmp/v19-drive.log
+          grep -q "IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4" /tmp/v19-drive.log
+
+      - name: Run deterministic vehicle physics regression
+        run: |
+          set -o pipefail
+          timeout 45s "$GODOT_BIN" --headless --path . res://scenes/emerald_supercar_physics_test.tscn 2>&1 | tee /tmp/v19-physics.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|PHYSICS_FAIL:|EMERALD_PHYSICS_TEST_FAIL" /tmp/v19-physics.log; then
+            echo "V19 deterministic vehicle physics regression failed."
+            exit 1
+          fi
+          grep -q "EMERALD_PHYSICS_TEST_PASS" /tmp/v19-physics.log
+
+      - name: Upload exact V19 Godot validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emerald-circuit-supercar-v19-godot-validation
+          path: |
+            /tmp/v19-godot-import.log
+            /tmp/v19-showcase.log
+            /tmp/v19-drive.log
+            /tmp/v19-physics.log
+          if-no-files-found: ignore
+          retention-days: 14
