@@ -222,8 +222,17 @@ def build_weapon(asset_collection, materials):
     body.box(-48, -15, -8, 8, -5, -3)
     body.box(-48, -15, -8, -6, -3, 3)
     body.box(-48, -15, 6, 8, -3, 3)
-    body.box(-17, 20, -7, 7, -7, 7)
-    body.box(-14, 19, -8, 8, -9, 9)
+    # Receiver is a ribbed cage, not one continuous cuboid: central spine, top/bottom rails,
+    # and compact crossmembers leave a readable side window between the armour stations.
+    body.box(-17, 20, -5, 5, -3, 3)
+    body.box(-15, 18, -7, 7, 5, 7)
+    body.box(-15, 17, -7, 7, -7, -5)
+    body.box(-17, -12, -7, 7, -5, 5)
+    body.box(13, 20, -7, 7, -5, 5)
+    body.box(-11, -9, -7, -5, -5, 5)
+    body.box(10, 12, -7, -5, -5, 5)
+    body.box(-11, -9, 5, 7, -5, 5)
+    body.box(10, 12, 5, 7, -5, 5)
     # Lower receiver and magazine well.
     body.box(-12, 17, -6, 6, -13, -7)
     body.box(-10, 15, -7, 7, -10, -5)
@@ -232,12 +241,13 @@ def build_weapon(asset_collection, materials):
     # Buffer bridge and the stock's open triangular structural frame.
     body.box(17, 27, -5, 5, -4, 7)
     body.box(22, 29, -4, 4, 5, 9)
-    body.box(25, 53, -3, 3, 7, 8)
+    for x0, x1 in ((25, 34), (35, 44), (45, 53)):
+        body.box(x0, x1, -3, 3, 7, 8)
     body.beam((25, 0, -5), (48, 0, -9), width=1, depth=1)
     body.beam((43, 0, -8), (53, 0, 7), width=1, depth=1)
     body.beam((25, 0, -4), (32, 0, -9), width=1, depth=1)
-    body.box(52, 58, -3, 3, -8, 8)
-    body.box(54, 59, -4, 4, -7, 7)
+    body.box(53, 58, -2, 2, -6, 6)
+    body.box(55, 59, -3, 3, -5, 5)
     body.box(29, 33, -2, 2, -7, -5)
     body.box(31, 47, -2, 2, -10, -8)
 
@@ -270,14 +280,15 @@ def build_weapon(asset_collection, materials):
     # Receiver side armour: long upper plate, lower cheek, stepped angular borders.
     receiver = part("ReceiverArmour", "Burgundy")
     for x0, x1, z0, z1 in (
-        (-15, -8, 1, 7), (-7, 0, 2, 8), (1, 8, 1, 7), (9, 17, 0, 6)
+        (-15, -9, 1, 6), (-6, 0, 2, 7), (3, 9, 1, 6), (12, 17, 0, 5)
     ):
         receiver.box(x0, x1, -9, -8, z0, z1)
         receiver.box(x0, x1, 8, 10, z0, z1)
         receiver.box(x0 + 1, x1 - 1, -10, -9, z0 - 1, z1 - 1)
-    # Lower cheek plates are broken around the magazine well and trigger group.
-    receiver.box(-13, 15, -10, -9, -5, 1)
-    receiver.box(-12, 14, 9, 10, -5, 1)
+    # Lower cheek is now four short stepped plates, leaving mechanical gaps between them.
+    for x0, x1 in ((-13, -8), (-6, 1), (3, 10), (12, 15)):
+        receiver.box(x0, x1, -10, -9, -5, -2)
+        receiver.box(x0, x1, 9, 10, -5, -2)
     receiver.box(-15, -11, -9, -8, -5, 6)
     receiver.box(13, 18, -9, -8, -5, 6)
     receiver.box(-13, 13, -8, 8, 8, 10)
@@ -298,9 +309,9 @@ def build_weapon(asset_collection, materials):
     for x0, x1 in ((32, 37), (39, 44), (46, 49)):
         stock.box(x0, x1, -4, 4, 9, 10)
         stock.box(x0 + 1, x1 - 1, -5, 5, 10, 11)
-    # A narrow butt pad replaces the thick rectangular end block.
-    stock.box(53, 58, -3, 3, -8, 8)
-    stock.box(54, 59, -4, 4, -7, 7)
+    # A narrow stepped butt pad follows the reduced core and keeps its square voxel edge.
+    stock.box(53, 58, -2, 2, -6, 6)
+    stock.box(55, 59, -3, 3, -5, 5)
     stock.box(44, 51, -3, 3, -8, -7)
     stock.box(27, 32, -3, 3, -7, -5)
     for x in (31, 40, 48):
@@ -322,8 +333,11 @@ def build_weapon(asset_collection, materials):
 
     # Moving side slide remains independent, with an open, recessed ejection port.
     slide = part("Slide", "BlackSteel", pivot=(1, -9, 2))
-    slide.box(-7, 14, -11, -9, 3, 7)
-    slide.box(-5, 12, -12, -11, 4, 8)
+    slide.box(-7, -2, -11, -9, 3, 7)
+    slide.box(0, 5, -11, -9, 3, 7)
+    slide.box(7, 14, -11, -9, 3, 7)
+    slide.box(-5, 1, -12, -11, 4, 8)
+    slide.box(4, 12, -12, -11, 4, 8)
     slide.box(0, 10, -13, -12, 1, 5)
     slide.box(11, 15, -12, -10, 0, 4)
     for x in range(-5, 10, 3):
@@ -641,7 +655,7 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     tree.links.new(glare.outputs["Image"], composite.inputs["Image"])
 
     cameras = {
-        "hero_three_quarter": ((-1.8284, -4.0244, 1.6720), (0.0716, -0.0244, -0.0580), 2.6931, -3.879),
+        "hero_three_quarter": ((-2.0152, -3.9357, 1.6720), (-0.1152, 0.0643, -0.0580), 2.5605, -4.209),
         # Three direct review angles from the user's same-model three-angle sheet.
         "front_left_three_quarter": ((-2.70, -3.55, 1.20), (0.02, 0.0, -0.05), 3.02, -3.2),
         "side_reference": ((0.0, -4.0, 0.80), (0.0, 0.0, -0.08), 2.35, 0.0),
@@ -750,10 +764,10 @@ def main():
             "optic_top": [871, 181], "magazine_floorplate": [780, 657], "grip_floor": [1008, 572],
             "stock_butt": [1320, 174]
         },
-        "hero_camera": {"location": [-1.8284, -4.0244, 1.6720], "target": [0.0716, -0.0244, -0.0580],
-                        "orthographic_scale": 2.6931, "roll_degrees": -3.879},
+        "hero_camera": {"location": [-2.0152, -3.9357, 1.6720], "target": [-0.1152, 0.0643, -0.0580],
+                        "orthographic_scale": 2.5605, "roll_degrees": -4.209},
         "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, three slim segmented square energy collars, open stepped armour stations, and hand-authored micro-layers",
+        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, ribbed open receiver cage, separated slide and stock panels, three segmented square energy collars, and hand-authored micro-layers",
         "design_grid_size_m": 0.018,
         "grid_size_m": GRID,
         "mesh_objects": len(all_mesh_objects),
