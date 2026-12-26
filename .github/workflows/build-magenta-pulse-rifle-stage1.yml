@@ -58,7 +58,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git rm -f \
+          git rm -f --ignore-unmatch \
             previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_assault_rifle_stage1_audit.json \
             previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_hero_three_quarter.png \
             previews/weapons/magenta_pulse_assault_rifle/magenta_pulse_rifle_stage1_side_inferred.png \
