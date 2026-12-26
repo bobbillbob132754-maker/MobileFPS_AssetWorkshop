@@ -152,7 +152,7 @@ def compare_reference_silhouette(render_path: Path, audit: dict) -> dict:
     comparison = {
         "method": "reference polygons + HSV dark/pink segmentation + all connected rifle components >= scaled source threshold; PCA axis/extent fit",
         "reference_sha256": reference["reference_sha256"],
-        "render": render_path.name,
+        "render_file": render_path.name,
         "mask_iou": round(mask_iou, 4),
         "bbox_iou": round(bbox_iou, 4),
         "target": target_stats,
