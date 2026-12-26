@@ -35,7 +35,7 @@ def map_asset_voxel(name: str, x: int, y: int, z: int):
     if x < FORE_END_ANCHOR:
         x = round(FORE_END_ANCHOR + (x - FORE_END_ANCHOR) * FORE_END_X_SCALE)
     if name in ("Mag", "MagazineDetails"):
-        x += 5
+        x += 3
         z = round(-4 + (z + 4) * 0.75 + 3)
     elif name in ("PistolGrip", "GripTexture"):
         x += 4
@@ -240,8 +240,8 @@ def build_weapon(asset_collection, materials):
     # Lower receiver and magazine well.
     body.box(-12, 17, -6, 6, -13, -7)
     body.box(-10, 15, -7, 7, -10, -5)
-    body.box(-10, 4, -8, 8, -12, -8)
-    body.box(-8, 3, -7, 7, -15, -11)
+    body.box(-7, 7, -8, 8, -12, -8)
+    body.box(-5, 6, -7, 7, -15, -11)
     # Buffer bridge and the stock's open triangular structural frame.
     body.box(17, 27, -5, 5, -4, 7)
     body.box(22, 29, -4, 4, 5, 9)
@@ -436,9 +436,9 @@ def build_weapon(asset_collection, materials):
                  (-2, 1), (0, 1), (2, 1), (-2, 2), (0, 2)):
         channels.box(x, x + 1, -10, -9, z, z + 1)
     # Magazine power stripe, deliberately continuous with two stepped terminals.
-    channels.box(0, 1, -6, -5, -18, -7)
-    channels.box(1, 2, -6, -5, -13, -11)
-    channels.box(-1, 0, -6, -5, -9, -7)
+    channels.box(3, 4, -6, -5, -18, -7)
+    channels.box(4, 5, -6, -5, -13, -11)
+    channels.box(2, 3, -6, -5, -9, -7)
 
     # Extra mechanical layering: vents, fasteners and machined receiver hardware.
     vents = part("HandguardVents", "BlackSteel")
