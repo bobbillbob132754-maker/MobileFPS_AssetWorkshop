@@ -13,7 +13,13 @@ from __future__ import annotations
 import json
 import math
 import random
+import faulthandler
+import sys
 from pathlib import Path
+
+# Emit a Python traceback if Blender faults in native code; the CI wrapper
+# preserves stderr and /tmp/blender.crash.txt for diagnosis.
+faulthandler.enable(file=sys.stderr, all_threads=True)
 
 import bpy
 import bmesh
@@ -3562,39 +3568,55 @@ def main():
     CURRENT_PARENT = None
     WHEEL_PIVOTS = []
     build_materials()
+    print("V15_STAGE=materials", flush=True)
 
     # Retain the authored wheel assemblies; build the complete V9 exterior around them.
     for side in (-1.0, 1.0):
         for wheel_z in WHEEL_Z:
             add_wheel(side, wheel_z)
+    print("V15_STAGE=wheel_assemblies", flush=True)
     build_v9_reference_complete_exterior()
+    print("V15_STAGE=v9_exterior", flush=True)
     build_v10_reference_surface_craft()
+    print("V15_STAGE=v10_surface", flush=True)
     build_v11_hero_surface_identity()
+    print("V15_STAGE=v11_identity", flush=True)
     build_v14_reference_armour_package()
+    print("V15_STAGE=v14_armour", flush=True)
     apply_v7_low_coupe_proportions()
     # V10 still contains legacy graphite tuning; V15 reapplies its full palette
     # after every legacy exterior pass so the actual exported materials stay blue.
     apply_v15_palette_overrides()
+    print("V15_STAGE=palette_overrides", flush=True)
     build_v15_voxel_exterior_pass()
+    print("V15_STAGE=voxel_details", flush=True)
 
     # Batch material groups first so the complete static exterior can be
     # voxel-remeshed in coherent material layers without touching wheel pivots.
     car_objects = batch_by_material()
+    print("V15_STAGE=material_batches", flush=True)
     car_objects = voxelize_static_body_batches(car_objects)
+    print("V15_STAGE=unified_block_remesh", flush=True)
 
     # Add the small VFX cubes after the body remesh so every particle stays a
     # discrete cube. A final material batch keeps the exported draw-call count low.
     add_v15_voxel_particles()
+    print("V15_STAGE=particles", flush=True)
     car_objects = batch_by_material()
+    print("V15_STAGE=final_batches", flush=True)
     make_preview(car_objects)
+    print("V15_STAGE=preview_rendered", flush=True)
     export_glb(car_objects)
+    print("V15_STAGE=glb_exported", flush=True)
     write_audit(car_objects)
+    print("V15_STAGE=audit_written", flush=True)
     assert len(WHEEL_PIVOTS) == 4, f"Expected four wheel pivots, found {len(WHEEL_PIVOTS)}"
     BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), check_existing=False)
-    print("Saved editable Blender project:", BLEND_PATH)
-    print("Exported Emerald Circuit Supercar:", GLB_PATH)
-    print("Rendered Emerald Circuit preview:", PREVIEW_PATH)
+    print("V15_STAGE=blend_saved", flush=True)
+    print("Saved editable Blender project:", BLEND_PATH, flush=True)
+    print("Exported Emerald Circuit Supercar:", GLB_PATH, flush=True)
+    print("Rendered Emerald Circuit preview:", PREVIEW_PATH, flush=True)
 
 if __name__ == "__main__":
     main()
