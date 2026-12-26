@@ -263,7 +263,7 @@ func _touch_action_at_position(screen_position: Vector2) -> StringName:
 	for entry in _touch_button_rects:
 		var button_rect: Rect2 = entry["rect"]
 		if button_rect.has_point(screen_position):
-			return entry["action"] as StringName
+			return StringName(entry["action"])
 	return &""
 
 
@@ -291,6 +291,6 @@ func _set_touch_button_highlight(action: StringName, active: bool) -> void:
 func _exit_tree() -> void:
 	# Do not leave a held action behind if the test scene is closed mid-gesture.
 	for action in _touch_action_counts.keys():
-		Input.action_release(action as StringName)
+		Input.action_release(StringName(action))
 	_touch_action_counts.clear()
 	_touch_action_by_index.clear()
