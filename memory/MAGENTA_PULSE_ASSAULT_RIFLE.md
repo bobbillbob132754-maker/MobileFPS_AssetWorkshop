@@ -28,11 +28,12 @@ The hero view shows a long, angular, voxel assault rifle in dark plum / burgundy
 - Still pending: store the uploaded source raster in the repository and create the requested Git tag. The available GitHub connector does not expose tag creation; the backup branch is a recovery pointer, not a Git tag.
 
 ### Stage 1 — plain neutral-grey geometry
-- Status: in progress — Stage 1 builder, standalone Godot showcase scene, GLB/pivot/render validator and CI workflow are committed on `asset/magenta-pulse-assault-rifle`. CI attempt `51956589028` reached the first Cycles render but the hosted Blender package lacked OpenImageDenoiser; attempt `51957381830` then exposed that the runner is Blender 4.0.2, which does not provide `BLENDER_EEVEE_NEXT`. Source now targets Blender 4.0 `BLENDER_EEVEE` with TAA/GTAO; current retry `51957521649` is in the Blender build step. No `.blend`, `.glb`, preview, audit, or Godot validation has been accepted yet.
-- Approved: none.
-- Known weaknesses: not yet assessed; source currently provides only a single three-quarter hero view.
+- Status: in progress. The Blender builder, GLB validator, isolated Godot review scene and workflow are committed on `asset/magenta-pulse-assault-rifle`. Successful engineering run `51960020924` passed Blender generation, five-view/GLB audit, Godot 4.8 import/showcase, a 24-second Mobile/Vulkan turntable, artifact upload and branch-package verification. Full review artifact `17916352898`; Blender-only artifact `17916148984`.
+- Current measured geometry from the latest validated proportion pass: 75,368 vertices, 18,842 faces, eight mesh objects, nine GLB nodes, bounds 2.142 × 0.450 × 0.954 m. The magazine is shortened, stock rails are slimmer, the muzzle bore is open, and a recessed ejection-port/chamber detail is present. The package remains neutral-grey.
+- Approved: none. Engineering validation is not user visual approval or 1:1 acceptance.
+- Known visual weakness: the preceding hero camera looked too far down the barrel and foreshortened the longitudinal silhouette. A side-dominant Blender camera and closer Godot camera are committed; the revised build is running as workflow `51960804286`. The camera source commit is `6a0ff81096fcc7a03e59633a6ddc9a7ae16b1f4b`; complete generated-package tree and camera sources were restored in `8d754d64bc7377f26079a00c8f5dfb5df389628a`.
 - Current source: `blender/build_magenta_pulse_assault_rifle.py`; review scene: `scenes/magenta_pulse_rifle_stage1_showcase.tscn`; validation: `tools/validate_magenta_pulse_rifle_stage1.py`; workflow: `.github/workflows/build-magenta-pulse-rifle-stage1.yml`.
-- Next: complete the current Blender build, inspect all five geometry renders and audit data, then complete Godot 4.8 Mobile import and the 360-degree review capture. Keep Stage 2 blocked until explicit Stage 1 approval.
+- Next: inspect the side-dominant hero render and turntable against the user's original 1536×864 reference. Keep Stage 2 colours, hot-pink emissives, muzzle glow and floating pixels blocked until explicit Stage 1 geometry approval.
 
 ### Stage 2 — materials and runtime effects
 - Status: blocked until explicit Stage 1 approval.
