@@ -15,7 +15,7 @@ concurrency:
 jobs:
   extract-and-inspect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out isolated character branch
         uses: actions/checkout@v4
@@ -35,7 +35,6 @@ jobs:
           archive = Path("asset_kit_universal_v3.zip")
           root = Path("build/issue-7-kit/extracted").resolve()
           root.mkdir(parents=True, exist_ok=True)
-
           with ZipFile(archive) as zf:
               entries = zf.infolist()
               total_uncompressed = sum(i.file_size for i in entries)
@@ -44,33 +43,34 @@ jobs:
               bad = zf.testzip()
               if bad:
                   raise SystemExit(f"Corrupt archive member: {bad}")
-
               for item in entries:
                   p = PurePosixPath(item.filename)
                   mode = item.external_attr >> 16
                   if p.is_absolute() or ".." in p.parts or (mode and stat.S_ISLNK(mode)):
                       raise SystemExit(f"Unsafe archive member: {item.filename}")
-
               names = [i.filename for i in entries if not i.is_dir()]
-              methods = [n for n in names if PurePosixPath(n).name.lower() == "method.md"]
-              prompts = [n for n in names if PurePosixPath(n).name.lower() == "prompt.txt"]
+              def matches(basename):
+                  return [n for n in names if PurePosixPath(n).name.lower() == basename.lower()]
+              methods, prompts = matches("METHOD.md"), matches("PROMPT.txt")
               examples = [n for n in names if "example_pink_rifle" in PurePosixPath(n).parts]
-
               if len(methods) != 1:
                   raise SystemExit(f"Expected exactly one METHOD.md, found: {methods}")
               if len(prompts) != 1:
                   raise SystemExit(f"Expected exactly one PROMPT.txt, found: {prompts}")
               if not examples:
                   raise SystemExit("example_pink_rifle demonstration baseline missing")
-
               zf.extractall(root)
               method_text = zf.read(methods[0]).decode("utf-8")
               prompt_text = zf.read(prompts[0]).decode("utf-8")
-              sheet_prompts = [n for n in names if PurePosixPath(n).name.lower() == "sheet_prompt.txt"]
-              sheet_text = zf.read(sheet_prompts[0]).decode("utf-8") if len(sheet_prompts) == 1 else "(not present)"
+              def read_single(name):
+                  found = matches(name)
+                  return zf.read(found[0]).decode("utf-8") if len(found) == 1 else f"({name}: found {len(found)})"
+              sheet_text = read_single("SHEET_PROMPT.txt")
+              progress_text = read_single("PROGRESS.md")
+              start_text = read_single("START_HERE.txt")
+              req_text = read_single("requirements.txt")
               baseline_readmes = [n for n in names if "example_pink_rifle" in PurePosixPath(n).parts and PurePosixPath(n).name.lower() == "readme.txt"]
               baseline_text = zf.read(baseline_readmes[0]).decode("utf-8") if len(baseline_readmes) == 1 else "(README.txt not uniquely found)"
-
               inventory = {
                   "archive": archive.name,
                   "archive_bytes": archive.stat().st_size,
@@ -86,11 +86,13 @@ jobs:
               readout = (
                   "=== METHOD.md ===\n" + method_text +
                   "\n\n=== PROMPT.txt ===\n" + prompt_text +
+                  "\n\n=== START_HERE.txt ===\n" + start_text +
+                  "\n\n=== KIT PROGRESS.md (generic handover file) ===\n" + progress_text +
+                  "\n\n=== requirements.txt ===\n" + req_text +
                   "\n\n=== SHEET_PROMPT.txt ===\n" + sheet_text +
                   "\n\n=== example_pink_rifle README.txt (demonstration only) ===\n" + baseline_text
               )
               Path("build/issue-7-kit/INSTRUCTION_READOUT.txt").write_text(readout, encoding="utf-8")
-
               print("=== V3 KIT INVENTORY ===")
               print(json.dumps(inventory, indent=2))
               print(readout)
@@ -98,7 +100,19 @@ jobs:
               print("METHOD_AND_PROMPT_READ=PASS")
               print("EXAMPLE_PINK_RIFLE_ROLE=DEMONSTRATION_BASELINE_ONLY")
           PY
-      - name: Upload extracted v3 kit and instruction readout
+      - name: Run the asset kit self-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv build/issue-7-kit/.venv
+          PY="build/issue-7-kit/.venv/bin/python"
+          KIT="build/issue-7-kit/extracted/gpt_asset_kit"
+          "$PY" -m pip install --disable-pip-version-check -r "$KIT/requirements.txt"
+          cd "$KIT"
+          "$GITHUB_WORKSPACE/build/issue-7-kit/.venv/bin/python" selftest.py 2>&1 | tee "$GITHUB_WORKSPACE/build/issue-7-kit/selftest.log"
+          "$GITHUB_WORKSPACE/build/issue-7-kit/.venv/bin/python" assetcheck.py --help 2>&1 | tee "$GITHUB_WORKSPACE/build/issue-7-kit/assetcheck-help.log"
+          echo "KIT_SELFTEST=PASS"
+      - name: Upload extracted v3 kit, instructions, and self-test output
         uses: actions/upload-artifact@v4
         with:
           name: issue-7-asset-kit-v3-inspection
