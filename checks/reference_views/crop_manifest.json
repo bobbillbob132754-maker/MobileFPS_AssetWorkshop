@@ -1,0 +1,61 @@
+{
+  "source": "references/characters/issue_7_armored_character_reference.jpg",
+  "source_size": [
+    2986,
+    1280
+  ],
+  "crops": {
+    "front": {
+      "box": [
+        0,
+        0,
+        900,
+        1280
+      ],
+      "size": [
+        900,
+        1280
+      ],
+      "file": "checks/reference_views/front.png"
+    },
+    "left_side": {
+      "box": [
+        900,
+        0,
+        1500,
+        1280
+      ],
+      "size": [
+        600,
+        1280
+      ],
+      "file": "checks/reference_views/left_side.png"
+    },
+    "left_side_arm_removed": {
+      "box": [
+        1500,
+        0,
+        2180,
+        1280
+      ],
+      "size": [
+        680,
+        1280
+      ],
+      "file": "checks/reference_views/left_side_arm_removed.png"
+    },
+    "back": {
+      "box": [
+        2180,
+        0,
+        2986,
+        1280
+      ],
+      "size": [
+        806,
+        1280
+      ],
+      "file": "checks/reference_views/back.png"
+    }
+  }
+}

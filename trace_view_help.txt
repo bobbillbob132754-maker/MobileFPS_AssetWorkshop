@@ -1,0 +1,18 @@
+usage: trace_view.py [-h] --crop CROP CROP CROP CROP --cube CUBE [--out OUT]
+                     [--colours COLOURS] [--sat SAT] [--dark DARK]
+                     [--diff DIFF] [--hole HOLE]
+                     image
+
+positional arguments:
+  image
+
+options:
+  -h, --help            show this help message and exit
+  --crop CROP CROP CROP CROP
+  --cube CUBE
+  --out OUT
+  --colours COLOURS
+  --sat SAT             more saturated than this is foreground
+  --dark DARK           darker than this is foreground
+  --diff DIFF           this far from the background colour is foreground
+  --hole HOLE           fill holes smaller than this many cubes
