@@ -96,27 +96,40 @@ jobs:
           audit = json.loads(Path("previews/emerald_circuit_supercar_audit.json").read_text())
           assert audit["asset"] == "VEH-001", audit
           assert len(audit["wheel_pivots"]) == 4, audit
-          assert audit["vertices"] > 5000 and audit["faces"] > 2500, audit
+          assert audit["vertices"] > 50000 and audit["faces"] > 50000, audit
           dims = audit["dimensions_xyz"]
           assert 2.7 < dims[0] < 3.8, f"Unexpected width: {dims}"
           # V9 is deliberately lower and wider than the previous armoured prototype.
           assert 1.45 < dims[1] < 2.0, f"Unexpected V9 coupe height: {dims}"
           assert 5.6 < dims[2] < 6.7, f"Unexpected length: {dims}"
           voxel = audit["voxel_build"]
-          assert voxel["body_mode"] in ("BLOCKS", "VOXEL"), voxel
-          if voxel["body_mode"] == "VOXEL":
-              assert abs(voxel["body_voxel_size_m"] - 0.07) < 1e-6, voxel
-              assert voxel["body_voxel_adaptivity"] == 0.0, voxel
+          assert voxel["body_mode"] == "BLOCKS", voxel
+          assert voxel["body_octree_depth"] == 7, voxel
           assert abs(voxel["grid_unit_m"] - 0.07) < 1e-6, voxel
-          assert voxel["voxelized_body_batches"] > 0, voxel
+          assert voxel["voxelized_body_batches"] == 1, voxel
           assert voxel["emissive_particle_cubes"] == 80, voxel
-          material_names = audit["materials"]
-          assert "royal_blue_body" in material_names, material_names
-          assert "electric_blue_energy" in material_names, material_names
-          assert "electric_cyan_energy" in material_names, material_names
-          assert "magenta_purple_energy" in material_names, material_names
-          assert "red_orange_rear_energy" in material_names, material_names
-          assert "white_stepped_armour" in material_names, material_names
+          material_names = set(audit["materials"])
+          required_materials = {
+              "graphite_armour", "graphite_mid", "carbon_black", "gunmetal",
+              "deep_emerald_armour", "titanium_edge", "pale_titanium_armour",
+              "emerald_energy", "mint_energy", "wheel_energy", "dark_glass",
+              "rubber", "white_headlight", "particle_emerald", "particle_mint",
+          }
+          assert required_materials.issubset(material_names), required_materials - material_names
+          obsolete_materials = {
+              "royal_blue_body", "royal_blue_secondary", "electric_blue_energy",
+              "electric_cyan_energy", "magenta_purple_energy", "red_orange_rear_energy",
+              "midnight_navy_trim", "particle_fire_orange", "particle_fire_yellow",
+              "particle_fire_red", "particle_neon_cyan", "particle_neon_magenta",
+          }
+          assert not (obsolete_materials & material_names), obsolete_materials & material_names
+          palette = audit["material_palette"]
+          graphite = palette["graphite_armour"]["base_color"]
+          emerald = palette["emerald_energy"]["emission_color"]
+          mint = palette["mint_energy"]["emission_color"]
+          assert max(graphite) < 0.10, graphite
+          assert emerald[1] > emerald[0] * 2.0 and emerald[1] > emerald[2] * 1.35, emerald
+          assert mint[1] > mint[0] * 2.0 and mint[1] > mint[2] * 1.20, mint
           print(f"GLB OK: {len(meshes)} mesh batches, {len(materials)} materials, {len(nodes)} nodes, {len(data):,} bytes")
           print(f"Geometry audit OK: {audit['vertices']:,} vertices, {audit['faces']:,} faces, bounds={dims}")
           PY

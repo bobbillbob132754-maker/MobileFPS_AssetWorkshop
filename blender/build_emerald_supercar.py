@@ -43,8 +43,7 @@ STUDIO_COLLECTION = None
 CURRENT_PARENT = None
 WHEEL_PIVOTS = []
 V15_GRID_UNIT = 0.07
-V15_REMESH_VOXEL_SIZE = 0.07
-V15_REMESH_VOXEL_ADAPTIVITY = 0.0
+V15_BLOCKS_OCTREE_DEPTH = 7
 VOXELIZED_BODY_BATCHES = 0
 VOXEL_PARTICLE_CUBES = 0
 
@@ -79,52 +78,32 @@ def material(name, colour, metallic=0.0, roughness=0.4, emission=None, strength=
 
 
 def build_materials():
-    # V15 palette: glossy royal blue body, midnight-navy structure, white
-    # armour accents, and high-output cyan/blue + magenta/purple lighting.
-    material("royal_blue_body", (0.012, 0.035, 0.42), 0.70, 0.25, coat=0.80)
-    MATERIALS["graphite_armour"] = MATERIALS["royal_blue_body"]
-    material("royal_blue_secondary", (0.018, 0.075, 0.58), 0.72, 0.27, coat=0.62)
-    MATERIALS["graphite_mid"] = MATERIALS["royal_blue_secondary"]
-    material("midnight_navy_trim", (0.004, 0.009, 0.030), 0.54, 0.40, coat=0.22)
-    MATERIALS["carbon_black"] = MATERIALS["midnight_navy_trim"]
-    material("blue_metal_detail", (0.020, 0.045, 0.15), 0.82, 0.30, coat=0.35)
-    MATERIALS["gunmetal"] = MATERIALS["blue_metal_detail"]
-    material("cobalt_armour", (0.010, 0.055, 0.31), 0.70, 0.29, coat=0.58)
-    MATERIALS["deep_emerald_armour"] = MATERIALS["cobalt_armour"]
-    material("cool_blue_machined_edge", (0.36, 0.56, 0.92), 0.78, 0.24)
-    MATERIALS["titanium_edge"] = MATERIALS["cool_blue_machined_edge"]
-    material("white_stepped_armour", (0.86, 0.92, 1.0), 0.42, 0.24, coat=0.30)
-    MATERIALS["pale_titanium_armour"] = MATERIALS["white_stepped_armour"]
-    material("dark_glass", (0.004, 0.014, 0.050), 0.66, 0.11)
-    material("rubber", (0.003, 0.005, 0.010), 0.015, 0.96)
-    material("brake_ceramic", (0.12, 0.16, 0.22), 0.62, 0.36)
+    """Create the canonical graphite / emerald material family for VEH-001."""
+    material("graphite_armour", (0.024, 0.032, 0.036), 0.76, 0.31, coat=0.42)
+    material("graphite_mid", (0.052, 0.066, 0.070), 0.72, 0.34, coat=0.30)
+    material("carbon_black", (0.004, 0.008, 0.010), 0.48, 0.48, coat=0.12)
+    material("gunmetal", (0.105, 0.128, 0.132), 0.84, 0.29, coat=0.22)
+    material("deep_emerald_armour", (0.008, 0.105, 0.066), 0.68, 0.30, coat=0.46)
+    material("titanium_edge", (0.32, 0.38, 0.37), 0.80, 0.27)
+    material("pale_titanium_armour", (0.43, 0.48, 0.45), 0.58, 0.34, coat=0.22)
+    material("dark_glass", (0.004, 0.010, 0.012), 0.66, 0.11)
+    material("rubber", (0.003, 0.005, 0.006), 0.015, 0.96)
+    material("brake_ceramic", (0.12, 0.15, 0.15), 0.62, 0.36)
+    material("emerald_energy", (0.004, 0.22, 0.105), 0.035, 0.18,
+             (0.004, 0.42, 0.18), 6.5)
+    material("mint_energy", (0.065, 0.76, 0.43), 0.025, 0.15,
+             (0.035, 0.90, 0.52), 8.0)
+    material("wheel_energy", (0.008, 0.31, 0.15), 0.045, 0.17,
+             (0.008, 0.48, 0.22), 6.0)
+    material("white_headlight", (0.88, 0.94, 0.89), 0.02, 0.15,
+             (0.82, 0.94, 0.86), 4.5)
+    material("particle_emerald", (0.004, 0.20, 0.09), 0.02, 0.18,
+             (0.006, 0.36, 0.14), 4.2)
+    material("particle_mint", (0.06, 0.66, 0.38), 0.02, 0.16,
+             (0.04, 0.78, 0.46), 5.0)
 
-    material("electric_blue_energy", (0.008, 0.10, 0.95), 0.04, 0.16,
-             (0.008, 0.20, 1.0), 24.0)
-    MATERIALS["emerald_energy"] = MATERIALS["electric_blue_energy"]
-    material("electric_cyan_energy", (0.01, 0.72, 1.0), 0.02, 0.13,
-             (0.01, 0.78, 1.0), 30.0)
-    MATERIALS["mint_energy"] = MATERIALS["electric_cyan_energy"]
-    material("magenta_purple_energy", (0.56, 0.018, 0.92), 0.08, 0.18,
-             (0.68, 0.015, 1.0), 26.0)
-    MATERIALS["wheel_energy"] = MATERIALS["magenta_purple_energy"]
-    material("white_headlight", (0.92, 0.97, 1.0), 0.02, 0.14,
-             (0.85, 0.94, 1.0), 8.0)
-    MATERIALS["white_emissive"] = MATERIALS["white_headlight"]
 
-    material("red_orange_rear_energy", (1.0, 0.055, 0.008), 0.02, 0.16,
-             (1.0, 0.035, 0.003), 30.0)
-    material("particle_fire_orange", (1.0, 0.20, 0.008), 0.02, 0.17,
-             (1.0, 0.13, 0.002), 27.0)
-    material("particle_fire_yellow", (1.0, 0.72, 0.012), 0.01, 0.18,
-             (1.0, 0.56, 0.006), 22.0)
-    material("particle_fire_red", (0.95, 0.012, 0.004), 0.02, 0.17,
-             (1.0, 0.018, 0.002), 25.0)
-    material("particle_neon_cyan", (0.015, 0.62, 1.0), 0.02, 0.16,
-             (0.01, 0.72, 1.0), 23.0)
-    material("particle_neon_magenta", (0.76, 0.01, 0.95), 0.02, 0.17,
-             (0.78, 0.008, 1.0), 25.0)
-
+def register(
 
 def register(obj, name, mat_name, bevel=0.0):
     global CURRENT_PARENT
@@ -370,13 +349,13 @@ def add_wheel(side, z):
             (x + side * 0.356, sy, sz), "titanium_edge",
             rotation=(angle, 0.0, 0.0), bevel=0.010)
         box("Rim_SpindleEmeraldInlay", (0.026, 0.040, 0.14),
-            (x + side * 0.398, sy, sz), "blue_metal_detail",
+            (x + side * 0.398, sy, sz), "gunmetal",
             rotation=(angle, 0.0, 0.0), bevel=0.003)
 
     cylinder("Rim_CentralLock", 0.18, 0.10, (x + side * 0.37, y, z),
              "gunmetal", axle, 16, 0.008)
     cylinder("Rim_CentreCap", 0.11, 0.11, (x + side * 0.43, y, z),
-             "blue_metal_detail", axle, 16, 0.007)
+             "gunmetal", axle, 16, 0.007)
     torus("Rim_HubRetainer", 0.135, 0.012, (x + side * 0.438, y, z),
           "titanium_edge", axle)
     for bolt in range(10):
@@ -1741,7 +1720,7 @@ def build_lighting_and_badges():
             box("Rear_TailLampLowerPixel", (0.085, 0.055, 0.040),
                 (x, 0.985, 2.855), "emerald_energy", bevel=0.003)
         box("Rear_ReverseLamp", (0.14, 0.045, 0.035),
-            (side * 1.02, 0.90, 2.84), "white_emissive", bevel=0.003)
+            (side * 1.02, 0.90, 2.84), "white_headlight", bevel=0.003)
     box("Rear_CentreBadgePocket", (0.25, 0.16, 0.07),
         (0.0, 1.04, 2.87), "carbon_black", bevel=0.006)
     box("Rear_CentreEmeraldBadge", (0.12, 0.09, 0.035),
@@ -1781,6 +1760,7 @@ def batch_by_material():
     return batched
 
 def make_preview(car_objects):
+    """Render the car on the project's warm ivory tiled product stage."""
     global STUDIO_COLLECTION
     STUDIO_COLLECTION = bpy.data.collections.new("STUDIO_PREVIEW_ONLY")
     bpy.context.scene.collection.children.link(STUDIO_COLLECTION)
@@ -1789,11 +1769,9 @@ def make_preview(car_objects):
         move_to_collection(obj, STUDIO_COLLECTION)
         return obj
 
-    # Match the Emerald Circuit reference stage exactly: square warm ceramic,
-    # dark recessed undercut and a fine 0.5 m grout grid.
-    material("Preview_grout", (0.018, 0.025, 0.050), 0.10, 0.58)
-    material("Preview_ceramic", (0.045, 0.060, 0.105), 0.34, 0.30)
-    material("Preview_undercut", (0.008, 0.012, 0.030), 0.30, 0.38)
+    material("Preview_grout", (0.32, 0.29, 0.23), 0.04, 0.72)
+    material("Preview_ceramic", (0.78, 0.74, 0.65), 0.06, 0.42)
+    material("Preview_undercut", (0.17, 0.17, 0.15), 0.22, 0.50)
     studio_obj(box("Preview_plinth_cream", (10.8, 0.56, 10.8),
                    (0.0, -0.28, 0.0), "Preview_ceramic", bevel=0.035))
     studio_obj(box("Preview_plinth_undercut", (10.98, 0.16, 10.98),
@@ -1804,23 +1782,24 @@ def make_preview(car_objects):
                        (offset, 0.004, 0.0), "Preview_grout", bevel=0.001))
         studio_obj(box("Preview_grout_z", (10.78, 0.004, 0.010),
                        (0.0, 0.004, offset), "Preview_grout", bevel=0.001))
+
     floor_mat = bpy.data.materials.new("Preview_warm_ivory_background")
-    floor_mat.diffuse_color = (0.035, 0.050, 0.095, 1.0)
+    floor_mat.diffuse_color = (0.66, 0.62, 0.53, 1.0)
     floor_mat.use_nodes = True
     floor_bsdf = floor_mat.node_tree.nodes.get("Principled BSDF")
-    floor_bsdf.inputs["Base Color"].default_value = (0.035, 0.050, 0.095, 1.0)
-    floor_bsdf.inputs["Metallic"].default_value = 0.28
-    floor_bsdf.inputs["Roughness"].default_value = 0.32
+    floor_bsdf.inputs["Base Color"].default_value = (0.66, 0.62, 0.53, 1.0)
+    floor_bsdf.inputs["Metallic"].default_value = 0.0
+    floor_bsdf.inputs["Roughness"].default_value = 0.78
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0.0, -0.72, 0.0))
     bpy.context.object.rotation_euler = (math.radians(90.0), 0.0, 0.0)
     studio_obj(bpy.context.object)
     bpy.context.object.name = "Preview_floor"
     bpy.context.object.data.materials.append(floor_mat)
 
-    world = bpy.data.worlds.new("Dark_neon_navy_world")
+    world = bpy.data.worlds.new("Warm_ivory_product_studio_world")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.018, 0.026, 0.065, 1.0)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.20
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.66, 0.62, 0.53, 1.0)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.42
     bpy.context.scene.world = world
 
     def area_light(name, location, energy, size, colour, target):
@@ -1834,18 +1813,15 @@ def make_preview(car_objects):
         obj.location = location
         obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
-    area_light("Cool_blue_key", (-5.5, 8.0, -5.0), 1450, 5.5, (0.48, 0.64, 1.0), (0, 0.72, 0))
-    area_light("Cyan_soft_fill", (5.0, 4.5, -1.0), 1050, 4.5, (0.22, 0.78, 1.0), (0, 0.84, 0))
-    area_light("Magenta_rear_edge", (1.0, 5.5, 5.0), 1250, 3.8, (0.78, 0.20, 1.0), (0, 0.72, 0))
+    area_light("Warm_neutral_key", (-5.5, 8.0, -5.0), 1650, 5.5, (1.0, 0.93, 0.82), (0, 0.72, 0))
+    area_light("Soft_ivory_fill", (5.0, 4.5, -1.0), 950, 4.5, (1.0, 0.98, 0.90), (0, 0.84, 0))
+    area_light("Emerald_rear_edge", (1.0, 5.5, 5.0), 850, 3.8, (0.42, 0.90, 0.65), (0, 0.72, 0))
 
     camera_data = bpy.data.cameras.new("Reference_three_quarter_camera")
     camera = bpy.data.objects.new("Reference_three_quarter_camera", camera_data)
     STUDIO_COLLECTION.objects.link(camera)
     camera.location = (-6.55, 4.85, -7.55)
     target = Vector((0.0, 0.84, 0.0))
-    # Blender's scene is Z-up by default, but this model is authored Y-up.
-    # Build the camera basis explicitly so the ground plane stays horizontal
-    # and the vehicle's Y axis is vertical in the final review render.
     direction = (target - camera.location).normalized()
     world_up = Vector((0.0, 1.0, 0.0))
     camera_right = direction.cross(world_up).normalized()
@@ -1860,8 +1836,8 @@ def make_preview(car_objects):
     scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = 64
     scene.eevee.use_gtao = True
-    scene.eevee.gtao_distance = 2.4
-    scene.eevee.gtao_factor = 1.35
+    scene.eevee.gtao_distance = 1.35
+    scene.eevee.gtao_factor = 1.20
     scene.eevee.use_soft_shadows = True
     scene.render.resolution_x = 1920
     scene.render.resolution_y = 1080
@@ -1870,28 +1846,21 @@ def make_preview(car_objects):
     scene.render.film_transparent = False
     scene.view_settings.view_transform = "AgX"
 
-    # Soft neon bloom is part of the authored review look, not a post-export
-    # screenshot effect. Keep the compositor graph explicit and reproducible.
+    # Keep the authored voxel pattern sharp: no FOG_GLOW compositor washout.
     scene.use_nodes = True
     compositor = scene.node_tree
     compositor.nodes.clear()
     render_layers = compositor.nodes.new("CompositorNodeRLayers")
-    render_layers.location = (-320, 40)
-    glow = compositor.nodes.new("CompositorNodeGlare")
-    glow.glare_type = "FOG_GLOW"
-    glow.quality = "HIGH"
-    glow.threshold = 1.50
-    glow.size = 6
-    glow.location = (-40, 40)
+    render_layers.location = (-220, 40)
     composite = compositor.nodes.new("CompositorNodeComposite")
-    composite.location = (220, 40)
-    compositor.links.new(render_layers.outputs["Image"], glow.inputs["Image"])
-    compositor.links.new(glow.outputs["Image"], composite.inputs["Image"])
+    composite.location = (100, 40)
+    compositor.links.new(render_layers.outputs["Image"], composite.inputs["Image"])
     scene.render.filepath = str(PREVIEW_PATH)
     PREVIEW_PATH.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.render.render(write_still=True)
 
 
+def export_glb(
 
 def export_glb(car_objects):
     export_collection = bpy.data.collections.new("TEMP_GLTF_EXPORT")
@@ -1961,11 +1930,10 @@ def write_audit(car_objects):
     extents = [max(v[i] for v in bounds) - min(v[i] for v in bounds) for i in range(3)]
     result = {
         "asset": "VEH-001",
-        "generator": "Blender Python VOXEL remesh with integer-grid cube accents and emissive particles",
+        "generator": "Blender Python BLOCKS remesh with integer-grid cube accents and emissive particles",
         "voxel_build": {
-            "body_mode": "VOXEL",
-            "body_voxel_size_m": V15_REMESH_VOXEL_SIZE,
-            "body_voxel_adaptivity": V15_REMESH_VOXEL_ADAPTIVITY,
+            "body_mode": "BLOCKS",
+            "body_octree_depth": V15_BLOCKS_OCTREE_DEPTH,
             "grid_unit_m": V15_GRID_UNIT,
             "voxelized_body_batches": VOXELIZED_BODY_BATCHES,
             "emissive_particle_cubes": VOXEL_PARTICLE_CUBES,
@@ -1975,6 +1943,20 @@ def write_audit(car_objects):
         "vertices": vertices,
         "faces": faces,
         "materials": material_names,
+        "material_palette": {
+            mat.name: {
+                "base_color": [round(float(v), 5) for v in
+                    mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value[:3]],
+                "emission_color": [round(float(v), 5) for v in
+                    (mat.node_tree.nodes.get("Principled BSDF").inputs.get("Emission Color")
+                     or mat.node_tree.nodes.get("Principled BSDF").inputs.get("Emission")).default_value[:3]],
+                "emission_strength": round(float(
+                    mat.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"].default_value
+                ), 4),
+            }
+            for mat in {mat.name: mat for obj in mesh_objects for mat in obj.data.materials}.values()
+            if mat.use_nodes and mat.node_tree.nodes.get("Principled BSDF")
+        },
         "dimensions_xyz": [round(v, 4) for v in extents],
         "glb": str(GLB_PATH.relative_to(ROOT)),
         "preview": str(PREVIEW_PATH.relative_to(ROOT)),
@@ -3234,72 +3216,22 @@ def build_v14_reference_armour_package():
             (side * 1.19, 0.355, 2.875), "pale_titanium_armour", bevel=0.002)
 
 
-def apply_v15_palette_overrides():
-    """Reassert the authored V15 palette after legacy V10/V11 surface passes."""
+def apply_v16_palette_overrides():
+    """Reassert V16 graphite / emerald PBR values after legacy surface builders."""
     palette = {
-        "royal_blue_body": {
-            "colour": (0.012, 0.035, 0.42), "metallic": 0.70, "roughness": 0.25,
-            "coat": 0.80,
-        },
-        "royal_blue_secondary": {
-            "colour": (0.018, 0.075, 0.58), "metallic": 0.72, "roughness": 0.27,
-            "coat": 0.62,
-        },
-        "midnight_navy_trim": {
-            "colour": (0.004, 0.009, 0.030), "metallic": 0.54, "roughness": 0.40,
-            "coat": 0.22,
-        },
-        "blue_metal_detail": {
-            "colour": (0.020, 0.045, 0.15), "metallic": 0.82, "roughness": 0.30,
-            "coat": 0.35,
-        },
-        "cobalt_armour": {
-            "colour": (0.010, 0.055, 0.31), "metallic": 0.70, "roughness": 0.29,
-            "coat": 0.58,
-        },
-        "electric_blue_energy": {
-            "colour": (0.008, 0.10, 0.95), "metallic": 0.04, "roughness": 0.16,
-            "coat": 0.0, "emission": (0.008, 0.20, 1.0), "strength": 15.0,
-        },
-        "electric_cyan_energy": {
-            "colour": (0.01, 0.72, 1.0), "metallic": 0.02, "roughness": 0.13,
-            "coat": 0.0, "emission": (0.01, 0.78, 1.0), "strength": 15.0,
-        },
-        "magenta_purple_energy": {
-            "colour": (0.56, 0.018, 0.92), "metallic": 0.08, "roughness": 0.18,
-            "coat": 0.0, "emission": (0.68, 0.015, 1.0), "strength": 15.0,
-        },
-        "white_headlight": {
-            "colour": (0.92, 0.97, 1.0), "metallic": 0.02, "roughness": 0.14,
-            "coat": 0.0, "emission": (0.85, 0.94, 1.0), "strength": 8.0,
-        },
-        "red_orange_rear_energy": {
-            "colour": (0.72, 0.018, 0.002), "metallic": 0.02, "roughness": 0.16,
-            # glTF normalises emissive RGB and multiplies strength by its
-            # brightest channel. Keep that channel at 1.0 so exported
-            # KHR_materials_emissive_strength remains the requested 15.
-            "coat": 0.0, "emission": (1.0, 0.022, 0.0012), "strength": 15.0,
-        },
-        "particle_fire_orange": {
-            "colour": (1.0, 0.20, 0.008), "metallic": 0.02, "roughness": 0.17,
-            "coat": 0.0, "emission": (1.0, 0.13, 0.002), "strength": 20.0,
-        },
-        "particle_fire_yellow": {
-            "colour": (1.0, 0.72, 0.012), "metallic": 0.01, "roughness": 0.18,
-            "coat": 0.0, "emission": (1.0, 0.56, 0.006), "strength": 18.0,
-        },
-        "particle_fire_red": {
-            "colour": (0.95, 0.012, 0.004), "metallic": 0.02, "roughness": 0.17,
-            "coat": 0.0, "emission": (1.0, 0.018, 0.002), "strength": 20.0,
-        },
-        "particle_neon_cyan": {
-            "colour": (0.015, 0.62, 1.0), "metallic": 0.02, "roughness": 0.16,
-            "coat": 0.0, "emission": (0.01, 0.72, 1.0), "strength": 18.0,
-        },
-        "particle_neon_magenta": {
-            "colour": (0.76, 0.01, 0.95), "metallic": 0.02, "roughness": 0.17,
-            "coat": 0.0, "emission": (0.78, 0.008, 1.0), "strength": 18.0,
-        },
+        "graphite_armour": {"colour": (0.024, 0.032, 0.036), "metallic": 0.76, "roughness": 0.31, "coat": 0.42},
+        "graphite_mid": {"colour": (0.052, 0.066, 0.070), "metallic": 0.72, "roughness": 0.34, "coat": 0.30},
+        "carbon_black": {"colour": (0.004, 0.008, 0.010), "metallic": 0.48, "roughness": 0.48, "coat": 0.12},
+        "gunmetal": {"colour": (0.105, 0.128, 0.132), "metallic": 0.84, "roughness": 0.29, "coat": 0.22},
+        "deep_emerald_armour": {"colour": (0.008, 0.105, 0.066), "metallic": 0.68, "roughness": 0.30, "coat": 0.46},
+        "titanium_edge": {"colour": (0.32, 0.38, 0.37), "metallic": 0.80, "roughness": 0.27, "coat": 0.0},
+        "pale_titanium_armour": {"colour": (0.43, 0.48, 0.45), "metallic": 0.58, "roughness": 0.34, "coat": 0.22},
+        "emerald_energy": {"colour": (0.004, 0.22, 0.105), "metallic": 0.035, "roughness": 0.18, "coat": 0.0, "emission": (0.004, 0.42, 0.18), "strength": 6.5},
+        "mint_energy": {"colour": (0.065, 0.76, 0.43), "metallic": 0.025, "roughness": 0.15, "coat": 0.0, "emission": (0.035, 0.90, 0.52), "strength": 8.0},
+        "wheel_energy": {"colour": (0.008, 0.31, 0.15), "metallic": 0.045, "roughness": 0.17, "coat": 0.0, "emission": (0.008, 0.48, 0.22), "strength": 6.0},
+        "white_headlight": {"colour": (0.88, 0.94, 0.89), "metallic": 0.02, "roughness": 0.15, "coat": 0.0, "emission": (0.82, 0.94, 0.86), "strength": 4.5},
+        "particle_emerald": {"colour": (0.004, 0.20, 0.09), "metallic": 0.02, "roughness": 0.18, "coat": 0.0, "emission": (0.006, 0.36, 0.14), "strength": 4.2},
+        "particle_mint": {"colour": (0.06, 0.66, 0.38), "metallic": 0.02, "roughness": 0.16, "coat": 0.0, "emission": (0.04, 0.78, 0.46), "strength": 5.0},
     }
     for name, values in palette.items():
         mat = MATERIALS[name]
@@ -3312,23 +3244,21 @@ def apply_v15_palette_overrides():
         coat_socket = bsdf.inputs.get("Coat Weight") or bsdf.inputs.get("Clearcoat")
         if coat_socket:
             coat_socket.default_value = values["coat"]
-        emission = values.get("emission")
-        if emission is not None:
+        if "emission" in values:
             emission_socket = bsdf.inputs.get("Emission Color") or bsdf.inputs.get("Emission")
             if emission_socket:
-                emission_socket.default_value = (*emission, 1.0)
+                emission_socket.default_value = (*values["emission"], 1.0)
             strength_socket = bsdf.inputs.get("Emission Strength")
             if strength_socket:
                 strength_socket.default_value = values["strength"]
 
-    print(
-        "V15 PALETTE OVERRIDE: royal blue body 0.70 metallic / 0.25 roughness / "
-        "0.80 coat; cyan, blue, magenta and rear red/orange emissions restored"
-    )
+    print("V16 MATERIALS: graphite / carbon / gunmetal / emerald / mint; restrained emission")
 
 
-def apply_v15_exterior_finish_overrides():
-    """Remove superseded tail pixels and give every louvre the dark-navy trim finish."""
+def apply_v16_exterior_finish_overrides(
+
+def apply_v16_exterior_finish_overrides():
+    """Remove obsolete tail rows and finish cooling slots in carbon black."""
     global PARTS
     obsolete_tail_prefixes = (
         "V6_Rear_ContinuousTailLightPixel",
@@ -3339,7 +3269,7 @@ def apply_v15_exterior_finish_overrides():
         "V11_RearTailbar_CornerMintMarker",
     )
     removed_tail_pixels = 0
-    navy_louvres = 0
+    carbon_louvres = 0
     for obj in list(PARTS):
         if obj.type != "MESH":
             continue
@@ -3350,14 +3280,15 @@ def apply_v15_exterior_finish_overrides():
             continue
         if "Louvre" in obj.name or "Louver" in obj.name:
             obj.data.materials.clear()
-            obj.data.materials.append(MATERIALS["midnight_navy_trim"])
-            navy_louvres += 1
-
+            obj.data.materials.append(MATERIALS["carbon_black"])
+            carbon_louvres += 1
     print(
-        f"V15.1 EXTERIOR FINISH: removed {removed_tail_pixels} legacy green tail pixels; "
-        f"reassigned {navy_louvres} louvre parts to midnight navy"
+        f"V16 EXTERIOR FINISH: removed {removed_tail_pixels} obsolete tail pixels; "
+        f"reassigned {carbon_louvres} cooling louvres to carbon black"
     )
 
+
+def voxel_grid_cube(
 
 def voxel_grid_cube(name, coord, mat_name, grid_unit=V15_GRID_UNIT, scale=0.98):
     """Create one crisp cube at integer X/Y/Z grid coordinates."""
@@ -3376,72 +3307,56 @@ def voxel_grid_cube_at(name, position, mat_name, grid_unit=V15_GRID_UNIT):
     return voxel_grid_cube(name, coord, mat_name, grid_unit, 0.98)
 
 
-def build_v15_voxel_exterior_pass():
-    """Add the V15 low pointed nose, stair-step markings and neon light signatures."""
+def build_v16_voxel_exterior_pass():
+    """Create crisp integer-grid nose, hood, side and rear emerald signatures."""
     grid = V15_GRID_UNIT
-
-    # A tapered two-tier voxel wedge gives the nose a distinct pointed plan
-    # silhouette and a lower front edge rather than a broad grille-first face.
     for step in range(9):
         z = -3.22 + step * grid
         iz = int(round(z / grid))
         half_width = 3 + step
         for ix in range(-half_width, half_width + 1):
-            voxel_grid_cube("V15_Nose_LowerVoxelWedge", (ix, 10, iz),
-                            "carbon_black", grid)
-            voxel_grid_cube("V15_Nose_RoyalBlueUpperStep", (ix, 11, iz),
-                            "royal_blue_body", grid)
+            voxel_grid_cube("V16_Nose_LowerCarbonWedge", (ix, 10, iz), "carbon_black", grid)
+            voxel_grid_cube("V16_Nose_GraphiteUpperStep", (ix, 11, iz), "graphite_armour", grid)
             if step >= 3:
-                voxel_grid_cube("V15_Nose_UpperCrownPixel", (ix, 12, iz),
-                                "royal_blue_secondary", grid)
-
-    # Angled cyan/magenta LED arrays sweep out toward each front corner.
+                voxel_grid_cube("V16_Nose_GraphiteCrownPixel", (ix, 12, iz), "graphite_mid", grid)
     for side in (-1.0, 1.0):
         for step in range(12):
             x = side * (0.84 + step * 0.045)
             y = 0.91 - step * 0.010
             z = -3.12 + step * 0.043
-            light_mat = "electric_cyan_energy" if step % 3 else "magenta_purple_energy"
-            voxel_grid_cube_at("V15_Front_AngledLED_Pixel", (x, y, z), light_mat, grid)
-
-    # Two pairs of white stair-step bonnet stripes, with short fender returns.
-    for side in (-1.0, 1.0):
+            light_mat = "mint_energy" if step % 3 else "emerald_energy"
+            voxel_grid_cube_at("V16_Front_EmeraldLED_Pixel", (x, y, z), light_mat, grid)
         for rail in range(2):
             for step in range(24):
                 z = -2.78 + step * 0.064
                 x = side * (0.37 + rail * 0.105 + (step // 9) * 0.035)
                 y = 1.145 - step * 0.0015
-                voxel_grid_cube_at("V15_Hood_WhiteStairStripe",
-                                   (x, y, z), "white_stepped_armour", grid)
+                voxel_grid_cube_at("V16_Hood_TitaniumStepStripe", (x, y, z),
+                                   "pale_titanium_armour", grid)
         for wheel_z in WHEEL_Z:
             for step in range(11):
                 z = wheel_z - 0.34 + step * 0.068
                 y = 0.985 + 0.012 * abs(step - 5)
-                voxel_grid_cube_at("V15_Fender_WhiteStairReturn",
-                                   (side * 1.29, y, z), "white_stepped_armour", grid)
-
-    # The side energy channel is now a paired cyan/magenta stepped strip.
-    for side in (-1.0, 1.0):
+                voxel_grid_cube_at("V16_Fender_TitaniumStepReturn",
+                                   (side * 1.29, y, z), "pale_titanium_armour", grid)
         for step in range(28):
             z = -0.98 + step * 0.105
             y = 0.83 + 0.035 * math.sin(step * math.pi / 27.0)
-            mat_name = "magenta_purple_energy" if step % 5 in (0, 1, 2) else "electric_cyan_energy"
-            voxel_grid_cube_at("V15_Side_NeonVoxelStrip",
+            mat_name = "emerald_energy" if step % 6 in (0, 1, 2, 3) else "mint_energy"
+            voxel_grid_cube_at("V16_Side_EmeraldCircuitVoxel",
                                (side * 1.66, y, z), mat_name, grid)
-
-    # A crisp red/orange segmented rear light bar replaces the previous green identity.
-    for step in range(27):
-        x = -1.12 + step * 0.086
-        mat_name = "red_orange_rear_energy"
-        voxel_grid_cube_at("V15_Rear_RedOrangeTailbarVoxel",
-                           (x, 1.005, 2.98), mat_name, grid)
-    for side in (-1.0, 1.0):
+        for step in range(27):
+            x = -1.12 + step * 0.086
+            voxel_grid_cube_at("V16_Rear_EmeraldTailbarVoxel",
+                               (x, 1.005, 2.98), "emerald_energy", grid)
         for step in range(4):
-            voxel_grid_cube_at("V15_Rear_TailCornerStack",
+            voxel_grid_cube_at("V16_Rear_MintCornerNode",
                                (side * (1.12 + step * 0.055),
                                 0.91 + step * 0.055, 2.99),
-                               "red_orange_rear_energy", grid)
+                               "mint_energy", grid)
 
+
+def voxelize_static_body_batches(
 
 def voxelize_static_body_batches(car_objects):
     """Merge the static exterior and remesh it on one fixed 0.07 m VOXEL lattice.
@@ -3480,9 +3395,9 @@ def voxelize_static_body_batches(car_objects):
             if material is not None:
                 all_materials[material.name_full] = material
 
-    fallback_slot = MATERIALS.get("royal_blue_body")
+    fallback_slot = MATERIALS.get("graphite_armour")
     if fallback_slot is None:
-        raise RuntimeError("V15 voxel merge requires royal_blue_body fallback material")
+        raise RuntimeError("V15 voxel merge requires graphite_armour fallback material")
     all_materials.setdefault(fallback_slot.name_full, fallback_slot)
 
     material_names = sorted(all_materials)
@@ -3542,7 +3457,7 @@ def voxelize_static_body_batches(car_objects):
     CAR_COLLECTION.objects.link(body)
     body.matrix_world = Matrix.Identity(4)
     print(
-        f"V15_VOXEL_STAGE=manual_merge vertices={len(merged_mesh.vertices)} "
+        f"V16_BLOCKS_STAGE=manual_merge vertices={len(merged_mesh.vertices)} "
         f"faces={len(merged_mesh.polygons)} materials={len(merged_mesh.materials)}",
         flush=True
     )
@@ -3577,34 +3492,33 @@ def voxelize_static_body_batches(car_objects):
     if source_tree is None:
         raise RuntimeError("Could not build a material-labelled BVH for the V15 source body")
     print(
-        f"V15_VOXEL_STAGE=source_bvh_ready vertices={len(body.data.vertices)} "
+        f"V16_BLOCKS_STAGE=source_bvh_ready vertices={len(body.data.vertices)} "
         f"polygons={len(source_face_materials)}",
         flush=True
     )
 
-    remesh = body.modifiers.new("V15_TRUE_VOXEL_REMESH", "REMESH")
-    remesh.mode = "VOXEL"
-    remesh.voxel_size = V15_REMESH_VOXEL_SIZE
-    remesh.adaptivity = V15_REMESH_VOXEL_ADAPTIVITY
+    remesh = body.modifiers.new("V16_TRUE_BLOCKS_REMESH", "REMESH")
+    remesh.mode = "BLOCKS"
+    remesh.octree_depth = V15_BLOCKS_OCTREE_DEPTH
     remesh.scale = 0.99
     remesh.use_remove_disconnected = False
     bpy.context.view_layer.objects.active = body
     print(
-        f"V15_VOXEL_STAGE=apply_voxel voxel_size={V15_REMESH_VOXEL_SIZE} "
-        f"adaptivity={V15_REMESH_VOXEL_ADAPTIVITY} "
+        f"V16_BLOCKS_STAGE=apply_voxel voxel_size={0.07} "
+        f"adaptivity={0.0} "
         f"input_vertices={len(body.data.vertices)} input_faces={len(body.data.polygons)}",
         flush=True
     )
     bpy.ops.object.modifier_apply(modifier=remesh.name)
     print(
-        f"V15_VOXEL_STAGE=voxel_applied output_vertices={len(body.data.vertices)} "
+        f"V16_BLOCKS_STAGE=voxel_applied output_vertices={len(body.data.vertices)} "
         f"output_faces={len(body.data.polygons)}",
         flush=True
     )
 
     # The remesher produces one coherent block grid. For each new face, one
     # nearest-source query restores its original material region.
-    fallback_slot = MATERIALS.get("royal_blue_body")
+    fallback_slot = MATERIALS.get("graphite_armour")
     fallback_index = next(
         (index for index, mat in enumerate(body.data.materials)
          if mat == fallback_slot),
@@ -3627,9 +3541,8 @@ def voxelize_static_body_batches(car_objects):
     body.data.update()
 
     body["v15_voxelized"] = True
-    body["v15_voxel_mode"] = "VOXEL"
-    body["v15_voxel_size_m"] = V15_REMESH_VOXEL_SIZE
-    body["v15_voxel_adaptivity"] = V15_REMESH_VOXEL_ADAPTIVITY
+    body["v15_voxel_mode"] = "BLOCKS"
+    body["v16_block_octree_depth"] = V15_BLOCKS_OCTREE_DEPTH
     static_ids = {id(obj) for obj in static_objects}
     PARTS[:] = [obj for obj in PARTS if id(obj) not in static_ids]
     PARTS.append(body)
@@ -3637,74 +3550,136 @@ def voxelize_static_body_batches(car_objects):
     VOXELIZED_BODY_BATCHES = 1
     print(
         f"V15 VOXEL REMESH: one unified static exterior, "
-        f"mode=VOXEL, voxel_size={V15_REMESH_VOXEL_SIZE}, "
-        f"adaptivity={V15_REMESH_VOXEL_ADAPTIVITY}; "
+        f"mode=VOXEL, voxel_size={0.07}, "
+        f"adaptivity={0.0}; "
         "material labels restored from one source BVH; wheel pivots excluded"
     )
     return wheel_objects + [body]
 
 
-def add_v15_voxel_particles():
-    """Create exactly 80 seeded emissive cube particles around exhaust, roof and sides."""
+def build_v16_connected_exterior_package():
+    """Tie the door, sill, fenders and rear quarter into one readable armour system."""
+    for side in (-1.0, 1.0):
+        beam("V16_Sill_ContinuousCarbonRail", (side * 1.48, 0.660, -0.88),
+             (side * 1.49, 0.680, 1.48), 0.135, 0.085, "carbon_black", 0.008)
+        beam("V16_Sill_GraphiteArmourCap", (side * 1.535, 0.705, -0.80),
+             (side * 1.545, 0.725, 1.42), 0.080, 0.052, "graphite_mid", 0.005)
+        beam("V16_Sill_TitaniumEdge", (side * 1.578, 0.735, -0.72),
+             (side * 1.588, 0.745, 1.34), 0.026, 0.020, "titanium_edge", 0.002)
+
+        box("V16_Door_HandleCarbonRecess", (0.026, 0.078, 0.225),
+            (side * 1.710, 1.075, 0.405), "carbon_black", bevel=0.004)
+        box("V16_Door_MachinedHandle", (0.035, 0.025, 0.145),
+            (side * 1.736, 1.102, 0.405), "titanium_edge", bevel=0.003)
+        for z in (-0.735, 0.805):
+            box("V16_Door_HingeCarbonBlock", (0.046, 0.105, 0.095),
+                (side * 1.665, 0.955, z), "carbon_black", bevel=0.004)
+            box("V16_Door_HingeTitaniumPin", (0.020, 0.068, 0.036),
+                (side * 1.695, 0.955, z), "titanium_edge", bevel=0.002)
+
+        for index in range(5):
+            z = -0.62 + index * 0.275
+            y = 0.895 + 0.055 * math.sin(index * math.pi / 4.0)
+            box("V16_Door_SteppedGraphiteRib", (0.062, 0.075, 0.220),
+                (side * 1.690, y, z), "graphite_mid", bevel=0.005)
+            if index in (0, 2, 4):
+                box("V16_Door_EmeraldLockPixel", (0.022, 0.026, 0.042),
+                    (side * 1.727, y + 0.020, z), "emerald_energy", bevel=0.0014)
+
+        box("V16_FrontFender_CarbonVentPocket", (0.105, 0.105, 0.390),
+            (side * 1.445, 1.155, -1.475), "carbon_black", bevel=0.006)
+        for index in range(3):
+            box("V16_FrontFender_TitaniumVentLouvre", (0.055, 0.018, 0.315),
+                (side * 1.505, 1.125 + index * 0.031, -1.475),
+                "titanium_edge", bevel=0.0018)
+
+        rear_panel = [
+            (1.12, 1.175), (1.36, 1.285), (1.82, 1.295),
+            (2.28, 1.145), (2.48, 0.965), (2.20, 0.905),
+            (1.72, 0.985), (1.30, 1.015),
+        ]
+        extruded_side("V16_RearHaunch_CarbonBacking",
+                      rear_panel, side * 1.390, 0.070, "carbon_black", 0.006)
+        inner_panel = [
+            (1.22, 1.185), (1.43, 1.255), (1.82, 1.255),
+            (2.23, 1.115), (2.36, 1.000), (2.17, 0.970),
+            (1.76, 1.030), (1.38, 1.065),
+        ]
+        extruded_side("V16_RearHaunch_GraphiteArmourCap",
+                      inner_panel, side * 1.435, 0.036, "graphite_armour", 0.004)
+        box("V16_RearQuarter_CarbonVentRecess", (0.105, 0.170, 0.500),
+            (side * 1.480, 1.075, 2.045), "carbon_black", bevel=0.006)
+        for index in range(4):
+            box("V16_RearQuarter_TitaniumCoolingLouvre", (0.070, 0.020, 0.410),
+                (side * 1.542, 1.006 + index * 0.041, 2.045),
+                "titanium_edge", bevel=0.0018)
+
+        for index in range(5):
+            z = 1.08 + index * 0.235
+            y = 1.315 - 0.026 * abs(index - 2)
+            box("V16_RearHaunch_SteppedShoulderLock", (0.090, 0.050, 0.170),
+                (side * 1.475, y, z), "graphite_mid", bevel=0.004)
+            if index in (1, 3):
+                box("V16_RearHaunch_MintFastener", (0.024, 0.018, 0.030),
+                    (side * 1.525, y + 0.028, z), "mint_energy", bevel=0.0012)
+
+    box("V16_Rear_TailbarCarbonBezel", (2.42, 0.135, 0.075),
+        (0.0, 1.015, 2.965), "carbon_black", bevel=0.008)
+    box("V16_Rear_CentreGraphiteBadge", (0.220, 0.135, 0.075),
+        (0.0, 0.855, 2.955), "graphite_armour", bevel=0.006)
+    for side in (-1.0, 1.0):
+        beam("V16_Wing_CarbonSupportStay",
+             (side * 0.935, 1.285, 2.120), (side * 1.075, 1.715, 2.345),
+             0.105, 0.085, "carbon_black", 0.008)
+        beam("V16_Wing_TitaniumSupportEdge",
+             (side * 0.995, 1.430, 2.205), (side * 1.105, 1.700, 2.350),
+             0.030, 0.026, "titanium_edge", 0.002)
+
+
+def add_v16_voxel_particles():
+    """Add 80 deterministic, restrained emerald/mint fragments around real energy routes."""
     global VOXEL_PARTICLE_CUBES
-    rng = random.Random(1507)
     created = 0
 
     def particle(name, position, size, mat_name):
         nonlocal created
-        obj = box(name, (size * 0.98,) * 3, position, mat_name,
-                  bevel=0.0)
-        obj["v15_voxel_particle"] = True
-        obj["v15_particle_material"] = mat_name
-        obj["v15_particle_grid_coord"] = [
-            int(round(value / 0.04)) for value in position
-        ]
-        obj["v15_particle_grid_unit_m"] = 0.04
+        obj = box(name, (size * 0.98,) * 3, position, mat_name, bevel=0.0)
+        obj["v16_voxel_particle"] = True
+        obj["v16_particle_material"] = mat_name
+        obj["v16_particle_grid_coord"] = [int(round(value / 0.04)) for value in position]
+        obj["v16_particle_grid_unit_m"] = 0.04
         created += 1
 
-    # Forty fiery cubes trail rearward (+Z) from the twin exhausts. The
-    # particle cross-section narrows with distance to create a tapered wake.
-    fire_materials = ("particle_fire_red", "particle_fire_orange", "particle_fire_yellow")
     for side in (-1.0, 1.0):
         for index in range(20):
             t = (index + 1) / 20.0
-            position = (
-                side * (0.60 + 0.16 * t + rng.uniform(-0.075, 0.075)),
-                0.57 + 0.07 * t + rng.uniform(-0.075, 0.075),
-                2.92 + 1.38 * t + rng.uniform(-0.060, 0.060),
-            )
-            size = 0.095 - 0.052 * t
-            mat_name = fire_materials[(index + (0 if side < 0 else 1)) % 3]
-            particle("V15_Particle_ExhaustVoxel", position, size, mat_name)
+            position = (side * (0.60 + 0.14 * t), 0.49 + 0.055 * t, 2.88 + 1.22 * t)
+            size = 0.070 - 0.030 * t
+            particle("V16_Particle_ExhaustEmeraldVoxel", position, size,
+                     "particle_emerald" if index % 3 else "particle_mint")
 
-    # Twenty cyan/magenta cubes hover around the roofline and engine cover.
-    for index in range(20):
-        side = -1.0 if index % 2 == 0 else 1.0
-        position = (
-            side * rng.uniform(0.48, 1.55),
-            rng.uniform(1.22, 1.62),
-            rng.uniform(-0.55, 2.20),
-        )
-        size = rng.uniform(0.045, 0.082)
-        mat_name = "particle_neon_cyan" if index % 2 == 0 else "particle_neon_magenta"
-        particle("V15_Particle_RoofNeonVoxel", position, size, mat_name)
+    for side in (-1.0, 1.0):
+        for index in range(10):
+            z = -1.10 + index * 0.315
+            position = (side * (1.34 + 0.025 * (index % 2)), 1.335 + 0.025 * (index % 3), z)
+            particle("V16_Particle_RooflineMintVoxel", position,
+                     0.043 + 0.008 * (index % 2),
+                     "particle_mint" if index % 3 == 0 else "particle_emerald")
 
-    # Twenty more drift beside the doors and rear shoulders.
-    for index in range(20):
-        side = -1.0 if index % 2 == 0 else 1.0
-        position = (
-            side * rng.uniform(1.48, 1.88),
-            rng.uniform(0.72, 1.30),
-            rng.uniform(-1.35, 2.55),
-        )
-        size = rng.uniform(0.038, 0.070)
-        mat_name = "particle_neon_cyan" if index % 2 == 0 else "particle_neon_magenta"
-        particle("V15_Particle_SideNeonVoxel", position, size, mat_name)
+    for side in (-1.0, 1.0):
+        for index in range(10):
+            z = -0.82 + index * 0.345
+            position = (side * (1.715 + 0.018 * (index % 2)), 0.765 + 0.035 * (index % 3), z)
+            particle("V16_Particle_SideRouteEmeraldVoxel", position,
+                     0.038 + 0.008 * (index % 2),
+                     "particle_emerald" if index % 3 else "particle_mint")
 
     VOXEL_PARTICLE_CUBES = created
-    assert created == 80, f"Expected 80 V15 voxel particles, created {created}"
-    print("V15 VOXEL PARTICLES: 80 cubes (40 exhaust, 20 roof, 20 side)")
+    assert created == 80, f"Expected 80 V16 voxel particles, created {created}"
+    print("V16 VOXEL PARTICLES: 80 restrained cubes (40 exhaust, 20 roofline, 20 side)")
 
+
+def main(
 
 def main():
     global CAR_COLLECTION, CURRENT_PARENT, WHEEL_PIVOTS
@@ -3716,54 +3691,56 @@ def main():
     CURRENT_PARENT = None
     WHEEL_PIVOTS = []
     build_materials()
-    print("V15_STAGE=materials", flush=True)
+    print("V16_STAGE=materials", flush=True)
 
     # Retain the authored wheel assemblies; build the complete V9 exterior around them.
     for side in (-1.0, 1.0):
         for wheel_z in WHEEL_Z:
             add_wheel(side, wheel_z)
-    print("V15_STAGE=wheel_assemblies", flush=True)
+    print("V16_STAGE=wheel_assemblies", flush=True)
     build_v9_reference_complete_exterior()
-    print("V15_STAGE=v9_exterior", flush=True)
+    print("V16_STAGE=v9_exterior", flush=True)
     build_v10_reference_surface_craft()
-    print("V15_STAGE=v10_surface", flush=True)
+    print("V16_STAGE=v10_surface", flush=True)
     build_v11_hero_surface_identity()
-    print("V15_STAGE=v11_identity", flush=True)
+    print("V16_STAGE=v11_identity", flush=True)
     build_v14_reference_armour_package()
-    print("V15_STAGE=v14_armour", flush=True)
+    print("V16_STAGE=v14_armour", flush=True)
+    build_v16_connected_exterior_package()
+    print("V16_STAGE=connected_exterior", flush=True)
     apply_v7_low_coupe_proportions()
     # V10 still contains legacy graphite tuning; V15 reapplies its full palette
     # after every legacy exterior pass so the actual exported materials stay blue.
-    apply_v15_palette_overrides()
-    print("V15_STAGE=palette_overrides", flush=True)
-    apply_v15_exterior_finish_overrides()
-    print("V15_STAGE=exterior_finish_overrides", flush=True)
-    build_v15_voxel_exterior_pass()
-    print("V15_STAGE=voxel_details", flush=True)
+    apply_v16_palette_overrides()
+    print("V16_STAGE=palette_overrides", flush=True)
+    apply_v16_exterior_finish_overrides()
+    print("V16_STAGE=exterior_finish_overrides", flush=True)
+    build_v16_voxel_exterior_pass()
+    print("V16_STAGE=voxel_details", flush=True)
 
     # Batch material groups first so the complete static exterior can be
     # voxel-remeshed in coherent material layers without touching wheel pivots.
     car_objects = batch_by_material()
-    print("V15_STAGE=material_batches", flush=True)
+    print("V16_STAGE=material_batches", flush=True)
     car_objects = voxelize_static_body_batches(car_objects)
-    print("V15_STAGE=unified_voxel_remesh", flush=True)
+    print("V16_STAGE=unified_blocks_remesh", flush=True)
 
     # Add the small VFX cubes after the body remesh so every particle stays a
     # discrete cube. A final material batch keeps the exported draw-call count low.
-    add_v15_voxel_particles()
-    print("V15_STAGE=particles", flush=True)
+    add_v16_voxel_particles()
+    print("V16_STAGE=particles", flush=True)
     car_objects = batch_by_material()
-    print("V15_STAGE=final_batches", flush=True)
+    print("V16_STAGE=final_batches", flush=True)
     make_preview(car_objects)
-    print("V15_STAGE=preview_rendered", flush=True)
+    print("V16_STAGE=preview_rendered", flush=True)
     export_glb(car_objects)
-    print("V15_STAGE=glb_exported", flush=True)
+    print("V16_STAGE=glb_exported", flush=True)
     write_audit(car_objects)
-    print("V15_STAGE=audit_written", flush=True)
+    print("V16_STAGE=audit_written", flush=True)
     assert len(WHEEL_PIVOTS) == 4, f"Expected four wheel pivots, found {len(WHEEL_PIVOTS)}"
     BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH), check_existing=False)
-    print("V15_STAGE=blend_saved", flush=True)
+    print("V16_STAGE=blend_saved", flush=True)
     print("Saved editable Blender project:", BLEND_PATH, flush=True)
     print("Exported Emerald Circuit Supercar:", GLB_PATH, flush=True)
     print("Rendered Emerald Circuit preview:", PREVIEW_PATH, flush=True)
