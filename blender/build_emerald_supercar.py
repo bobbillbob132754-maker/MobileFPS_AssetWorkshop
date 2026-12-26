@@ -1933,9 +1933,15 @@ def write_audit(car_objects):
     # Evaluate actual mesh vertices in world space. A joined material batch can
     # inherit a rotated active-object transform; transforming its local AABB
     # corners can overestimate the true world bounds even when the geometry is valid.
+    # Particle wakes are separate VFX and intentionally do not inflate the
+    # chassis dimensions in the vehicle geometry audit.
+    vehicle_mesh_objects = [
+        obj for obj in mesh_objects
+        if not obj.name.startswith("EmeraldSupercar_particle_")
+    ]
     bounds = [
         obj.matrix_world @ vertex.co
-        for obj in mesh_objects
+        for obj in vehicle_mesh_objects
         for vertex in obj.data.vertices
     ]
     extents = [max(v[i] for v in bounds) - min(v[i] for v in bounds) for i in range(3)]
@@ -3286,7 +3292,7 @@ def build_v15_voxel_exterior_pass():
     # A crisp red/orange segmented rear light bar replaces the previous green identity.
     for step in range(27):
         x = -1.12 + step * 0.086
-        mat_name = "red_orange_rear_energy" if step % 4 else "particle_fire_orange"
+        mat_name = "red_orange_rear_energy"
         voxel_grid_cube_at("V15_Rear_RedOrangeTailbarVoxel",
                            (x, 1.005, 2.98), mat_name, grid)
     for side in (-1.0, 1.0):
