@@ -1,0 +1,87 @@
+{
+  "asset_id": "WPN-001",
+  "asset_name": "Magenta Pulse Assault Rifle",
+  "stage": "Stage 1 \u2014 neutral-grey geometry only",
+  "reference_sha256": "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe",
+  "reference_dimensions_px": [
+    1536,
+    864
+  ],
+  "reference_views": {
+    "hero_three_quarter": "direct source view",
+    "side/front/rear/top": "inferred from single hero reference"
+  },
+  "construction": "grid-aligned square-faced voxel occupancy; exposed-face culling; no remesh, voxel filters or post-export edits",
+  "grid_size_m": 0.018,
+  "mesh_objects": 8,
+  "mesh_names": [
+    "Body",
+    "Mag",
+    "Slide",
+    "Trigger",
+    "EnergyCoils",
+    "Optic",
+    "Sights",
+    "PistolGrip"
+  ],
+  "vertices": 77432,
+  "faces": 19358,
+  "bounds_m": {
+    "x": 2.142,
+    "y": 0.45,
+    "z": 1.062
+  },
+  "bounds_min_m": [
+    -1.098,
+    -0.27,
+    -0.612
+  ],
+  "bounds_max_m": [
+    1.044,
+    0.18,
+    0.45
+  ],
+  "required_pivots": {
+    "Body": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Mag": [
+      -0.053999997675418854,
+      0.0,
+      -0.053999997675418854
+    ],
+    "Slide": [
+      0.017999999225139618,
+      -0.16200000047683716,
+      0.035999998450279236
+    ],
+    "Trigger": [
+      0.10799999535083771,
+      0.0,
+      -0.16200000047683716
+    ]
+  },
+  "muzzle_point_m": [
+    -1.0980000495910645,
+    0.0,
+    0.017999999225139618
+  ],
+  "materials": [
+    "Stage1_Neutral_Grey"
+  ],
+  "stage2_materials_and_vfx": "intentionally not applied before Stage 1 geometry approval",
+  "renders": [
+    "magenta_pulse_rifle_stage1_hero_three_quarter.png",
+    "magenta_pulse_rifle_stage1_side_inferred.png",
+    "magenta_pulse_rifle_stage1_front_inferred.png",
+    "magenta_pulse_rifle_stage1_rear_inferred.png",
+    "magenta_pulse_rifle_stage1_top_inferred.png"
+  ],
+  "blender_version": "4.0.2",
+  "glb_bytes": 2096988,
+  "blend_bytes": 5013364,
+  "glb_sha256": "586ed314495701df86bf408eb577af37da5a1c3df0918ef194b16114aed9b4bc",
+  "blend_sha256": "60f68b05e4284bdc588af21b9c6124e1130124a9baf0e1e0c6bd52707b1ec364"
+}
