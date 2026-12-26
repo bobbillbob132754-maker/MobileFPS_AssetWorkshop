@@ -23,6 +23,34 @@ AUDIT_PATH = PREVIEW_DIR / "magenta_pulse_assault_rifle_stage1_audit.json"
 GRID = 0.018
 SOURCE_SHA256 = "c123249281c835a19119dd399fe3700287b913b3d4ae1f21fea0945331900afe"
 
+# Reference-fit transforms preserve the uniform 18 mm voxel grid. The forward
+# assembly is shortened toward the receiver; lower modules are proportioned and
+# seated closer to the receiver; optic and grip remain separately pivotable.
+FORE_END_ANCHOR = -13
+FORE_END_X_SCALE = 0.85
+FORE_END_ANCHOR_M = FORE_END_ANCHOR * GRID
+
+
+def map_asset_voxel(name: str, x: int, y: int, z: int):
+    if x < FORE_END_ANCHOR:
+        x = round(FORE_END_ANCHOR + (x - FORE_END_ANCHOR) * FORE_END_X_SCALE)
+    if name in ("Mag", "MagazineDetails"):
+        x += 5
+        z = round(-4 + (z + 4) * 0.75 + 3)
+    elif name in ("PistolGrip", "GripTexture"):
+        x += 4
+        z = round(-8 + (z + 8) * 0.75 + 3)
+    elif name in ("Optic", "OpticEnergy"):
+        x += 6
+        z = round(11 + (z - 11) * 0.80)
+    return (x, y, z)
+
+
+def map_asset_world_x(x: float) -> float:
+    if x < FORE_END_ANCHOR_M:
+        return FORE_END_ANCHOR_M + (x - FORE_END_ANCHOR_M) * FORE_END_X_SCALE
+    return x
+
 # Face corners are expressed in voxel-local [0, 1] coordinates, ordered outwards.
 FACES = [
     ((1, 0, 0), ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1))),
@@ -82,8 +110,9 @@ def make_voxel_object(name: str, vox: Voxels, collection, material, pivot=(0, 0,
         raise RuntimeError(f"No geometry generated for {name}")
     verts = []
     faces = []
-    p = Vector(pivot) * GRID
-    for cell in sorted(vox.cells):
+    mapped_cells = {map_asset_voxel(name, *cell) for cell in vox.cells}
+    p = Vector(map_asset_voxel(name, *pivot)) * GRID
+    for cell in sorted(mapped_cells):
         cx, cy, cz = cell
         for direction, corners in FACES:
             neighbor = (cx + direction[0], cy + direction[1], cz + direction[2])
@@ -161,8 +190,11 @@ def make_cube_batch(name, specs, material, collection):
     cube_faces = ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
                   (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
     for location, dimensions in specs:
-        x, y, z = location
+        original_x, y, z = location
+        x = map_asset_world_x(original_x)
         sx, sy, sz = (d * 0.5 for d in dimensions)
+        if original_x < FORE_END_ANCHOR_M:
+            sx *= FORE_END_X_SCALE
         base = len(vertices)
         vertices.extend(((x-sx,y-sy,z-sz),(x+sx,y-sy,z-sz),(x+sx,y+sy,z-sz),(x-sx,y+sy,z-sz),
                          (x-sx,y-sy,z+sz),(x+sx,y-sy,z+sz),(x+sx,y+sy,z+sz),(x-sx,y+sy,z+sz)))
@@ -214,13 +246,13 @@ def build_weapon(asset_collection, materials):
     body.box(17, 27, -5, 5, -4, 7)
     body.box(22, 29, -4, 4, 5, 9)
     body.box(25, 56, -4, 4, 7, 9)
-    body.beam((25, 0, -5), (49, 0, -10), width=5, depth=4)
-    body.beam((43, 0, -9), (53, 0, 7), width=4, depth=4)
+    body.beam((25, 0, -5), (50, 0, -14), width=4, depth=4)
+    body.beam((48, 0, -13), (53, 0, 8), width=3, depth=3)
     body.beam((25, 0, -4), (32, 0, -10), width=4, depth=4)
     body.box(51, 59, -5, 5, -10, 10)
     body.box(53, 60, -6, 6, -11, 11)
     body.box(29, 34, -3, 3, -8, -5)
-    body.box(30, 48, -3, 3, -11, -8)
+    body.box(30, 48, -3, 3, -15, -12)
 
     # Layered wine-coloured fore-end armour with repeated stepped ribs and inset wells.
     hand = part("HandguardArmour", "Burgundy")
@@ -261,7 +293,7 @@ def build_weapon(asset_collection, materials):
     stock.box(32, 53, 5, 6, 5, 8)
     stock.box(53, 59, -6, 6, -10, 10)
     stock.box(55, 61, -6, 6, -9, 9)
-    stock.box(45, 53, -5, 5, -10, -7)
+    stock.box(43, 52, -5, 5, -15, -12)
     stock.box(26, 32, -5, 5, -7, -4)
     # Top cheek rest, stepped butt cap and small upper rear armour plates.
     stock.box(30, 55, -6, 6, 10, 12)
@@ -322,19 +354,23 @@ def build_weapon(asset_collection, materials):
 
     # Magazine channel/window and the distinctive stepped pistol grip.
     mag_detail = part("MagazineDetails", "PlumHighlight")
-    mag_detail.box(-5, -3, -5, -4, -27, -12)
-    mag_detail.box(-4, 0, -6, -5, -20, -18)
+    # One continuous stepped power conduit instead of stacked glowing blocks.
+    mag_detail.box(-5, -4, -6, -5, -29, -13)
+    mag_detail.box(-4, -2, -6, -5, -23, -21)
+    mag_detail.box(-6, -5, -6, -5, -18, -15)
     grip = part("PistolGrip", "ArmorShadow", pivot=(14, 0, -8))
     grip.beam((13, 0, -8), (20, 0, -25), width=9, depth=8)
     grip.box(13, 21, -5, 5, -27, -23)
     grip.box(13, 20, -5, 5, -23, -19)
     grip.box(12, 19, -6, 6, -19, -13)
     grip.box(11, 16, -7, -6, -13, -7)
-    grip_detail = part("GripTexture", "PlumHighlight")
+    grip_detail = part("GripTexture", "BlackSteel")
+    # Non-emissive stepped grip ribs and inset traction pads, matching the dark grip.
     for z in (-24, -21, -18, -15):
-        grip_detail.box(17, 20, -7, -6, z, z + 1)
-    for x in (15, 18):
-        grip_detail.box(x, x + 1, -7, -6, -23, -17)
+        grip_detail.box(16, 20, -7, -6, z, z + 1)
+    for x in (15, 18, 20):
+        grip_detail.box(x, x + 1, -7, -6, -23, -16)
+    grip_detail.box(14, 19, -7, -6, -25, -24)
 
     # Three thick, stepped energy collars with a dark machined support behind the light.
     coil_base = part("EnergyCoilFrames", "BlackSteel")
@@ -353,16 +389,16 @@ def build_weapon(asset_collection, materials):
 
     # Optic housing and separate luminous lens/core, raised above the receiver.
     optic = part("Optic", "BlackSteel", pivot=(-1, 0, 12))
-    optic.box(-9, 7, -6, 6, 11, 17)
-    optic.box(-7, 5, -7, 7, 15, 20)
-    optic.box(-5, 3, -8, 8, 19, 22)
-    optic.box(-8, 6, -7, 7, 22, 24)
-    optic.box(-10, -7, -7, 7, 14, 20)
-    optic.box(5, 8, -7, 7, 14, 20)
+    optic.box(-9, 7, -6, 6, 11, 16)
+    optic.box(-7, 5, -7, 7, 14, 18)
+    optic.box(-5, 3, -8, 8, 17, 20)
+    optic.box(-8, 6, -7, 7, 20, 21)
+    optic.box(-10, -7, -7, 7, 13, 18)
+    optic.box(5, 8, -7, 7, 13, 18)
     optic_lens = part("OpticEnergy", "EnergyHotPink")
-    optic_lens.box(-3, 2, -8, -7, 17, 20)
-    optic_lens.box(-2, 1, -8, -7, 20, 22)
-    optic_lens.box(-2, 1, -8, 8, 22, 23)
+    optic_lens.box(-2, 1, -8, -7, 15, 18)
+    optic_lens.box(-1, 1, -8, -7, 18, 19)
+    optic_lens.box(-1, 1, -8, 8, 19, 20)
 
     # Front and rear iron sights with squared apertures.
     sights = part("Sights", "MachinedSteel")
@@ -375,6 +411,10 @@ def build_weapon(asset_collection, materials):
 
     # Integrated luminous routes and pixel-glyphs on the near and far armour panels.
     channels = part("EnergyChannels", "EnergyHotPink")
+    # A continuous fore-end conduit ties the three power collars into the receiver.
+    channels.box(-47, -11, -10, -9, 3, 4)
+    for x in (-39, -31, -23):
+        channels.box(x, x + 1, -12, -10, 3, 8)
     # Long stepped receiver route, broken into deliberate bright segments.
     channels.box(-12, -8, -10, -9, 4, 5)
     channels.box(-7, 4, -10, -9, 5, 6)
@@ -395,9 +435,24 @@ def build_weapon(asset_collection, materials):
     for x, z in ((-3, -2), (-1, -2), (1, -2), (-3, -1), (1, -1), (-3, 0), (-1, 0), (1, 0),
                  (-2, 1), (0, 1), (2, 1), (-2, 2), (0, 2)):
         channels.box(x, x + 1, -10, -9, z, z + 1)
-    for z in (-27, -24, -21, -18, -15):
-        channels.box(-5, -4, -6, -5, z, z + 2)
-        channels.box(-4, -2, -6, -5, z + 1, z + 2)
+    # Magazine power stripe, deliberately continuous with two stepped terminals.
+    channels.box(0, 1, -6, -5, -18, -7)
+    channels.box(1, 2, -6, -5, -13, -11)
+    channels.box(-1, 0, -6, -5, -9, -7)
+
+    # Extra mechanical layering: vents, fasteners and machined receiver hardware.
+    vents = part("HandguardVents", "BlackSteel")
+    for x in (-44, -36, -28, -20):
+        vents.box(x, x + 3, -10, -9, -3, 1)
+        vents.box(x + 1, x + 4, 9, 10, -3, 1)
+    receiver_hardware = part("ReceiverHardware", "MachinedSteel")
+    for x, z in ((-10, 5), (-7, -4), (0, -5), (8, -4), (14, 5)):
+        receiver_hardware.box(x, x + 1, -11, -10, z, z + 1)
+    receiver_hardware.box(6, 10, -12, -11, 0, 2)
+    receiver_hardware.box(11, 13, -11, -10, 1, 4)
+    stock_hardware = part("StockHardware", "MachinedSteel")
+    for x, z in ((31, 9), (39, 9), (47, 9), (55, 7), (55, -8)):
+        stock_hardware.box(x, x + 1, -7, -6, z, z + 1)
 
     # Machined collars, ports, screws and dark lower barrel rails.
     metal_detail = part("BarrelAndReceiverDetails", "MachinedSteel")
@@ -413,7 +468,7 @@ def build_weapon(asset_collection, materials):
     asset_collection.objects.link(muzzle)
     muzzle.empty_display_type = 'SPHERE'
     muzzle.empty_display_size = 0.035
-    muzzle.location = (-63 * GRID, 0.0, 2 * GRID)
+    muzzle.location = (map_asset_world_x(-63 * GRID), 0.0, 2 * GRID)
     muzzle["role"] = "barrel-tip muzzle flash / projectile origin"
     parts["MuzzlePoint"] = (None, None, (0, 0, 0))
 
@@ -447,6 +502,8 @@ def build_weapon(asset_collection, materials):
         ("OpticEnergyCrystal", (-0.025, -0.105, 0.385), 0.060),
     ]
     for name, location, size in diamonds:
+        location = (map_asset_world_x(location[0]), location[1], location[2])
+        size = size * (0.86 if name == "ForeguardEnergyCrystal" else 0.82)
         obj = add_cube(name, location, (size, size, size), materials["EnergyHotPink"], asset_collection)
         obj.rotation_euler[0] = math.radians(45)
         obj["asset_id"] = "WPN-001"
@@ -575,11 +632,11 @@ def main():
         "PlumHighlight": make_material("Plum_Highlight", srgb_hex("742A4C"), metallic=0.45, roughness=0.30),
         "MachinedSteel": make_material("Machined_Steel", srgb_hex("8B7B83"), metallic=0.78, roughness=0.26),
         "EnergyMagenta": make_material("Energy_Magenta", srgb_hex("FF36B7"), metallic=0.12, roughness=0.22,
-                                       emission=srgb_hex("FF36B7"), emission_strength=6.0),
+                                       emission=srgb_hex("FF36B7"), emission_strength=4.5),
         "EnergyHotPink": make_material("Energy_HotPink", srgb_hex("FF79D8"), metallic=0.05, roughness=0.20,
-                                       emission=srgb_hex("FF46BC"), emission_strength=7.0),
+                                       emission=srgb_hex("FF46BC"), emission_strength=5.2),
         "EnergyCore": make_material("Energy_CoreWhite", srgb_hex("FFF0FB"), metallic=0.0, roughness=0.12,
-                                    emission=srgb_hex("FFF0FB"), emission_strength=12.0),
+                                    emission=srgb_hex("FFF0FB"), emission_strength=9.0),
         "EnergyPale": make_material("Energy_PaleTrail", srgb_hex("EBC8E7"), metallic=0.0, roughness=0.28,
                                     emission=srgb_hex("DCA5D9"), emission_strength=1.5),
     }
