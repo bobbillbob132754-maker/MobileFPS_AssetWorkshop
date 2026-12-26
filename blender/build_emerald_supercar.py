@@ -3318,6 +3318,12 @@ def voxelize_static_body_batches(car_objects):
     to their four pivots and are deliberately excluded.
     """
     global VOXELIZED_BODY_BATCHES
+    # Capture articulated wheel meshes before joining, because Blender
+    # removes the source static objects during bpy.ops.object.join().
+    wheel_objects = [
+        obj for obj in car_objects
+        if obj.type == "MESH" and obj.parent is not None
+    ]
     static_objects = [
         obj for obj in car_objects
         if obj.type == "MESH" and obj.parent is None and len(obj.data.vertices) > 0
@@ -3391,8 +3397,7 @@ def voxelize_static_body_batches(car_objects):
     PARTS.append(body)
 
     VOXELIZED_BODY_BATCHES = 1
-    wheel_objects = [obj for obj in car_objects if obj.parent is not None]
-    print("V15 BLOCK VOXEL REMESH: one unified static exterior, "
+    print("V15 BLOCK VOXEL REMESH: one unified static exterior, 
           f"mode=BLOCKS, octree_depth={V15_BLOCKS_OCTREE_DEPTH}; "
           f"restored {len(source_materials)} material regions; wheel pivots excluded")
     return wheel_objects + [body]
