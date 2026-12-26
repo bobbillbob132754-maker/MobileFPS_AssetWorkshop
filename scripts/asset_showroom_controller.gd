@@ -31,9 +31,13 @@ var _uninstall_button: Button
 var _install_dialog: FileDialog
 var _installation_records := ConfigFile.new()
 var _touches: Dictionary = {}
+var _touch_started_over_ui: Dictionary = {}
 var _pinch_distance := 0.0
+var _pinch_active := false
+var _pinch_zoom_allowed := false
 var _touch_drag := false
 var _mouse_drag := false
+var _mouse_drag_allowed := false
 var _camera_target := Vector3(0.0, 1.0, 0.0)
 var _camera_yaw := 0.72
 var _camera_pitch := 0.20
@@ -775,51 +779,95 @@ func _apply_camera() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	var viewport_size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
+			var started_over_ui := _is_over_interactive_ui(touch.position)
 			_touches[touch.index] = touch.position
-			_touch_drag = touch.position.y < viewport_size.y * 0.76
-			if _touches.size() == 2:
-				_pinch_distance = _current_pinch_distance()
+			_touch_started_over_ui[touch.index] = started_over_ui
+			if _touches.size() == 1:
+				_touch_drag = not started_over_ui
+				_pinch_active = false
+				_pinch_zoom_allowed = false
+				_pinch_distance = 0.0
+			elif _touches.size() >= 2:
+				# A two-finger gesture switches permanently to pinch mode until
+				# every finger lifts; the remaining finger must not resume orbit.
+				_touch_drag = false
+				_pinch_active = true
+				_pinch_zoom_allowed = not _touch_started_over_ui.values().has(true)
+				_pinch_distance = _current_pinch_distance() if _pinch_zoom_allowed else 0.0
 		else:
 			_touches.erase(touch.index)
+			_touch_started_over_ui.erase(touch.index)
 			if _touches.size() < 2:
 				_pinch_distance = 0.0
 			if _touches.is_empty():
 				_touch_drag = false
+				_pinch_active = false
+				_pinch_zoom_allowed = false
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
 		if _touches.has(drag.index):
 			_touches[drag.index] = drag.position
 		if _touches.size() >= 2:
-			var current := _current_pinch_distance()
-			if _pinch_distance > 0.0 and current > 0.0:
-				_camera_distance = clampf(_camera_distance * _pinch_distance / current, 7.0, 19.0)
-				if is_instance_valid(_zoom_slider):
-					_zoom_slider.set_value_no_signal(_camera_distance)
-				_apply_camera()
-			_pinch_distance = current
-		elif _touch_drag:
+			_touch_drag = false
+			_pinch_active = true
+			if _pinch_zoom_allowed:
+				var current_distance := _current_pinch_distance()
+				if _pinch_distance > 0.0 and current_distance > 0.0:
+					_camera_distance = clampf(_camera_distance * _pinch_distance / current_distance, 7.0, 19.0)
+					if is_instance_valid(_zoom_slider):
+						_zoom_slider.set_value_no_signal(_camera_distance)
+					_apply_camera()
+				_pinch_distance = current_distance
+		elif _touches.size() == 1 and _touch_drag and not _pinch_active:
 			_camera_yaw -= drag.relative.x * 0.006
 			_camera_pitch = clampf(_camera_pitch + drag.relative.y * 0.004, 0.04, 0.78)
 			_apply_camera()
 	elif event is InputEventMouseButton:
 		var mouse_button := event as InputEventMouseButton
+		# Android can synthesize mouse events from the same touch. Ignore those
+		# duplicates; the original screen-touch event is already processed above.
+		if mouse_button.device == InputEvent.DEVICE_ID_EMULATION:
+			return
 		if mouse_button.button_index == MOUSE_BUTTON_LEFT:
 			_mouse_drag = mouse_button.pressed
+			_mouse_drag_allowed = mouse_button.pressed and _touches.is_empty() and not _is_over_interactive_ui(mouse_button.position)
+			if not mouse_button.pressed:
+				_mouse_drag_allowed = false
 		elif mouse_button.pressed and mouse_button.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_camera_distance = maxf(7.0, _camera_distance - 0.7)
-			_apply_camera()
+			if not _is_over_interactive_ui(mouse_button.position):
+				_camera_distance = maxf(7.0, _camera_distance - 0.7)
+				_apply_camera()
 		elif mouse_button.pressed and mouse_button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_camera_distance = minf(19.0, _camera_distance + 0.7)
-			_apply_camera()
-	elif event is InputEventMouseMotion and _mouse_drag:
+			if not _is_over_interactive_ui(mouse_button.position):
+				_camera_distance = minf(19.0, _camera_distance + 0.7)
+				_apply_camera()
+	elif event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
-		_camera_yaw -= motion.relative.x * 0.006
-		_camera_pitch = clampf(_camera_pitch + motion.relative.y * 0.004, 0.04, 0.78)
-		_apply_camera()
+		if _mouse_drag and _mouse_drag_allowed and _touches.is_empty() and motion.device != InputEvent.DEVICE_ID_EMULATION:
+			_camera_yaw -= motion.relative.x * 0.006
+			_camera_pitch = clampf(_camera_pitch + motion.relative.y * 0.004, 0.04, 0.78)
+			_apply_camera()
+
+
+func _is_over_interactive_ui(screen_position: Vector2) -> bool:
+	var hud_root := get_node_or_null("EmeraldVaultHUD/HUDRoot") as Control
+	if hud_root == null:
+		return false
+	return _control_blocks_pointer(hud_root, screen_position)
+
+
+func _control_blocks_pointer(control: Control, screen_position: Vector2) -> bool:
+	if not is_instance_valid(control) or not control.is_visible_in_tree():
+		return false
+	if control.mouse_filter == Control.MOUSE_FILTER_STOP and control.get_global_rect().has_point(screen_position):
+		return true
+	for child in control.get_children():
+		if child is Control and _control_blocks_pointer(child as Control, screen_position):
+			return true
+	return false
 
 
 func _current_pinch_distance() -> float:
