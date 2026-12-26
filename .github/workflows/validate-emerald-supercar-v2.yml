@@ -1,0 +1,153 @@
+name: Validate Issue #6 Supercar V2 — Godot 4.8 Mobile
+
+on:
+  push:
+    branches:
+      - vfx/emerald-energy-refinement
+    paths:
+      - assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2_model.glb
+      - assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2.tscn
+      - scenes/emerald_supercar_v2_showcase.tscn
+      - scenes/emerald_supercar_v2_showcase.gd
+      - .github/workflows/validate-emerald-supercar-v2.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-record-stage-one:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Check out the feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Install Vulkan software renderer and video tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes xvfb libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 vulkan-tools ffmpeg python3-pil
+          LVP_ICD="$(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -iname '*lvp*.json' -print -quit)"
+          test -n "$LVP_ICD"
+          echo "VK_ICD_FILENAMES=$LVP_ICD" >> "$GITHUB_ENV"
+          vulkaninfo --summary | tee /tmp/vulkan-summary.txt
+          grep -Ei "deviceName|deviceType|apiVersion" /tmp/vulkan-summary.txt || true
+
+      - name: Install Godot 4.8 stable
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output /tmp/godot-4.8.zip
+          mkdir -p /tmp/godot-4.8
+          unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
+          GODOT_BIN="$(find /tmp/godot-4.8 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+
+      - name: Audit exact V2 GLB and reference evidence
+        run: |
+          set -euo pipefail
+          python3 tools/validate_emerald_supercar_v2.py
+
+      - name: Import project and parse all GDScript
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --editor --import --quit 2>&1 | tee /tmp/v2-import.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/v2-import.log; then
+            echo "V2 Godot import reported a script or parse error."
+            exit 1
+          fi
+
+      - name: Smoke-test V2 showcase and drive test scenes
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_v2_showcase.tscn 2>&1 | tee /tmp/v2-showcase-smoke.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/v2-showcase-smoke.log; then
+            echo "V2 showcase smoke test reported a script or parse error."
+            exit 1
+          fi
+          grep -q "ISSUE6_V2_IMPORTED_GLB=OK; WHEEL_PIVOTS=4" /tmp/v2-showcase-smoke.log
+          "$GODOT_BIN" --headless --path . --quit-after 6 res://scenes/emerald_supercar_v2_drive_test.tscn 2>&1 | tee /tmp/v2-drive-smoke.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/v2-drive-smoke.log; then
+            echo "V2 drive test smoke test reported a script or parse error."
+            exit 1
+          fi
+          grep -q "IMPORTED_EMERALD_GLB=OK; WHEEL_PIVOTS=4" /tmp/v2-drive-smoke.log
+
+      - name: Record 30-second V2 stage-one showcase in Godot Movie Maker
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/issue6-v2-stage1
+          LVP_ICD="$VK_ICD_FILENAMES"
+          echo "Renderer requested: Godot 4.8 Mobile / Vulkan"
+          echo "Machine: GitHub Actions ubuntu-24.04 hosted runner; Vulkan ICD: $LVP_ICD"
+          timeout 300s xvfb-run -a -s "-screen 0 1600x1200x24" \
+            env VK_ICD_FILENAMES="$LVP_ICD" LIBGL_ALWAYS_SOFTWARE=1 \
+            "$GODOT_BIN" --path . \
+              --rendering-method mobile --rendering-driver vulkan \
+              --resolution 1280x720 --fixed-fps 30 \
+              --write-movie artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.avi \
+              res://scenes/emerald_supercar_v2_showcase.tscn \
+              2>&1 | tee /tmp/v2-movie-maker.log
+          test -s artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.avi
+          grep -q "ISSUE6_V2_IMPORTED_GLB=OK; WHEEL_PIVOTS=4" /tmp/v2-movie-maker.log
+
+      - name: Convert Movie Maker recording to phone-friendly MP4 and inspect stream
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -loglevel warning -y \
+            -i artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.avi \
+            -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p \
+            -movflags +faststart -an \
+            artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.mp4
+          ffprobe -v error -show_entries format=duration,size \
+            -show_entries stream=codec_name,width,height,avg_frame_rate,pix_fmt \
+            -of json artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.mp4 > artifacts/issue6-v2-stage1/video-audit.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("artifacts/issue6-v2-stage1/video-audit.json").read_text())
+          video = next(stream for stream in data["streams"] if stream["codec_type"] == "video") if "codec_type" in data["streams"][0] else data["streams"][0]
+          duration = float(data["format"]["duration"])
+          assert video["codec_name"] == "h264", video
+          assert (video["width"], video["height"]) == (1280, 720), video
+          assert video["pix_fmt"] == "yuv420p", video
+          assert video["avg_frame_rate"] == "30/1", video
+          assert 29.8 <= duration <= 31.0, duration
+          assert Path("artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.mp4").stat().st_size > 250_000
+          print("Godot Movie Maker MP4 verified:", duration, "seconds", video)
+          PY
+          ffmpeg -hide_banner -loglevel error -y \
+            -i artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.mp4 \
+            -vf "fps=1/5,scale=480:-1,tile=6x1" -frames:v 1 \
+            artifacts/issue6-v2-stage1/contact-sheet.png
+          for timestamp in 5 10 15 20 25 29; do
+            ffmpeg -hide_banner -loglevel error -y -ss "$timestamp" \
+              -i artifacts/issue6-v2-stage1/issue6_supercar_v2_stage1.mp4 \
+              -frames:v 1 "artifacts/issue6-v2-stage1/frame-${timestamp}s.png"
+          done
+
+      - name: Upload exact-GLB Godot validation and showcase package
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue6-supercar-v2-godot-4-8-mobile-stage1
+          path: |
+            artifacts/issue6-v2-stage1/*
+            /tmp/vulkan-summary.txt
+            /tmp/v2-import.log
+            /tmp/v2-showcase-smoke.log
+            /tmp/v2-drive-smoke.log
+            /tmp/v2-movie-maker.log
+            assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2_model.glb
+            assets/vehicles/emerald_circuit_supercar_v2/emerald_circuit_supercar_v2.blend
+            previews/emerald_circuit_supercar_v2/*
+            references/issue_6/*
+          if-no-files-found: error
+          retention-days: 30
