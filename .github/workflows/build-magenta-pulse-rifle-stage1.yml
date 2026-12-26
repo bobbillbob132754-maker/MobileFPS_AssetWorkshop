@@ -8,6 +8,7 @@ on:
       - scripts/magenta_pulse_rifle_stage1_showcase.gd
       - scenes/magenta_pulse_rifle_stage1_showcase.tscn
       - tools/validate_magenta_pulse_rifle_stage1.py
+      - references/weapon_reference/magenta_pulse_assault_rifle_mask.json
       - assets/weapons/magenta_pulse_assault_rifle/README.md
       - project.godot
       - .github/workflows/build-magenta-pulse-rifle-stage1.yml
@@ -29,7 +30,7 @@ jobs:
       - name: Install Blender, image tools, Godot display and video dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes blender python3-pil python3-numpy libegl1 libgl1-mesa-dri libgbm1 xvfb mesa-vulkan-drivers libvulkan1 vulkan-tools ffmpeg
+          sudo apt-get install --yes blender python3-pil python3-numpy python3-opencv libegl1 libgl1-mesa-dri libgbm1 xvfb mesa-vulkan-drivers libvulkan1 vulkan-tools ffmpeg
           EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 PYTHONPATH=/usr/lib/python3/dist-packages \
             blender --background --python-use-system-env --python-expr "import bpy; print('Blender', bpy.app.version_string)"
       - name: Compile and run the parametric Blender reference rebuild
