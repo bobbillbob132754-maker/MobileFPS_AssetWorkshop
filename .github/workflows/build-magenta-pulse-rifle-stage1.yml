@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: wpn001-magenta-pulse-stage1-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-and-review-stage-one:

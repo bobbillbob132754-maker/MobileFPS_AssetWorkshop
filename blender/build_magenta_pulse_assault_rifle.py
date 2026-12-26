@@ -380,9 +380,9 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
     area("FrontFill", (-3.0, -0.2, 1.5), 180, 2.0, (1.0, 0.96, 0.9), (-0.1, 0, -0.08))
 
     scene = bpy.context.scene
-    scene.render.engine = 'CYCLES'
-    scene.cycles.samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "32"))
-    scene.cycles.use_denoising = False  # Ubuntu runner Blender build may omit OpenImageDenoiser
+    scene.render.engine = 'BLENDER_EEVEE_NEXT'
+    scene.eevee.taa_render_samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "64"))
+    
     scene.render.resolution_x = 1600
     scene.render.resolution_y = 900
     scene.render.resolution_percentage = 100
@@ -438,7 +438,7 @@ def main():
     # Render all five views; only hero_three_quarter has direct image comparison support.
     scene.render.resolution_x = 1600
     scene.render.resolution_y = 900
-    scene.cycles.samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "32"))
+    scene.eevee.taa_render_samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "64"))
     for name, cam in camera_records.items():
         scene.camera = cam
         scene.render.filepath = str(PREVIEW_DIR / f"magenta_pulse_rifle_stage1_{name}.png")
