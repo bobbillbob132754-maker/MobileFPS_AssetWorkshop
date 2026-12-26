@@ -103,8 +103,6 @@ def build_materials():
              (0.04, 0.78, 0.46), 5.0)
 
 
-def register(
-
 def register(obj, name, mat_name, bevel=0.0):
     global CURRENT_PARENT
     obj.name = name
@@ -1860,8 +1858,6 @@ def make_preview(car_objects):
     bpy.ops.render.render(write_still=True)
 
 
-def export_glb(
-
 def export_glb(car_objects):
     export_collection = bpy.data.collections.new("TEMP_GLTF_EXPORT")
     bpy.context.scene.collection.children.link(export_collection)
@@ -3255,8 +3251,6 @@ def apply_v16_palette_overrides():
     print("V16 MATERIALS: graphite / carbon / gunmetal / emerald / mint; restrained emission")
 
 
-def apply_v16_exterior_finish_overrides(
-
 def apply_v16_exterior_finish_overrides():
     """Remove obsolete tail rows and finish cooling slots in carbon black."""
     global PARTS
@@ -3287,8 +3281,6 @@ def apply_v16_exterior_finish_overrides():
         f"reassigned {carbon_louvres} cooling louvres to carbon black"
     )
 
-
-def voxel_grid_cube(
 
 def voxel_grid_cube(name, coord, mat_name, grid_unit=V15_GRID_UNIT, scale=0.98):
     """Create one crisp cube at integer X/Y/Z grid coordinates."""
@@ -3355,8 +3347,6 @@ def build_v16_voxel_exterior_pass():
                                 0.91 + step * 0.055, 2.99),
                                "mint_energy", grid)
 
-
-def voxelize_static_body_batches(
 
 def voxelize_static_body_batches(car_objects):
     """Merge the static exterior and remesh it on one fixed 0.07 m VOXEL lattice.
@@ -3678,8 +3668,6 @@ def add_v16_voxel_particles():
     assert created == 80, f"Expected 80 V16 voxel particles, created {created}"
     print("V16 VOXEL PARTICLES: 80 restrained cubes (40 exhaust, 20 roofline, 20 side)")
 
-
-def main(
 
 def main():
     global CAR_COLLECTION, CURRENT_PARENT, WHEEL_PIVOTS
