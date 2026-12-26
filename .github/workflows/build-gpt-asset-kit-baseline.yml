@@ -77,9 +77,12 @@ jobs:
               if len(map_lines) != 60 or any(len(line) != 162 for line in map_lines):
                   raise SystemExit(f"Expected 162x60 cube map, got rows={len(map_lines)} widths={sorted(set(map(len,map_lines)))}")
               repo_map = Path("references/weapon_reference/magenta_pulse_assault_rifle_side_voxel_map_162x60.txt")
-              if repo_map.exists() and repo_map.read_bytes() != (baseline / "side_map.txt").read_bytes():
-                  raise SystemExit("Kit side_map.txt does not match the committed user cube map")
-              print("SIDE_MAP=162x60; matches committed user map")
+              if repo_map.exists():
+                  repo_lines = repo_map.read_text(encoding="utf-8").splitlines()
+                  kit_lines = (baseline / "side_map.txt").read_text(encoding="utf-8").splitlines()
+                  if repo_lines != kit_lines:
+                      raise SystemExit("Kit side_map.txt does not match the committed user cube map")
+              print("SIDE_MAP=162x60; matches committed user map (line-ending normalised)")
               print("BRANCH_REFERENCE_SHA256=" + hashlib.sha256(Path("1798300444894.jpg").read_bytes()).hexdigest())
               print("KIT_REFERENCE_SHA256=" + hashlib.sha256((baseline / "reference.jpg").read_bytes()).hexdigest())
           PY
