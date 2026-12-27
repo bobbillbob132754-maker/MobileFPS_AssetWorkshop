@@ -569,6 +569,33 @@ def build_weapon(asset_collection, materials):
             if (x*x + z*z) <= 10:
                 chrono_core.fine_box(x*2-1, x*2+1, -29, -26, z*2-1, z*2+1)
 
+    # Four small satellite cogs sit within the dial, each with a toothed brass rim
+    # and a dark recessed centre. Their positions follow the receiver-mounted clock face.
+    chrono_satellites = part("ChronoSatelliteGears", "Brass")
+    satellite_centres = []
+    for i in range(4):
+        angle = math.radians(45 + i * 90)
+        cx = round(math.cos(angle) * 4.55 * 2)
+        cz = round(math.sin(angle) * 4.55 * 2)
+        satellite_centres.append((cx, cz))
+        for j in range(32):
+            tooth_angle = (2.0 * math.pi * j) / 32
+            tx = cx + round(math.cos(tooth_angle) * 1.25 * 2)
+            tz = cz + round(math.sin(tooth_angle) * 1.25 * 2)
+            chrono_satellites.fine_box(tx-1, tx+2, -28, -25, tz-1, tz+2)
+        for j in range(32):
+            tooth_angle = (2.0 * math.pi * j) / 32
+            rx = cx + round(math.cos(tooth_angle) * 0.82 * 2)
+            rz = cz + round(math.sin(tooth_angle) * 0.82 * 2)
+            chrono_satellites.fine_box(rx-1, rx+1, -28, -25, rz-1, rz+1)
+
+    # Two distinct brass hands make the clockwork identity unmistakable without turning
+    # the rifle into a clock prop. They sit over the glowing hub and remain independently animated.
+    chrono_hands = part("ChronoHands", "BrassBright", pivot=(0, -15, 0))
+    chrono_hands.beam((0, -15, 0), (0, -15, 4), width=1, depth=1)
+    chrono_hands.beam((0, -15, 0), (2, -15, 2), width=1, depth=1)
+    chrono_hands.box(-1, 2, -16, -15, -1, 2)
+
     # Brass retention clips on the three fore-end energy collars.
     collar_accents = part("BrassEnergyCollarClips", "BrassBright")
     for x in (-42, -30, -18):
@@ -651,19 +678,25 @@ def build_weapon(asset_collection, materials):
         make_voxel_object(name, vox, asset_collection, material, pivot=pivot)
     weapon_objects = {obj.name: obj for obj in asset_collection.objects}
     rotor = weapon_objects.get("ChronoRotor")
-    if rotor is not None:
-        scene = bpy.context.scene
-        scene.frame_start = 1
-        scene.frame_end = 120
-        rotor.rotation_euler[1] = 0.0
-        rotor.keyframe_insert(data_path="rotation_euler", index=1, frame=1, group="Chronometer Rotor")
-        rotor.rotation_euler[1] = math.tau
-        rotor.keyframe_insert(data_path="rotation_euler", index=1, frame=121, group="Chronometer Rotor")
-        if rotor.animation_data and rotor.animation_data.action:
-            for curve in rotor.animation_data.action.fcurves:
+    hands = weapon_objects.get("ChronoHands")
+    scene = bpy.context.scene
+    scene.frame_start = 1
+    scene.frame_end = 120
+    for moving_part, turns, group_name in (
+        (rotor, 1.0, "Chronometer Gear Rotor"),
+        (hands, 1.0 / 12.0, "Chronometer Clock Hands"),
+    ):
+        if moving_part is None:
+            continue
+        moving_part.rotation_euler[1] = 0.0
+        moving_part.keyframe_insert(data_path="rotation_euler", index=1, frame=1, group=group_name)
+        moving_part.rotation_euler[1] = math.tau * turns
+        moving_part.keyframe_insert(data_path="rotation_euler", index=1, frame=121, group=group_name)
+        if moving_part.animation_data and moving_part.animation_data.action:
+            for curve in moving_part.animation_data.action.fcurves:
                 for point in curve.keyframe_points:
                     point.interpolation = "LINEAR"
-        scene.frame_set(1)
+    scene.frame_set(1)
     return weapon_objects
 
 
