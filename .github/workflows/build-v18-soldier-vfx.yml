@@ -171,9 +171,9 @@ jobs:
 
           Animated effects:
           - pulsing chest-circuit overlay and moving visor scan
-          - two segmented energy bands rotating around the torso
-          - eight floating crystal shards orbiting the soldier
-          - continuous GPU spark particles around the armour
+          - two energy bands orbiting outside the full armour silhouette
+          - fourteen floating crystals rising and fading around the soldier
+          - GPU sparks rising on an outer shell with tapered magenta mist trails
           - pulsing magenta chest and shoulder lights
 
           The live preview accepts left-mouse drag to rotate the character.
