@@ -1,0 +1,63 @@
+name: Build V18 soldier test (isolated)
+
+on:
+  push:
+    branches:
+      - temp/asset-kit-v18-review
+    paths:
+      - .github/workflows/build-v18-soldier-test.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-v18-soldier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install V18 dependencies
+        run: |
+          unzip -q asset_kit_v18.zip -d "$RUNNER_TEMP/v18"
+          python -m pip install -r "$RUNNER_TEMP/v18/asset_kit/requirements.txt"
+
+      - name: Fetch original Issue 10 reference
+        env:
+          GITHUB_EVENT_PATH: ${{ runner.temp }}/issue-event.json
+        run: |
+          python - <<'PY'
+          import json, os
+          event = {"issue": {
+            "number": 10,
+            "title": "Issue 10 V18 Soldier",
+            "body": "Original reference sheet: https://github.com/user-attachments/assets/7ab22b62-3dfb-43f5-abf0-24c9908779f4"
+          }}
+          open(os.environ["GITHUB_EVENT_PATH"], "w").write(json.dumps(event))
+          PY
+          python "$RUNNER_TEMP/v18/asset_kit/fetch.py"
+
+      - name: Build soldier with V18
+        run: |
+          python "$RUNNER_TEMP/v18/asset_kit/build.py" views issue_10_v18_soldier out/issue_10_v18_soldier
+
+      - name: Validate generated GLB and render extra angles
+        run: |
+          python "$RUNNER_TEMP/v18/asset_kit/assetcheck.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb views/issue_10_v18_soldier.png --ortho
+          python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/rear_three_quarter.png --yaw 145 --pitch 18
+          python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/front_three_quarter.png --yaw -32 --pitch 16
+
+      - name: Package V18 model, reports and viewer
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-10-v18-soldier-test
+          path: |
+            out/issue_10_v18_soldier/
+            views/issue_10_v18_soldier.png
+          if-no-files-found: error
+          retention-days: 14
