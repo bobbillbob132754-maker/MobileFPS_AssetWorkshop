@@ -307,7 +307,7 @@ scene = bpy.context.scene
 # Use CPU Cycles for a robust headless render on GitHub runners (no EGL/GPU required).
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
-scene.cycles.samples = 32
+scene.cycles.samples = 16
 scene.cycles.use_denoising = True
 scene.render.resolution_x = 1440
 scene.render.resolution_y = 1080
@@ -316,6 +316,9 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = preview_png
 scene.view_settings.view_transform = "AgX"
 scene.render.film_transparent = False
+# Persist the editable model and complete studio scene before rendering, so a headless
+# render failure cannot destroy the primary .blend deliverable.
+bpy.ops.wm.save_as_mainfile(filepath=output_blend)
 bpy.ops.render.render(write_still=True)
 bpy.ops.wm.save_as_mainfile(filepath=output_blend)
 print("BLEND_SAVED", output_blend)
