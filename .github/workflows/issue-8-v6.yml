@@ -109,15 +109,17 @@ jobs:
         run: |
           timeout 170s "$V6_PY" work/v6/gpt_asset_kit/selftest.py
       - name: Build Issue 8 car with V6
+        timeout-minutes: 15
         run: |
+          set -o pipefail
           cd work/v6/gpt_asset_kit
-          "$V6_PY" make.py ../../issue-8-four-view.jpg issue8_cyberpunk_car --sparks
+          timeout 600s "$V6_PY" make.py ../../issue-8-four-view.jpg issue8_cyberpunk_car --sparks 2>&1 | tee ../../v6-make.log
           MODEL="$(find issue8_cyberpunk_car -maxdepth 3 -type f -name '*.glb' -print -quit)"
           test -n "$MODEL"
           echo "V6_MODEL=$MODEL" >> "$GITHUB_ENV"
-          "$V6_PY" assetcheck.py "$MODEL" ../../issue-8-four-view.jpg --views 4 --save-best
+          timeout 240s "$V6_PY" assetcheck.py "$MODEL" ../../issue-8-four-view.jpg --views 4 --save-best 2>&1 | tee ../../v6-assetcheck.log
           mkdir -p issue8_cyberpunk_car/delivery
-          blender --background --python-expr "import bpy, numpy; print('BLENDER_IMPORT_NUMPY', numpy.__version__); bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')"
+          timeout 180s blender --background --python-expr "import bpy, numpy; print('BLENDER_IMPORT_NUMPY', numpy.__version__); bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')" 2>&1 | tee ../../blender-import.log
           test -s issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend
           cp "$MODEL" issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.glb
           cp ../../issue-8-reference.jpg issue8_cyberpunk_car/delivery/reference.jpg
