@@ -58,14 +58,14 @@ M={
  "burg":mat("Deep oxblood burgundy",(.145,.014,.050),.42,.39),
  "burg_hi":mat("Raised wine-red armour",(.245,.026,.082),.40,.34),
  "maroon":mat("Dark magenta alloy",(.19,.012,.065),.48,.35),
- "pink":mat("Magenta enamel",(.78,.025,.25),.26,.30,(.9,.02,.28),.52),
- "hot":mat("Hot pink emissive",(.93,.055,.40),.15,.26,(1.0,.025,.38),1.30),
- "core":mat("White-pink energy core",(1.0,.42,.72),.05,.2,(1.0,.26,.68),2.1),
+ "pink":mat("Magenta enamel",(.78,.025,.25),.26,.30,(.9,.02,.28),.38),
+ "hot":mat("Hot pink emissive",(.93,.055,.40),.15,.26,(1.0,.025,.38),1.05),
+ "core":mat("White-pink energy core",(1.0,.42,.72),.05,.2,(1.0,.26,.68),1.7),
  "glass":mat("Dark optic glass",(.025,.018,.055),.35,.16,(.2,.02,.16),.25),
  "rubber":mat("Stock recoil rubber",(.025,.022,.03),.05,.8),
  "pale":mat("Floating pale energy fragments",(.31,.28,.32),.05,.55,(.11,.06,.12),.10),
- "floor":mat("Warm ivory studio floor",(.61,.53,.46),.0,.82),
- "grid":mat("Subtle floor grid",(.42,.36,.32),.0,.92)
+ "floor":mat("Warm ivory studio floor",(.48,.41,.35),.0,.86),
+ "grid":mat("Subtle floor grid",(.33,.28,.24),.0,.94)
 }
 
 # ---------------------------------------------------------------------------
@@ -175,23 +175,23 @@ for i in range(31):
 ring_x=(-2.95,-2.60,-2.25,-1.90,-1.55)
 for ri,x in enumerate(ring_x):
     # dark structural clamp behind every luminous ring
-    box("EnergyCage","Hoop dark carrier",(x,.20,0),(.125,.82,.82),"black",.018)
+    box("EnergyCage","Hoop dark carrier",(x,.30,0),(.125,1.10,.82),"black",.018)
     # Four glowing rails form a complete rectangular loop around Y/Z section.
-    box("EnergyCage","Hoop upper magenta rail",(x,.675,0),(.115,.085,.91),"hot",.012)
+    box("EnergyCage","Hoop upper magenta rail",(x,.875,0),(.115,.085,.91),"hot",.012)
     box("EnergyCage","Hoop lower magenta rail",(x,-.275,0),(.115,.085,.91),"pink",.012)
     for zs in (-1,1):
-        box("EnergyCage","Hoop outer vertical rail",(x,.20,zs*.535),(.115,.84,.09),"hot",.012)
+        box("EnergyCage","Hoop outer vertical rail",(x,.30,zs*.535),(.115,1.12,.09),"hot",.012)
         # luminous narrow inset runs, broken into small square cells
-        for j in range(7):
-            y=-.15+j*.115
+        for j in range(8):
+            y=-.20+j*.145
             box("EnergyCage","Hoop segmented inset",(x-.062,y,zs*.588),(.042,.074,.020),
                 "core" if j in (2,3,4) else "pink",.004)
         # small clamp shoes on both sides of every hoop
-        for y in (-.20,.55):
+        for y in (-.16,.72):
             box("EnergyCage","Hoop clamp shoe",(x+.078,y,zs*.45),(.07,.12,.14),"steel",.01)
     # top cap squares and tiny bright central pixel
     for z in (-.24,0,.24):
-        box("EnergyCage","Hoop top cap pixel",(x,.733,z),(.09,.035,.09),
+        box("EnergyCage","Hoop top cap pixel",(x,.933,z),(.09,.035,.09),
             "core" if z==0 else "hot",.006)
 
 # ---------------------------------------------------------------------------
@@ -207,6 +207,19 @@ box("Receiver","Top cover plate",(.47,.685,0),(1.92,.11,.82),"burg_hi",.012)
 for zs in (-1,1):
     z=zs*.485
     side_plate("Receiver","Receiver side armour",.48,.205,z,1.72,.62,.075,"burg",.018)
+    # Layered charcoal control block with recessed inset panel and switch pixels.
+    side_plate("Receiver","Central control block outer",.12,.20,zs*.565,.68,.40,.045,"dark",.012)
+    side_plate("Receiver","Central control block recess",.12,.20,zs*.595,.52,.27,.025,"black",.008)
+    side_plate("Receiver","Control block upper lip",.12,.355,zs*.615,.55,.035,.018,"steel",.004)
+    side_plate("Receiver","Control block lower lip",.12,.045,zs*.615,.55,.035,.018,"burg_hi",.004)
+    for ci in range(5):
+        side_plate("Receiver","Control block switch",-.07+ci*.085,.20,zs*.622,.045,.105,.018,
+                   "hot" if ci in (1,4) else "steel",.004)
+    side_plate("Receiver","Control block status line",.12,.265,zs*.625,.28,.022,.014,"pink",.003)
+    # small grey segmented vents across the forward edge of the receiver.
+    for vi in range(5):
+        side_plate("Receiver","Receiver forward vent",-.23+vi*.075,.28,zs*.59,.040,.12,.018,"steel",.004)
+
     # Narrow perimeter rails frame the receiver plate without covering its circuitry.
     side_plate("Receiver","Receiver frame front edge",-.36,.205,zs*.545,.045,.58,.03,"black",.008)
     side_plate("Receiver","Receiver frame rear edge",1.32,.205,zs*.545,.045,.58,.03,"black",.008)
@@ -412,8 +425,8 @@ for i in range(-18,19):
 world=bpy.data.worlds.new("Warm ivory studio") if not bpy.data.worlds else bpy.data.worlds[0]
 scene.world=world; world.use_nodes=True
 bg=world.node_tree.nodes.get("Background")
-bg.inputs["Color"].default_value=(.56,.47,.40,1)
-bg.inputs["Strength"].default_value=.34
+bg.inputs["Color"].default_value=(.40,.33,.29,1)
+bg.inputs["Strength"].default_value=.26
 
 def area(name,loc,power,size,color):
     d=bpy.data.lights.new(name,"AREA"); d.energy=power; d.shape="DISK"; d.size=size
@@ -421,10 +434,10 @@ def area(name,loc,power,size,color):
     o=bpy.data.objects.new(name,d); presentation.objects.link(o); o.location=loc
     o.rotation_euler=(Vector((0,0,0))-o.location).to_track_quat("-Z","Y").to_euler()
     return o
-area("Large warm key",(-3.8,6.0,4.6),760,5.5,(1.0,.84,.78))
-area("Cool soft fill",(1.5,3.8,-4.5),420,4.5,(.78,.82,1.0))
-area("Pink rim",(4.8,3.5,3.5),600,3.0,(1.0,.48,.72))
-area("Front muzzle fill",(-5.5,2.0,1.5),210,2.5,(1.0,.68,.78))
+area("Large warm key",(-3.8,6.0,4.6),560,5.5,(1.0,.84,.78))
+area("Cool soft fill",(1.5,3.8,-4.5),300,4.5,(.78,.82,1.0))
+area("Pink rim",(4.8,3.5,3.5),420,3.0,(1.0,.48,.72))
+area("Front muzzle fill",(-5.5,2.0,1.5),140,2.5,(1.0,.68,.78))
 
 def camera(name,loc,target,ortho):
     d=bpy.data.cameras.new(name); d.type="ORTHO"; d.ortho_scale=ortho
