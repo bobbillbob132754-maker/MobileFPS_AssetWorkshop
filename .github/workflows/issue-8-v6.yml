@@ -39,24 +39,29 @@ jobs:
           # Issue 8 is arranged as a 2x2 sheet: front, left side, rear, right side.
           # Crop each actual view, preserve native pixel scale, and repack in V6's
           # required horizontal order: front | left | right | back.
+          # Source artwork is 2048x2048. Crop full car extents in native pixels:
+          # front top-left, left side top-right, right side bottom-right, rear bottom-left.
+          # Side views are wider than the front/rear; use 1400px panels so every view
+          # retains its native scale and the smallest voxel edges remain measurable.
           crops = [
-              ("front", (65, 175, 470, 475)),
-              ("left_side", (470, 215, 1260, 480)),
-              ("right_side", (470, 825, 1260, 1100)),
-              ("back", (65, 800, 470, 1100)),
+              ("front", (70, 300, 790, 800)),
+              ("left_side", (800, 380, 2048, 800)),
+              ("right_side", (800, 1400, 2048, 1900)),
+              ("back", (70, 1340, 790, 1880)),
           ]
+          panel_w, panel_h = 1400, 640
           bg = source.getpixel((8, 8))
-          sheet = Image.new("RGB", (4096, 1024), bg)
+          sheet = Image.new("RGB", (panel_w * 4, panel_h), bg)
           for index, (name, bounds) in enumerate(crops):
               view = source.crop(bounds)
-              if view.width > 1024 or view.height > 1024:
+              if view.width > panel_w or view.height > panel_h:
                   raise SystemExit(f"{name} crop exceeds a V6 panel: {view.size}")
-              x = index * 1024 + (1024 - view.width) // 2
-              y = (1024 - view.height) // 2
+              x = index * panel_w + (panel_w - view.width) // 2
+              y = (panel_h - view.height) // 2
               sheet.paste(view, (x, y))
               view.save(f"work/issue-8-{name}.jpg", quality=98, subsampling=0)
           sheet.save("work/issue-8-four-view.jpg", quality=98, subsampling=0)
-          print("Created 4096x1024 V6 sheet in front | left | right | back order.")
+          print(f"Created {sheet.width}x{sheet.height} V6 strip: front | left | right | back.")
           PY
           file work/issue-8-four-view.jpg
       - name: Publish temporary crop previews on isolated branch
