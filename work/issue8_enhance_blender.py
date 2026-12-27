@@ -34,9 +34,22 @@ def world_bounds(objects):
         min(p.z for p in points), max(p.z for p in points),
     )
 
-min_x, max_x, min_y, max_y, min_z, max_z = world_bounds(base_meshes)
 # Blender's glTF importer converts glTF +Y-up into Blender Z-up.
 # The voxel mesh therefore has X = width, Y = forward/length, Z = vertical.
+# The first pass measured an under-wide 1.16 m body; modestly widen X while
+# retaining the traced top, front, rear and side profiles.
+initial = world_bounds(base_meshes)
+cx_initial = (initial[0] + initial[1]) * 0.5
+body_width_scale = 1.28
+for obj in base_meshes:
+    inv = obj.matrix_world.inverted()
+    for vertex in obj.data.vertices:
+        world_co = obj.matrix_world @ vertex.co
+        world_co.x = cx_initial + (world_co.x - cx_initial) * body_width_scale
+        vertex.co = inv @ world_co
+    obj.data.update()
+
+min_x, max_x, min_y, max_y, min_z, max_z = world_bounds(base_meshes)
 width = max_x - min_x
 length = max_y - min_y
 height = max_z - min_z
@@ -133,7 +146,7 @@ for sign, side_name in ((-1.0, "Left"), (1.0, "Right")):
     cube(f"{side_name}_Copper_Sill_Inlay", (sx + sign * width * 0.039, cy, min_z + height * 0.13),
          (width * 0.018, length * 0.49, height * 0.024), gold)
     cube(f"{side_name}_Neon_Sill_Line", (sx + sign * width * 0.049, cy, min_z + height * 0.205),
-         (width * 0.012, length * 0.45, height * 0.018), pink)
+         (width * 0.018, length * 0.48, height * 0.028), pink)
 
 # Front fascia at the low-Y nose.
 front_y = max_y + length * 0.012
@@ -152,6 +165,16 @@ for i in range(9):
     gx = cx + (i - 4) * width * 0.055
     cube(f"Front_Grille_Slat_{i:02d}", (gx, front_y - length * 0.019, front_z),
          (width * 0.012, length * 0.008, height * 0.07), silver)
+
+# Wider segmented magenta pixel lightbar across the front splitter.
+cube("Front_Magenta_Splitter_Lip", (cx, front_y - length * 0.026, min_z + height * 0.145),
+     (width * 0.76, length * 0.020, height * 0.024), pink)
+for sign in (-1.0, 1.0):
+    for row in range(2):
+        cube(f"Front_{'L' if sign < 0 else 'R'}_Pixel_LED_{row}",
+             (cx + sign * width * (0.205 + row * 0.052), front_y - length * 0.023,
+              front_z - height * 0.026),
+             (width * 0.060, length * 0.022, height * 0.022), pink)
 
 # Raised exposed power unit and hood pixels.
 engine_y = max_y - length * 0.265
@@ -203,7 +226,13 @@ for sign in (-1.0, 1.0):
          (width * 0.025, length * 0.11, height * 0.12), gold)
 rear_lamp_z = min_z + height * 0.285
 cube("Rear_Continuous_Neon_Lightbar", (cx, min_y - length * 0.01, rear_lamp_z),
-     (width * 0.69, length * 0.018, height * 0.045), pink)
+     (width * 0.76, length * 0.022, height * 0.072), pink)
+cube("Rear_Lower_Neon_Bar", (cx, min_y - length * 0.020, rear_lamp_z - height * 0.062),
+     (width * 0.48, length * 0.020, height * 0.026), pink)
+for sign in (-1.0, 1.0):
+    cube(f"Rear_{'L' if sign < 0 else 'R'}_Pixel_Taillamp",
+         (cx + sign * width * 0.31, min_y - length * 0.022, rear_lamp_z - height * 0.012),
+         (width * 0.11, length * 0.022, height * 0.08), pink)
 cube("Rear_Diffuser", (cx, min_y - length * 0.012, min_z + height * 0.11),
      (width * 0.70, length * 0.055, height * 0.055), dark)
 for i in range(7):
