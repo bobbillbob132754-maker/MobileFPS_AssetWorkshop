@@ -193,7 +193,7 @@ jobs:
           GDSCRIPT
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PREVIEW_DIR="$PREVIEW" \
             "$GODOT_BIN" --path "$PROJECT" --rendering-method gl_compatibility \
-            --rendering-driver opengl3 --script "$PROJECT/capture_frames.gd" \
+            --rendering-driver opengl3 --script "res://capture_frames.gd" \
             2>&1 | tee "$RUNNER_TEMP/godot-preview.log"
           test "$(find "$PREVIEW" -name 'frame_*.png' | wc -l)" -eq 18
           ffmpeg -y -framerate 10 -i "$PREVIEW/frame_%02d.png" \
