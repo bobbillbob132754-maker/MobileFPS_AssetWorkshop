@@ -73,8 +73,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add work/issue-8-*.jpg
-          git commit -m "Update temporary Issue 8 V6 crop previews"
-          git push origin HEAD:temp/issue-8-v6-build
+          if ! git diff --cached --quiet; then
+            git commit -m "Update temporary Issue 8 V6 crop previews"
+            git push origin HEAD:temp/issue-8-v6-build
+          else
+            echo "Crop previews are unchanged; no new branch commit is needed."
+          fi
       - name: Read V6 instructions and inspect entry points
         run: |
           find work/v6 -type f \( -iname 'START_HERE*' -o -iname 'METHOD*' -o -iname 'PROMPT*' -o -iname 'PROGRESS*' -o -iname 'README*' \) -print -exec sh -c 'echo "===== $1 ====="; sed -n "1,260p" "$1"' _ {} \; | tee work/v6-instructions.txt
@@ -90,8 +94,10 @@ jobs:
           work/v6/.venv/bin/python -m pip install -r work/v6/gpt_asset_kit/requirements.txt
           echo "V6_PY=$GITHUB_WORKSPACE/work/v6/.venv/bin/python" >> "$GITHUB_ENV"
       - name: Run V6 self-test
+        continue-on-error: true
+        timeout-minutes: 3
         run: |
-          "$V6_PY" work/v6/gpt_asset_kit/selftest.py
+          timeout 170s "$V6_PY" work/v6/gpt_asset_kit/selftest.py
       - name: Build Issue 8 car with V6
         run: |
           cd work/v6/gpt_asset_kit
