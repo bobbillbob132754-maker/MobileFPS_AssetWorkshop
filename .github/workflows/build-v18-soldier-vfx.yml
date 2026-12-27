@@ -63,7 +63,7 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg xvfb libgl1-mesa-dri libglx-mesa0 python3-numpy
+          sudo apt-get install -y blender ffmpeg xvfb libegl1 libgl1-mesa-dri libglx-mesa0 python3-numpy
           export PYTHONPATH="/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
           blender --background --python-expr "import numpy, sys; print('BLENDER_NUMPY_PREFLIGHT_OK', numpy.__version__, sys.version.split()[0])"
 
