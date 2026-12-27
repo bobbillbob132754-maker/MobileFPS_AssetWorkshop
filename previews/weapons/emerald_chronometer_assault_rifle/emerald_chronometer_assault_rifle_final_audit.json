@@ -52,10 +52,10 @@
     "roll_degrees": -4.209
   },
   "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, brass chronometer gear train, segmented holographic index rings, radial emerald vortex filaments and animated energy sparks",
+  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, visible brass clock indices and hands, soft concentric emerald-mint rails, separated segmented tick scale, radial emerald vortex filaments and animated energy sparks",
   "design_grid_size_m": 0.018,
   "grid_size_m": 0.009,
-  "mesh_objects": 54,
+  "mesh_objects": 56,
   "mesh_names": [
     "MuzzlePlasma",
     "FloatingEnergyPixels",
@@ -102,7 +102,9 @@
     "ChronoHands",
     "BrassEnergyCollarClips",
     "ChronoHoloRing",
+    "ChronoHoloTicks",
     "ChronoHoloBrassArcs",
+    "ChronoClockIndices",
     "ChronoVortexArcs",
     "ChronoVortexFilaments",
     "ChronoEnergySparks",
@@ -112,8 +114,8 @@
     "BrassReceiverHardware",
     "GoldRailInlays"
   ],
-  "vertices": 561216,
-  "faces": 140428,
+  "vertices": 559536,
+  "faces": 140008,
   "bounds_m": {
     "x": 2.3275,
     "y": 0.522,
@@ -166,6 +168,7 @@
     "Energy_Core_MintWhite",
     "Energy_Emerald",
     "Energy_Mint",
+    "Energy_Mint_SoftRail",
     "Energy_Pale_MintTrail",
     "Gunmetal",
     "Machined_Brass",
@@ -200,8 +203,8 @@
     "emerald_chronometer_rifle_final_top_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 15664804,
-  "blend_bytes": 28682564,
-  "glb_sha256": "7546f13956899674db335335316fc9a76a728d609a9067515eede82794cdbc63",
-  "blend_sha256": "8a53e019a74de8b42608918abbe0292b60d286e742e4652cd3661f65c88b5111"
+  "glb_bytes": 15623424,
+  "blend_bytes": 28636744,
+  "glb_sha256": "d63518f9b89afd16b7992eead8883b4e6d634cdc9f931a3f35382aba8214c41b",
+  "blend_sha256": "08b785d0b57a5860509e6ccdd46f36ae33fcc5ea43aad044f419deeac12c2f4a"
 }
