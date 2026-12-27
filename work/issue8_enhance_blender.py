@@ -105,7 +105,7 @@ def torus(name, location, major, minor, mat, rotation=(0.0, math.pi / 2, 0.0)):
 wheel_r = min(length * 0.078, height * 0.24)
 tire_depth = width * 0.105
 wheel_z = min_z + wheel_r * 1.10
-axles = (min_y + length * 0.225, max_y - length * 0.225)
+axles = (max_y - length * 0.225, min_y + length * 0.225)
 half_w = width * 0.5
 wheel_x = max(half_w - tire_depth * 0.48, half_w * 0.72)
 for axle_name, axle_y in zip(("Front", "Rear"), axles):
@@ -136,7 +136,7 @@ for sign, side_name in ((-1.0, "Left"), (1.0, "Right")):
          (width * 0.012, length * 0.45, height * 0.018), pink)
 
 # Front fascia at the low-Y nose.
-front_y = min_y - length * 0.012
+front_y = max_y + length * 0.012
 front_z = min_z + height * 0.255
 cube("Front_Carbon_Intake", (cx, front_y, front_z),
      (width * 0.60, length * 0.025, height * 0.105), dark)
@@ -154,7 +154,7 @@ for i in range(9):
          (width * 0.012, length * 0.008, height * 0.07), silver)
 
 # Raised exposed power unit and hood pixels.
-engine_y = min_y + length * 0.265
+engine_y = max_y - length * 0.265
 engine_z = max_z + height * 0.055
 cube("Exposed_Engine_Bed", (cx, engine_y, engine_z),
      (width * 0.34, length * 0.22, height * 0.105), dark)
@@ -187,7 +187,7 @@ for sign, side_name in ((-1.0, "Left"), (1.0, "Right")):
          (width * 0.012, length * 0.195, height * 0.15), gold)
 
 # Rear wing, twin supports, endplates, diffuser and lightbar.
-rear_y = max_y - length * 0.105
+rear_y = min_y + length * 0.105
 wing_z = max_z + height * 0.115
 for sign in (-1.0, 1.0):
     cube(f"Rear_Wing_Pylon_{'L' if sign < 0 else 'R'}",
@@ -202,13 +202,13 @@ for sign in (-1.0, 1.0):
          (cx + sign * width * 0.405, rear_y + length * 0.012, wing_z),
          (width * 0.025, length * 0.11, height * 0.12), gold)
 rear_lamp_z = min_z + height * 0.285
-cube("Rear_Continuous_Neon_Lightbar", (cx, max_y + length * 0.01, rear_lamp_z),
+cube("Rear_Continuous_Neon_Lightbar", (cx, min_y - length * 0.01, rear_lamp_z),
      (width * 0.69, length * 0.018, height * 0.045), pink)
-cube("Rear_Diffuser", (cx, max_y + length * 0.012, min_z + height * 0.11),
+cube("Rear_Diffuser", (cx, min_y - length * 0.012, min_z + height * 0.11),
      (width * 0.70, length * 0.055, height * 0.055), dark)
 for i in range(7):
     dx = (i - 3) * width * 0.075
-    cube(f"Rear_Diffuser_Fin_{i:02d}", (cx + dx, max_y + length * 0.028, min_z + height * 0.095),
+    cube(f"Rear_Diffuser_Fin_{i:02d}", (cx + dx, min_y - length * 0.028, min_z + height * 0.095),
          (width * 0.018, length * 0.08, height * 0.075), gold)
 
 # Side graphics, vents and stepped wheel-arch trim.
@@ -251,8 +251,8 @@ def shard(name, centre, scale, tilt):
         poly.material_index = i % 2
     return obj
 
-shard("Magenta_Shards_Front_Left", (cx - width * 0.46, min_y + length * 0.20, max_z + height * 0.24), length * 0.055, -0.22)
-shard("Magenta_Shards_Rear_Right", (cx + width * 0.43, max_y - length * 0.22, max_z + height * 0.28), length * 0.045, 0.28)
+shard("Magenta_Shards_Front_Left", (cx - width * 0.46, max_y - length * 0.20, max_z + height * 0.24), length * 0.055, -0.22)
+shard("Magenta_Shards_Rear_Right", (cx + width * 0.43, min_y + length * 0.22, max_z + height * 0.28), length * 0.045, 0.28)
 shard("Magenta_Shards_Side", (cx + width * 0.52, cy, min_z + height * 0.70), length * 0.035, -0.35)
 
 # Export the vehicle meshes only. Studio objects are added after this point.
@@ -291,14 +291,14 @@ def area_light(name, location, energy, size, target):
     return obj
 
 target = (cx, cy, min_z + height * 0.48)
-area_light("Key_Softbox", (cx + width * 1.5, cy - length * 0.65, max_z + height * 3.4), 2400, length * 1.1, target)
-area_light("Fill_Softbox", (cx - width * 2.2, cy + length * 0.5, max_z + height * 1.7), 1600, length * 1.0, target)
-area_light("Rim_Softbox", (cx + width * 0.1, cy + length * 1.0, max_z + height * 2.7), 2100, length * 0.9, target)
+area_light("Key_Softbox", (cx + width * 1.5, cy + length * 0.65, max_z + height * 3.4), 2400, length * 1.1, target)
+area_light("Fill_Softbox", (cx - width * 2.2, cy - length * 0.5, max_z + height * 1.7), 1600, length * 1.0, target)
+area_light("Rim_Softbox", (cx + width * 0.1, cy - length * 1.0, max_z + height * 2.7), 2100, length * 0.9, target)
 
 cam_data = bpy.data.cameras.new("Studio_Camera")
 cam = bpy.data.objects.new("Studio_Camera", cam_data)
 bpy.context.collection.objects.link(cam)
-cam.location = (cx + width * 1.65, min_y - length * 1.55, min_z + height * 1.55)
+cam.location = (cx + width * 1.65, max_y + length * 1.55, min_z + height * 1.55)
 cam.rotation_euler = (Vector(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam_data.lens = 52
 bpy.context.scene.camera = cam
