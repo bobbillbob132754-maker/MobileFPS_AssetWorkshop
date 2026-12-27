@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://out/issue10_v14_soldier/issue10_v14_soldier.glb" id="1_model"]
+[ext_resource type="Script" path="res://scripts/issue10_v14_soldier_godot_test.gd" id="2_test"]
+
+[node name="Issue10V14SoldierTest" type="Node3D"]
+script = ExtResource("2_test")
+
+[node name="Soldier" parent="." instance=ExtResource("1_model")]
