@@ -59,6 +59,25 @@ jobs:
           python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/rear_three_quarter.png --yaw 145 --pitch 18
           python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/front_three_quarter.png --yaw -32 --pitch 16
 
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg xvfb libgl1-mesa-dri libglx-mesa0
+
+      - name: Create animated VFX in Blender with Python
+        run: |
+          mkdir -p out/issue_10_v18_soldier/blender_vfx out/issue_10_v18_soldier/vfx_frames
+          blender --background --python blender/build_issue10_animated_vfx.py -- \
+            --input out/issue_10_v18_soldier/issue_10_v18_soldier.glb \
+            --output out/issue_10_v18_soldier/issue_10_v18_soldier_vfx.glb \
+            --blend out/issue_10_v18_soldier/blender_vfx/issue_10_v18_soldier_vfx.blend \
+            --render-dir out/issue_10_v18_soldier/vfx_frames
+          ffmpeg -y -framerate 6 -pattern_type glob -i 'out/issue_10_v18_soldier/vfx_frames/frame_*.png' \
+            -vf "fps=6,scale=900:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
+            out/issue_10_v18_soldier/vfx_motion_preview.gif
+          test -s out/issue_10_v18_soldier/issue_10_v18_soldier_vfx.glb
+          test -s out/issue_10_v18_soldier/blender_vfx/issue_10_v18_soldier_vfx.blend
+
       - name: Install Godot 4.8 and preview tools
         run: |
           sudo apt-get update
@@ -73,7 +92,7 @@ jobs:
         run: |
           PROJECT="out/issue_10_v18_soldier/godot"
           mkdir -p "$PROJECT"
-          cp out/issue_10_v18_soldier/issue_10_v18_soldier.glb "$PROJECT/"
+          cp out/issue_10_v18_soldier/issue_10_v18_soldier_vfx.glb "$PROJECT/"
           cp godot/vfx/soldier_energy_vfx.gd "$PROJECT/"
           cp godot/vfx/vfx_showcase.gd "$PROJECT/"
           cp godot/vfx/vfx_showcase.tscn "$PROJECT/"
@@ -82,7 +101,7 @@ jobs:
           config_version=5
 
           [application]
-          config/name="Issue 10 V18 Soldier - Animated VFX"
+          config/name="Issue 10 V18 Soldier - Blender Animated VFX"
           run/main_scene="res://vfx_showcase.tscn"
           config/features=PackedStringArray("4.8", "GL Compatibility")
 
