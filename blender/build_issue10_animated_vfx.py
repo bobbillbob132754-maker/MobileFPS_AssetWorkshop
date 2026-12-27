@@ -77,7 +77,8 @@ scene.frame_end = 72
 scene.render.image_settings.color_mode = "RGBA"
 if scene.world is None:
     scene.world = bpy.data.worlds.new("VFX_StudioWorld")
-scene.world.color = (0.008, 0.004, 0.018)
+scene.world.use_nodes = False
+scene.world.color = (0.62, 0.52, 0.40)
 
 def emission_material(name, color, strength, alpha=1.0):
     mat = bpy.data.materials.new(name)
@@ -92,10 +93,10 @@ def emission_material(name, color, strength, alpha=1.0):
     mat.node_tree.links.new(emission.outputs["Emission"], out.inputs["Surface"])
     return mat
 
-magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 5.0)
-pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 8.0)
-pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 11.0)
-violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 3.8)
+magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 3.2)
+pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 4.8)
+pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 6.5)
+violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 2.5)
 
 def animate_rotation(obj, axis, turns=1.0, phase=0.0):
     obj.rotation_mode = "XYZ"
@@ -243,10 +244,11 @@ target = center
 camera_data = bpy.data.cameras.new("VFX_StudioCamera")
 camera = bpy.data.objects.new("VFX_StudioCamera", camera_data)
 scene.collection.objects.link(camera)
-camera.location = (center.x + width*2.65, center.y - height*3.15, center.z + height*0.17)
+# Match the front three-quarter side used by the validated V18 beauty render.
+camera.location = (center.x - width*2.65, center.y + height*3.15, center.z + height*0.17)
 direction = target - camera.location
 camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-camera.data.lens = 58
+camera.data.lens = 76
 scene.camera = camera
 
 def area_light(name, location, color, power, size):
@@ -261,9 +263,9 @@ def area_light(name, location, color, power, size):
     obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
     return obj
 
-area_light("Studio_Key", (center.x+width*2, center.y-height*1.6, center.z+height*1.8), (0.68,0.72,1.0), 1500, height*1.2)
-area_light("Studio_Magenta_Rim", (center.x-width*1.8, center.y+depth*2.0, center.z+height*0.8), (1.0,0.04,0.34), 1900, height*1.1)
-area_light("Studio_Fill", (center.x-width*1.4, center.y-height*1.1, center.z+height*0.1), (0.34,0.18,1.0), 900, height*1.4)
+area_light("Studio_Key", (center.x-width*2.0, center.y+height*1.6, center.z+height*1.8), (0.72,0.76,1.0), 430, height*1.2)
+area_light("Studio_Magenta_Rim", (center.x+width*1.8, center.y-depth*2.0, center.z+height*0.8), (1.0,0.04,0.34), 600, height*1.1)
+area_light("Studio_Fill", (center.x+width*1.2, center.y+height*1.1, center.z+height*0.1), (0.34,0.18,1.0), 180, height*1.4)
 
 # Render 18 frames as an animation proof.
 scene.render.filepath = os.path.join(RENDER_DIR, "frame_")
