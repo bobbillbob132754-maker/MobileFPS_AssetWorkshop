@@ -66,7 +66,7 @@ def shell_point(angle, extra=0.0):
     ))
 
 print("VFX_CHARACTER_BOUNDS", tuple(minimum), tuple(maximum))
-print("VFX_CLEARANCE", clearance, "SHELL_RADII", shell_radius_x, shell_radius_y)
+print("VFX_CLEARANCE", clearance, "SHELL_RADII", shell_radius_x, shell_radius_z)
 
 scene = bpy.context.scene
 # Blender 4.x uses BLENDER_EEVEE_NEXT; Blender 5.0 exposes BLENDER_EEVEE.
@@ -309,8 +309,8 @@ for index in range(14):
     shard.name = "VFX_FloatingCrystal_%02d" % index
     base_scale = Vector((
         width * 0.014,
-        width * 0.012,
-        height * (0.021 + 0.008 * (index % 3))
+        height * (0.021 + 0.008 * (index % 3)),
+        width * 0.012
     ))
     shard.scale = base_scale
     shard.data.materials.append(pink if index % 3 else pale)
@@ -353,7 +353,7 @@ for index in range(64):
     spark = bpy.context.object
     spark.name = "VFX_EnergySpark_%03d" % index
     core_size = width * (0.0032 + 0.0017 * ((index % 4) / 3.0))
-    base_scale = Vector((core_size, core_size, core_size * 1.7))
+    base_scale = Vector((core_size, core_size * 1.7, core_size))
     spark.scale = base_scale * 0.001
     spark.data.materials.append(pale if index % 7 == 0 else magenta)
     spark.keyframe_insert(data_path="location", frame=1)
