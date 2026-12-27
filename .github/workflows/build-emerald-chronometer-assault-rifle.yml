@@ -1,0 +1,117 @@
+name: Build WPN-002 Emerald Chronometer Assault Rifle
+on:
+  push:
+    branches:
+      - asset/emerald-chronometer-assault-rifle
+    paths:
+      - blender/build_emerald_chronometer_assault_rifle.py
+      - assets/weapons/emerald_chronometer_assault_rifle/README.md
+      - .github/workflows/build-emerald-chronometer-assault-rifle.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wpn002-emerald-chronometer-build
+  cancel-in-progress: false
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - name: Check out isolated WPN-002 branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Blender and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes blender python3-pil python3-numpy libegl1 libgl1-mesa-dri libgbm1
+
+      - name: Compile and run the Blender Python build
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile blender/build_emerald_chronometer_assault_rifle.py
+          export PYTHONUNBUFFERED=1
+          export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH:-}"
+          mkdir -p build-debug
+          EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 \
+            blender --background --factory-startup --python-use-system-env --python-exit-code 1 \
+            --python blender/build_emerald_chronometer_assault_rifle.py 2>&1 | tee build-debug/wpn002-blender-build.log
+          test -s assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.blend
+          test -s assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.glb
+          test -s previews/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle_final_audit.json
+          for view in hero_three_quarter front_left_three_quarter side_reference rear_right_three_quarter front_inferred rear_inferred top_inferred side_inferred; do
+            test -s "previews/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_rifle_final_${view}.png"
+          done
+
+      - name: Validate exports and the functional firearm hierarchy
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("assets/weapons/emerald_chronometer_assault_rifle")
+          preview = Path("previews/weapons/emerald_chronometer_assault_rifle")
+          audit = json.loads((preview / "emerald_chronometer_assault_rifle_final_audit.json").read_text())
+          assert audit["asset_id"] == "WPN-002", audit.get("asset_id")
+          assert audit["vertices"] > 50000, audit.get("vertices")
+          assert audit["faces"] > 10000, audit.get("faces")
+          assert audit["mesh_objects"] >= 20, audit.get("mesh_objects")
+          assert {"Body", "Mag", "Slide", "Trigger", "ChronoRotor", "MuzzlePlasma"} <= set(audit["mesh_names"])
+          assert root.joinpath("emerald_chronometer_assault_rifle.blend").stat().st_size > 100000
+          glb = root.joinpath("emerald_chronometer_assault_rifle.glb").read_bytes()
+          assert glb[:4] == b"glTF" and len(glb) > 100000
+          assert "Energy_Emerald" in audit["materials"]
+          print("WPN002_ASSET_AUDIT=PASS", audit["vertices"], audit["faces"], audit["mesh_objects"])
+          PY
+
+      - name: Upload editable Blender source, GLB and review renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpn002-emerald-chronometer-rifle-review
+          path: |
+            blender/build_emerald_chronometer_assault_rifle.py
+            assets/weapons/emerald_chronometer_assault_rifle/*
+            previews/weapons/emerald_chronometer_assault_rifle/*
+            build-debug/wpn002-blender-build.log
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Install Godot 4.8 stable and import the project
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            --output /tmp/godot-4.8.zip
+          mkdir -p /tmp/godot-4.8
+          unzip -q /tmp/godot-4.8.zip -d /tmp/godot-4.8
+          GODOT_BIN="$(find /tmp/godot-4.8 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --headless --path . --editor --import --quit 2>&1 | tee build-debug/godot-4.8-import.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script" build-debug/godot-4.8-import.log; then
+            echo "Godot 4.8 import reported an error."
+            exit 1
+          fi
+
+      - name: Commit generated Blender and Godot exports to the isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/weapons/emerald_chronometer_assault_rifle/ previews/weapons/emerald_chronometer_assault_rifle/
+          if git diff --cached --quiet; then
+            echo "WPN-002 generated outputs already match this build."
+            exit 0
+          fi
+          git commit -m "Build WPN-002 emerald chronometer assault rifle"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
+          git push origin "HEAD:asset/emerald-chronometer-assault-rifle"
