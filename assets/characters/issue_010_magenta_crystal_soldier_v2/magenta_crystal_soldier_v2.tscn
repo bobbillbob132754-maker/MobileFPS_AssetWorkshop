@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/issue_010_magenta_crystal_soldier_v2/magenta_crystal_soldier_v2.glb" id="1_model"]
+
+[node name="MagentaCrystalSoldierV2" type="Node3D"]
+
+[node name="ImportedModel" parent="." instance=ExtResource("1_model")]
