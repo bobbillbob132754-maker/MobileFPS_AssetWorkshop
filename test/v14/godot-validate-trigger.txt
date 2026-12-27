@@ -1,0 +1,1 @@
+Trigger Godot 4.8 import and Y-up axis validation for the V14 GLB.
