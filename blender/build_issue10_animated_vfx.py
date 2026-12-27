@@ -398,13 +398,14 @@ for emitter in emitter_specs:
             material,
             bevel=0.055
         )
-        animate_voxel_fragment(fragment, start, drift, dimensions, rotation, rng.randint(0, 7))
+        start_frame = rng.randint(0, 7)
+        animate_voxel_fragment(fragment, start, drift, dimensions, rotation, start_frame)
         make_mist_trail(
             "VFX_%s_Mist_%03d" % (emitter["name"], fragment_index),
             start,
             drift,
             size,
-            rng.randint(0, 7),
+            start_frame,
             mist_layers
         )
         mist_count += 1
@@ -420,7 +421,7 @@ for emitter in emitter_specs:
                 material,
                 bevel=0.035
             )
-            animate_voxel_fragment(streak, trail_start, drift * 0.88, trail_dimensions, rotation, rng.randint(0, 7))
+            animate_voxel_fragment(streak, trail_start, drift * 0.88, trail_dimensions, rotation, start_frame)
         fragment_index += 1
 
 print("VFX_EMITTER_COUNT", len(emitter_specs), "VOXEL_FRAGMENTS", fragment_index, "DIRECTIONAL_MIST_TRAILS", mist_count)
