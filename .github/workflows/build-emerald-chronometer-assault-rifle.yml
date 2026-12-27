@@ -119,12 +119,13 @@ jobs:
           grep -q "WPN002_IMPORTED_GLB=OK; MESH_PARTS=" build-debug/godot-showcase-smoke.log
           grep -q "CHRONO_ROTOR=true; CHRONO_HANDS=true; CHRONO_HOLO_RING=true; CHRONO_VORTEX=true; CHRONO_SPARKS=true; CHRONO_TICKS=true" build-debug/godot-showcase-smoke.log
           timeout 30s env WPN002_RUN_SMOKE=1 "$GODOT_BIN" --headless --path . res://scenes/emerald_chronometer_rifle_first_person_test.tscn 2>&1 | tee build-debug/godot-first-person-smoke.log
-          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|WPN002_FIRST_PERSON_HIERARCHY_INVALID|WPN002_FIRST_PERSON_FIRE_TEST_FAILED|WPN002_FIRST_PERSON_RELOAD_TEST_FAILED" build-debug/godot-first-person-smoke.log; then
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|WPN002_FIRST_PERSON_HIERARCHY_INVALID|WPN002_FIRST_PERSON_MOVE_TEST_FAILED|WPN002_FIRST_PERSON_FIRE_TEST_FAILED|WPN002_FIRST_PERSON_RELOAD_TEST_FAILED" build-debug/godot-first-person-smoke.log; then
             echo "WPN-002 first-person handling smoke test failed."
             exit 1
           fi
           grep -q "WPN002_FIRST_PERSON_READY=OK;" build-debug/godot-first-person-smoke.log
-          grep -q "WPN002_FIRST_PERSON_TEST=OK; FIRE=OK; RELOAD=OK;" build-debug/godot-first-person-smoke.log
+          grep -q "WPN002_MOVE=OK;" build-debug/godot-first-person-smoke.log
+          grep -q "WPN002_FIRST_PERSON_TEST=OK; MOVE=OK; FIRE=OK; RELOAD=OK;" build-debug/godot-first-person-smoke.log
 
       - name: Commit generated Blender and Godot exports to the isolated branch
         shell: bash
