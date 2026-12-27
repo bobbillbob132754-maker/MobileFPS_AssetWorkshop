@@ -1,0 +1,142 @@
+name: Issue 9 Blender source packaging
+
+on:
+  push:
+    branches:
+      - temp/issue-9-v6-v9-compare
+    paths:
+      - ".github/workflows/issue-9-blender-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated comparison branch
+        uses: actions/checkout@v4
+        with:
+          ref: temp/issue-9-v6-v9-compare
+
+      - name: Install Blender and its matching system NumPy
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender python3-numpy
+          BLENDER_NUMPY="$(find /usr/lib -path '*/dist-packages/numpy/__init__.py' -print -quit)"
+          test -n "$BLENDER_NUMPY"
+          BLENDER_SITE="${BLENDER_NUMPY%/numpy/__init__.py}"
+          echo "BLENDER_PYTHONPATH=$BLENDER_SITE" >> "$GITHUB_ENV"
+          echo "Blender: $(blender --version | head -1)"
+          echo "NumPy package: $BLENDER_NUMPY"
+          PYTHONPATH="$BLENDER_SITE" blender --background --python-expr "import sys, numpy; print('BLENDER_PYTHON', sys.version); print('NUMPY', numpy.__version__)" 2>&1 | tee blender-preflight.log
+
+      - name: Download the completed V6 and V9 comparison artifact
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import io
+          import os
+          import urllib.error
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GITHUB_TOKEN"]
+          artifact_id = 17966895297
+          url = f"https://api.github.com/repos/{repo}/actions/artifacts/{artifact_id}/zip"
+          request = urllib.request.Request(url, headers={
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          })
+
+          class NoCrossHostAuthRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(NoCrossHostAuthRedirect)
+          try:
+              with opener.open(request, timeout=90) as response:
+                  data = response.read()
+          except urllib.error.HTTPError as error:
+              if error.code not in (301, 302, 303, 307, 308):
+                  raise
+              signed_url = error.headers.get("Location")
+              if not signed_url:
+                  raise RuntimeError("Artifact download did not provide a signed URL.")
+              with urllib.request.urlopen(signed_url, timeout=180) as response:
+                  data = response.read()
+
+          destination = Path("source-bundle")
+          destination.mkdir(parents=True, exist_ok=True)
+          expected = {
+              "v6": "out/issue9-v6/issue9_emerald_sniper_v6.glb",
+              "v9": "out/issue9-v9/issue9_emerald_sniper_rifle.glb",
+          }
+          with zipfile.ZipFile(io.BytesIO(data)) as archive:
+              for label, suffix in expected.items():
+                  matches = [n for n in archive.namelist() if n.endswith(suffix)]
+                  if len(matches) != 1:
+                      raise RuntimeError(f"Expected one {label} GLB, found {matches}.")
+                  target = destination / f"{label}.glb"
+                  target.write_bytes(archive.read(matches[0]))
+                  if target.stat().st_size < 1000:
+                      raise RuntimeError(f"Extracted {label} GLB is unexpectedly small.")
+                  print(label, target, target.stat().st_size, "bytes")
+          PY
+
+      - name: Import both GLBs and save editable Blender scenes
+        shell: bash
+        env:
+          PYTHONPATH: ${{ env.BLENDER_PYTHONPATH }}
+        run: |
+          set -euo pipefail
+          mkdir -p packaged
+          cat > package_blends.py <<'PY'
+          import bpy
+          import sys
+          from pathlib import Path
+
+          args = sys.argv[sys.argv.index("--") + 1:]
+          if len(args) != 4:
+              raise SystemExit("Expected two input/output GLB/BLEND pairs.")
+          for source, destination in zip(args[0::2], args[1::2]):
+              source = Path(source).resolve()
+              destination = Path(destination).resolve()
+              bpy.ops.wm.read_factory_settings(use_empty=True)
+              result = bpy.ops.import_scene.gltf(filepath=str(source))
+              if "FINISHED" not in result:
+                  raise RuntimeError(f"GLB import did not finish: {source}")
+              meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+              if not meshes:
+                  raise RuntimeError(f"No mesh objects were imported from {source}")
+              bpy.ops.wm.save_as_mainfile(filepath=str(destination))
+              print(f"Saved {destination}: {len(meshes)} mesh objects")
+          PY
+          PYTHONPATH="$BLENDER_PYTHONPATH" blender --background --python package_blends.py -- \
+            source-bundle/v6.glb packaged/issue9_emerald_sniper_v6.blend \
+            source-bundle/v9.glb packaged/issue9_emerald_sniper_v9.blend \
+            2>&1 | tee blender-package.log
+          test -s packaged/issue9_emerald_sniper_v6.blend
+          test -s packaged/issue9_emerald_sniper_v9.blend
+
+      - name: Upload editable Blender scenes
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-9-editable-blender-scenes
+          path: |
+            packaged/
+            blender-preflight.log
+            blender-package.log
+          if-no-files-found: error
+          retention-days: 30
