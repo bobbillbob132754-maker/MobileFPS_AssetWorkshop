@@ -167,11 +167,12 @@ jobs:
           effects as separate objects, synchronized in one 3-second clip.
 
           Animated effects:
-          - fourteen compact clusters containing 84 glowing voxel fragments
-          - short, separated magenta/cyan neon accents around the silhouette
-          - upward and outward drift with shrinking/fading cube fragments
-          - same-colour pink or cyan mist puffs behind each rising fragment
-          - slim rectangular energy streaks on alternating fragments
+          - five localized shoulder, boot and crown energy emitters
+          - dense directional streams of larger glowing cubes and crystal shards
+          - outward/upward motion, with fragments shrinking away as they rise
+          - soft same-colour magenta or cyan mist trails behind the voxel streams
+          - short rectangular afterimages on selected fragments
+          - no orbit rings, perimeter rails, or effects crossing the armour
 
           The showcase plays the Blender-authored GLB animation in Godot 4.8.
           No Godot-only effect authoring is used in this voxel VFX package.

@@ -154,11 +154,11 @@ def mist_material(name, color, strength, alpha):
     return mat
 
 magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 3.2)
-pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 4.8)
-pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 6.5)
-violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 2.5)
-cyan = emission_material("VFX | Electric cyan voxel", (0.015, 0.58, 1.0), 4.2)
-cyan_hot = emission_material("VFX | Ice cyan core", (0.22, 0.88, 1.0), 5.2)
+pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 6.2)
+pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 8.0)
+violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 3.3)
+cyan = emission_material("VFX | Electric cyan voxel", (0.015, 0.58, 1.0), 5.2)
+cyan_hot = emission_material("VFX | Ice cyan core", (0.22, 0.88, 1.0), 6.4)
 mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 1.55, 0.34)
 mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 1.15, 0.22)
 mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.8, 0.12)
@@ -236,53 +236,31 @@ def add_mist_puffs(parent, name_prefix, layers, base_size, parent_scale):
     return
 
 def make_mist_trail(name, start, drift, size, start_frame, layers):
-    # A non-rotating anchor lets the mist stay behind an upward-moving cube
-    # instead of spinning with the shard. The layered puffs fade as the cube
-    # drifts farther away from the soldier.
+    # The local +Y axis follows the particle's outward/upward travel so the
+    # puffs sit behind it along the same trajectory, like the reference exhaust.
     anchor = bpy.data.objects.new(name, None)
     scene.collection.objects.link(anchor)
-    trail_offset = Vector((0.0, size * 0.75, 0.0))
-    anchor.location = start - trail_offset
+    direction = drift.normalized()
+    anchor.rotation_euler = direction.to_track_quat("Y", "Z").to_euler()
+    trail_offset = Vector((0.0, size * 0.95, 0.0))
+    anchor.location = start - direction * (size * 0.95)
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="location", frame=1)
     anchor.keyframe_insert(data_path="scale", frame=1)
-    anchor.location = start + drift * 0.38 - trail_offset
+    anchor.location = start + drift * 0.38 - direction * (size * 0.95)
     anchor.scale = (1.0, 1.0, 1.0)
     anchor.keyframe_insert(data_path="location", frame=8 + start_frame)
     anchor.keyframe_insert(data_path="scale", frame=8 + start_frame)
-    anchor.location = start + drift * 0.80 - trail_offset
-    anchor.scale = (0.58, 0.58, 0.58)
+    anchor.location = start + drift * 0.80 - direction * (size * 0.95)
+    anchor.scale = (0.62, 0.62, 0.62)
     anchor.keyframe_insert(data_path="location", frame=49 + start_frame)
     anchor.keyframe_insert(data_path="scale", frame=49 + start_frame)
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="scale", frame=min(73, 66 + start_frame))
-    add_mist_puffs(anchor, name, layers, size * 0.82, Vector((1.0, 1.0, 1.0)))
+    add_mist_puffs(anchor, name, layers, size * 1.35, Vector((1.0, 1.0, 1.0)))
 
-# Use a few short, separated neon accents. Their small angular spans keep
-# them reading as broken voxel-energy marks instead of continuous orbit rings.
-rail_levels = (0.28, 0.68)
-rail_segments = 4
-for level_index, height_factor in enumerate(rail_levels):
-    for segment_index in range(rail_segments):
-        angle_start = math.tau * segment_index / rail_segments + level_index * 0.17
-        points = []
-        for sample in range(18):
-            t = sample / 17.0
-            angle = angle_start + (t - 0.5) * 0.12
-            shell = shell_point(angle, clearance * 0.22)
-            y = minimum.y + height * height_factor + math.sin(t * math.pi) * height * 0.008
-            points.append(Vector((shell.x, y, shell.y)))
-        rail = curve_object(
-            "VFX_SegmentedNeonRail_%02d_%02d" % (level_index, segment_index),
-            points,
-            width * (0.0065 if segment_index % 3 else 0.0085),
-            cyan if (segment_index + level_index) % 5 == 0 else magenta,
-            origin=center
-        )
-        animate_rotation(rail, 1, 0.025 if segment_index % 2 else -0.025, angle_start)
-        animate_pulse(rail, 0.94, 1.06)
-
-# The voxel fragments remain the dominant moving effect; long perimeter slashes and arcs are omitted.
+# No orbit bands, perimeter rails, or continuous arcs: the effect is built
+# from directional voxel plumes emitted at a handful of points on the armour.
 
 def add_voxel_cube(name, location, dimensions, material, bevel=0.12):
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
@@ -329,112 +307,128 @@ def animate_voxel_fragment(obj, start, drift, dimensions, rotation, start_frame)
     obj.scale = dimensions * 0.001
     obj.keyframe_insert(data_path="scale", frame=min(73, 66 + start_frame))
 
-# Voxel bursts are distributed in clusters around the full outside silhouette.
-# Every path starts beyond the radial clearance shell and then travels farther
-# out while rising; no fragment is emitted from inside the character.
-rng = random.Random(1809)
-cluster_count = 14
-fragments_per_cluster = 6
+# Concentrated energy jets inspired by the reference image:
+# two shoulder crystal emitters, two lower-leg/boot emitters, and a small
+# crest fountain. Each emits a tapered stream of cubes and gem-like shards.
+# All emitters use the measured outer X/Z shell, so particles never start
+# inside the soldier's armour.
+rng = random.Random(1810)
+emitter_specs = [
+    {"name":"LeftShoulder",  "angle":math.pi - 0.76, "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
+    {"name":"RightShoulder", "angle":math.pi + 0.76, "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
+    {"name":"LeftBoot",      "angle":math.pi - 0.92, "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
+    {"name":"RightBoot",     "angle":math.pi + 0.92, "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
+    {"name":"CrestFountain", "angle":math.pi,        "height":0.965,"count":18, "up":0.20, "out":0.11, "palette":"mixed"},
+]
 fragment_index = 0
-for cluster_index in range(cluster_count):
-    anchor_angle = math.tau * cluster_index / cluster_count
-    height_band = (0.16, 0.29, 0.46, 0.63, 0.79, 0.91)[cluster_index % 6]
-    for local_index in range(fragments_per_cluster):
-        angle = anchor_angle + rng.uniform(-0.07, 0.07)
+mist_count = 0
+
+for emitter in emitter_specs:
+    base_angle = emitter["angle"]
+    emitter_y = minimum.y + height * emitter["height"]
+    tangential = Vector((-math.sin(base_angle), 0.0, math.cos(base_angle)))
+    for local_index in range(emitter["count"]):
+        # A narrow cone keeps each emitter visually coherent, with a few wider
+        # pieces around its edges like the separated cubes in the car reference.
+        angle = base_angle + rng.gauss(0.0, 0.085)
         radial = Vector((math.cos(angle), 0.0, math.sin(angle)))
-        size = width * rng.uniform(0.014, 0.032)
-        if local_index == 0 and cluster_index % 2 == 0:
-            size *= 1.28
-        shell = shell_point(angle, size * rng.uniform(0.42, 0.62))
+        size = width * rng.uniform(0.021, 0.052)
+        if local_index % 9 == 0:
+            size *= rng.uniform(1.28, 1.52)  # larger hero crystal
+        elif local_index % 5 == 0:
+            size *= rng.uniform(0.58, 0.78)  # fine sparks
+        extra = size * 0.72 + clearance * 0.12
+        shell = shell_point(angle, extra)
+        cross_spread = tangential * rng.uniform(-width * 0.022, width * 0.022)
         start = Vector((
-            shell.x,
-            minimum.y + height * (height_band + rng.uniform(-0.045, 0.045)),
-            shell.y
+            shell.x + cross_spread.x,
+            emitter_y + rng.uniform(-height * 0.028, height * 0.028),
+            shell.y + cross_spread.z
         ))
-        drift = Vector((
-            radial.x * rng.uniform(0.04, 0.085),
-            height * rng.uniform(0.11, 0.20),
-            radial.z * rng.uniform(0.04, 0.085)
-        ))
+        drift = (
+            radial * rng.uniform(emitter["out"] * 0.68, emitter["out"] * 1.22)
+            + Vector((0.0, height * rng.uniform(emitter["up"] * 0.70, emitter["up"] * 1.28), 0.0))
+            + tangential * rng.uniform(-width * 0.018, width * 0.018)
+        )
         dimensions = Vector((
-            size * rng.uniform(0.72, 1.18),
-            size * rng.uniform(0.78, 1.42),
-            size * rng.uniform(0.72, 1.18)
+            size * rng.uniform(0.76, 1.22),
+            size * rng.uniform(0.82, 1.38),
+            size * rng.uniform(0.76, 1.22)
         ))
         palette_roll = rng.random()
-        if palette_roll < 0.20:
-            material = cyan_hot
-        elif palette_roll < 0.34:
-            material = cyan
-        elif palette_roll < 0.54:
+        if emitter["palette"] == "mixed" and palette_roll < 0.24:
+            material = cyan_hot if palette_roll < 0.10 else cyan
+            mist_layers = [
+                (mist_cyan_bright, size * 0.90, 0.95),
+                (mist_cyan_mid, size * 1.85, 1.20),
+                (mist_cyan_soft, size * 2.85, 1.42),
+            ]
+        elif palette_roll < 0.12:
             material = pale
+            mist_layers = [
+                (mist_bright, size * 0.90, 0.95),
+                (mist_mid, size * 1.85, 1.20),
+                (mist_soft, size * 2.85, 1.42),
+            ]
         else:
             material = pink if local_index % 2 else magenta
-        start_frame = rng.randint(0, 7)
+            mist_layers = [
+                (mist_bright, size * 0.90, 0.95),
+                (mist_mid, size * 1.85, 1.20),
+                (mist_soft, size * 2.85, 1.42),
+            ]
+
+        # Alternate beveled cubes with sharper diamonds to echo the floating
+        # crystal chunks. The original soldier model stays completely unchanged.
         rotation = (
-            rng.uniform(-0.8, 0.8),
+            rng.uniform(-0.65, 0.65),
             rng.uniform(-math.pi, math.pi),
-            rng.uniform(-0.8, 0.8)
+            rng.uniform(-0.65, 0.65)
         )
+        if local_index % 7 == 3:
+            rotation = (
+                rotation[0] + math.pi * 0.22,
+                rotation[1] + math.pi * 0.25,
+                rotation[2] + math.pi * 0.22
+            )
         fragment = add_voxel_cube(
-            "VFX_VoxelBurst_%03d" % fragment_index,
+            "VFX_%s_Voxel_%03d" % (emitter["name"], fragment_index),
             start,
             dimensions,
             material,
-            bevel=0.10
+            bevel=0.055
         )
-        animate_voxel_fragment(fragment, start, drift, dimensions, rotation, start_frame)
-
-        if material in (cyan, cyan_hot):
-            mist_layers = [
-                (mist_cyan_bright, size * 1.0, 0.72),
-                (mist_cyan_mid, size * 2.0, 0.94),
-                (mist_cyan_soft, size * 3.1, 1.14),
-            ]
-        else:
-            mist_layers = [
-                (mist_bright, size * 1.0, 0.72),
-                (mist_mid, size * 2.0, 0.94),
-                (mist_soft, size * 3.1, 1.14),
-            ]
+        animate_voxel_fragment(fragment, start, drift, dimensions, rotation, rng.randint(0, 7))
         make_mist_trail(
-            "VFX_MistTrail_%03d" % fragment_index,
+            "VFX_%s_Mist_%03d" % (emitter["name"], fragment_index),
             start,
             drift,
             size,
-            start_frame,
+            rng.randint(0, 7),
             mist_layers
         )
+        mist_count += 1
 
-        # Half of the chunks leave a slim, same-colour rectangular energy tail.
-        # It follows the same upward path and fades before the particle vanishes.
-        if fragment_index % 2 == 0:
-            trail_dimensions = Vector((size * 0.20, size * rng.uniform(2.4, 3.6), size * 0.20))
-            trail_start = start - Vector((0.0, size * 1.25, 0.0))
-            trail = add_voxel_cube(
-                "VFX_VoxelStreak_%03d" % fragment_index,
+        # A short same-colour rectangular afterimage follows one in three cubes.
+        if local_index % 3 == 0:
+            trail_dimensions = Vector((size * 0.16, size * rng.uniform(1.8, 2.8), size * 0.16))
+            trail_start = start - drift.normalized() * (size * 1.05)
+            streak = add_voxel_cube(
+                "VFX_%s_Afterimage_%03d" % (emitter["name"], fragment_index),
                 trail_start,
                 trail_dimensions,
                 material,
-                bevel=0.08
+                bevel=0.035
             )
-            trail_drift = drift * 0.88
-            animate_voxel_fragment(
-                trail,
-                trail_start,
-                trail_drift,
-                trail_dimensions,
-                rotation,
-                start_frame
-            )
+            animate_voxel_fragment(streak, trail_start, drift * 0.88, trail_dimensions, rotation, rng.randint(0, 7))
         fragment_index += 1
 
-print("VFX_VOXEL_BURSTS", fragment_index, "mist trails", fragment_index, "short neon accents", rail_levels.__len__() * rail_segments)
+print("VFX_EMITTER_COUNT", len(emitter_specs), "VOXEL_FRAGMENTS", fragment_index, "DIRECTIONAL_MIST_TRAILS", mist_count)
 
 # Add a controllable animated VFX action range and timeline markers.
-scene.timeline_markers.new("Energy surge", frame=19)
-scene.timeline_markers.new("Arc discharge", frame=37)
-scene.timeline_markers.new("Crystal pulse", frame=55)
+scene.timeline_markers.new("Shoulder crystal burst", frame=19)
+scene.timeline_markers.new("Boot jet pulse", frame=37)
+scene.timeline_markers.new("Crest sparkle fountain", frame=55)
 scene.frame_set(1)
 
 # Studio camera and lights for consistent preview renders.
@@ -443,10 +437,11 @@ camera_data = bpy.data.cameras.new("VFX_StudioCamera")
 camera = bpy.data.objects.new("VFX_StudioCamera", camera_data)
 scene.collection.objects.link(camera)
 # Match the front three-quarter side used by the validated V18 beauty render.
-camera.location = (center.x - width*2.65, center.y + height*3.15, center.z + depth*0.17)
+camera.location = (center.x - width*3.00, center.y + height*1.55, center.z + depth*0.35)
 direction = target - camera.location
 camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
-camera.data.lens = 76
+camera.data.dof.use_dof = False
+camera.data.lens = 58
 scene.camera = camera
 
 def area_light(name, location, color, power, size):

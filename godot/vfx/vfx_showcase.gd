@@ -45,8 +45,8 @@ func _ready() -> void:
 
 	var camera := Camera3D.new()
 	# Fill more of the 16:9 showcase frame while keeping the orbital VFX visible.
-	camera.position = Vector3(-1.48, 0.81, -2.92)
-	camera.fov = 32.0
+	camera.position = Vector3(-1.78, 0.70, -3.55)
+	camera.fov = 39.0
 	camera.current = true
 	add_child(camera)
 	camera.look_at(Vector3(0.0, 0.02, 0.0), Vector3.UP)
