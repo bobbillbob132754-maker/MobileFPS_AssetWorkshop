@@ -36,7 +36,7 @@ jobs:
           import json, os
           event = {"issue": {
             "number": 10,
-            "title": "Issue 10 V18 Soldier VFX",
+            "title": "Issue 10 V18 Soldier",
             "body": "Original reference sheet: https://github.com/user-attachments/assets/7ab22b62-3dfb-43f5-abf0-24c9908779f4"
           }}
           with open(os.environ["GITHUB_EVENT_PATH"], "w") as f:
