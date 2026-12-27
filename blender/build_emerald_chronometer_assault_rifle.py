@@ -592,8 +592,9 @@ def build_weapon(asset_collection, materials):
     # Two distinct brass hands make the clockwork identity unmistakable without turning
     # the rifle into a clock prop. They sit over the glowing hub and remain independently animated.
     chrono_hands = part("ChronoHands", "BrassBright", pivot=(0, -18, 0))
-    chrono_hands.beam((0, -18, 0), (0, -18, 4), width=1, depth=1)
-    chrono_hands.beam((0, -18, 0), (2, -18, 2), width=1, depth=1)
+    # Longer, offset hands make the central chronometer legible through the open ring.
+    chrono_hands.beam((0, -18, 0), (0, -18, 5), width=1, depth=1)
+    chrono_hands.beam((0, -18, 0), (3, -18, 2), width=1, depth=1)
     chrono_hands.box(-1, 2, -19, -18, -1, 2)
 
     # Brass retention clips on the three fore-end energy collars.
@@ -609,25 +610,43 @@ def build_weapon(asset_collection, materials):
     # Layered holographic chronometer aperture, sampled from the Issue #11 video.
     # These rings remain mounted to the receiver; they frame the gear train without
     # changing the rifle's length, stock, grip, magazine or firing axis.
-    chrono_holo = part("ChronoHoloRing", "EnergyMint", pivot=(0, -18, 0))
+    # The clockface rails use a low-energy mint enamel so they read as fine glass-metal
+    # instead of one blown-out white disc. Tick marks are a separate, brighter mesh.
+    chrono_holo = part("ChronoHoloRing", "EnergyMintSoft", pivot=(0, -18, 0))
+    chrono_holo_ticks = part("ChronoHoloTicks", "EnergyMint", pivot=(0, -18, 0))
     chrono_holo_brass = part("ChronoHoloBrassArcs", "BrassBright", pivot=(0, -16, 0))
+    chrono_clock_indices = part("ChronoClockIndices", "BrassBright")
     chrono_vortex = part("ChronoVortexArcs", "EnergyEmerald", pivot=(0, -10, 0))
     chrono_vortex_filaments = part("ChronoVortexFilaments", "EnergyPale", pivot=(0, -10, 0))
     chrono_sparks = part("ChronoEnergySparks", "EnergyMint", pivot=(0, -18, 0))
 
-    # Two thin concentric mint rings with a segmented outer index scale.
-    add_ring(chrono_holo, 8.25, -35, -34, samples=144, half_width=1)
-    add_ring(chrono_holo, 7.55, -34, -33, samples=128, half_width=1)
-    add_ring(chrono_holo_brass, 7.05, -32, -31, samples=128, half_width=1)
-    for i in range(72):
-        angle = (2.0 * math.pi * i) / 72
-        tick_start = 8.62
-        tick_length = 0.60 if i % 4 == 0 else (0.34 if i % 2 == 0 else 0.18)
-        for j in range(max(1, round(tick_length * 2))):
-            radius = tick_start + j * 0.18
+    # Two thin, subdued concentric rails leave the exposed brass gearwork visible.
+    add_ring(chrono_holo, 8.25, -35, -34, samples=112, half_width=1)
+    add_ring(chrono_holo, 7.55, -34, -33, samples=96, half_width=1)
+    add_ring(chrono_holo_brass, 7.05, -32, -31, samples=112, half_width=1)
+
+    # Forty-eight separated tick bars: longer at the quarter hours, shorter between.
+    # One-cell marks and wider angular spacing prevent the index scale merging into a disc.
+    for i in range(48):
+        angle = (2.0 * math.pi * i) / 48
+        tick_length = 0.72 if i % 12 == 0 else (0.48 if i % 4 == 0 else 0.24)
+        steps = max(1, round(tick_length * 2))
+        for j in range(steps):
+            radius = 8.58 + j * 0.50
             tx = round(math.cos(angle) * radius * 2)
             tz = round(math.sin(angle) * radius * 2)
-            chrono_holo.fine_box(tx-1, tx+1, -37, -35, tz-1, tz+1)
+            chrono_holo_ticks.fine_box(tx, tx+1, -37, -35, tz, tz+1)
+
+    # Twelve short brass dial indices around the exposed gear train.
+    for i in range(12):
+        angle = (2.0 * math.pi * i) / 12
+        radius = 6.25
+        length = 0.72 if i % 3 == 0 else 0.42
+        for j in range(max(1, round(length * 2))):
+            r = radius + j * 0.36
+            ix = round(math.cos(angle) * r * 2)
+            iz = round(math.sin(angle) * r * 2)
+            chrono_clock_indices.fine_box(ix, ix+1, -29, -27, iz, iz+1)
 
     # Four separated brass arcs echo the reference's thin floating orbital rails.
     for start_degrees, end_degrees in ((8, 76), (98, 166), (188, 256), (278, 346)):
@@ -639,25 +658,26 @@ def build_weapon(asset_collection, materials):
 
     # A soft geometric vortex sits just behind the brass clock face. Broken annular
     # segments and radial filaments create the rotating aperture impression in 3D.
-    add_ring(chrono_vortex, 9.55, -21, -20, samples=144, half_width=1)
+    # Broken emerald annuli sit just behind the thin index ring and outside the gear face.
+    add_ring(chrono_vortex, 9.55, -30, -29, samples=128, half_width=1)
     for start_degrees, end_degrees in ((-18, 92), (112, 214), (238, 342)):
         for i in range(44):
             angle = math.radians(start_degrees + (end_degrees - start_degrees) * i / 43)
-            radius = 8.55 + (0.18 * math.sin(i * 0.19))
+            radius = 8.88 + (0.22 * math.sin(i * 0.19))
             vx = round(math.cos(angle) * radius * 2)
             vz = round(math.sin(angle) * radius * 2)
-            chrono_vortex.fine_box(vx-1, vx+2, -23, -21, vz-1, vz+2)
+            chrono_vortex.fine_box(vx-1, vx+1, -31, -29, vz-1, vz+1)
 
-    # Alternating longer and shorter radial filaments keep the energy aperture irregular.
-    for i in range(18):
-        angle = (2.0 * math.pi * i) / 18
-        r0 = 8.65
-        r1 = 9.65 + (0.75 if i % 3 == 0 else 0.20)
+    # Uneven radial wisps provide the vortex impression without covering the clock dial.
+    for i in range(24):
+        angle = (2.0 * math.pi * i) / 24
+        r0 = 9.00
+        r1 = 9.75 + (0.55 if i % 4 == 0 else (0.20 if i % 2 == 0 else 0.0))
         x0 = round(math.cos(angle) * r0)
         z0 = round(math.sin(angle) * r0)
         x1 = round(math.cos(angle) * r1)
         z1 = round(math.sin(angle) * r1)
-        chrono_vortex_filaments.beam((x0, -10, z0), (x1, -10, z1), width=1, depth=1)
+        chrono_vortex_filaments.beam((x0, -15, z0), (x1, -15, z1), width=1, depth=1)
 
     # Discrete floating mint sparks stay close to the aperture so the weapon remains readable.
     for i in range(36):
@@ -764,6 +784,7 @@ def build_weapon(asset_collection, materials):
     rotor = weapon_objects.get("ChronoRotor")
     hands = weapon_objects.get("ChronoHands")
     holo_ring = weapon_objects.get("ChronoHoloRing")
+    holo_ticks = weapon_objects.get("ChronoHoloTicks")
     vortex_arcs = weapon_objects.get("ChronoVortexArcs")
     vortex_sparks = weapon_objects.get("ChronoEnergySparks")
     scene = bpy.context.scene
@@ -773,6 +794,7 @@ def build_weapon(asset_collection, materials):
         (rotor, 1.0, "Chronometer Gear Rotor"),
         (hands, 1.0 / 12.0, "Chronometer Clock Hands"),
         (holo_ring, -0.5, "Chronometer Holographic Index Ring"),
+        (holo_ticks, -0.5, "Chronometer Segmented Tick Scale"),
         (vortex_arcs, 0.35, "Chronometer Emerald Vortex"),
         (vortex_sparks, -0.75, "Chronometer Energy Sparks"),
     ):
@@ -904,6 +926,8 @@ def main():
                                        emission=srgb_hex("15E6A2"), emission_strength=3.0),
         "EnergyMint": make_material("Energy_Mint", srgb_hex("9BFFE0"), metallic=0.04, roughness=0.18,
                                        emission=srgb_hex("55F5C0"), emission_strength=3.5),
+        "EnergyMintSoft": make_material("Energy_Mint_SoftRail", srgb_hex("278F70"), metallic=0.28, roughness=0.26,
+                                           emission=srgb_hex("37B98E"), emission_strength=1.15),
         "EnergyCore": make_material("Energy_Core_MintWhite", srgb_hex("E4FFF2"), metallic=0.0, roughness=0.12,
                                     emission=srgb_hex("D8FFF0"), emission_strength=4.0),
         "EnergyPale": make_material("Energy_Pale_MintTrail", srgb_hex("B9F5DC"), metallic=0.0, roughness=0.24,
@@ -982,7 +1006,7 @@ def main():
         "hero_camera": {"location": [-2.0152, -3.9357, 1.6720], "target": [-0.1152, 0.0643, -0.0580],
                         "orthographic_scale": 2.5605, "roll_degrees": -4.209},
         "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, brass chronometer gear train, segmented holographic index rings, radial emerald vortex filaments and animated energy sparks",
+        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, visible brass clock indices and hands, soft concentric emerald-mint rails, separated segmented tick scale, radial emerald vortex filaments and animated energy sparks",
         "design_grid_size_m": 0.018,
         "grid_size_m": GRID,
         "mesh_objects": len(all_mesh_objects),

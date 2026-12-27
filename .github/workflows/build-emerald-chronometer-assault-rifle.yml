@@ -64,7 +64,7 @@ jobs:
           assert audit["vertices"] > 50000, audit.get("vertices")
           assert audit["faces"] > 10000, audit.get("faces")
           assert audit["mesh_objects"] >= 20, audit.get("mesh_objects")
-          assert {"Body", "Mag", "Slide", "Trigger", "ChronoRotor", "ChronoHands", "ChronoHoloRing", "ChronoVortexArcs", "ChronoEnergySparks", "CircularChronoHoopSegments", "MuzzlePlasma"} <= set(audit["mesh_names"])
+          assert {"Body", "Mag", "Slide", "Trigger", "ChronoRotor", "ChronoHands", "ChronoHoloRing", "ChronoHoloTicks", "ChronoClockIndices", "ChronoVortexArcs", "ChronoEnergySparks", "CircularChronoHoopSegments", "MuzzlePlasma"} <= set(audit["mesh_names"])
           assert root.joinpath("emerald_chronometer_assault_rifle.blend").stat().st_size > 100000
           glb = root.joinpath("emerald_chronometer_assault_rifle.glb").read_bytes()
           assert glb[:4] == b"glTF" and len(glb) > 100000
@@ -107,7 +107,7 @@ jobs:
             exit 1
           fi
           grep -q "WPN002_IMPORTED_GLB=OK; MESH_PARTS=" build-debug/godot-showcase-smoke.log
-          grep -q "CHRONO_ROTOR=true; CHRONO_HANDS=true; CHRONO_HOLO_RING=true; CHRONO_VORTEX=true; CHRONO_SPARKS=true" build-debug/godot-showcase-smoke.log
+          grep -q "CHRONO_ROTOR=true; CHRONO_HANDS=true; CHRONO_HOLO_RING=true; CHRONO_VORTEX=true; CHRONO_SPARKS=true; CHRONO_TICKS=true" build-debug/godot-showcase-smoke.log
 
       - name: Commit generated Blender and Godot exports to the isolated branch
         shell: bash

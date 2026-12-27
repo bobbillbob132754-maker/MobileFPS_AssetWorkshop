@@ -9,8 +9,8 @@ A game-ready firearm variant using the ornate mechanical language and emerald en
 The WPN-001 rifle is the geometry baseline, not the final visual target: the long barrel and muzzle, stepped handguard, upper rail, optic, receiver, trigger, removable magazine, angled pistol grip and open stock remain recognisably firearm components. The new visual treatment adds:
 
 - Deep emerald enamel armour over blackened gunmetal and shadow-green recesses.
-- A receiver-mounted brass chronometer gear with toothed outer ring, twelve index markers, four satellite cogs, eight-spoke rotor, separate clock hands and bright mint power core.
-- A layered holographic aperture with dual concentric mint index rings, brass orbital arcs, radial emerald vortex filaments, rotating energy sparks and inner circular mint hoops nested inside the three handguard housings.
+- A receiver-mounted brass chronometer gear with toothed outer ring, twelve dial indices, four satellite cogs, eight-spoke rotor, longer visible clock hands and bright mint power core.
+- A layered holographic aperture with softer concentric mint rails, an independently segmented tick scale, brass orbital arcs, radial emerald vortex filaments, rotating energy sparks and inner circular mint hoops nested inside the three handguard housings.
 - Four inset satellite cogs, two precision clock hands and separate rotor/hand animation tracks.
 - Independently pivoted rotor, clock hands, holographic index ring, vortex arcs and energy sparks for in-game timing / power-up behaviour.
 - Three segmented fore-end energy collars retained from the weapon baseline, now emerald/mint with polished brass retention clips.

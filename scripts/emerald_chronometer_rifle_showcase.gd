@@ -13,6 +13,7 @@ var animation_clock: float = 0.0
 var chrono_rotor: Node3D
 var chrono_hands: Node3D
 var chrono_holo_ring: Node3D
+var chrono_holo_ticks: Node3D
 var chrono_vortex: Node3D
 var chrono_sparks: Node3D
 @export_range(0.0, 3.0, 0.05) var chrono_rotor_speed: float = 0.9
@@ -42,6 +43,7 @@ func _ready() -> void:
 	chrono_holo_ring = _find_named_node(model, "ChronoHoloRing") as Node3D
 	chrono_vortex = _find_named_node(model, "ChronoVortexArcs") as Node3D
 	chrono_sparks = _find_named_node(model, "ChronoEnergySparks") as Node3D
+	chrono_holo_ticks = _find_named_node(model, "ChronoHoloTicks") as Node3D
 	if chrono_rotor == null:
 		push_warning("WPN002_CHRONO_ROTOR_MISSING: imported GLB did not expose ChronoRotor by name")
 	if chrono_hands == null:
@@ -52,7 +54,9 @@ func _ready() -> void:
 		push_warning("WPN002_CHRONO_VORTEX_MISSING: imported GLB did not expose ChronoVortexArcs by name")
 	if chrono_sparks == null:
 		push_warning("WPN002_CHRONO_SPARKS_MISSING: imported GLB did not expose ChronoEnergySparks by name")
-	print("WPN002_IMPORTED_GLB=OK; MESH_PARTS=%d; EMISSIVE_MATERIALS=%d; CHRONO_ROTOR=%s; CHRONO_HANDS=%s; CHRONO_HOLO_RING=%s; CHRONO_VORTEX=%s; CHRONO_SPARKS=%s" % [mesh_count, energy_materials.size(), str(chrono_rotor != null), str(chrono_hands != null), str(chrono_holo_ring != null), str(chrono_vortex != null), str(chrono_sparks != null)])
+	if chrono_holo_ticks == null:
+		push_warning("WPN002_CHRONO_TICKS_MISSING: imported GLB did not expose ChronoHoloTicks by name")
+	print("WPN002_IMPORTED_GLB=OK; MESH_PARTS=%d; EMISSIVE_MATERIALS=%d; CHRONO_ROTOR=%s; CHRONO_HANDS=%s; CHRONO_HOLO_RING=%s; CHRONO_VORTEX=%s; CHRONO_SPARKS=%s; CHRONO_TICKS=%s" % [mesh_count, energy_materials.size(), str(chrono_rotor != null), str(chrono_hands != null), str(chrono_holo_ring != null), str(chrono_vortex != null), str(chrono_sparks != null), str(chrono_holo_ticks != null)])
 
 func _process(delta: float) -> void:
 	animation_clock += delta
@@ -64,6 +68,8 @@ func _process(delta: float) -> void:
 		chrono_hands.rotate_y(delta * chrono_hands_speed)
 	if is_instance_valid(chrono_holo_ring):
 		chrono_holo_ring.rotate_y(delta * chrono_holo_speed)
+	if is_instance_valid(chrono_holo_ticks):
+		chrono_holo_ticks.rotate_y(delta * chrono_holo_speed)
 	if is_instance_valid(chrono_vortex):
 		chrono_vortex.rotate_y(delta * chrono_vortex_speed)
 	if is_instance_valid(chrono_sparks):
