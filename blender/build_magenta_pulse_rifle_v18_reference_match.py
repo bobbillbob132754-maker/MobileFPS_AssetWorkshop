@@ -7,7 +7,7 @@ cuboids/beams; presentation geometry is kept in its own collection and
 excluded from the GLB export.
 """
 import bpy, math, json, os, sys
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 # ---------------------------------------------------------------------------
 # Arguments / clean scene
@@ -419,9 +419,17 @@ area("Front muzzle fill",(-5.5,2.0,1.5),420,2.5,(1.0,.68,.78))
 def camera(name,loc,target,ortho):
     d=bpy.data.cameras.new(name); d.type="ORTHO"; d.ortho_scale=ortho
     o=bpy.data.objects.new(name,d); presentation.objects.link(o); o.location=loc
-    o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler()
+    direction=(Vector(target)-o.location).normalized()
+    world_up=Vector((0,1,0))
+    if abs(direction.dot(world_up)) > .94:
+        world_up=Vector((0,0,1))
+    right=direction.cross(world_up).normalized()
+    camera_up=right.cross(direction).normalized()
+    # Explicit camera basis avoids the track_quat roll that mirrored the rifle
+    # and placed the studio floor above it in the first review render.
+    o.rotation_euler=Matrix((right,camera_up,-direction)).transposed().to_euler()
     return o
-scene.camera=camera("Hero reference camera",(-6.3,3.85,8.8),(-.05,-.02,0),10.25)
+scene.camera=camera("Hero reference camera",(-6.3,3.85,8.8),(-.05,-.02,0),9.8)
 
 scene.render.engine="BLENDER_EEVEE_NEXT" if hasattr(bpy.types,"EEVEE_NEXT") else "BLENDER_EEVEE"
 scene.eevee.taa_render_samples=96 if hasattr(scene,"eevee") else 64
