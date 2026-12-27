@@ -222,6 +222,207 @@ jobs:
           p.write_text(s,encoding="utf-8")
           print("Applied V18 rifle refinement pass: compact optic, connected magazine/grip, lighter triangular stock, corrected end/top cameras.")
           PY
+      - name: Add high-density voxel surface refinement and layered energy cage
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("blender/build_magenta_pulse_rifle_v18.py")
+          s = p.read_text(encoding="utf-8")
+
+          def replace_block(start, end, replacement, label):
+              global s
+              a = s.find(start)
+              b = s.find(end, a + len(start)) if a >= 0 else -1
+              if a < 0 or b < 0:
+                  raise SystemExit(f"Could not locate {label} block")
+              s = s[:a] + replacement + "\n\n" + s[b:]
+
+          replace_block(
+              "# -- Three segmented square energy collars",
+              "# -- Compact raised optic/sight block",
+              r"""# -- Five-part layered energy cage matching the repeated luminous hoops in the reference.
+          # The cage wraps the full rectangular fore-end. Each hoop has a dark carrier,
+          # raised magenta outer rails, hot-pink inlays and individually segmented pixels.
+          for ci, x in enumerate((-1.91,-1.70,-1.49,-1.28,-1.07)):
+              box('EnergyCollars',(x,0.515,0),(0.115,0.075,0.88),'black')
+              box('EnergyCollars',(x,-0.145,0),(0.115,0.075,0.88),'plum')
+              for zs in (-1,1):
+                  # Main square hoop shoulders.
+                  box('EnergyCollars',(x,0.185,zs*0.425),(0.115,0.60,0.075),'burg_hi')
+                  # Bright inset rail and split luminous cells, each a real voxel.
+                  box('EnergyCollars',(x-0.012,0.185,zs*0.474),(0.095,0.47,0.022),'pink')
+                  for j in range(7):
+                      yy=-0.045+j*0.077
+                      box('EnergyCollars',(x-0.018,yy,zs*0.491),(0.085,0.044,0.018),
+                          'core' if j in (2,3,4) else 'hot')
+                  # Smaller side-mounted mechanical retaining tabs.
+                  for yy in (-0.14,0.40):
+                      box('EnergyCollars',(x+0.064,yy,zs*0.405),(0.055,0.095,0.11),'gun')
+                      box('EnergyCollars',(x+0.095,yy,zs*0.447),(0.018,0.045,0.025),'steel')
+              # Top and lower bridge are stepped into four separate luminous blocks.
+              for j,z in enumerate((-0.30,-0.10,0.10,0.30)):
+                  box('EnergyCollars',(x,0.575,z),(0.10,0.035,0.15),'hot' if j in (1,2) else 'burg_hi')
+                  box('EnergyCollars',(x,-0.205,z),(0.10,0.035,0.15),'plum')
+              # Raised top cap with tiny magenta/white pixel markers.
+              box('EnergyCollars',(x,0.635,0),(0.17,0.075,0.24),'black')
+              box('EnergyCollars',(x-0.01,0.678,0),(0.11,0.018,0.14),'hot')
+              for dz in (-0.06,0.06):
+                  box('EnergyCollars',(x-0.018,0.69,dz),(0.035,0.012,0.035),'core')
+          """,
+              "energy cage"
+          )
+
+          detail_code = r'''
+          # -------------------- high-density reference-led surface detailing --------------------
+          # These are actual voxel components attached to the existing assemblies.  The
+          # deliberate small block sizes preserve the stepped voxel language of the source.
+          for zsign in (-1,1):
+              z = zsign
+              face = 0.425
+              # RECEIVER: stepped armour shoulders, inset vent bank and mechanical panel seams.
+              for x0 in (-0.48,-0.34,0.48):
+                  side_plate('Body',x0,0.50,z*0.425,0.075,0.045,0.026,'steel')
+                  side_plate('Body',x0,0.455,z*0.435,0.045,0.025,0.018,'black')
+              for i in range(11):
+                  x0=-0.46+i*0.085
+                  side_plate('Body',x0,0.075,z*0.435,0.026,0.09,0.022,'black')
+                  if i%2==0:
+                      side_plate('Body',x0,0.105,z*0.45,0.018,0.025,0.018,'steel')
+              # stepped diamond power crystal on each receiver cheek
+              cx,cy=0.34,0.275
+              diamond_rows=[1,3,5,7,5,3,1]
+              for row,count in enumerate(diamond_rows):
+                  yy=cy+(3-row)*0.036
+                  for col in range(count):
+                      xx=cx+(col-(count-1)/2)*0.036
+                      mat='core' if (row==3 and col==3) else ('hot' if row in (2,3,4) else 'pink')
+                      side_plate('Body',xx,yy,z*0.455,0.033,0.033,0.024,mat)
+              # smaller inset stones above and toward the forward receiver edge
+              for (cx2,cy2) in ((-0.39,0.31),(-0.22,0.25)):
+                  for dx,dy,sz,mat in ((0,0,.060,'pink'),(-.025,0,.032,'hot'),(.025,0,.032,'hot'),(0,.025,.032,'hot'),(0,-.025,.032,'hot')):
+                      side_plate('Body',cx2+dx,cy2+dy,z*0.44,sz,sz,0.025,mat)
+              # fine lower runic pattern: distinct vertical and horizontal pixel strokes
+              rune=[(0,0),(0,1),(0,2),(1,2),(2,2),(2,1),(2,0),(3,0),(3,1),(3,2),(4,2)]
+              for gx,gy in rune:
+                  side_plate('Body',-0.12+gx*.036,-0.105+gy*.036,z*0.438,.028,.028,.022,'hot')
+              # Secondary receiver channel and separated luminous dashes
+              side_plate('Body',0.10,0.015,z*0.445,.36,.025,.025,'black')
+              for j in range(7):
+                  side_plate('Body',-0.045+j*.048,0.016,z*0.462,.027,.013,.018,'pink' if j%2==0 else 'hot')
+              # two rows of machined screws and edge clamps
+              for x0 in (-0.52,-0.43,0.43,0.52):
+                  for y0 in (0.18,0.40):
+                      side_plate('Body',x0,y0,z*0.455,.032,.032,.022,'steel')
+                      side_plate('Body',x0,y0,z*0.47,.014,.014,.01,'black')
+              # HANDGUARD side armour: layered end caps and recessed vent windows.
+              side_plate('Handguard',-2.02,0.24,z*.405,.25,.30,.055,'gun')
+              side_plate('Handguard',-1.98,0.24,z*.442,.16,.22,.025,'plum')
+              side_plate('Handguard',-0.78,0.24,z*.405,.24,.30,.055,'black')
+              side_plate('Handguard',-0.76,0.24,z*.442,.15,.20,.025,'burg')
+              # Vent slots are black recessed pixels framed by grey rails.
+              for i in range(12):
+                  xx=-1.98+i*.092
+                  side_plate('Handguard',xx,0.36,z*.46,.045,.105,.022,'black')
+                  if i%3==0:
+                      side_plate('Handguard',xx,0.425,z*.475,.045,.018,.018,'steel')
+              # lower panel segmented rails and tiny illuminated cut-outs
+              for i in range(18):
+                  xx=-2.02+i*.071
+                  side_plate('Handguard',xx,-0.005,z*.445,.047,.050,.025,'burg_hi' if i%3 else 'steel')
+                  if i%3==1:
+                      side_plate('Handguard',xx,-0.005,z*.466,.022,.020,.012,'hot')
+              # separated mid-side energy conduit and armour clamps
+              for i in range(10):
+                  xx=-1.00-i*.082
+                  side_plate('Handguard',xx,0.30,z*.466,.042,.022,.018,'hot' if i%2==0 else 'pink')
+              for xx in (-2.08,-1.90,-0.83,-0.65):
+                  for yy in (0.12,0.46):
+                      side_plate('Handguard',xx,yy,z*.47,.045,.045,.025,'steel')
+                      side_plate('Handguard',xx,yy,z*.49,.018,.018,.01,'black')
+              # BARREL SHROUD: stepped armour ribs and vented side inserts.
+              for i in range(5):
+                  xx=-2.68+i*.095
+                  side_plate('BarrelAssembly',xx,0.19,z*.34,.045,.22,.03,'gun' if i%2 else 'black')
+                  side_plate('BarrelAssembly',xx,0.19,z*.37,.018,.09,.014,'hot' if i==2 else 'steel')
+              for yy in (0.02,0.36):
+                  side_plate('BarrelAssembly',-2.39,yy,z*.34,.28,.035,.025,'burg_hi')
+              # MAGAZINE: more numerous inset traction ribs, edge plates and small fasteners.
+              for i in range(10):
+                  yy=-0.27-i*.069
+                  xx=-0.20+math.sin(math.radians(12))*(yy+0.52)
+                  side_plate('Mag',xx,yy,z*.325,.30,.026,.025,'gun' if i%2 else 'burg_hi',12)
+                  if i%2==0:
+                      side_plate('Mag',xx-.10,yy,z*.346,.028,.018,.012,'hot',12)
+              side_plate('Mag',-0.20,-0.99,z*.34,.34,.035,.025,'steel',12)
+              # PISTOL GRIP: fine stepped finger ridges and end-cap detail.
+              for i in range(11):
+                  yy=-0.20-i*.061
+                  xx=0.62+math.sin(math.radians(-16))*(yy+0.42)
+                  side_plate('PistolGrip',xx,yy,z*.30,.25,.024,.026,'burg_hi' if i%2==0 else 'gun',-16)
+              side_plate('PistolGrip',0.74,-0.84,z*.32,.19,.045,.025,'black',-16)
+              side_plate('PistolGrip',0.74,-0.84,z*.34,.10,.018,.012,'hot',-16)
+              # STOCK: compact hinge details, recoil pad ridges and side hardware.
+              for i in range(7):
+                  yy=0.28+i*.045
+                  side_plate('Stock',2.18,yy,z*.36,.075,.022,.028,'rubber')
+              for xx in (0.88,1.02,1.84,1.98):
+                  side_plate('Stock',xx,0.32,z*.42,.035,.035,.025,'steel')
+                  side_plate('Stock',xx,0.32,z*.44,.016,.016,.012,'black')
+              # diagonal stock-brace illuminated pixels, spaced and restrained
+              for i in range(9):
+                  xx=1.02+i*.085
+                  yy=-0.14+i*.047
+                  side_plate('Stock',xx,yy,z*.42,.028,.028,.016,'pink' if i%2==0 else 'hot')
+              # optic side fasteners and layered side bezel pixels
+              for i in range(4):
+                  side_plate('OpticModule',-0.01+i*.055,0.80,z*.245,.025,.025,.018,'steel')
+          # TOP SURFACES: continuous stepped rail, short tooth blocks and top receiver vents.
+          for i in range(30):
+              xx=-2.08+i*.046
+              box('Handguard',(xx,0.715,0),(0.025,0.035,0.20),'black')
+              box('Handguard',(xx,0.739,0),(0.015,0.018,0.13),'steel' if i%5==0 else 'gun')
+          for i in range(14):
+              xx=-0.50+i*.065
+              box('Body',(xx,0.615,0),(0.028,0.028,0.34),'black')
+          # Small raised cable bridges around the fore-end and optic mount.
+          for xx in (-1.98,-1.82,-0.86,-0.70):
+              box('Handguard',(xx,0.54,0),(0.05,0.08,0.50),'gun')
+              box('Handguard',(xx,0.59,0),(0.025,0.035,0.38),'hot')
+          # Muzzle plume rebuilt as a denser three-dimensional voxel spray.
+          plume=[
+              (-2.90,.19,0,.070,'core'),(-3.00,.25,.10,.050,'hot'),(-3.05,.12,-.11,.048,'pink'),
+              (-3.13,.30,-.03,.042,'hot'),(-3.18,.08,.14,.040,'pink'),(-3.24,.22,.18,.038,'hot'),
+              (-3.28,.35,-.14,.044,'core'),(-3.34,.15,-.06,.036,'pink'),(-3.42,.27,.08,.034,'hot'),
+              (-3.48,.07,-.18,.032,'pink'),(-3.53,.22,.02,.030,'core'),(-3.60,.31,.14,.028,'hot')
+          ]
+          for x,y,zp,size,mat in plume:
+              box('MuzzleParticles',(x,y,zp),(size,size,size),mat)
+          '''
+          marker = "# -------------------------- create Blender meshes --------------------------"
+          if marker not in s:
+              raise SystemExit("Could not locate Blender mesh creation marker")
+          s = s.replace(marker, detail_code + "\n" + marker, 1)
+
+          # Deepen the source palette and control emissive bloom so panel details remain readable.
+          s = s.replace("scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(0.78,0.71,0.65,1)",
+                        "scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(0.62,0.52,0.46,1)", 1)
+          s = s.replace("scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.65",
+                        "scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.48", 1)
+          s = s.replace("area_light('Key_Softbox',(-3.5,5.5,5.0),1450,5.0",
+                        "area_light('Key_Softbox',(-3.5,5.5,5.0),1120,5.0", 1)
+          s = s.replace("area_light('Fill_Softbox',(1.5,3.0,-4.0),1050,4.0",
+                        "area_light('Fill_Softbox',(1.5,3.0,-4.0),760,4.0", 1)
+          s = s.replace("area_light('Rim_Softbox',(4.0,2.5,3.5),1250,3.5",
+                        "area_light('Rim_Softbox',(4.0,2.5,3.5),940,3.5", 1)
+          s = s.replace("scene.render.resolution_x=1280; scene.render.resolution_y=800; scene.render.resolution_percentage=100",
+                        "scene.render.resolution_x=1440; scene.render.resolution_y=900; scene.render.resolution_percentage=100", 1)
+          # EEVEE emission strengths kept controlled; bright core is still a clear focal point.
+          s = s.replace("(0.9,0.01,0.26), 1.2)", "(0.9,0.01,0.26), 0.75)", 1)
+          s = s.replace("(1.0,0.025,0.38), 2.6)", "(1.0,0.025,0.38), 1.7)", 1)
+          s = s.replace("(1.0,0.26,0.68), 4.0)", "(1.0,0.26,0.68), 2.8)", 1)
+          p.write_text(s, encoding="utf-8")
+          print("Added high-density voxel detailing, five segmented energy hoops, and toned studio lighting.")
+          PY
       - name: Install Blender
         run: |
           sudo apt-get update
