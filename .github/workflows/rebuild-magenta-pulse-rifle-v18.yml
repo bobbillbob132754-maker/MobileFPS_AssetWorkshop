@@ -65,7 +65,7 @@ jobs:
               b = s.find(end, a + len(start)) if a >= 0 else -1
               if a < 0 or b < 0:
                   raise SystemExit(f"Could not locate {label} block")
-              s = s[:a] + replacement + "\\n\\n" + s[b:]
+              s = s[:a] + replacement + "\n\n" + s[b:]
 
           replace_block(
               "# -- Compact raised optic/sight block",
