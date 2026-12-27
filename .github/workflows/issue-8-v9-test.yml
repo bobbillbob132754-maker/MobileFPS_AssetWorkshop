@@ -1,0 +1,185 @@
+name: Issue 8 V9 isolated builder test
+
+on:
+  push:
+    branches:
+      - temp/issue-8-v9-test
+    paths:
+      - ".github/workflows/issue-8-v9-test.yml"
+      - "asset_kit_v9.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: issue-8-v9-test
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout isolated V9 test branch
+        uses: actions/checkout@v4
+        with:
+          ref: temp/issue-8-v9-test
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Unpack V9 kit and install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/v9 test-input/issue8-v9 logs/issue8-v9 out/issue8_cyberpunk_car
+          unzip -q asset_kit_v9.zip -d work/v9
+          python -m pip install --upgrade pip
+          python -m pip install -r work/v9/asset_kit/requirements.txt
+          find work/v9/asset_kit -maxdepth 2 -type f -printf '%P %s bytes\\n' | sort | tee logs/issue8-v9/kit-files.txt
+
+      - name: Run V9 reconstruction self-test
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python work/v9/asset_kit/test.py 2>&1 | tee logs/issue8-v9/selftest.log
+
+      - name: Prepare the same Issue 8 reference views
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 'https://github.com/user-attachments/assets/df4e521b-df28-4285-b8fa-49b844a3013f' -o test-input/issue8-v9/reference.jpg
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+
+          root = Path("test-input/issue8-v9")
+          name = "issue8_cyberpunk_car"
+          image = Image.open(root / "reference.jpg").convert("RGB")
+          if image.size != (2048, 2048):
+              raise SystemExit(f"Unexpected Issue 8 reference size: {image.size}")
+
+          # Exact crops used in the V6 Issue 8 preparation, reordered into V9's named views.
+          crops = {
+              "front": (70, 300, 790, 800),
+              "left": (800, 380, 2048, 800),
+              "right": (800, 1400, 2048, 1900),
+              "back": (70, 1340, 790, 1880),
+          }
+          for view, bounds in crops.items():
+              image.crop(bounds).save(root / f"{name}_{view}.png", optimize=True)
+          image.save(root / f"{name}_reference.jpg", quality=98, subsampling=0)
+
+          settings = {
+              "blocks": 205,
+              "colours": 64,
+              "glow": 190,
+              "relief": 5,
+              "tolerance": 0,
+              "symmetric": False,
+              "flip": [],
+              "parts": {},
+              "yaw": -55,
+              "pitch": 30,
+              "rain": True,
+              "particles": True,
+              "type": "object"
+          }
+          (root / f"{name}.json").write_text(json.dumps(settings, indent=2) + chr(10))
+          print("Prepared front, left, right and back crops.")
+          print("No top-down view is present in the supplied reference.")
+          print("Settings:", json.dumps(settings))
+          PY
+
+          # Horizontal front | left | right | back strip for the V9 independent orthographic checker.
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          root = Path("test-input/issue8-v9")
+          name = "issue8_cyberpunk_car"
+          w, h, gap = 1200, 620, 48
+          bg = (236, 224, 207)
+          canvas = Image.new("RGB", (4*w + 3*gap, h), bg)
+          for i, view in enumerate(("front", "left", "right", "back")):
+              im = Image.open(root / f"{name}_{view}.png").convert("RGB")
+              im.thumbnail((w-24, h-24), Image.Resampling.LANCZOS)
+              x = i*(w+gap) + (w-im.width)//2
+              y = (h-im.height)//2
+              canvas.paste(im, (x,y))
+          canvas.save(root / f"{name}_fourview.png", optimize=True)
+          PY
+
+      - name: Build the Issue 8 car with V9
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          python work/v9/asset_kit/build.py test-input/issue8-v9 issue8_cyberpunk_car out/issue8_cyberpunk_car 2>&1 | tee logs/issue8-v9/build.log
+          test -s out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb
+          test -s out/issue8_cyberpunk_car/studio.png
+          test -s out/issue8_cyberpunk_car/report.png
+          test -s out/issue8_cyberpunk_car/report.txt
+
+      - name: Independently check the four-view reconstruction
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python work/v9/asset_kit/assetcheck.py out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb test-input/issue8-v9/issue8_cyberpunk_car_fourview.png --ortho 2>&1 | tee logs/issue8-v9/independent-check.log
+
+      - name: Summarise generated scores
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Issue 8 - V9 isolated test"
+            echo
+            echo "The V9 kit was tested on the existing Issue 8 four-view reference. This branch is isolated from main and the V6 test branch."
+            echo
+            if [ -f out/issue8_cyberpunk_car/report.txt ]; then
+              echo "### V9 builder report"
+              cat out/issue8_cyberpunk_car/report.txt
+            else
+              echo "The V9 model report was not produced. See the build log."
+            fi
+            echo
+            for f in logs/issue8-v9/selftest.log logs/issue8-v9/independent-check.log; do
+              if [ -f "$f" ]; then
+                echo "### $(basename "$f")"
+                tail -n 80 "$f"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish V9 test inputs and outputs on the isolated branch
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-input/issue8-v9 out/issue8_cyberpunk_car logs/issue8-v9 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Issue 8 V9 isolated test results"
+            git push origin HEAD:temp/issue-8-v9-test
+          else
+            echo "No V9 output files were available to publish."
+          fi
+
+      - name: Upload complete V9 test package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-8-v9-test
+          path: |
+            test-input/issue8-v9/
+            out/issue8_cyberpunk_car/
+            logs/issue8-v9/
+          if-no-files-found: warn
+          retention-days: 14
