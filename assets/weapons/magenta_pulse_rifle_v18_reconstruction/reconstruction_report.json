@@ -1,0 +1,66 @@
+{
+  "asset_id": "WPN-001",
+  "asset_name": "Magenta Pulse Assault Rifle",
+  "workflow": "V18 seed + Blender/Python explicit voxel reconstruction",
+  "reference_views": [
+    "views/magenta_pulse_rifle_left.jpg",
+    "views/magenta_pulse_rifle_right.jpg",
+    "views/magenta_pulse_rifle_front.jpg",
+    "views/magenta_pulse_rifle_back.jpg"
+  ],
+  "v18_seed_glb": "magenta_pulse_rifle.glb",
+  "v18_seed_bounds_m": [
+    0.35,
+    2.0,
+    1.1
+  ],
+  "blender_version": "4.0.2",
+  "grid_m": 0.045,
+  "mesh_objects": 12,
+  "mesh_names": [
+    "Body",
+    "Handguard",
+    "BarrelAssembly",
+    "Sights",
+    "EnergyCollars",
+    "OpticModule",
+    "Mag",
+    "PistolGrip",
+    "Stock",
+    "Trigger",
+    "Slide",
+    "MuzzleParticles"
+  ],
+  "triangles": 4680,
+  "functional_nodes": [
+    "BodyPivot",
+    "MagPivot",
+    "SlidePivot",
+    "TriggerPivot",
+    "MuzzlePoint"
+  ],
+  "main_features": [
+    "stepped handguard",
+    "three physically segmented square energy collars",
+    "raised compact optic",
+    "separate canted magazine",
+    "raked pistol grip",
+    "open triangular stock frame",
+    "muzzle core and floating pixel cubes",
+    "side rune/inlay blocks"
+  ],
+  "render_files": {
+    "hero_three_quarter": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/hero_three_quarter.png",
+    "side_reference": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/side_reference.png",
+    "front_muzzle": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/front_muzzle.png",
+    "rear_stock": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/rear_stock.png",
+    "top_inferred": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/top_inferred.png"
+  },
+  "blend_file": "magenta_pulse_rifle_v18_reconstructed.blend",
+  "glb_file": "magenta_pulse_rifle_v18_reconstructed.glb",
+  "status": "Generated; visual comparison and Godot import are pending.",
+  "limitations": [
+    "The upper hidden surfaces remain estimated because the source sheet has no true top orthographic view.",
+    "The side reference views are three-quarter perspectives; camera projection and hidden depths are reconstructed rather than mathematically recovered."
+  ]
+}
