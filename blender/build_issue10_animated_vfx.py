@@ -45,37 +45,36 @@ minimum = Vector((min(v.x for v in coords), min(v.y for v in coords), min(v.z fo
 maximum = Vector((max(v.x for v in coords), max(v.y for v in coords), max(v.z for v in coords)))
 center = (minimum + maximum) * 0.5
 size = maximum - minimum
-# glTF soldier coordinates are X = width, Y = height, Z = depth.
-height = max(size.y, 1.0)
+# The GLB importer converts glTF Y-up meshes into Blender's Z-up world.
+# Therefore Blender world Z is vertical, while X/Y form the ground footprint.
+height = max(size.z, 1.0)
 width = max(size.x, 0.5)
-depth = max(size.z, 0.5)
+depth = max(size.y, 0.5)
 
-# Keep all effects outside the complete X/Z footprint. Y is the vertical
-# axis in this imported glTF model. Use a circular envelope based on the
-# footprint half-diagonal, so clearance remains safe as orbit curves rotate.
+# Keep every effect outside the full X/Y ground footprint.
 clearance = max(height * 0.045, 0.05)
 shell_radius_x = width * 0.5 + clearance
-shell_radius_z = depth * 0.5 + clearance
+shell_radius_y = depth * 0.5 + clearance
 
 def shell_point(angle, extra=0.0):
     # Intersect the radial direction with an expanded rectangle around the
-    # complete X/Z footprint. This hugs the armour more closely than a
-    # half-diagonal circle while retaining a measured clearance on every side.
+    # complete X/Y footprint, including diagonal shoulder/arm corners.
     c = math.cos(angle)
-    s = math.sin(angle)
+    sn = math.sin(angle)
     limit_x = shell_radius_x + extra
-    limit_z = shell_radius_z + extra
+    limit_y = shell_radius_y + extra
     radial_scale = min(
         limit_x / max(abs(c), 0.00001),
-        limit_z / max(abs(s), 0.00001)
+        limit_y / max(abs(sn), 0.00001)
     )
     return Vector((
         center.x + c * radial_scale,
-        center.z + s * radial_scale
+        center.y + sn * radial_scale
     ))
 
+print("BLENDER_VFX_AUTHORING_AXIS Z_UP")
 print("VFX_CHARACTER_BOUNDS", tuple(minimum), tuple(maximum))
-print("VFX_CLEARANCE", clearance, "SHELL_RADII", shell_radius_x, shell_radius_z)
+print("VFX_CLEARANCE", clearance, "SHELL_RADII_XY", shell_radius_x, shell_radius_y)
 
 scene = bpy.context.scene
 # Blender 4.x uses BLENDER_EEVEE_NEXT; Blender 5.0 exposes BLENDER_EEVEE.
@@ -236,30 +235,29 @@ def add_mist_puffs(parent, name_prefix, layers, base_size, parent_scale):
     return
 
 def make_mist_trail(name, start, drift, size, start_frame, layers):
-    # The local +Y axis follows the particle's outward/upward travel so the
-    # puffs sit behind it along the same trajectory, like the reference exhaust.
+    # The anchor's local +Y axis follows the outward/upward particle direction.
+    # Mist puffs are offset along local -Y, behind the shard, and start inside
+    # the extra shell clearance so the haze never cuts through the armour.
     anchor = bpy.data.objects.new(name, None)
     scene.collection.objects.link(anchor)
     direction = drift.normalized()
     anchor.rotation_euler = direction.to_track_quat("Y", "Z").to_euler()
-    # Place the mist anchor ahead of the fragment so its puffs trail backward
-    # but remain outside the body clearance shell even at the first visible frame.
-    trail_ahead = size * 2.10
-    anchor.location = start + direction * trail_ahead
+    trail_back_offset = size * 0.14
+    anchor.location = start - direction * trail_back_offset
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="location", frame=1)
     anchor.keyframe_insert(data_path="scale", frame=1)
-    anchor.location = start + drift * 0.45 + direction * trail_ahead
+    anchor.location = start + drift * 0.45 - direction * trail_back_offset
     anchor.scale = (1.0, 1.0, 1.0)
     anchor.keyframe_insert(data_path="location", frame=8 + start_frame)
     anchor.keyframe_insert(data_path="scale", frame=8 + start_frame)
-    anchor.location = start + drift + direction * trail_ahead
+    anchor.location = start + drift - direction * trail_back_offset
     anchor.scale = (0.62, 0.62, 0.62)
     anchor.keyframe_insert(data_path="location", frame=49 + start_frame)
     anchor.keyframe_insert(data_path="scale", frame=49 + start_frame)
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="scale", frame=min(73, 66 + start_frame))
-    add_mist_puffs(anchor, name, layers, size * 0.68, Vector((1.0, 1.0, 1.0)))
+    add_mist_puffs(anchor, name, layers, size * 0.48, Vector((1.0, 1.0, 1.0)))
 
 # No orbit bands, perimeter rails, or continuous arcs: the effect is built
 # from directional voxel plumes emitted at a handful of points on the armour.
@@ -316,55 +314,55 @@ def animate_voxel_fragment(obj, start, drift, dimensions, rotation, start_frame)
 # inside the soldier's armour.
 rng = random.Random(1810)
 emitter_specs = [
-    {"name":"LeftShoulder",  "angle":0.0,       "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
-    {"name":"RightShoulder", "angle":math.pi,   "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
-    {"name":"LeftBoot",      "angle":0.0,       "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
-    {"name":"RightBoot",     "angle":math.pi,   "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
-    {"name":"CrestFountain", "angle":math.pi/2, "height":0.965,"count":18, "up":0.20, "out":0.11, "palette":"mixed"},
+    {"name":"LeftShoulder",  "angle":0.0,       "height":0.79, "count":30, "up":0.34, "out":0.23, "palette":"pink"},
+    {"name":"RightShoulder", "angle":math.pi,   "height":0.79, "count":30, "up":0.34, "out":0.23, "palette":"pink"},
+    {"name":"LeftBoot",      "angle":0.0,       "height":0.105,"count":22, "up":0.43, "out":0.27, "palette":"pink"},
+    {"name":"RightBoot",     "angle":math.pi,   "height":0.105,"count":22, "up":0.43, "out":0.27, "palette":"pink"},
+    {"name":"CrestFountain", "angle":math.pi/2, "height":0.965,"count":24, "up":0.26, "out":0.11, "palette":"mixed"},
 ]
 fragment_index = 0
 mist_count = 0
 
 for emitter in emitter_specs:
     base_angle = emitter["angle"]
-    emitter_y = minimum.y + height * emitter["height"]
-    tangential = Vector((-math.sin(base_angle), 0.0, math.cos(base_angle)))
+    emitter_z = minimum.z + height * emitter["height"]
+    tangential = Vector((-math.sin(base_angle), math.cos(base_angle), 0.0))
     for local_index in range(emitter["count"]):
         # A narrow cone keeps each emitter visually coherent, with a few wider
         # pieces around its edges like the separated cubes in the car reference.
         angle = base_angle + rng.gauss(0.0, 0.085)
-        radial = Vector((math.cos(angle), 0.0, math.sin(angle)))
-        size = width * rng.uniform(0.021, 0.052)
-        if local_index % 9 == 0:
-            size *= rng.uniform(1.28, 1.52)  # larger hero crystal
-        elif local_index % 5 == 0:
-            size *= rng.uniform(0.58, 0.78)  # fine sparks
-        extra = size * 0.72 + clearance * 0.12
+        radial = Vector((math.cos(angle), math.sin(angle), 0.0))
+        size = width * rng.uniform(0.025, 0.058)
+        if local_index % 8 == 0:
+            size *= rng.uniform(1.35, 1.62)  # larger hero crystal
+        elif local_index % 4 == 0:
+            size *= rng.uniform(0.48, 0.72)  # fine sparks
+        extra = size * 1.10 + clearance * 0.16
         cross_spread = tangential * rng.uniform(-width * 0.022, width * 0.022)
         if emitter["name"] == "CrestFountain":
             # The crown source starts above the helmet instead of on the body shell.
             start = Vector((
                 center.x + cross_spread.x,
-                maximum.y + clearance + size * 0.82,
-                center.z + cross_spread.z
+                center.y + cross_spread.y,
+                maximum.z + clearance + size * 0.82
             ))
         else:
             shell = shell_point(angle, extra)
             start = Vector((
                 shell.x + cross_spread.x,
-                emitter_y + rng.uniform(-height * 0.028, height * 0.028),
-                shell.y + cross_spread.z
+                shell.y + cross_spread.y,
+                emitter_z + rng.uniform(-height * 0.028, height * 0.028)
             ))
         if emitter["name"] == "CrestFountain":
             drift = Vector((
                 rng.uniform(-width * 0.045, width * 0.045),
-                height * rng.uniform(emitter["up"] * 0.80, emitter["up"] * 1.35),
-                rng.uniform(-depth * 0.045, depth * 0.045)
+                rng.uniform(-depth * 0.045, depth * 0.045),
+                height * rng.uniform(emitter["up"] * 0.80, emitter["up"] * 1.35)
             ))
         else:
             drift = (
                 radial * rng.uniform(emitter["out"] * 0.68, emitter["out"] * 1.22)
-                + Vector((0.0, height * rng.uniform(emitter["up"] * 0.70, emitter["up"] * 1.28), 0.0))
+                + Vector((0.0, 0.0, height * rng.uniform(emitter["up"] * 0.70, emitter["up"] * 1.28)))
                 + tangential * rng.uniform(-width * 0.018, width * 0.018)
             )
         dimensions = Vector((
@@ -443,11 +441,11 @@ camera_data = bpy.data.cameras.new("VFX_StudioCamera")
 camera = bpy.data.objects.new("VFX_StudioCamera", camera_data)
 scene.collection.objects.link(camera)
 # Match the front three-quarter side used by the validated V18 beauty render.
-camera.location = (center.x - width*1.55, center.y + height*0.90, center.z - depth*7.3)
+camera.location = (center.x - width*1.40, center.y + depth*7.30, center.z + height*0.78)
 direction = target - camera.location
 camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 camera.data.dof.use_dof = False
-camera.data.lens = 42
+camera.data.lens = 58
 scene.camera = camera
 
 def area_light(name, location, color, power, size):
@@ -462,9 +460,9 @@ def area_light(name, location, color, power, size):
     obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
     return obj
 
-area_light("Studio_Key", (center.x-width*2.0, center.y+height*1.6, center.z+depth*1.8), (0.72,0.76,1.0), 430, height*1.2)
-area_light("Studio_Magenta_Rim", (center.x+width*1.8, center.y+height*0.8, center.z-depth*2.0), (1.0,0.04,0.34), 600, height*1.1)
-area_light("Studio_Fill", (center.x+width*1.2, center.y+height*0.1, center.z+depth*1.1), (0.34,0.18,1.0), 180, height*1.4)
+area_light("Studio_Key", (center.x-width*2.0, center.y+depth*1.8, center.z+height*1.6), (0.72,0.76,1.0), 430, height*1.2)
+area_light("Studio_Magenta_Rim", (center.x+width*1.8, center.y-depth*2.0, center.z+height*0.8), (1.0,0.04,0.34), 600, height*1.1)
+area_light("Studio_Fill", (center.x+width*1.2, center.y+depth*1.1, center.z+height*0.1), (0.34,0.18,1.0), 180, height*1.4)
 
 # Render one representative frame as a lightweight Blender export check.
 # The full 18-frame motion proof is captured later in Godot 4.8 after the

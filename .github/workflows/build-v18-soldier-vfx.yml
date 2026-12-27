@@ -112,6 +112,21 @@ jobs:
           print("VFX_GLTF_ANIMATION_DURATION", maximum_time)
           if maximum_time < 2.9:
               raise SystemExit("Merged VFX animation is shorter than the 3-second showcase loop")
+          node_names = {node.get("name", ""): node for node in document.get("nodes", [])}
+          voxel_nodes = [
+              node for node in document.get("nodes", [])
+              if node.get("name", "").startswith("VFX_") and "_Voxel_" in node.get("name", "")
+          ]
+          if len(voxel_nodes) < 100:
+              raise SystemExit("Expected at least 100 localized voxel fragments, got %d" % len(voxel_nodes))
+          translations = [node.get("translation", [0.0, 0.0, 0.0]) for node in voxel_nodes]
+          y_values = [float(value[1]) for value in translations]
+          print("VFX_GLTF_VOXEL_COUNT", len(voxel_nodes))
+          print("VFX_GLTF_VERTICAL_EXTENT", min(y_values), max(y_values))
+          if max(y_values) < 0.95:
+              raise SystemExit("Crown/upper-body emitters are not above the torso in glTF Y-up coordinates")
+          if min(y_values) > -0.45:
+              raise SystemExit("Boot emitters are not near the lower-body region in glTF Y-up coordinates")
           PY
           FRAME_COUNT="$(find out/issue_10_v18_soldier/vfx_frames -maxdepth 1 -type f -name 'frame_*.png' | wc -l)"
           if [ "$FRAME_COUNT" -lt 1 ]; then
@@ -167,12 +182,11 @@ jobs:
           effects as separate objects, synchronized in one 3-second clip.
 
           Animated effects:
-          - five localized shoulder, boot and crown energy emitters
-          - dense directional streams of larger glowing cubes and crystal shards
-          - outward/upward motion, with fragments shrinking away as they rise
-          - soft same-colour magenta or cyan mist trails behind the voxel streams
-          - short rectangular afterimages on selected fragments
-          - no orbit rings, perimeter rails, or effects crossing the armour
+          - five concentrated shoulder, boot and crown energy emitters
+          - dense outward/upward streams of bright cubes and crystal fragments
+          - fragment scale and mist fade together as each plume disperses
+          - soft same-colour magenta or cyan haze behind every moving fragment
+          - no orbit rings, perimeter rails, or solid bars crossing the armour
 
           The showcase plays the Blender-authored GLB animation in Godot 4.8.
           No Godot-only effect authoring is used in this voxel VFX package.
