@@ -1,0 +1,15 @@
+{
+  "blocks": 205,
+  "colours": 64,
+  "glow": 190,
+  "relief": 5,
+  "tolerance": 0,
+  "symmetric": false,
+  "flip": [],
+  "parts": {},
+  "yaw": -55,
+  "pitch": 30,
+  "rain": true,
+  "particles": true,
+  "type": "object"
+}

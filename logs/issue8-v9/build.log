@@ -1,0 +1,14 @@
+saved out/issue8_cyberpunk_car/studio.png
+ASSET issue8_cyberpunk_car: 205 long x 57 high x 92 wide, 376177 blocks
+views used: front, left, right, back
+
+front  shape 67  colour 93  lost 33%
+left   shape 97  colour 94  lost 2%
+right  shape 97  colour 94  lost 2%
+back   shape 66  colour 94  lost 34%
+
+NO TOP VIEW: hood, roof and width along the length are guesses. Add NAME_top.
+front: 33% of the image could not be built because the other views disagree (red in report.png).
+back: 34% of the image could not be built because the other views disagree (red in report.png).
+
+These scores compare the model with YOUR FLAT VIEWS, not with a 3/4 reference. Not tested in Blender or Godot.

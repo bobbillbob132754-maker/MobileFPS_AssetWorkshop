@@ -1,0 +1,14 @@
+saved /tmp/tmprrhdz_cn/out/studio.png
+ASSET car: 80 long x 23 high x 30 wide, 19848 blocks
+views used: front, left, right, back, top
+
+front  shape 100  colour 100  lost 0%
+left   shape 100  colour 100  lost 0%
+right  shape 100  colour 100  lost 0%
+back   shape 100  colour 100  lost 0%
+top    shape 100  colour 100  lost 0%
+
+No problems found between the views.
+
+These scores compare the model with YOUR FLAT VIEWS, not with a 3/4 reference. Not tested in Blender or Godot.
+shape match 0.956, colours {'hood stripe': True, 'left line': True, 'right line': True}, notes []
