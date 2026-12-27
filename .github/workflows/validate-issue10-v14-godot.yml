@@ -1,0 +1,57 @@
+name: Validate Issue 10 V14 Soldier in Godot 4.8
+
+on:
+  push:
+    branches:
+      - temp/issue-10-v14-fresh
+    paths:
+      - test/v14/godot-validate-trigger.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-v14-godot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out fresh V14 branch
+        uses: actions/checkout@v4
+
+      - name: Install official Godot 4.8 stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/godot48
+          curl -fL --retry 3 \
+            "https://downloads.godotengine.org/?flavor=stable&platform=linux.64&slug=linux.x86_64.zip&version=4.8" \
+            -o /tmp/godot48/godot.zip
+          unzip -q /tmp/godot48/godot.zip -d /tmp/godot48
+          GODOT_BIN="$(find /tmp/godot48 -type f -name 'Godot_v4.8-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --headless --version
+          echo "$GODOT_BIN" > /tmp/godot48/godot-bin-path.txt
+
+      - name: Import V14 GLB and validate upright bounds
+        shell: bash
+        run: |
+          set -euo pipefail
+          GODOT_BIN="$(cat /tmp/godot48/godot-bin-path.txt)"
+          mkdir -p build/issue10-v14-godot
+          "$GODOT_BIN" --headless --path . --editor --quit \
+            2>&1 | tee build/issue10-v14-godot/import.log
+          "$GODOT_BIN" --headless --path . \
+            res://scenes/issue_010_v14_soldier_test.tscn --quit-after 10 \
+            2>&1 | tee build/issue10-v14-godot/scene-test.log
+          grep -q "ISSUE10_V14_GODOT_PASS" build/issue10-v14-godot/scene-test.log
+          echo "ISSUE10_V14_GODOT_4_8_VALIDATION=PASS"
+
+      - name: Upload Godot 4.8 import and axis test logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-10-v14-godot-4-8-validation
+          path: build/issue10-v14-godot/
+          if-no-files-found: error
+          retention-days: 30
