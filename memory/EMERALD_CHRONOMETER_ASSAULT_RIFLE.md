@@ -64,3 +64,10 @@
 ### Stage 4 — aperture contrast refinement
 - V3 passed Blender geometry/audit and Godot 4.8 smoke tests in run 52118179026. V3 still rendered the large holo rails too brightly, reducing the separation between brass clockwork and the segmented mint index.
 - V4 changes the two main rails to non-emissive dark emerald metal and reduces their voxel width to one cell. The 48 separated tick bars remain emissive; brass orbit arcs, clock indices/hands and the outer vortex remain distinct.
+
+### Stage 5 — V4 completed and exported
+- V4 contrast refinement passed Blender generation, the expanded geometry/material audit, Godot 4.8 import and the showcase smoke test in run 52118821127.
+- Its audit reports 555,224 vertices, 138,930 faces and 56 mesh objects; the GLB is 15,506,924 bytes and the editable .blend is 28,431,928 bytes.
+- V4 changed the large receiver aperture rails to thin non-emissive dark emerald metal while retaining the separately emissive mint tick marks, radial vortex filaments, brass indices/hands and circular fore-end hoops.
+- V4 generated outputs are committed on the branch at the generated-output commit after the run. Review artifact: `wpn002-emerald-chronometer-rifle-review` (run 52118821127).
+- V5 handoff fix sets the Blender scene end frame to 121, matching the animation's final keyframe. The workflow now parses the GLB JSON chunk and requires at least six exported animation clips before accepting the package. README was corrected to five review renders and completed status.
