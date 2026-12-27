@@ -10,6 +10,7 @@ The WPN-001 rifle is the geometry baseline, not the final visual target: the lon
 
 - Deep emerald enamel armour over blackened gunmetal and shadow-green recesses.
 - A receiver-mounted exposed brass chronometer gear with toothed outer ring, twelve index markers, eight-spoke rotor and bright mint power core.
+- Four inset satellite cogs, two precision clock hands and separate rotor/hand animation tracks.
 - An independently pivoted and animated inner rotor for later in-game timing / power-up behaviour.
 - Three segmented fore-end energy collars retained from the weapon baseline, now emerald/mint with polished brass retention clips.
 - Aged-brass fasteners and upper-rail highlights, layered micro-panels, crisp voxel edges and restrained emissive bloom.
