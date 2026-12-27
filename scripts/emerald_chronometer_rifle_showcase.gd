@@ -12,8 +12,14 @@ var energy_materials: Array[Dictionary] = []
 var animation_clock: float = 0.0
 var chrono_rotor: Node3D
 var chrono_hands: Node3D
+var chrono_holo_ring: Node3D
+var chrono_vortex: Node3D
+var chrono_sparks: Node3D
 @export_range(0.0, 3.0, 0.05) var chrono_rotor_speed: float = 0.9
 @export_range(0.0, 1.0, 0.01) var chrono_hands_speed: float = 0.10
+@export_range(-1.0, 1.0, 0.01) var chrono_holo_speed: float = -0.22
+@export_range(-1.0, 1.0, 0.01) var chrono_vortex_speed: float = 0.34
+@export_range(-1.0, 1.0, 0.01) var chrono_sparks_speed: float = -0.46
 
 func _ready() -> void:
 	turntable = get_node_or_null("Turntable")
@@ -33,11 +39,20 @@ func _ready() -> void:
 	_collect_energy_materials(model)
 	chrono_rotor = _find_named_node(model, "ChronoRotor") as Node3D
 	chrono_hands = _find_named_node(model, "ChronoHands") as Node3D
+	chrono_holo_ring = _find_named_node(model, "ChronoHoloRing") as Node3D
+	chrono_vortex = _find_named_node(model, "ChronoVortexArcs") as Node3D
+	chrono_sparks = _find_named_node(model, "ChronoEnergySparks") as Node3D
 	if chrono_rotor == null:
 		push_warning("WPN002_CHRONO_ROTOR_MISSING: imported GLB did not expose ChronoRotor by name")
 	if chrono_hands == null:
 		push_warning("WPN002_CHRONO_HANDS_MISSING: imported GLB did not expose ChronoHands by name")
-	print("WPN002_IMPORTED_GLB=OK; MESH_PARTS=%d; EMISSIVE_MATERIALS=%d; CHRONO_ROTOR=%s; CHRONO_HANDS=%s" % [mesh_count, energy_materials.size(), str(chrono_rotor != null), str(chrono_hands != null)])
+	if chrono_holo_ring == null:
+		push_warning("WPN002_CHRONO_HOLO_RING_MISSING: imported GLB did not expose ChronoHoloRing by name")
+	if chrono_vortex == null:
+		push_warning("WPN002_CHRONO_VORTEX_MISSING: imported GLB did not expose ChronoVortexArcs by name")
+	if chrono_sparks == null:
+		push_warning("WPN002_CHRONO_SPARKS_MISSING: imported GLB did not expose ChronoEnergySparks by name")
+	print("WPN002_IMPORTED_GLB=OK; MESH_PARTS=%d; EMISSIVE_MATERIALS=%d; CHRONO_ROTOR=%s; CHRONO_HANDS=%s; CHRONO_HOLO_RING=%s; CHRONO_VORTEX=%s; CHRONO_SPARKS=%s" % [mesh_count, energy_materials.size(), str(chrono_rotor != null), str(chrono_hands != null), str(chrono_holo_ring != null), str(chrono_vortex != null), str(chrono_sparks != null)])
 
 func _process(delta: float) -> void:
 	animation_clock += delta
@@ -47,6 +62,12 @@ func _process(delta: float) -> void:
 		chrono_rotor.rotate_y(delta * chrono_rotor_speed)
 	if is_instance_valid(chrono_hands):
 		chrono_hands.rotate_y(delta * chrono_hands_speed)
+	if is_instance_valid(chrono_holo_ring):
+		chrono_holo_ring.rotate_y(delta * chrono_holo_speed)
+	if is_instance_valid(chrono_vortex):
+		chrono_vortex.rotate_y(delta * chrono_vortex_speed)
+	if is_instance_valid(chrono_sparks):
+		chrono_sparks.rotate_y(delta * chrono_sparks_speed)
 	for entry in energy_materials:
 		var material := entry["material"] as StandardMaterial3D
 		var base_energy: float = float(entry["base"])

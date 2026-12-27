@@ -9,9 +9,10 @@ A game-ready firearm variant using the ornate mechanical language and emerald en
 The WPN-001 rifle is the geometry baseline, not the final visual target: the long barrel and muzzle, stepped handguard, upper rail, optic, receiver, trigger, removable magazine, angled pistol grip and open stock remain recognisably firearm components. The new visual treatment adds:
 
 - Deep emerald enamel armour over blackened gunmetal and shadow-green recesses.
-- A receiver-mounted exposed brass chronometer gear with toothed outer ring, twelve index markers, eight-spoke rotor and bright mint power core.
+- A receiver-mounted brass chronometer gear with toothed outer ring, twelve index markers, four satellite cogs, eight-spoke rotor, separate clock hands and bright mint power core.
+- A layered holographic aperture with dual concentric mint index rings, brass orbital arcs, radial emerald vortex filaments, rotating energy sparks and inner circular mint hoops nested inside the three handguard housings.
 - Four inset satellite cogs, two precision clock hands and separate rotor/hand animation tracks.
-- An independently pivoted and animated inner rotor for later in-game timing / power-up behaviour.
+- Independently pivoted rotor, clock hands, holographic index ring, vortex arcs and energy sparks for in-game timing / power-up behaviour.
 - Three segmented fore-end energy collars retained from the weapon baseline, now emerald/mint with polished brass retention clips.
 - Aged-brass fasteners and upper-rail highlights, layered micro-panels, crisp voxel edges and restrained emissive bloom.
 - Emerald muzzle plasma, pixel fragments, diamond inserts and short mint energy trails.
@@ -25,6 +26,6 @@ The WPN-001 rifle is the geometry baseline, not the final visual target: the lon
 
 ## Validation / quality gate
 
-GitHub Actions installs Blender, compiles the builder, creates the editable project, GLB, eight camera renders and audit, checks required weapon pivots and non-empty exports, then imports the project with Godot 4.8 headless. The pipeline stores the generated package on this branch and uploads a review artifact.
+GitHub Actions installs Blender, compiles the builder, creates the editable project, GLB, five 1280x720 camera renders and audit, checks required weapon pivots and non-empty exports, then imports and smoke-tests the dedicated Godot 4.8 showcase including the animated chronometer ring and vortex. The pipeline stores the generated package on this branch and uploads a review artifact.
 
-This is a style-led variant, not a claim of frame-perfect reconstruction. Final acceptance depends on inspecting the generated renders beside the Issue #11 video / Issue #12 screenshots and refining visible gaps.
+Style reference details were sampled from Issue #11 at 1.5 fps through the dedicated GitHub frame-extraction workflow; Issue #12 supplies additional manually selected views. The current target keeps the clockwork and vortex effects integrated into a recognisable firearm. This is not a claim of frame-perfect reconstruction; final acceptance still depends on reviewing the generated renders against the extracted contact sheet and refining visible gaps.
