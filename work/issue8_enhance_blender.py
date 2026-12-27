@@ -304,9 +304,11 @@ cam_data.lens = 52
 bpy.context.scene.camera = cam
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE"
-if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
-    scene.eevee.taa_render_samples = 64
+# Use CPU Cycles for a robust headless render on GitHub runners (no EGL/GPU required).
+scene.render.engine = "CYCLES"
+scene.cycles.device = "CPU"
+scene.cycles.samples = 32
+scene.cycles.use_denoising = True
 scene.render.resolution_x = 1440
 scene.render.resolution_y = 1080
 scene.render.resolution_percentage = 100
