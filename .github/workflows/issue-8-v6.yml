@@ -148,7 +148,7 @@ jobs:
           Validation: see the score and Blender import/export logs in the workflow artifact. Godot runtime integration has not yet been tested.
           EOF
           cd ../../
-          zip -qr work/issue8-cyberpunk-car-delivery.zip v6/gpt_asset_kit/issue8_cyberpunk_car/delivery
+          zip -qr issue8-cyberpunk-car-delivery.zip v6/gpt_asset_kit/issue8_cyberpunk_car/delivery
           echo "DELIVERY_FILES"
           find v6/gpt_asset_kit/issue8_cyberpunk_car/delivery -maxdepth 2 -type f -printf '%p %s bytes\n' | sort
       - name: Save preflight evidence
