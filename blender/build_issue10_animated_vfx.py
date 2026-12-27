@@ -181,13 +181,19 @@ for arc_index in range(7):
         jitter = (0.0 if j in (0, 12) else math.sin(j * 17.13 + arc_index * 4.7) * width * 0.045)
         points.append(Vector((x0 * (1-t) + x1 * t + jitter, y - abs(jitter) * 0.25, z0 * (1-t) + z1*t + jitter * 0.7)))
     arc = curve_object("VFX_LightningArc_%02d" % arc_index, points, width * 0.0045, pale if arc_index % 3 == 0 else magenta)
-    arc.scale = (0.25, 0.25, 0.25)
-    arc.keyframe_insert(data_path="scale", frame=1 + arc_index * 4)
-    arc.scale = (1.0, 1.0, 1.0)
-    arc.keyframe_insert(data_path="scale", frame=8 + arc_index * 4)
-    arc.scale = (0.18, 0.18, 0.18)
-    arc.keyframe_insert(data_path="scale", frame=16 + arc_index * 4)
-    # Arc visibility is driven by staggered scale keyframes; no legacy FCurve access.
+    # Stagger four short discharges across the full 72-frame (3-second) loop.
+    arc_offset = arc_index * 2
+    for pulse_index in range(4):
+        pulse_start = 1 + arc_offset + pulse_index * 18
+        if pulse_start > 73:
+            continue
+        for frame, factor in (
+            (pulse_start, 0.18),
+            (min(pulse_start + 3, 73), 1.0),
+            (min(pulse_start + 7, 73), 0.18),
+        ):
+            arc.scale = (factor, factor, factor)
+            arc.keyframe_insert(data_path="scale", frame=frame)
 
 # Floating faceted crystal splinters with independent orbital bobbing.
 for index in range(14):
