@@ -52,6 +52,163 @@ jobs:
           PY
           grep -n -A7 'for obj in seed_objects:' blender/build_magenta_pulse_rifle_v18.py
 
+      - name: Refine assembly proportions, stock structure and camera axes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("blender/build_magenta_pulse_rifle_v18.py")
+          s = p.read_text(encoding="utf-8")
+
+          def replace_block(start, end, replacement, label):
+              global s
+              a = s.find(start)
+              b = s.find(end, a + len(start)) if a >= 0 else -1
+              if a < 0 or b < 0:
+                  raise SystemExit(f"Could not locate {label} block")
+              s = s[:a] + replacement + "\\n\\n" + s[b:]
+
+          replace_block(
+              "# -- Compact raised optic/sight block",
+              "# -- Magazine:",
+              """# -- Compact optic, sized to the small raised sight in the reference.
+          box('OpticModule',(0.05,0.73,0),(0.46,0.28,0.38),'black')
+          box('OpticModule',(0.04,0.82,0),(0.39,0.15,0.41),'burg')
+          box('OpticModule',(0.02,0.905,0),(0.31,0.055,0.34),'plum')
+          # Lens faces forward toward the muzzle; the lens is recessed in its housing.
+          box('OpticModule',(-0.192,0.75,0),(0.040,0.145,0.24),'gun')
+          box('OpticModule',(-0.216,0.75,0),(0.018,0.105,0.18),'hot')
+          box('OpticModule',(-0.229,0.75,0),(0.012,0.062,0.12),'darkglass')
+          box('OpticModule',(-0.238,0.75,0),(0.008,0.036,0.075),'core')
+          for zsign in (-1,1):
+              side_plate('OpticModule',0.05,0.75,zsign*0.214,0.30,0.12,0.025,'plum')
+              side_plate('OpticModule',0.10,0.79,zsign*0.229,0.12,0.035,0.02,'hot')
+          # Two tiny reticle pixels and rail clamps.
+          for x in (-0.07,0.03,0.13):
+              box('OpticModule',(x,0.94,0),(0.035,0.018,0.045),'hot')
+          box('OpticModule',(-0.16,0.60,0),(0.18,0.08,0.32),'black')
+          box('OpticModule',(0.14,0.60,0),(0.18,0.08,0.32),'black')""",
+              "optic"
+          )
+
+          replace_block(
+              "# -- Magazine:",
+              "# -- Pistol grip:",
+              """# -- Magazine: raised into the magwell, with the same slight forward cant.
+          box('Mag',(-0.20,-0.54,0),(0.49,0.90,0.53),'black',12)
+          box('Mag',(-0.20,-0.52,0),(0.42,0.82,0.56),'burg',12)
+          box('Mag',(-0.20,-0.52,0.292),(0.31,0.68,0.035),'plum',12)
+          box('Mag',(-0.29,-0.53,0.315),(0.08,0.58,0.028),'hot',12)
+          box('Mag',(-0.09,-0.53,0.315),(0.055,0.60,0.028),'burg_hi',12)
+          for zsign in (-1,1):
+              for i in range(8):
+                  yy=-0.25-i*0.078
+                  xx=-0.20+math.sin(math.radians(12))*(yy+0.52)
+                  side_plate('Mag',xx,yy,zsign*0.305,0.33,0.034,0.03,'burg_hi',12)
+              side_plate('Mag',-0.20,-0.98,zsign*0.29,0.38,0.08,0.04,'black',12)
+          box('Mag',(-0.28,-0.52,0.337),(0.055,0.62,0.018),'core',12)
+          # Magwell throat overlaps the magazine instead of leaving a visible floating gap.
+          box('Body',(-0.20,-0.245,0),(0.40,0.22,0.58),'black')
+          box('Body',(-0.20,-0.315,0),(0.34,0.12,0.55),'gun')""",
+              "magazine"
+          )
+
+          replace_block(
+              "# -- Pistol grip:",
+              "# -- Stock:",
+              """# -- Pistol grip: raised into the receiver, rearward-raked and ribbed.
+          box('PistolGrip',(0.62,-0.42,0),(0.39,0.70,0.47),'black',-16)
+          box('PistolGrip',(0.63,-0.42,0),(0.34,0.63,0.49),'plum',-16)
+          # Thick attachment collar bridges the grip into the underside of the receiver.
+          box('PistolGrip',(0.47,-0.105,0),(0.34,0.22,0.46),'gun',-10)
+          box('PistolGrip',(0.48,-0.16,0),(0.29,0.16,0.49),'plum',-12)
+          for zsign in (-1,1):
+              for i in range(8):
+                  yy=-0.17-i*0.073
+                  xx=0.62+math.sin(math.radians(-16))*(yy+0.42)
+                  side_plate('PistolGrip',xx,yy,zsign*0.265,0.27,0.043,0.03,'burg' if i%2==0 else 'gun',-16)
+              side_plate('PistolGrip',0.56,-0.78,zsign*0.28,0.32,0.06,0.04,'black',-16)
+          box('PistolGrip',(0.73,-0.85,0),(0.26,0.10,0.48),'black',-16)""",
+              "grip"
+          )
+
+          replace_block(
+              "# -- Stock:",
+              "# -- Trigger guard / trigger / slide controls",
+              """# -- Stock: compact cheek shell and a genuinely open triangular lower frame.
+          box('Stock',(1.43,0.44,0),(1.18,0.27,0.52),'plum')
+          box('Stock',(1.44,0.50,0),(1.10,0.14,0.56),'burg')
+          box('Stock',(1.46,0.585,0),(0.98,0.055,0.48),'black')
+          box('Stock',(1.46,0.612,0),(0.84,0.025,0.42),'burg_hi')
+          for zsign in (-1,1):
+              side_plate('Stock',1.43,0.49,zsign*0.30,1.00,0.045,0.035,'hot')
+              side_plate('Stock',1.06,0.38,zsign*0.30,0.30,0.10,0.035,'gun')
+              side_plate('Stock',1.78,0.37,zsign*0.30,0.34,0.09,0.035,'burg_hi')
+              # Upper and lower rails converge at the butt, leaving an open triangular window.
+              beam('Stock',(0.73,0.25),(2.10,0.10),0.13,0.15,'black',zsign*0.29)
+              beam('Stock',(0.80,-0.30),(2.10,0.10),0.13,0.15,'plum',zsign*0.29)
+              # Diagonal forward brace closes the triangle at the receiver end.
+              beam('Stock',(0.78,0.23),(1.32,-0.25),0.105,0.13,'burg',zsign*0.29)
+              beam('Stock',(1.30,-0.25),(1.82,0.055),0.075,0.11,'gun',zsign*0.29)
+              beam('Stock',(1.30,-0.255),(1.72,0.00),0.020,0.018,'pink',zsign*0.385)
+              for xx,yy in ((0.94,0.20),(1.96,0.10),(1.02,-0.25)):
+                  side_plate('Stock',xx,yy,zsign*0.39,0.05,0.05,0.02,'steel')
+          # Slim butt plate and recoil pad, not a large solid block.
+          box('Stock',(2.18,0.36,0),(0.15,0.55,0.66),'black')
+          box('Stock',(2.27,0.36,0),(0.09,0.48,0.60),'rubber')
+          box('Stock',(2.17,0.09,0),(0.16,0.13,0.64),'burg')
+          box('Stock',(2.22,0.64,0),(0.14,0.07,0.60),'gun')
+          # Expanded hinge overlaps both receiver and the stock rails.
+          box('Stock',(0.73,0.26,0),(0.38,0.46,0.66),'gun')
+          box('Stock',(0.66,0.26,0),(0.16,0.48,0.70),'steel')""",
+              "stock"
+          )
+
+          # Camera axes are explicit for end-on and top-down shots. This avoids
+          # the previous camera-target helper silently leaving the long side visible.
+          old_camera = """def camera(name, loc, target, ortho, up='Y'):
+              data=bpy.data.cameras.new(name+'_Data'); data.type='ORTHO'; data.ortho_scale=ortho
+              obj=bpy.data.objects.new(name,data); studio_collection.objects.link(obj); obj.location=loc
+              obj.rotation_euler=(Vector(target)-obj.location).to_track_quat('-Z',up).to_euler()
+              return obj"""
+          new_camera = """def camera(name, loc, target, ortho, up='Y'):
+              data=bpy.data.cameras.new(name+'_Data'); data.type='ORTHO'; data.ortho_scale=ortho
+              obj=bpy.data.objects.new(name,data); studio_collection.objects.link(obj); obj.location=loc
+              if name.endswith('front_muzzle'):
+                  obj.rotation_euler=(0,-math.pi/2,0)  # optical axis +X
+              elif name.endswith('rear_stock'):
+                  obj.rotation_euler=(0,math.pi/2,0)   # optical axis -X
+              elif name.endswith('top_inferred'):
+                  obj.rotation_euler=(-math.pi/2,0,0)  # optical axis -Y, screen-up -Z
+              else:
+                  obj.rotation_euler=(Vector(target)-obj.location).to_track_quat('-Z',up).to_euler()
+              return obj"""
+          if old_camera not in s:
+              raise SystemExit("Could not locate camera function")
+          s=s.replace(old_camera,new_camera,1)
+
+          old_views = """renders={
+           'hero_three_quarter':((-3.7,2.8,8.2),(0,0.0,0),5.9,'Y'),
+           'side_reference':((0,0,9.5),(0,0,0),6.1,'Y'),
+           'front_muzzle':((-9.0,0.0,0),(0,0,0),4.5,'Y'),
+           'rear_stock':((9.0,0.0,0),(0,0,0),4.5,'Y'),
+           'top_inferred':((0,9.0,0),(0,0,0),6.3,'Z'),
+          }"""
+          new_views = """renders={
+           'hero_three_quarter':((-2.8,1.7,9.0),(0,0.0,0),6.25,'Y'),
+           'side_reference':((0,0.8,10.0),(0,0,0),6.1,'Y'),
+           'front_muzzle':((-9.0,0.19,0),(-2.78,0.19,0),1.65,'Y'),
+           'rear_stock':((9.0,0.36,0),(2.20,0.36,0),1.55,'Y'),
+           'top_inferred':((0,9.0,0),(0,0,0),6.3,'Z'),
+          }"""
+          if old_views not in s:
+              raise SystemExit("Could not locate render camera definitions")
+          s=s.replace(old_views,new_views,1)
+
+          s=s.replace("GRID = 0.045  # 45 mm deliberate voxel tier; rails/inlays use half-step features",
+                      "GRID = 0.030  # 30 mm primary voxel tier; smaller pixels retained for accents",1)
+          p.write_text(s,encoding="utf-8")
+          print("Applied V18 rifle refinement pass: compact optic, connected magazine/grip, lighter triangular stock, corrected end/top cameras.")
+          PY
       - name: Install Blender
         run: |
           sudo apt-get update
