@@ -137,7 +137,7 @@ jobs:
           set -o pipefail
           python work/v9/asset_kit/assetcheck.py out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb test-input/issue8-v9/issue8_cyberpunk_car_fourview.png --ortho 2>&1 | tee logs/issue8-v9/independent-check.log
 
-      - name: Compare current V6 model using the same V9 checker
+      - name: Compare V6 and V9 with the same V6 checker and identical views
         shell: bash
         continue-on-error: true
         env:
@@ -182,23 +182,42 @@ jobs:
                   archive_bytes = response.read()
 
           with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
-              matches = [
-                  item for item in archive.namelist()
-                  if item.endswith("/delivery/issue8_cyberpunk_car.glb")
-              ]
-              if len(matches) != 1:
-                  raise RuntimeError(f"Expected one V6 GLB in the previous artifact, found {len(matches)}.")
-              extracted = archive.extract(matches[0], "work/v6-previous")
-          model = Path(extracted)
-          if not model.is_file() or model.stat().st_size < 1000:
-              raise RuntimeError("The extracted V6 GLB is missing or unexpectedly small.")
-          print(f"V6 comparison model: {model} ({model.stat().st_size} bytes)")
+              names = archive.namelist()
+              required = {
+                  "model": [n for n in names if n.endswith("/delivery/issue8_cyberpunk_car.glb")],
+                  "checker": [n for n in names if n.endswith("/gpt_asset_kit/assetcheck.py")],
+                  "sheet": [n for n in names if n.endswith("/issue-8-four-view.jpg")],
+              }
+              for label, matches in required.items():
+                  if len(matches) != 1:
+                      raise RuntimeError(f"Expected one V6 {label} in artifact, found {len(matches)}.")
+              extracted = {
+                  label: Path(archive.extract(matches[0], "work/v6-common-check"))
+                  for label, matches in required.items()
+              }
+
+          for label, path in extracted.items():
+              if not path.is_file() or path.stat().st_size < 100:
+                  raise RuntimeError(f"Extracted V6 {label} is missing or unexpectedly small: {path}")
+              print(f"V6 {label}: {path} ({path.stat().st_size} bytes)")
           PY
-          mkdir -p test-input/issue8-v9/v6-check
-          cp test-input/issue8-v9/issue8_cyberpunk_car_fourview.png test-input/issue8-v9/v6-check/fourview.png
-          V6_MODEL="$(find work/v6-previous -type f -path '*/delivery/issue8_cyberpunk_car.glb' -print -quit)"
+
+          V6_MODEL="$(find work/v6-common-check -type f -path '*/delivery/issue8_cyberpunk_car.glb' -print -quit)"
+          V6_CHECKER="$(find work/v6-common-check -type f -path '*/gpt_asset_kit/assetcheck.py' -print -quit)"
+          V6_SHEET="$(find work/v6-common-check -type f -name 'issue-8-four-view.jpg' -print -quit)"
           test -n "$V6_MODEL"
-          python work/v9/asset_kit/assetcheck.py "$V6_MODEL" test-input/issue8-v9/v6-check/fourview.png --ortho 2>&1 | tee logs/issue8-v9/v6-using-v9-checker.log
+          test -n "$V6_CHECKER"
+          test -n "$V6_SHEET"
+
+          mkdir -p test-input/issue8-v9/common-v6-check/v6-model test-input/issue8-v9/common-v6-check/v9-model
+          cp "$V6_SHEET" test-input/issue8-v9/common-v6-check/v6-model/issue-8-four-view.jpg
+          cp "$V6_SHEET" test-input/issue8-v9/common-v6-check/v9-model/issue-8-four-view.jpg
+
+          echo "===== Existing V6 model, scored by V6 checker ====="
+          python "$V6_CHECKER" "$V6_MODEL" test-input/issue8-v9/common-v6-check/v6-model/issue-8-four-view.jpg --views 4 2>&1 | tee logs/issue8-v9/v6-common-check.log
+
+          echo "===== New V9 model, scored by the same V6 checker ====="
+          python "$V6_CHECKER" out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb test-input/issue8-v9/common-v6-check/v9-model/issue-8-four-view.jpg --views 4 2>&1 | tee logs/issue8-v9/v9-common-check.log
 
       - name: Summarise generated scores
         if: always()
@@ -216,7 +235,7 @@ jobs:
               echo "The V9 model report was not produced. See the build log."
             fi
             echo
-            for f in logs/issue8-v9/selftest.log logs/issue8-v9/independent-check.log logs/issue8-v9/v6-using-v9-checker.log; do
+            for f in logs/issue8-v9/selftest.log logs/issue8-v9/independent-check.log logs/issue8-v9/v6-common-check.log logs/issue8-v9/v9-common-check.log; do
               if [ -f "$f" ]; then
                 echo "### $(basename "$f")"
                 tail -n 80 "$f"
