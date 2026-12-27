@@ -54,7 +54,8 @@ func _ready() -> void:
 	camera.current = true
 	weapon_mount.position = Vector3(0.28, -0.24, -0.82)
 	weapon.position = Vector3.ZERO
-	weapon.rotation = Vector3(0.0, deg_to_rad(-24.0), 0.0)
+	# Blender rifle axis is -X from stock to muzzle; rotate it to camera forward (-Z).
+	weapon.rotation = Vector3(0.0, deg_to_rad(-90.0), 0.0)
 	weapon.scale = Vector3.ONE * 0.47
 	mount_home = weapon_mount.position
 	mount_rotation_home = weapon_mount.rotation
@@ -444,17 +445,27 @@ func _update_hud() -> void:
 
 func _run_smoke_test() -> void:
 	await get_tree().process_frame
+	if magazine == null or slide == null or trigger == null or chrono_rotor == null or chrono_hands == null:
+		push_error("WPN002_FIRST_PERSON_HIERARCHY_INVALID")
+		get_tree().quit(1)
+		return
+
 	var starting_ammo := ammo_in_mag
 	_fire_weapon()
 	if ammo_in_mag != starting_ammo - 1:
 		push_error("WPN002_FIRST_PERSON_FIRE_TEST_FAILED")
+		get_tree().quit(1)
 		return
+
 	_begin_reload()
 	await get_tree().create_timer(RELOAD_SECONDS + 0.28).timeout
-	if ammo_in_mag != MAG_CAPACITY or reload_in_progress:
+	if ammo_in_mag != MAG_CAPACITY or reload_in_progress or reserve_ammo != 89:
 		push_error("WPN002_FIRST_PERSON_RELOAD_TEST_FAILED")
+		get_tree().quit(1)
 		return
+
 	print("WPN002_FIRST_PERSON_TEST=OK; FIRE=OK; RELOAD=OK; MAG=%d; RESERVE=%d" % [ammo_in_mag, reserve_ammo])
+	get_tree().quit(0)
 
 
 func _find_named_node(node: Node, wanted_name: String) -> Node:
