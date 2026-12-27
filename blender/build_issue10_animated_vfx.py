@@ -2,7 +2,7 @@ import bpy
 import math
 import os
 import sys
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 def arg_value(name, default=None):
     if "--" not in sys.argv:
@@ -47,6 +47,25 @@ size = maximum - minimum
 height = max(size.z, 1.0)
 width = max(size.x, 0.5)
 depth = max(size.y, 0.5)
+
+# Keep every external effect beyond the complete character bounds. A
+# superellipse (rounded rectangle, exponent 4) encloses the model's X/Y
+# footprint more reliably than a thin ellipse that can cut the corners.
+clearance = max(height * 0.06, 0.06)
+corner_factor = math.cos(math.pi / 4.0) ** 0.5
+shell_radius_x = (width * 0.5 + clearance) / corner_factor
+shell_radius_y = (depth * 0.5 + clearance) / corner_factor
+
+def shell_point(angle, extra=0.0):
+    c = math.cos(angle)
+    s = math.sin(angle)
+    return Vector((
+        center.x + math.copysign(abs(c) ** 0.5 * (shell_radius_x + extra), c),
+        center.y + math.copysign(abs(s) ** 0.5 * (shell_radius_y + extra), s)
+    ))
+
+print("VFX_CHARACTER_BOUNDS", tuple(minimum), tuple(maximum))
+print("VFX_CLEARANCE", clearance, "SHELL_RADII", shell_radius_x, shell_radius_y)
 
 scene = bpy.context.scene
 # Blender 4.x uses BLENDER_EEVEE_NEXT; Blender 5.0 exposes BLENDER_EEVEE.
@@ -93,10 +112,39 @@ def emission_material(name, color, strength, alpha=1.0):
     mat.node_tree.links.new(emission.outputs["Emission"], out.inputs["Surface"])
     return mat
 
+def mist_material(name, color, strength, alpha):
+    mat = bpy.data.materials.new(name)
+    mat.diffuse_color = (*color, alpha)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    shader = nodes.new("ShaderNodeBsdfPrincipled")
+    shader.inputs["Base Color"].default_value = (*color, alpha)
+    shader.inputs["Alpha"].default_value = alpha
+    shader.inputs["Roughness"].default_value = 1.0
+    emission_color = shader.inputs.get("Emission Color") or shader.inputs.get("Emission")
+    if emission_color is not None:
+        emission_color.default_value = (*color, 1.0)
+    emission_strength = shader.inputs.get("Emission Strength")
+    if emission_strength is not None:
+        emission_strength.default_value = strength
+    mat.node_tree.links.new(shader.outputs["BSDF"], out.inputs["Surface"])
+    # Dithered transparency keeps soft puffs visible in the Blender preview;
+    # the glTF exporter receives the Principled alpha for blended materials.
+    try:
+        mat.surface_render_method = "DITHERED"
+    except Exception:
+        pass
+    return mat
+
 magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 3.2)
 pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 4.8)
 pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 6.5)
 violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 2.5)
+mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 1.7, 0.30)
+mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 1.25, 0.17)
+mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.85, 0.09)
 
 def animate_rotation(obj, axis, turns=1.0, phase=0.0):
     obj.rotation_mode = "XYZ"
@@ -115,7 +163,7 @@ def animate_pulse(obj, low=0.86, high=1.12, phase=0.0):
         obj.keyframe_insert(data_path="scale", frame=frame)
     # Preserve keyframed pulse animation without accessing legacy Action.fcurves.
 
-def curve_object(name, points, bevel, material, cyclic=False):
+def curve_object(name, points, bevel, material, cyclic=False, origin=None):
     curve = bpy.data.curves.new(name, "CURVE")
     curve.dimensions = "3D"
     curve.resolution_u = 16
@@ -123,127 +171,200 @@ def curve_object(name, points, bevel, material, cyclic=False):
     curve.bevel_resolution = 4
     spline = curve.splines.new("POLY")
     spline.points.add(len(points) - 1)
+    pivot = origin if origin is not None else Vector((0.0, 0.0, 0.0))
     for p, co in zip(spline.points, points):
-        p.co = (co.x, co.y, co.z, 1.0)
+        local = co - pivot
+        p.co = (local.x, local.y, local.z, 1.0)
     spline.use_cyclic_u = cyclic
     obj = bpy.data.objects.new(name, curve)
     scene.collection.objects.link(obj)
+    obj.location = pivot
     obj.data.materials.append(material)
     return obj
 
-# Twin orbital energy bands with animated rotation and pulse.
-for index, (z_factor, radius_factor, tilt, material) in enumerate((
-    (0.52, 0.73, 0.22, magenta),
-    (0.30, 0.61, -0.31, violet),
-)):
-    radius_x = width * radius_factor
-    radius_y = max(depth * 0.9, width * 0.36)
-    points = []
-    for i in range(129):
-        t = math.tau * i / 128
-        x = math.cos(t) * radius_x
-        y = math.sin(t) * radius_y
-        z = center.z + (z_factor - 0.5) * height + math.sin(t * 3.0) * height * 0.025
-        points.append(Vector((center.x + x, center.y + y, z)))
-    ring = curve_object("VFX_OrbitBand_%02d" % index, points, width * 0.012, material, True)
-    ring.rotation_mode = "XYZ"
-    ring.rotation_euler[0] = tilt
-    animate_rotation(ring, 2, 1.0 if index == 0 else -1.35)
-    animate_pulse(ring, 0.94, 1.06)
+def add_mist_puffs(parent, name_prefix, layers, base_size):
+    # Small transparent emissive puffs form a tapered plume behind each rising
+    # crystal/spark. Parenting makes the tail travel with the particle.
+    for index, (material, offset, size_factor) in enumerate(layers):
+        bpy.ops.mesh.primitive_uv_sphere_add(
+            segments=12,
+            ring_count=8,
+            radius=1.0,
+            location=(0.0, 0.0, 0.0)
+        )
+        puff = bpy.context.object
+        puff.name = "%s_Mist_%02d" % (name_prefix, index)
+        puff.parent = parent
+        puff.matrix_parent_inverse = Matrix.Identity(4)
+        puff.location = (0.0, 0.0, -offset)
+        puff.scale = (
+            base_size * size_factor,
+            base_size * size_factor,
+            base_size * size_factor * 1.35
+        )
+        puff.data.materials.append(material)
+        for polygon in puff.data.polygons:
+            polygon.use_smooth = True
+    return
 
-# Twisting plasma streamers climb around the silhouette.
+# Orbit bands trace two levels around the OUTSIDE of the soldier. Their
+# rounded-rectangle footprint is deliberately larger than the full body
+# bounds, so the bands never slice through the torso or limbs.
+for index, (z_factor, extra, material) in enumerate((
+    (0.34, 0.00, magenta),
+    (0.66, clearance * 0.10, violet),
+)):
+    points = []
+    for i in range(161):
+        t = math.tau * i / 160
+        xy = shell_point(t, extra)
+        z = minimum.z + height * z_factor + math.sin(t * 3.0) * height * 0.012
+        points.append(Vector((xy.x, xy.y, z)))
+    ring = curve_object(
+        "VFX_OrbitBand_%02d" % index,
+        points,
+        width * 0.010,
+        material,
+        True,
+        origin=center
+    )
+    animate_rotation(ring, 2, 0.36 if index == 0 else -0.48)
+    animate_pulse(ring, 0.97, 1.035)
+
+# Three upward-spiralling plasma streamers follow the same outer shell. They
+# rise past the head rather than crossing the chest or passing through armour.
 for index in range(3):
     points = []
     phase = index * math.tau / 3.0
-    for i in range(100):
-        t = i / 99.0
-        angle = phase + t * math.tau * 1.25
-        radius = width * (0.39 + 0.06 * math.sin(t * math.tau * 2.0))
-        points.append(Vector((
-            center.x + math.cos(angle) * radius,
-            center.y + math.sin(angle) * max(depth * 0.75, width * 0.28),
-            minimum.z + height * (0.12 + 0.76 * t)
-        )))
-    ribbon = curve_object("VFX_PlasmaStreamer_%02d" % index, points, width * 0.006, pink if index == 0 else violet)
-    animate_rotation(ribbon, 2, 0.35 if index % 2 == 0 else -0.35, phase)
+    for i in range(140):
+        t = i / 139.0
+        angle = phase + t * math.tau * 1.22
+        xy = shell_point(angle, clearance * 0.22)
+        z = minimum.z - clearance * 0.20 + (height + clearance * 0.62) * t
+        points.append(Vector((xy.x, xy.y, z)))
+    ribbon = curve_object(
+        "VFX_PlasmaStreamer_%02d" % index,
+        points,
+        width * 0.0055,
+        pink if index == 0 else violet,
+        origin=center
+    )
+    animate_rotation(ribbon, 2, 0.22 if index % 2 == 0 else -0.22, phase)
 
-# Electrical arcs: jagged, segmented curves between shoulder/crystal zones.
+# Electrical discharges jump along the outside perimeter, never across the
+# body-facing front plane. Each discharge fades between four short pulses.
 for arc_index in range(7):
     points = []
-    z0 = minimum.z + height * (0.61 + 0.035 * (arc_index % 3))
-    z1 = min(maximum.z - height * 0.08, z0 + height * (0.12 + 0.035 * (arc_index % 2)))
-    side = -1.0 if arc_index % 2 == 0 else 1.0
-    x0 = center.x + side * width * (0.27 + 0.04 * (arc_index % 3))
-    x1 = center.x + side * width * (0.12 + 0.06 * ((arc_index + 1) % 3))
-    y = center.y - depth * 0.52
-    for j in range(13):
-        t = j / 12.0
-        jitter = (0.0 if j in (0, 12) else math.sin(j * 17.13 + arc_index * 4.7) * width * 0.045)
-        points.append(Vector((x0 * (1-t) + x1 * t + jitter, y - abs(jitter) * 0.25, z0 * (1-t) + z1*t + jitter * 0.7)))
-    arc = curve_object("VFX_LightningArc_%02d" % arc_index, points, width * 0.0045, pale if arc_index % 3 == 0 else magenta)
-    # Stagger four short discharges across the full 72-frame (3-second) loop.
-    arc_offset = arc_index * 2
+    base_angle = math.tau * arc_index / 7.0
+    z0 = minimum.z + height * (0.48 + 0.035 * (arc_index % 3))
+    z1 = min(maximum.z + clearance * 0.65, z0 + height * (0.14 + 0.025 * (arc_index % 2)))
+    for j in range(17):
+        t = j / 16.0
+        jitter = 0.075 * math.sin(j * 3.1 + arc_index * 4.7)
+        xy = shell_point(base_angle + jitter, clearance * 0.28)
+        z = z0 * (1.0 - t) + z1 * t + math.sin(j * 1.7 + arc_index) * height * 0.012
+        points.append(Vector((xy.x, xy.y, z)))
+    arc = curve_object(
+        "VFX_LightningArc_%02d" % arc_index,
+        points,
+        width * 0.0040,
+        pale if arc_index % 3 == 0 else magenta,
+        origin=center
+    )
     for pulse_index in range(4):
-        pulse_start = 1 + arc_offset + pulse_index * 18
+        pulse_start = 1 + arc_index * 2 + pulse_index * 18
         if pulse_start > 73:
             continue
         for frame, factor in (
-            (pulse_start, 0.18),
+            (pulse_start, 0.08),
             (min(pulse_start + 3, 73), 1.0),
-            (min(pulse_start + 7, 73), 0.18),
+            (min(pulse_start + 7, 73), 0.08),
         ):
             arc.scale = (factor, factor, factor)
             arc.keyframe_insert(data_path="scale", frame=frame)
 
-# Floating faceted crystal splinters with independent orbital bobbing.
+# Floating crystals drift upward around the shell and dissolve above the
+# soldier. Their short, same-colour puffs create a soft pink mist wake.
 for index in range(14):
     angle = math.tau * index / 14.0
-    radius = width * (0.48 + 0.12 * ((index % 4) / 3.0))
-    z = center.z + height * (-0.28 + 0.58 * ((index * 5 % 14) / 13.0))
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0,
-        location=(center.x + math.cos(angle)*radius, center.y + math.sin(angle)*max(depth*0.75,width*0.3), z))
+    xy = shell_point(angle, clearance * 0.30)
+    z = minimum.z + height * (0.08 + 0.78 * ((index * 5 % 14) / 13.0))
+    bpy.ops.mesh.primitive_ico_sphere_add(
+        subdivisions=1,
+        radius=1.0,
+        location=(xy.x, xy.y, z)
+    )
     shard = bpy.context.object
     shard.name = "VFX_FloatingCrystal_%02d" % index
-    shard.scale = (width*0.018, width*0.014, height*(0.025 + 0.012*(index%3)))
+    base_scale = Vector((
+        width * 0.014,
+        width * 0.012,
+        height * (0.021 + 0.008 * (index % 3))
+    ))
+    shard.scale = base_scale
     shard.data.materials.append(pink if index % 3 else pale)
-    shard.rotation_euler = (angle*0.7, angle, angle*1.3)
+    shard.rotation_euler = (angle * 0.4, angle, angle * 1.3)
     shard.keyframe_insert(data_path="location", frame=1)
-    shard.location.z += height * (0.025 + 0.01*(index%3))
-    shard.keyframe_insert(data_path="location", frame=37)
-    shard.location.z -= height * (0.025 + 0.01*(index%3))
+    shard.keyframe_insert(data_path="scale", frame=1)
+    shard.location = Vector((xy.x, xy.y, z + height * 0.22))
     shard.keyframe_insert(data_path="location", frame=73)
-    animate_rotation(shard, 2, 1.0 if index%2 else -1.0, angle)
+    shard.scale = base_scale * 0.001
+    shard.keyframe_insert(data_path="scale", frame=73)
+    animate_rotation(shard, 2, 0.55 if index % 2 else -0.55, angle)
+    add_mist_puffs(
+        shard,
+        "VFX_CrystalTrail_%02d" % index,
+        (
+            (mist_bright, height * 0.030, 1.25),
+            (mist_soft, height * 0.070, 1.65),
+        ),
+        height * 0.010
+    )
 
-# Spark points: small glowing faceted particles with staggered rise-and-fade.
+# Sixty-four energy sparks follow staggered rising paths around the shell.
+# Each carries a tapered magenta haze trail; the bright core and its mist both
+# travel upward and fade instead of spawning inside the soldier.
 for index in range(64):
     angle = index * 2.399963
-    radius = width * (0.28 + 0.55 * ((index * 13 % 64) / 63.0))
-    z = minimum.z + height * (0.08 + 0.82 * ((index * 29 % 64) / 63.0))
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.0,
-        location=(center.x + math.cos(angle)*radius, center.y + math.sin(angle)*max(depth*0.75,width*0.32), z))
+    extra = clearance * 0.38
+    start_xy = shell_point(angle, extra)
+    end_xy = shell_point(angle + 0.46, extra)
+    start_z = minimum.z + height * (0.04 + 0.82 * ((index * 29 % 64) / 63.0))
+    end_z = start_z + height * (0.20 + 0.08 * (index % 4) / 3.0)
+
+    bpy.ops.mesh.primitive_ico_sphere_add(
+        subdivisions=1,
+        radius=1.0,
+        location=(start_xy.x, start_xy.y, start_z)
+    )
     spark = bpy.context.object
     spark.name = "VFX_EnergySpark_%03d" % index
-    s = width * (0.0025 + 0.0025 * ((index % 4)/3.0))
-    spark.scale = (s, s, s*1.7)
+    core_size = width * (0.0032 + 0.0017 * ((index % 4) / 3.0))
+    base_scale = Vector((core_size, core_size, core_size * 1.7))
+    spark.scale = base_scale * 0.001
     spark.data.materials.append(pale if index % 7 == 0 else magenta)
-    base_z = spark.location.z
-    # Three staggered rise-and-fade bursts keep every spark active throughout
-    # the complete 72-frame animation instead of stopping after its first pass.
-    phase = index % 8
-    for pulse_index in range(3):
-        start = 1 + phase + pulse_index * 24
-        end = start + 16
-        spark.location.z = base_z - height * 0.035
-        spark.keyframe_insert(data_path="location", frame=start)
-        spark.location.z = base_z + height * 0.035
-        spark.keyframe_insert(data_path="location", frame=end)
-        spark.scale = (0.0001, 0.0001, 0.0001)
-        spark.keyframe_insert(data_path="scale", frame=start)
-        spark.scale = (s, s, s*1.7)
-        spark.keyframe_insert(data_path="scale", frame=start + 3)
-        spark.keyframe_insert(data_path="scale", frame=start + 12)
-        spark.scale = (0.0001, 0.0001, 0.0001)
-        spark.keyframe_insert(data_path="scale", frame=end)
+    spark.keyframe_insert(data_path="location", frame=1)
+    spark.keyframe_insert(data_path="scale", frame=1)
+
+    spark.location = Vector((end_xy.x, end_xy.y, end_z))
+    spark.keyframe_insert(data_path="location", frame=73)
+    spark.scale = base_scale
+    spark.keyframe_insert(data_path="scale", frame=9)
+    spark.keyframe_insert(data_path="scale", frame=52)
+    spark.scale = base_scale * 0.001
+    spark.keyframe_insert(data_path="scale", frame=73)
+
+    add_mist_puffs(
+        spark,
+        "VFX_SparkTrail_%03d" % index,
+        (
+            (mist_bright, height * 0.028, 1.10),
+            (mist_mid, height * 0.060, 1.38),
+            (mist_soft, height * 0.094, 1.62),
+        ),
+        height * 0.012
+    )
+
 
 # Add a controllable animated VFX action range and timeline markers.
 scene.timeline_markers.new("Energy surge", frame=19)
