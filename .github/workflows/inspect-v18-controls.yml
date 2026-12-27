@@ -1,0 +1,35 @@
+name: Inspect V18 build controls
+
+on:
+  push:
+    branches:
+      - temp/asset-kit-v18-review
+    paths:
+      - .github/workflows/inspect-v18-controls.yml
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-v18-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect V18 CLI and view prompts
+        run: |
+          set -e
+          unzip -q asset_kit_v18.zip -d "$RUNNER_TEMP/v18"
+          BUILD="$RUNNER_TEMP/v18/asset_kit/build.py"
+          echo "=== BUILD HELP ==="
+          python "$BUILD" --help || true
+          echo "=== VIEWS HELP ==="
+          python "$BUILD" views --help || true
+          echo "=== ARGUMENT DEFINITIONS ==="
+          grep -nE 'add_argument|ArgumentParser|add_subparsers|set_defaults|--[a-zA-Z]' "$BUILD" | head -n 180
+          echo "=== VIEW PROMPTS ==="
+          cat "$RUNNER_TEMP/v18/asset_kit/VIEW_PROMPTS.txt"
+          echo "=== START HERE ==="
+          cat "$RUNNER_TEMP/v18/asset_kit/START_HERE.txt"
