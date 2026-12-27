@@ -44,24 +44,25 @@ minimum = Vector((min(v.x for v in coords), min(v.y for v in coords), min(v.z fo
 maximum = Vector((max(v.x for v in coords), max(v.y for v in coords), max(v.z for v in coords)))
 center = (minimum + maximum) * 0.5
 size = maximum - minimum
-height = max(size.z, 1.0)
+# glTF soldier coordinates are X = width, Y = height, Z = depth.
+height = max(size.y, 1.0)
 width = max(size.x, 0.5)
-depth = max(size.y, 0.5)
+depth = max(size.z, 0.5)
 
-# Keep every external effect beyond the complete character bounds. A
-# superellipse (rounded rectangle, exponent 4) encloses the model's X/Y
-# footprint more reliably than a thin ellipse that can cut the corners.
+# Keep all effects outside the complete X/Z footprint. Y is the vertical
+# axis in this imported glTF model. The superellipse encloses the model's
+# full rectangular footprint, including the shoulder/arm corners.
 clearance = max(height * 0.06, 0.06)
 corner_factor = math.cos(math.pi / 4.0) ** 0.5
 shell_radius_x = (width * 0.5 + clearance) / corner_factor
-shell_radius_y = (depth * 0.5 + clearance) / corner_factor
+shell_radius_z = (depth * 0.5 + clearance) / corner_factor
 
 def shell_point(angle, extra=0.0):
     c = math.cos(angle)
     s = math.sin(angle)
     return Vector((
         center.x + math.copysign(abs(c) ** 0.5 * (shell_radius_x + extra), c),
-        center.y + math.copysign(abs(s) ** 0.5 * (shell_radius_y + extra), s)
+        center.z + math.copysign(abs(s) ** 0.5 * (shell_radius_z + extra), s)
     ))
 
 print("VFX_CHARACTER_BOUNDS", tuple(minimum), tuple(maximum))
@@ -123,7 +124,9 @@ def mist_material(name, color, strength, alpha):
     shader.inputs["Base Color"].default_value = (*color, alpha)
     shader.inputs["Alpha"].default_value = alpha
     shader.inputs["Roughness"].default_value = 1.0
-    emission_color = shader.inputs.get("Emission Color") or shader.inputs.get("Emission")
+    emission_color = shader.inputs.get("Emission Color")
+    if emission_color is None:
+        emission_color = shader.inputs.get("Emission")
     if emission_color is not None:
         emission_color.default_value = (*color, 1.0)
     emission_strength = shader.inputs.get("Emission Strength")
@@ -203,12 +206,12 @@ def add_mist_puffs(parent, name_prefix, layers, base_size, parent_scale):
         puff.name = "%s_Mist_%02d" % (name_prefix, index)
         puff.parent = parent
         puff.matrix_parent_inverse = Matrix.Identity(4)
-        puff.location = (0.0, 0.0, -offset / safe_parent_scale.z)
+        puff.location = (0.0, -offset / safe_parent_scale.y, 0.0)
         world_size = base_size * size_factor
         puff.scale = (
             world_size / safe_parent_scale.x,
-            world_size / safe_parent_scale.y,
-            (world_size * 1.35) / safe_parent_scale.z
+            (world_size * 1.35) / safe_parent_scale.y,
+            world_size / safe_parent_scale.z
         )
         puff.data.materials.append(material)
         for polygon in puff.data.polygons:
@@ -226,8 +229,8 @@ for index, (z_factor, extra, material) in enumerate((
     for i in range(161):
         t = math.tau * i / 160
         xy = shell_point(t, extra)
-        z = minimum.z + height * z_factor + math.sin(t * 3.0) * height * 0.012
-        points.append(Vector((xy.x, xy.y, z)))
+        y = minimum.y + height * z_factor + math.sin(t * 3.0) * height * 0.012
+        points.append(Vector((xy.x, y, xy.y)))
     ring = curve_object(
         "VFX_OrbitBand_%02d" % index,
         points,
@@ -236,7 +239,7 @@ for index, (z_factor, extra, material) in enumerate((
         True,
         origin=center
     )
-    animate_rotation(ring, 2, 0.36 if index == 0 else -0.48)
+    animate_rotation(ring, 1, 0.36 if index == 0 else -0.48)
     animate_pulse(ring, 0.97, 1.035)
 
 # Three upward-spiralling plasma streamers follow the same outer shell. They
@@ -248,8 +251,8 @@ for index in range(3):
         t = i / 139.0
         angle = phase + t * math.tau * 1.22
         xy = shell_point(angle, clearance * 0.22)
-        z = minimum.z - clearance * 0.20 + (height + clearance * 0.62) * t
-        points.append(Vector((xy.x, xy.y, z)))
+        y = minimum.y - clearance * 0.20 + (height + clearance * 0.62) * t
+        points.append(Vector((xy.x, y, xy.y)))
     ribbon = curve_object(
         "VFX_PlasmaStreamer_%02d" % index,
         points,
@@ -257,21 +260,21 @@ for index in range(3):
         pink if index == 0 else violet,
         origin=center
     )
-    animate_rotation(ribbon, 2, 0.22 if index % 2 == 0 else -0.22, phase)
+    animate_rotation(ribbon, 1, 0.22 if index % 2 == 0 else -0.22, phase)
 
 # Electrical discharges jump along the outside perimeter, never across the
 # body-facing front plane. Each discharge fades between four short pulses.
 for arc_index in range(7):
     points = []
     base_angle = math.tau * arc_index / 7.0
-    z0 = minimum.z + height * (0.48 + 0.035 * (arc_index % 3))
-    z1 = min(maximum.z + clearance * 0.65, z0 + height * (0.14 + 0.025 * (arc_index % 2)))
+    y0 = minimum.y + height * (0.48 + 0.035 * (arc_index % 3))
+    y1 = min(maximum.y + clearance * 0.65, y0 + height * (0.14 + 0.025 * (arc_index % 2)))
     for j in range(17):
         t = j / 16.0
         jitter = 0.075 * math.sin(j * 3.1 + arc_index * 4.7)
         xy = shell_point(base_angle + jitter, clearance * 0.28)
-        z = z0 * (1.0 - t) + z1 * t + math.sin(j * 1.7 + arc_index) * height * 0.012
-        points.append(Vector((xy.x, xy.y, z)))
+        y = y0 * (1.0 - t) + y1 * t + math.sin(j * 1.7 + arc_index) * height * 0.012
+        points.append(Vector((xy.x, y, xy.y)))
     arc = curve_object(
         "VFX_LightningArc_%02d" % arc_index,
         points,
@@ -296,11 +299,11 @@ for arc_index in range(7):
 for index in range(14):
     angle = math.tau * index / 14.0
     xy = shell_point(angle, clearance * 0.30)
-    z = minimum.z + height * (0.08 + 0.78 * ((index * 5 % 14) / 13.0))
+    y = minimum.y + height * (0.08 + 0.78 * ((index * 5 % 14) / 13.0))
     bpy.ops.mesh.primitive_ico_sphere_add(
         subdivisions=1,
         radius=1.0,
-        location=(xy.x, xy.y, z)
+        location=(xy.x, y, xy.y)
     )
     shard = bpy.context.object
     shard.name = "VFX_FloatingCrystal_%02d" % index
@@ -315,11 +318,11 @@ for index in range(14):
     shard.rotation_euler = (0.0, 0.0, 0.0)
     shard.keyframe_insert(data_path="location", frame=1)
     shard.keyframe_insert(data_path="scale", frame=1)
-    shard.location = Vector((xy.x, xy.y, z + height * 0.22))
+    shard.location = Vector((xy.x, y + height * 0.22, xy.y))
     shard.keyframe_insert(data_path="location", frame=73)
     shard.scale = base_scale * 0.001
     shard.keyframe_insert(data_path="scale", frame=73)
-    animate_rotation(shard, 2, 0.55 if index % 2 else -0.55, angle * 1.3)
+    animate_rotation(shard, 1, 0.55 if index % 2 else -0.55, angle * 1.3)
     add_mist_puffs(
         shard,
         "VFX_CrystalTrail_%02d" % index,
@@ -339,13 +342,13 @@ for index in range(64):
     extra = clearance * 0.38
     start_xy = shell_point(angle, extra)
     end_xy = shell_point(angle + 0.46, extra)
-    start_z = minimum.z + height * (0.04 + 0.82 * ((index * 29 % 64) / 63.0))
-    end_z = start_z + height * (0.20 + 0.08 * (index % 4) / 3.0)
+    start_y = minimum.y + height * (0.04 + 0.82 * ((index * 29 % 64) / 63.0))
+    end_y = start_y + height * (0.20 + 0.08 * (index % 4) / 3.0)
 
     bpy.ops.mesh.primitive_ico_sphere_add(
         subdivisions=1,
         radius=1.0,
-        location=(start_xy.x, start_xy.y, start_z)
+        location=(start_xy.x, start_y, start_xy.y)
     )
     spark = bpy.context.object
     spark.name = "VFX_EnergySpark_%03d" % index
@@ -356,7 +359,7 @@ for index in range(64):
     spark.keyframe_insert(data_path="location", frame=1)
     spark.keyframe_insert(data_path="scale", frame=1)
 
-    spark.location = Vector((end_xy.x, end_xy.y, end_z))
+    spark.location = Vector((end_xy.x, end_y, end_xy.y))
     spark.keyframe_insert(data_path="location", frame=73)
     spark.scale = base_scale
     spark.keyframe_insert(data_path="scale", frame=9)
@@ -389,7 +392,7 @@ camera_data = bpy.data.cameras.new("VFX_StudioCamera")
 camera = bpy.data.objects.new("VFX_StudioCamera", camera_data)
 scene.collection.objects.link(camera)
 # Match the front three-quarter side used by the validated V18 beauty render.
-camera.location = (center.x - width*2.65, center.y + height*3.15, center.z + height*0.17)
+camera.location = (center.x - width*2.65, center.y + height*3.15, center.z + depth*0.17)
 direction = target - camera.location
 camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 camera.data.lens = 76
@@ -407,9 +410,9 @@ def area_light(name, location, color, power, size):
     obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
     return obj
 
-area_light("Studio_Key", (center.x-width*2.0, center.y+height*1.6, center.z+height*1.8), (0.72,0.76,1.0), 430, height*1.2)
-area_light("Studio_Magenta_Rim", (center.x+width*1.8, center.y-depth*2.0, center.z+height*0.8), (1.0,0.04,0.34), 600, height*1.1)
-area_light("Studio_Fill", (center.x+width*1.2, center.y+height*1.1, center.z+height*0.1), (0.34,0.18,1.0), 180, height*1.4)
+area_light("Studio_Key", (center.x-width*2.0, center.y+height*1.6, center.z+depth*1.8), (0.72,0.76,1.0), 430, height*1.2)
+area_light("Studio_Magenta_Rim", (center.x+width*1.8, center.y+height*0.8, center.z-depth*2.0), (1.0,0.04,0.34), 600, height*1.1)
+area_light("Studio_Fill", (center.x+width*1.2, center.y+height*0.1, center.z+depth*1.1), (0.34,0.18,1.0), 180, height*1.4)
 
 # Render 18 frames as an animation proof.
 scene.render.filepath = os.path.join(RENDER_DIR, "frame_")
