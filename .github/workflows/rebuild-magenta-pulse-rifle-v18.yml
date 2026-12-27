@@ -55,7 +55,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender libegl1 libgl1 libxrender1 libxext6 libsm6
           blender --version
 
       - name: Set up Python for V18
