@@ -743,13 +743,13 @@ def build_studio(stage_collection, weapon_center, platform_mat, tile_mat, floor_
 
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "96"))
+    scene.eevee.taa_render_samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "48"))
     scene.eevee.use_gtao = True
     scene.eevee.gtao_distance = 0.26
     scene.eevee.gtao_factor = 1.25
     scene.eevee.use_soft_shadows = True
-    scene.render.resolution_x = 1600
-    scene.render.resolution_y = 900
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 720
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.view_settings.view_transform = "AgX"
@@ -839,11 +839,18 @@ def main():
             cam.rotation_euler.rotate_axis("Z", math.radians(roll_degrees))
         camera_records[name] = cam
 
-    scene.render.resolution_x = 1600
-    scene.render.resolution_y = 900
-    scene.eevee.taa_render_samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "96"))
-    for name, cam in camera_records.items():
-        scene.camera = cam
+    scene.render.resolution_x = 1280
+    scene.render.resolution_y = 720
+    scene.eevee.taa_render_samples = int(os.environ.get("RIFLE_RENDER_SAMPLES", "48"))
+    render_views = (
+        "hero_three_quarter",
+        "front_left_three_quarter",
+        "side_reference",
+        "rear_right_three_quarter",
+        "top_inferred",
+    )
+    for name in render_views:
+        scene.camera = camera_records[name]
         scene.render.filepath = str(PREVIEW_DIR / ("emerald_chronometer_rifle_final_" + name + ".png"))
         bpy.ops.render.render(write_still=True)
 
@@ -912,7 +919,7 @@ def main():
             "top_inferred": "inferred orthographic view",
             "side_inferred": "opposite side inferred view"
         },
-        "renders": ["emerald_chronometer_rifle_final_" + n + ".png" for n in cameras],
+        "renders": ["emerald_chronometer_rifle_final_" + n + ".png" for n in render_views],
         "blender_version": bpy.app.version_string,
         "glb_bytes": GLB_PATH.stat().st_size,
         "blend_bytes": BLEND_PATH.stat().st_size,

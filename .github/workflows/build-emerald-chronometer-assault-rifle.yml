@@ -5,6 +5,8 @@ on:
       - asset/emerald-chronometer-assault-rifle
     paths:
       - blender/build_emerald_chronometer_assault_rifle.py
+      - scripts/emerald_chronometer_rifle_showcase.gd
+      - scenes/emerald_chronometer_rifle_showcase.tscn
       - assets/weapons/emerald_chronometer_assault_rifle/README.md
       - .github/workflows/build-emerald-chronometer-assault-rifle.yml
   workflow_dispatch:
@@ -45,7 +47,7 @@ jobs:
           test -s assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.blend
           test -s assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.glb
           test -s previews/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle_final_audit.json
-          for view in hero_three_quarter front_left_three_quarter side_reference rear_right_three_quarter front_inferred rear_inferred top_inferred side_inferred; do
+          for view in hero_three_quarter front_left_three_quarter side_reference rear_right_three_quarter top_inferred; do
             test -s "previews/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_rifle_final_${view}.png"
           done
 
@@ -99,6 +101,13 @@ jobs:
             echo "Godot 4.8 import reported an error."
             exit 1
           fi
+          "$GODOT_BIN" --headless --path . --quit-after 8 res://scenes/emerald_chronometer_rifle_showcase.tscn 2>&1 | tee build-debug/godot-showcase-smoke.log
+          if grep -Eq "SCRIPT ERROR:|Parse Error:|Failed to load script|WPN002_IMPORTED_GLB_INVALID" build-debug/godot-showcase-smoke.log; then
+            echo "WPN-002 Godot showcase smoke test failed."
+            exit 1
+          fi
+          grep -q "WPN002_IMPORTED_GLB=OK; MESH_PARTS=" build-debug/godot-showcase-smoke.log
+          grep -q "CHRONO_ROTOR=true; CHRONO_HANDS=true" build-debug/godot-showcase-smoke.log
 
       - name: Commit generated Blender and Godot exports to the isolated branch
         shell: bash
