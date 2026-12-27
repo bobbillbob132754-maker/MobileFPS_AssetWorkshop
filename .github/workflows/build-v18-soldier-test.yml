@@ -1,4 +1,4 @@
-name: Build V18 soldier test (isolated)
+name: Build V18 soldier refinement test (isolated)
 
 on:
   push:
@@ -41,7 +41,15 @@ jobs:
           PY
           python "$RUNNER_TEMP/v18/asset_kit/fetch.py"
 
-      - name: Build soldier with V18
+      - name: Configure modest detail refinement
+        run: |
+          cat > views/issue_10_v18_soldier.json <<'JSON'
+          {
+            "blocks": 180
+          }
+          JSON
+
+      - name: Build refined soldier with V18
         run: |
           python "$RUNNER_TEMP/v18/asset_kit/build.py" views issue_10_v18_soldier out/issue_10_v18_soldier
 
@@ -51,10 +59,10 @@ jobs:
           python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/rear_three_quarter.png --yaw 145 --pitch 18
           python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/front_three_quarter.png --yaw -32 --pitch 16
 
-      - name: Package V18 model, reports and viewer
+      - name: Package refined V18 model, reports and viewer
         uses: actions/upload-artifact@v4
         with:
-          name: issue-10-v18-soldier-test
+          name: issue-10-v18-soldier-refined
           path: |
             out/issue_10_v18_soldier/
             views/issue_10_v18_soldier.png
