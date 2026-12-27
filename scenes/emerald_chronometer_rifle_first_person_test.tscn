@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.tscn" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/emerald_chronometer_rifle_first_person_test.gd" id="2_test"]
+
+[node name="WPN002FirstPersonHandlingTest" type="Node3D"]
+script = ExtResource("2_test")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 74.0
+
+[node name="WeaponMount" type="Node3D" parent="Camera"]
+
+[node name="Weapon" parent="Camera/WeaponMount" instance=ExtResource("1_weapon")]
