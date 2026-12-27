@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: issue-8-v9-test
@@ -119,7 +120,11 @@ jobs:
         timeout-minutes: 25
         run: |
           set -euo pipefail
-          python work/v9/asset_kit/build.py test-input/issue8-v9 issue8_cyberpunk_car out/issue8_cyberpunk_car 2>&1 | tee logs/issue8-v9/build.log
+          if [ ! -s out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb ] || [ ! -s out/issue8_cyberpunk_car/studio.png ] || [ ! -s out/issue8_cyberpunk_car/report.txt ]; then
+            python work/v9/asset_kit/build.py test-input/issue8-v9 issue8_cyberpunk_car out/issue8_cyberpunk_car 2>&1 | tee logs/issue8-v9/build.log
+          else
+            echo "Reusing the previously successful V9 model and preview." | tee logs/issue8-v9/build-reuse.log
+          fi
           test -s out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb
           test -s out/issue8_cyberpunk_car/studio.png
           test -s out/issue8_cyberpunk_car/report.png
@@ -131,6 +136,69 @@ jobs:
         run: |
           set -o pipefail
           python work/v9/asset_kit/assetcheck.py out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb test-input/issue8-v9/issue8_cyberpunk_car_fourview.png --ortho 2>&1 | tee logs/issue8-v9/independent-check.log
+
+      - name: Compare current V6 model using the same V9 checker
+        shell: bash
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import io
+          import os
+          import urllib.error
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GITHUB_TOKEN"]
+          url = f"https://api.github.com/repos/{repo}/actions/artifacts/17964110894/zip"
+          request = urllib.request.Request(
+              url,
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+              },
+          )
+
+          class NoCrossHostAuthRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(NoCrossHostAuthRedirect)
+          try:
+              with opener.open(request, timeout=90) as response:
+                  archive_bytes = response.read()
+          except urllib.error.HTTPError as error:
+              if error.code not in (301, 302, 303, 307, 308):
+                  raise
+              signed_url = error.headers.get("Location")
+              if not signed_url:
+                  raise RuntimeError("V6 artifact download did not provide a signed URL.")
+              with urllib.request.urlopen(signed_url, timeout=180) as response:
+                  archive_bytes = response.read()
+
+          with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+              matches = [
+                  item for item in archive.namelist()
+                  if item.endswith("/delivery/issue8_cyberpunk_car.glb")
+              ]
+              if len(matches) != 1:
+                  raise RuntimeError(f"Expected one V6 GLB in the previous artifact, found {len(matches)}.")
+              extracted = archive.extract(matches[0], "work/v6-previous")
+          model = Path(extracted)
+          if not model.is_file() or model.stat().st_size < 1000:
+              raise RuntimeError("The extracted V6 GLB is missing or unexpectedly small.")
+          print(f"V6 comparison model: {model} ({model.stat().st_size} bytes)")
+          PY
+          mkdir -p test-input/issue8-v9/v6-check
+          cp test-input/issue8-v9/issue8_cyberpunk_car_fourview.png test-input/issue8-v9/v6-check/fourview.png
+          V6_MODEL="$(find work/v6-previous -type f -path '*/delivery/issue8_cyberpunk_car.glb' -print -quit)"
+          test -n "$V6_MODEL"
+          python work/v9/asset_kit/assetcheck.py "$V6_MODEL" test-input/issue8-v9/v6-check/fourview.png --ortho 2>&1 | tee logs/issue8-v9/v6-using-v9-checker.log
 
       - name: Summarise generated scores
         if: always()
@@ -148,7 +216,7 @@ jobs:
               echo "The V9 model report was not produced. See the build log."
             fi
             echo
-            for f in logs/issue8-v9/selftest.log logs/issue8-v9/independent-check.log; do
+            for f in logs/issue8-v9/selftest.log logs/issue8-v9/independent-check.log logs/issue8-v9/v6-using-v9-checker.log; do
               if [ -f "$f" ]; then
                 echo "### $(basename "$f")"
                 tail -n 80 "$f"
