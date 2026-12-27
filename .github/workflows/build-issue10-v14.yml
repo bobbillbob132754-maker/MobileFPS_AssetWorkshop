@@ -42,13 +42,12 @@ jobs:
           curl -fL --retry 3 \
             https://github.com/user-attachments/assets/7ab22b62-3dfb-43f5-abf0-24c9908779f4 \
             -o views/issue10_v14_soldier_sheet.jpg
-          python3 - <<'PY'
-          import sys
+          KIT_DIR="$RUNNER_TEMP/v14/asset_kit" python3 - <<'PY'
+          import os, sys
           from pathlib import Path
           import cv2
           import numpy as np
-          kit = Path.home() / ".local/lib/python3.12/site-packages"
-          sys.path.insert(0, str(Path("$RUNNER_TEMP/v14/asset_kit")))
+          sys.path.insert(0, os.environ["KIT_DIR"])
           import assetcheck as ac
           path = Path("views/issue10_v14_soldier_sheet.jpg")
           bgr = cv2.imread(str(path))
