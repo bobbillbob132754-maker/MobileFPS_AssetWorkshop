@@ -108,25 +108,49 @@ jobs:
         timeout-minutes: 3
         run: |
           timeout 170s "$V6_PY" work/v6/gpt_asset_kit/selftest.py
-      - name: Build Issue 8 car with V6
+      - name: Trace Issue 8 front, side and rear views
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          cd work/v6/gpt_asset_kit
+          "$V6_PY" trace_view.py ../../issue-8-reference.jpg --crop 70 300 790 800 --cube 6.42 --out ../../issue8-front --colours 12 --sat 0.26 --dark 0.78 --diff 88 --hole 7
+          "$V6_PY" trace_view.py ../../issue-8-reference.jpg --crop 800 380 2048 800 --cube 6.42 --out ../../issue8-side --colours 12 --sat 0.26 --dark 0.78 --diff 88 --hole 7
+          "$V6_PY" trace_view.py ../../issue-8-reference.jpg --crop 70 1340 790 1880 --cube 6.42 --out ../../issue8-rear --colours 12 --sat 0.26 --dark 0.78 --diff 88 --hole 7
+          echo "Created three trace maps and check images; see work/issue8-*_trace_check.png."
+      - name: Build and detail Issue 8 cyberpunk car
         timeout-minutes: 15
         run: |
-          set -o pipefail
+          set -euo pipefail
           cd work/v6/gpt_asset_kit
-          timeout 600s "$V6_PY" make.py ../../issue-8-four-view.jpg issue8_cyberpunk_car --sparks 2>&1 | tee ../../v6-make.log
-          MODEL="$(find issue8_cyberpunk_car -maxdepth 3 -type f -name '*.glb' -print -quit)"
-          test -n "$MODEL"
-          echo "V6_MODEL=$MODEL" >> "$GITHUB_ENV"
-          timeout 240s "$V6_PY" assetcheck.py "$MODEL" ../../issue-8-four-view.jpg --views 4 --save-best 2>&1 | tee ../../v6-assetcheck.log
           mkdir -p issue8_cyberpunk_car/delivery
-          timeout 180s blender --background --python-expr "import bpy, numpy; print('BLENDER_IMPORT_NUMPY', numpy.__version__); bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')" 2>&1 | tee ../../blender-import.log
-          test -s issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend
-          cp "$MODEL" issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.glb
+          timeout 600s "$V6_PY" build_from_sheet.py ../../issue-8-four-view.jpg --cube 6.42 --length 4.6 --colours 32 --out issue8_cyberpunk_car/issue8_cyberpunk_car_base.glb 2>&1 | tee ../../v6-multiview-build.log
+          MODEL="issue8_cyberpunk_car/issue8_cyberpunk_car_base.glb"
+          test -s "$MODEL"
+          OUT="issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.glb"
+          BLEND="issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend"
+          PREVIEW="issue8_cyberpunk_car/delivery/studio.png"
+          timeout 240s blender --background --python ../../issue8_enhance_blender.py -- "$MODEL" "$OUT" "$BLEND" "$PREVIEW" 2>&1 | tee ../../blender-detail.log
+          test -s "$OUT"
+          test -s "$BLEND"
+          test -s "$PREVIEW"
+          timeout 240s "$V6_PY" assetcheck.py "$OUT" ../../issue-8-four-view.jpg --views 4 --save-best 2>&1 | tee ../../v6-assetcheck.log
           cp ../../issue-8-reference.jpg issue8_cyberpunk_car/delivery/reference.jpg
           cp ../../issue-8-four-view.jpg issue8_cyberpunk_car/delivery/four-view-sheet.jpg
-          cp -R issue8_cyberpunk_car/checks issue8_cyberpunk_car/delivery/ 2>/dev/null || true
-          cp issue8_cyberpunk_car/studio.png issue8_cyberpunk_car/delivery/ 2>/dev/null || true
-          cp ../../../asset_builder_v6.zip issue8_cyberpunk_car/delivery/
+          cp ../../issue8-front_map.txt ../../issue8-side_map.txt ../../issue8-rear_map.txt issue8_cyberpunk_car/delivery/
+          cp ../../issue8-front_trace_check.png ../../issue8-side_trace_check.png ../../issue8-rear_trace_check.png issue8_cyberpunk_car/delivery/
+          find issue8_cyberpunk_car -name scores.json -o -name best.json | sort | tee ../../v6-score-files.txt
+          cat > issue8_cyberpunk_car/delivery/PROGRESS.md <<'EOF'
+          # Issue 8 cyberpunk car
+          Reference: MobileFPS_AssetWorkshop Issue #8.
+          Geometry source: V6 multi-view voxel reconstruction from front, both side views and rear.
+          Detail pass: Blender Python; layered wheels, emissive rims, exposed hood power unit, glass, aerofoil, copper trim, lighting, vents and crystal shards.
+          Deliverables: editable Blender scene and GLB export, plus studio render, traced view maps and check images.
+          Validation: see the score and Blender import/export logs in the workflow artifact. Godot runtime integration has not yet been tested.
+          EOF
+          cd ../../
+          zip -qr work/issue8-cyberpunk-car-delivery.zip v6/gpt_asset_kit/issue8_cyberpunk_car/delivery
+          echo "DELIVERY_FILES"
+          find v6/gpt_asset_kit/issue8_cyberpunk_car/delivery -maxdepth 2 -type f -printf '%p %s bytes\n' | sort
       - name: Save preflight evidence
         if: always()
         uses: actions/upload-artifact@v4
