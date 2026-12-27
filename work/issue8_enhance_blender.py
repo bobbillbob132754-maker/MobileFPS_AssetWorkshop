@@ -243,7 +243,7 @@ def shard(name, centre, scale, tilt):
         (0.43, 0.34, -0.30), (-0.35, 0.40, -0.32),
         (0.08, -0.05, 0.78), (-0.12, 0.10, -0.92),
     ]
-    verts = [(x + a * scale, y + b * scale, z + c * scale) for a, b, c in verts]
+    verts = [(a * scale, b * scale, c * scale) for a, b, c in verts]
     faces = [(0,1,4),(1,2,4),(2,3,4),(3,0,4),(1,0,5),(2,1,5),(3,2,5),(0,3,5)]
     mesh = bpy.data.meshes.new(name + "_Mesh")
     mesh.from_pydata(verts, [], faces)
@@ -251,6 +251,7 @@ def shard(name, centre, scale, tilt):
     mesh.materials.append(pink_dim)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
+    obj.location = (x, y, z)
     obj.rotation_euler[1] = tilt
     for i, poly in enumerate(mesh.polygons):
         poly.material_index = i % 2
