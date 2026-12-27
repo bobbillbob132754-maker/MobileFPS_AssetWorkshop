@@ -3,8 +3,8 @@
   "authoring": "Blender Python API; voxel cuboids, segmented hoops and explicit stock truss",
   "reference": "User-supplied 1536x864 hero reference uploaded in this conversation",
   "blender_version": "4.0.2",
-  "mesh_objects": 650,
-  "triangles": 7800,
+  "mesh_objects": 672,
+  "triangles": 8064,
   "collections": [
     "Receiver",
     "ForeEnd",
