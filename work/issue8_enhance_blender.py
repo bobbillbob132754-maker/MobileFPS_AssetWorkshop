@@ -35,9 +35,11 @@ def world_bounds(objects):
     )
 
 min_x, max_x, min_y, max_y, min_z, max_z = world_bounds(base_meshes)
+# Blender's glTF importer converts glTF +Y-up into Blender Z-up.
+# The voxel mesh therefore has X = width, Y = forward/length, Z = vertical.
 width = max_x - min_x
-height = max_y - min_y
-length = max_z - min_z
+length = max_y - min_y
+height = max_z - min_z
 if min(width, height, length) <= 0:
     raise RuntimeError(f"Invalid imported dimensions: {(width, height, length)}")
 
@@ -99,141 +101,133 @@ def torus(name, location, major, minor, mat, rotation=(0.0, math.pi / 2, 0.0)):
     obj.name = name
     return assign(obj, mat)
 
-# Wheel scale and axle positions are derived from the measured imported body.
+# Wheel scale: X = width, Y = length, Z = height.
 wheel_r = min(length * 0.078, height * 0.24)
 tire_depth = width * 0.105
-wheel_y = min_y + wheel_r * 1.10
-axles = (min_z + length * 0.225, max_z - length * 0.225)
+wheel_z = min_z + wheel_r * 1.10
+axles = (min_y + length * 0.225, max_y - length * 0.225)
 half_w = width * 0.5
 wheel_x = max(half_w - tire_depth * 0.48, half_w * 0.72)
-
-for axle_name, axle_z in zip(("Front", "Rear"), axles):
+for axle_name, axle_y in zip(("Front", "Rear"), axles):
     for side_name, sign in (("Left", -1.0), ("Right", 1.0)):
         x = cx + sign * wheel_x
-        cylinder(f"{axle_name}_{side_name}_Voxel_Tire", (x, wheel_y, axle_z), wheel_r, tire_depth, rubber, 40)
-        # Layered sidewall and illuminated concentric rim bands.
+        cylinder(f"{axle_name}_{side_name}_Voxel_Tire", (x, axle_y, wheel_z), wheel_r, tire_depth, rubber, 40)
         face_x = x + sign * (tire_depth * 0.51)
-        torus(f"{axle_name}_{side_name}_Copper_Rim", (face_x, wheel_y, axle_z), wheel_r * 0.72, wheel_r * 0.075, gold)
-        torus(f"{axle_name}_{side_name}_Neon_Ring", (face_x + sign * 0.009, wheel_y, axle_z), wheel_r * 0.84, wheel_r * 0.027, pink)
-        cylinder(f"{axle_name}_{side_name}_Hub", (face_x + sign * 0.018, wheel_y, axle_z), wheel_r * 0.31, tire_depth * 0.13, silver, 24)
-        cylinder(f"{axle_name}_{side_name}_Hub_Glow", (face_x + sign * 0.028, wheel_y, axle_z), wheel_r * 0.12, tire_depth * 0.16, pink, 20)
-        # Individual chunky tread pads keep the voxel/pixel construction visible.
+        torus(f"{axle_name}_{side_name}_Copper_Rim", (face_x, axle_y, wheel_z), wheel_r * 0.72, wheel_r * 0.075, gold)
+        torus(f"{axle_name}_{side_name}_Neon_Ring", (face_x + sign * 0.009, axle_y, wheel_z), wheel_r * 0.84, wheel_r * 0.027, pink)
+        cylinder(f"{axle_name}_{side_name}_Hub", (face_x + sign * 0.018, axle_y, wheel_z), wheel_r * 0.31, tire_depth * 0.13, silver, 24)
+        cylinder(f"{axle_name}_{side_name}_Hub_Glow", (face_x + sign * 0.028, axle_y, wheel_z), wheel_r * 0.12, tire_depth * 0.16, pink, 20)
         for i in range(20):
-            a = (math.tau * i) / 20
-            yy = wheel_y + math.cos(a) * wheel_r * 0.965
-            zz = axle_z + math.sin(a) * wheel_r * 0.965
-            cube(f"{axle_name}_{side_name}_Tread_{i:02d}",
-                 (x, yy, zz),
-                 (tire_depth * 0.88, wheel_r * 0.11, wheel_r * 0.15),
-                 dark, rotation=(a, 0.0, 0.0))
+            a = math.tau * i / 20
+            yy = axle_y + math.sin(a) * wheel_r * 0.965
+            zz = wheel_z + math.cos(a) * wheel_r * 0.965
+            cube(f"{axle_name}_{side_name}_Tread_{i:02d}", (x, yy, zz),
+                 (tire_depth * 0.88, wheel_r * 0.15, wheel_r * 0.11), dark,
+                 rotation=(a, 0.0, 0.0))
 
-# Low, layered side skirts and pixel-lit sill strips.
+# Low armoured side skirts and emissive sill strips.
 for sign, side_name in ((-1.0, "Left"), (1.0, "Right")):
     sx = cx + sign * (half_w * 0.91)
-    cube(f"{side_name}_Armoured_Sill", (sx, min_y + height * 0.17, cz),
-         (width * 0.075, height * 0.075, length * 0.56), purple_light)
-    cube(f"{side_name}_Copper_Sill_Inlay", (sx + sign * width * 0.039, min_y + height * 0.13, cz),
-         (width * 0.018, height * 0.024, length * 0.49), gold)
-    cube(f"{side_name}_Neon_Sill_Line", (sx + sign * width * 0.049, min_y + height * 0.205, cz),
-         (width * 0.012, height * 0.018, length * 0.45), pink)
+    cube(f"{side_name}_Armoured_Sill", (sx, cy, min_z + height * 0.17),
+         (width * 0.075, length * 0.56, height * 0.075), purple_light)
+    cube(f"{side_name}_Copper_Sill_Inlay", (sx + sign * width * 0.039, cy, min_z + height * 0.13),
+         (width * 0.018, length * 0.49, height * 0.024), gold)
+    cube(f"{side_name}_Neon_Sill_Line", (sx + sign * width * 0.049, cy, min_z + height * 0.205),
+         (width * 0.012, length * 0.45, height * 0.018), pink)
 
-# Front fascia: dark intake, copper blade and separate pixel headlamp clusters.
-front_z = min_z - length * 0.012
-front_y = min_y + height * 0.255
+# Front fascia at the low-Y nose.
+front_y = min_y - length * 0.012
+front_z = min_z + height * 0.255
 cube("Front_Carbon_Intake", (cx, front_y, front_z),
-     (width * 0.60, height * 0.105, length * 0.025), dark)
-cube("Front_Copper_Splitter", (cx, min_y + height * 0.12, front_z - length * 0.012),
-     (width * 0.82, height * 0.035, length * 0.07), gold)
+     (width * 0.60, length * 0.025, height * 0.105), dark)
+cube("Front_Copper_Splitter", (cx, front_y - length * 0.012, min_z + height * 0.12),
+     (width * 0.82, length * 0.07, height * 0.035), gold)
 for sign, side_name in ((-1.0, "Left"), (1.0, "Right")):
     hx = cx + sign * width * 0.315
-    cube(f"Front_{side_name}_Magenta_Headlamp", (hx, front_y + height * 0.045, front_z - length * 0.006),
-         (width * 0.12, height * 0.042, length * 0.018), pink)
-    cube(f"Front_{side_name}_Lower_Vent", (cx + sign * width * 0.23, front_y - height * 0.075, front_z - length * 0.018),
-         (width * 0.11, height * 0.018, length * 0.02), silver)
+    cube(f"Front_{side_name}_Magenta_Headlamp", (hx, front_y - length * 0.006, front_z + height * 0.045),
+         (width * 0.12, length * 0.018, height * 0.042), pink)
+    cube(f"Front_{side_name}_Lower_Vent", (cx + sign * width * 0.23, front_y - length * 0.018, front_z - height * 0.075),
+         (width * 0.11, length * 0.02, height * 0.018), silver)
 for i in range(9):
     gx = cx + (i - 4) * width * 0.055
-    cube(f"Front_Grille_Slat_{i:02d}", (gx, front_y, front_z - length * 0.019),
-         (width * 0.012, height * 0.07, length * 0.008), silver)
+    cube(f"Front_Grille_Slat_{i:02d}", (gx, front_y - length * 0.019, front_z),
+         (width * 0.012, length * 0.008, height * 0.07), silver)
 
-# Exposed raised power unit on the forward hood, with stepped vents and glowing core.
-engine_z = min_z + length * 0.265
-engine_y = max_y + height * 0.055
+# Raised exposed power unit and hood pixels.
+engine_y = min_y + length * 0.265
+engine_z = max_z + height * 0.055
 cube("Exposed_Engine_Bed", (cx, engine_y, engine_z),
-     (width * 0.34, height * 0.105, length * 0.22), dark)
-cube("Engine_Copper_Block", (cx, engine_y + height * 0.068, engine_z),
-     (width * 0.27, height * 0.07, length * 0.16), gold)
-cube("Engine_Magenta_Core", (cx, engine_y + height * 0.11, engine_z),
-     (width * 0.14, height * 0.045, length * 0.11), pink)
+     (width * 0.34, length * 0.22, height * 0.105), dark)
+cube("Engine_Copper_Block", (cx, engine_y, engine_z + height * 0.068),
+     (width * 0.27, length * 0.16, height * 0.07), gold)
+cube("Engine_Magenta_Core", (cx, engine_y, engine_z + height * 0.11),
+     (width * 0.14, length * 0.11, height * 0.045), pink)
 for sign in (-1.0, 1.0):
     ex = cx + sign * width * 0.115
-    cube(f"Engine_{'L' if sign < 0 else 'R'}_Boost_Rail", (ex, engine_y + height * 0.115, engine_z),
-         (width * 0.028, height * 0.038, length * 0.19), purple_light)
+    cube(f"Engine_{'L' if sign < 0 else 'R'}_Boost_Rail", (ex, engine_y, engine_z + height * 0.115),
+         (width * 0.028, length * 0.19, height * 0.038), purple_light)
 for i in range(7):
-    zz = engine_z - length * 0.075 + i * length * 0.025
-    cube(f"Engine_Cooling_Fin_{i:02d}", (cx, engine_y + height * 0.154, zz),
-         (width * 0.23, height * 0.012, length * 0.009), silver)
-# Pink pixel glyph bars run along the bonnet.
+    yy = engine_y - length * 0.075 + i * length * 0.025
+    cube(f"Engine_Cooling_Fin_{i:02d}", (cx, yy, engine_z + height * 0.154),
+         (width * 0.23, length * 0.009, height * 0.012), silver)
 for sign in (-1.0, 1.0):
-    cube(f"Hood_Glyph_{'L' if sign < 0 else 'R'}", (cx + sign * width * 0.29, max_y + height * 0.025, engine_z - length * 0.15),
-         (width * 0.022, height * 0.018, length * 0.26), pink_dim)
+    cube(f"Hood_Glyph_{'L' if sign < 0 else 'R'}", (cx + sign * width * 0.29, engine_y - length * 0.15, max_z + height * 0.025),
+         (width * 0.022, length * 0.26, height * 0.018), pink_dim)
 
-# Smoked roof panel and side glazing, set just above the silhouette.
-roof_y = max_y + height * 0.018
-cube("Armoured_Canopy_Roof", (cx, roof_y, cz + length * 0.025),
-     (width * 0.43, height * 0.035, length * 0.205), glass)
+# Angular smoked canopy and side glazing.
+roof_z = max_z + height * 0.018
+cube("Armoured_Canopy_Roof", (cx, cy + length * 0.025, roof_z),
+     (width * 0.43, length * 0.205, height * 0.035), glass)
 for sign, side_name in ((-1.0, "Left"), (1.0, "Right")):
     wx = cx + sign * width * 0.227
-    cube(f"{side_name}_Canopy_Window", (wx, roof_y - height * 0.035, cz + length * 0.025),
-         (width * 0.018, height * 0.13, length * 0.18), glass,
-         rotation=(0.0, sign * math.radians(10), 0.0))
-    cube(f"{side_name}_Window_Copper_Frame", (wx + sign * width * 0.012, roof_y - height * 0.025, cz + length * 0.025),
-         (width * 0.012, height * 0.15, length * 0.195), gold)
+    cube(f"{side_name}_Canopy_Window", (wx, cy + length * 0.025, roof_z - height * 0.035),
+         (width * 0.018, length * 0.18, height * 0.13), glass,
+         rotation=(0.0, 0.0, sign * math.radians(10)))
+    cube(f"{side_name}_Window_Copper_Frame", (wx + sign * width * 0.012, cy + length * 0.025, roof_z - height * 0.025),
+         (width * 0.012, length * 0.195, height * 0.15), gold)
 
-# Rear wing, twin supports, end plates and continuous magenta light bar.
-rear_z = max_z - length * 0.105
-wing_y = max_y + height * 0.115
+# Rear wing, twin supports, endplates, diffuser and lightbar.
+rear_y = max_y - length * 0.105
+wing_z = max_z + height * 0.115
 for sign in (-1.0, 1.0):
     cube(f"Rear_Wing_Pylon_{'L' if sign < 0 else 'R'}",
-         (cx + sign * width * 0.245, max_y + height * 0.055, rear_z),
-         (width * 0.045, height * 0.14, length * 0.035), gold)
-cube("Rear_Aerofoil", (cx, wing_y, rear_z + length * 0.015),
-     (width * 0.80, height * 0.045, length * 0.115), purple_light)
-cube("Rear_Aerofoil_Neon_Edge", (cx, wing_y - height * 0.014, rear_z + length * 0.076),
-     (width * 0.78, height * 0.018, length * 0.018), pink)
+         (cx + sign * width * 0.245, rear_y, max_z + height * 0.055),
+         (width * 0.045, length * 0.035, height * 0.14), gold)
+cube("Rear_Aerofoil", (cx, rear_y + length * 0.015, wing_z),
+     (width * 0.80, length * 0.115, height * 0.045), purple_light)
+cube("Rear_Aerofoil_Neon_Edge", (cx, rear_y + length * 0.076, wing_z - height * 0.014),
+     (width * 0.78, length * 0.018, height * 0.018), pink)
 for sign in (-1.0, 1.0):
     cube(f"Rear_Wing_Endplate_{'L' if sign < 0 else 'R'}",
-         (cx + sign * width * 0.405, wing_y, rear_z + length * 0.012),
-         (width * 0.025, height * 0.12, length * 0.11), gold)
-
-rear_y = min_y + height * 0.285
-cube("Rear_Continuous_Neon_Lightbar", (cx, rear_y, max_z + length * 0.01),
-     (width * 0.69, height * 0.045, length * 0.018), pink)
-cube("Rear_Diffuser", (cx, min_y + height * 0.11, max_z + length * 0.012),
-     (width * 0.70, height * 0.055, length * 0.055), dark)
+         (cx + sign * width * 0.405, rear_y + length * 0.012, wing_z),
+         (width * 0.025, length * 0.11, height * 0.12), gold)
+rear_lamp_z = min_z + height * 0.285
+cube("Rear_Continuous_Neon_Lightbar", (cx, max_y + length * 0.01, rear_lamp_z),
+     (width * 0.69, length * 0.018, height * 0.045), pink)
+cube("Rear_Diffuser", (cx, max_y + length * 0.012, min_z + height * 0.11),
+     (width * 0.70, length * 0.055, height * 0.055), dark)
 for i in range(7):
     dx = (i - 3) * width * 0.075
-    cube(f"Rear_Diffuser_Fin_{i:02d}", (cx + dx, min_y + height * 0.095, max_z + length * 0.028),
-         (width * 0.018, height * 0.075, length * 0.08), gold)
+    cube(f"Rear_Diffuser_Fin_{i:02d}", (cx + dx, max_y + length * 0.028, min_z + height * 0.095),
+         (width * 0.018, length * 0.08, height * 0.075), gold)
 
-# Side body graphics, vent stacks and copper wheel-arch accents.
+# Side graphics, vents and stepped wheel-arch trim.
 for sign, side_name in ((-1.0, "Left"), (1.0, "Right")):
     side_x = cx + sign * (half_w * 0.985)
-    cube(f"{side_name}_Magenta_Body_Graphic", (side_x, min_y + height * 0.41, cz),
-         (width * 0.014, height * 0.025, length * 0.38), pink_dim)
+    cube(f"{side_name}_Magenta_Body_Graphic", (side_x, cy, min_z + height * 0.41),
+         (width * 0.014, length * 0.38, height * 0.025), pink_dim)
     for i in range(5):
-        z = min_z + length * (0.34 + i * 0.035)
-        cube(f"{side_name}_Cooling_Louvre_{i:02d}", (side_x + sign * width * 0.008, min_y + height * 0.47, z),
-             (width * 0.018, height * 0.012, length * 0.018), gold)
-    for wheel_z, axle_name in zip(axles, ("Front", "Rear")):
-        # Short pixel blocks trace the upper half of each wheel arch.
+        yy = min_y + length * (0.34 + i * 0.035)
+        cube(f"{side_name}_Cooling_Louvre_{i:02d}", (side_x + sign * width * 0.008, yy, min_z + height * 0.47),
+             (width * 0.018, length * 0.018, height * 0.012), gold)
+    for axle_y, axle_name in zip(axles, ("Front", "Rear")):
         for j in range(7):
             a = math.pi * (j / 6.0)
-            yy = wheel_y + math.cos(a) * wheel_r * 1.13
-            zz = wheel_z + math.sin(a) * wheel_r * 1.13
-            cube(f"{side_name}_{axle_name}_Arch_Block_{j:02d}",
-                 (side_x, yy, zz),
-                 (width * 0.026, height * 0.022, length * 0.018), gold,
-                 rotation=(0.0, -a, 0.0))
+            zz = wheel_z + math.cos(a) * wheel_r * 1.13
+            yy = axle_y + math.sin(a) * wheel_r * 1.13
+            cube(f"{side_name}_{axle_name}_Arch_Block_{j:02d}", (side_x, yy, zz),
+                 (width * 0.026, length * 0.018, height * 0.022), gold,
+                 rotation=(a, 0.0, 0.0))
 
 # A few faceted magenta crystal shards echo the floating VFX in the concept sheet.
 def shard(name, centre, scale, tilt):
@@ -257,9 +251,9 @@ def shard(name, centre, scale, tilt):
         poly.material_index = i % 2
     return obj
 
-shard("Magenta_Shards_Front_Left", (cx - width * 0.46, max_y + height * 0.24, min_z + length * 0.20), length * 0.055, -0.22)
-shard("Magenta_Shards_Rear_Right", (cx + width * 0.43, max_y + height * 0.28, max_z - length * 0.22), length * 0.045, 0.28)
-shard("Magenta_Shards_Side", (cx + width * 0.52, min_y + height * 0.70, cz), length * 0.035, -0.35)
+shard("Magenta_Shards_Front_Left", (cx - width * 0.46, min_y + length * 0.20, max_z + height * 0.24), length * 0.055, -0.22)
+shard("Magenta_Shards_Rear_Right", (cx + width * 0.43, max_y - length * 0.22, max_z + height * 0.28), length * 0.045, 0.28)
+shard("Magenta_Shards_Side", (cx + width * 0.52, cy, min_z + height * 0.70), length * 0.035, -0.35)
 
 # Export the vehicle meshes only. Studio objects are added after this point.
 vehicle_meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
@@ -274,7 +268,7 @@ print("WHEEL_RADIUS", wheel_r, "AXLES", axles)
 
 # Warm tiled-studio style render for human inspection, then save editable scene.
 floor_mat = material("Warm_Beige_Studio", (0.54, 0.47, 0.38), 0.0, 0.82)
-bpy.ops.mesh.primitive_plane_add(size=max(length, width) * 8.0, location=(cx, min_y - 0.022, cz))
+bpy.ops.mesh.primitive_plane_add(size=max(length, width) * 8.0, location=(cx, cy, min_z - 0.022))
 floor = bpy.context.object
 floor.name = "Studio_Floor"
 assign(floor, floor_mat)
@@ -296,22 +290,23 @@ def area_light(name, location, energy, size, target):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
     return obj
 
-target = (cx, min_y + height * 0.48, cz)
-area_light("Key_Softbox", (cx + width * 1.5, max_y + height * 3.4, min_z - length * 0.65), 2400, length * 1.1, target)
-area_light("Fill_Softbox", (cx - width * 2.2, max_y + height * 1.7, cz + length * 0.5), 1600, length * 1.0, target)
-area_light("Rim_Softbox", (cx + width * 0.1, max_y + height * 2.7, max_z + length * 1.0), 2100, length * 0.9, target)
+target = (cx, cy, min_z + height * 0.48)
+area_light("Key_Softbox", (cx + width * 1.5, cy - length * 0.65, max_z + height * 3.4), 2400, length * 1.1, target)
+area_light("Fill_Softbox", (cx - width * 2.2, cy + length * 0.5, max_z + height * 1.7), 1600, length * 1.0, target)
+area_light("Rim_Softbox", (cx + width * 0.1, cy + length * 1.0, max_z + height * 2.7), 2100, length * 0.9, target)
 
 cam_data = bpy.data.cameras.new("Studio_Camera")
 cam = bpy.data.objects.new("Studio_Camera", cam_data)
 bpy.context.collection.objects.link(cam)
-cam.location = (cx + width * 1.65, min_y + height * 1.55, min_z - length * 1.55)
+cam.location = (cx + width * 1.65, min_y - length * 1.55, min_z + height * 1.55)
 cam.rotation_euler = (Vector(target) - cam.location).to_track_quat("-Z", "Y").to_euler()
 cam_data.lens = 52
 bpy.context.scene.camera = cam
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
-scene.eevee.taa_render_samples = 64
+scene.render.engine = "BLENDER_EEVEE"
+if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+    scene.eevee.taa_render_samples = 64
 scene.render.resolution_x = 1440
 scene.render.resolution_y = 1080
 scene.render.resolution_percentage = 100
