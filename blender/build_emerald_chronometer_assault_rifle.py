@@ -621,9 +621,9 @@ def build_weapon(asset_collection, materials):
     chrono_sparks = part("ChronoEnergySparks", "EnergyMint", pivot=(0, -18, 0))
 
     # Two thin, subdued concentric rails leave the exposed brass gearwork visible.
-    add_ring(chrono_holo, 8.25, -35, -34, samples=112, half_width=1)
-    add_ring(chrono_holo, 7.55, -34, -33, samples=96, half_width=1)
-    add_ring(chrono_holo_brass, 7.05, -32, -31, samples=112, half_width=1)
+    add_ring(chrono_holo, 8.25, -35, -34, samples=112, half_width=0)
+    add_ring(chrono_holo, 7.55, -34, -33, samples=96, half_width=0)
+    add_ring(chrono_holo_brass, 7.05, -32, -31, samples=112, half_width=0)
 
     # Forty-eight separated tick bars: longer at the quarter hours, shorter between.
     # One-cell marks and wider angular spacing prevent the index scale merging into a disc.
@@ -659,7 +659,7 @@ def build_weapon(asset_collection, materials):
     # A soft geometric vortex sits just behind the brass clock face. Broken annular
     # segments and radial filaments create the rotating aperture impression in 3D.
     # Broken emerald annuli sit just behind the thin index ring and outside the gear face.
-    add_ring(chrono_vortex, 9.55, -30, -29, samples=128, half_width=1)
+    add_ring(chrono_vortex, 9.75, -30, -29, samples=144, half_width=0)
     for start_degrees, end_degrees in ((-18, 92), (112, 214), (238, 342)):
         for i in range(44):
             angle = math.radians(start_degrees + (end_degrees - start_degrees) * i / 43)
@@ -926,8 +926,7 @@ def main():
                                        emission=srgb_hex("15E6A2"), emission_strength=3.0),
         "EnergyMint": make_material("Energy_Mint", srgb_hex("9BFFE0"), metallic=0.04, roughness=0.18,
                                        emission=srgb_hex("55F5C0"), emission_strength=3.5),
-        "EnergyMintSoft": make_material("Energy_Mint_SoftRail", srgb_hex("278F70"), metallic=0.28, roughness=0.26,
-                                           emission=srgb_hex("37B98E"), emission_strength=1.15),
+        "EnergyMintSoft": make_material("Energy_Mint_SoftRail", srgb_hex("145C49"), metallic=0.62, roughness=0.28),
         "EnergyCore": make_material("Energy_Core_MintWhite", srgb_hex("E4FFF2"), metallic=0.0, roughness=0.12,
                                     emission=srgb_hex("D8FFF0"), emission_strength=4.0),
         "EnergyPale": make_material("Energy_Pale_MintTrail", srgb_hex("B9F5DC"), metallic=0.0, roughness=0.24,
@@ -1006,7 +1005,7 @@ def main():
         "hero_camera": {"location": [-2.0152, -3.9357, 1.6720], "target": [-0.1152, 0.0643, -0.0580],
                         "orthographic_scale": 2.5605, "roll_degrees": -4.209},
         "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, visible brass clock indices and hands, soft concentric emerald-mint rails, separated segmented tick scale, radial emerald vortex filaments and animated energy sparks",
+        "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, visible brass clock indices and hands, thin dark-emerald metallic orbital rails, separated emissive mint tick scale, radial emerald vortex filaments and animated energy sparks",
         "design_grid_size_m": 0.018,
         "grid_size_m": GRID,
         "mesh_objects": len(all_mesh_objects),

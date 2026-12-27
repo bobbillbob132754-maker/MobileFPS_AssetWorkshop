@@ -60,3 +60,7 @@
 ### Stage 3 — legibility refinement from V2 review
 - V2 Blender build and Godot 4.8 test succeeded in run 52117246093. Its hero/side renders showed an unmistakable rifle silhouette and strong emerald/brass theme, but the receiver aperture read too much like one solid white-mint disc and visually overpowered the mechanical face.
 - Third pass separates the low-energy mint enamel rails from the brighter segmented tick mesh, reduces tick density so the marks remain discrete, adds twelve brass clock indices, extends the hands, and brings the radial emerald vortex arcs forward to the outer perimeter without covering the dial. The new tick mesh is also animated and explicitly checked in the Godot showcase.
+
+### Stage 4 — aperture contrast refinement
+- V3 passed Blender geometry/audit and Godot 4.8 smoke tests in run 52118179026. V3 still rendered the large holo rails too brightly, reducing the separation between brass clockwork and the segmented mint index.
+- V4 changes the two main rails to non-emissive dark emerald metal and reduces their voxel width to one cell. The 48 separated tick bars remain emissive; brass orbit arcs, clock indices/hands and the outer vortex remain distinct.
