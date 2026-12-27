@@ -104,21 +104,15 @@ def animate_rotation(obj, axis, turns=1.0, phase=0.0):
     obj.keyframe_insert(data_path="rotation_euler", frame=1)
     obj.rotation_euler[axis] = start[axis] + phase + math.tau * turns
     obj.keyframe_insert(data_path="rotation_euler", frame=73)
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation = "LINEAR"
-            fc.modifiers.new("CYCLES")
+    # Blender 5 uses layered Actions without the legacy action.fcurves API.
+    # Keep the keyframes portable; cyclic motion is represented by explicit keys
+    # across the 72-frame showcase range rather than legacy FCurve modifiers.
 
 def animate_pulse(obj, low=0.86, high=1.12, phase=0.0):
     for frame, factor in ((1, low), (19, high), (37, low), (55, high), (73, low)):
         obj.scale = Vector((factor, factor, factor))
         obj.keyframe_insert(data_path="scale", frame=frame)
-    if obj.animation_data and obj.animation_data.action:
-        for fc in obj.animation_data.action.fcurves:
-            for kp in fc.keyframe_points:
-                kp.interpolation = "SINE"
-            fc.modifiers.new("CYCLES")
+    # Preserve keyframed pulse animation without accessing legacy Action.fcurves.
 
 def curve_object(name, points, bevel, material, cyclic=False):
     curve = bpy.data.curves.new(name, "CURVE")
@@ -192,9 +186,7 @@ for arc_index in range(7):
     arc.keyframe_insert(data_path="scale", frame=8 + arc_index * 4)
     arc.scale = (0.18, 0.18, 0.18)
     arc.keyframe_insert(data_path="scale", frame=16 + arc_index * 4)
-    if arc.animation_data and arc.animation_data.action:
-        for fc in arc.animation_data.action.fcurves:
-            fc.modifiers.new("CYCLES")
+    # Arc visibility is driven by staggered scale keyframes; no legacy FCurve access.
 
 # Floating faceted crystal splinters with independent orbital bobbing.
 for index in range(14):
