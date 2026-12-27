@@ -71,3 +71,12 @@
 - V4 changed the large receiver aperture rails to thin non-emissive dark emerald metal while retaining the separately emissive mint tick marks, radial vortex filaments, brass indices/hands and circular fore-end hoops.
 - V4 generated outputs are committed on the branch at the generated-output commit after the run. Review artifact: `wpn002-emerald-chronometer-rifle-review` (run 52118821127).
 - V5 handoff fix sets the Blender scene end frame to 121, matching the animation's final keyframe. The workflow now parses the GLB JSON chunk and requires at least six exported animation clips before accepting the package. README was corrected to five review renders and completed status.
+
+### Stage 6 — V5 frame-range and GLB animation verification
+- V5 completed successfully in GitHub Actions run 52120270494. Blender build, expanded asset audit, review artifact upload, Godot 4.8 import, showcase smoke test and generated-output branch commit all passed.
+- Builder timeline ends at frame 121, matching the final animation keyframe at frame 121.
+- The workflow parses the GLB JSON chunk and verified six exported animations: `ChronoRotorAction`, `ChronoHandsAction`, `ChronoHoloRingAction`, `ChronoHoloTicksAction`, `ChronoVortexArcsAction`, and `ChronoEnergySparksAction`.
+- Godot 4.8 smoke output: `WPN002_IMPORTED_GLB=OK; MESH_PARTS=56; EMISSIVE_MATERIALS=16; CHRONO_ROTOR=true; CHRONO_HANDS=true; CHRONO_HOLO_RING=true; CHRONO_VORTEX=true; CHRONO_SPARKS=true; CHRONO_TICKS=true`.
+- V5 geometry audit retained 555,224 vertices, 138,930 faces, 56 mesh objects; Blender .blend is 28,431,928 bytes and GLB is 15,506,924 bytes. GLB SHA-256: `7341cd1caccc6a4490559ceeca2d22052c317a05c3fff05cacc9b204e15a39aa`.
+- Review artifact: `wpn002-emerald-chronometer-rifle-review` (run 52120270494). V5 generated outputs are committed to `asset/emerald-chronometer-assault-rifle`.
+- Final comparison against the WPN-001 parent shows the feature branch is 20 commits ahead and adds only WPN-002 source, outputs, preview, workflow, showcase and memory files. It does not modify or delete existing files. The `main` branch HEAD remains `15e6ab96065f8523cd110d5aaa45b98e3700d36d`.
