@@ -31,7 +31,7 @@
     "Slide",
     "MuzzleParticles"
   ],
-  "triangles": 4800,
+  "triangles": 12936,
   "functional_nodes": [
     "BodyPivot",
     "MagPivot",
