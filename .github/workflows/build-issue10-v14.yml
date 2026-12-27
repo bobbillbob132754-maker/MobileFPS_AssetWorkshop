@@ -124,7 +124,12 @@ jobs:
           git add views/issue10_v14_soldier_sheet.jpg views/issue10_v14_soldier.json out/issue10_v14_soldier
           git add build-issue10-v14.log
           git commit -m "Build Issue 10 soldier from V14 reference sheet"
-          git push origin HEAD:temp/issue-10-v14-fresh
+          for attempt in 1 2 3; do
+            git pull --rebase origin temp/issue-10-v14-fresh && git push origin HEAD:temp/issue-10-v14-fresh && exit 0
+            git rebase --abort || true
+            sleep 5
+          done
+          exit 1
 
       - name: Upload V14 model, source, renders and reports
         uses: actions/upload-artifact@v4
