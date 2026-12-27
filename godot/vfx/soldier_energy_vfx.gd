@@ -62,7 +62,9 @@ func _process(delta: float) -> void:
 			0.5 * sin(_clock * 1.4 + float(i))
 		)
 		_shards[i].scale = Vector3.ONE * (0.45 + 0.55 * visibility)
-		_shard_materials[i].albedo_color.a = 0.86 * visibility
+		var shard_color: Color = _shard_materials[i].albedo_color
+		shard_color.a = 0.86 * visibility
+		_shard_materials[i].albedo_color = shard_color
 
 
 
@@ -186,7 +188,8 @@ void fragment() {
 		ring.mesh = torus
 		ring.material_override = material
 		ring.position.y = 0.40 if i == 0 else -0.28
-		var base := Vector3(PI * 0.5 + deg_to_rad(5.0 if i == 0 else -7.0), 0.0, deg_to_rad(8.0 if i == 0 else -11.0))
+		# TorusMesh is already horizontal (its normal is local Y).
+		var base := Vector3(deg_to_rad(5.0 if i == 0 else -7.0), 0.0, deg_to_rad(8.0 if i == 0 else -11.0))
 		ring.rotation = base
 		_ring_bases.append(base)
 		_rings.append(ring)
