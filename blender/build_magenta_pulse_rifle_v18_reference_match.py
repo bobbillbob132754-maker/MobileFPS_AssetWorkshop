@@ -60,7 +60,7 @@ M={
  "maroon":mat("Dark magenta alloy",(.19,.012,.065),.48,.35),
  "pink":mat("Magenta enamel",(.78,.025,.25),.26,.30,(.9,.02,.28),.38),
  "hot":mat("Hot pink emissive",(.93,.055,.40),.15,.26,(1.0,.025,.38),1.05),
- "core":mat("White-pink energy core",(1.0,.42,.72),.05,.2,(1.0,.26,.68),1.7),
+ "core":mat("White-pink energy core",(1.0,.42,.72),.05,.2,(1.0,.26,.68),1.45),
  "glass":mat("Dark optic glass",(.025,.018,.055),.35,.16,(.2,.02,.16),.25),
  "rubber":mat("Stock recoil rubber",(.025,.022,.03),.05,.8),
  "pale":mat("Floating pale energy fragments",(.31,.28,.32),.05,.55,(.11,.06,.12),.10),
@@ -118,7 +118,8 @@ box("BarrelAndMuzzle","Muzzle collar opposite armour",(-4.18,.17,-.32),(.32,.30,
 box("BarrelAndMuzzle","Muzzle face surround",(-4.42,.17,0),(.16,.36,.48),"dark")
 box("BarrelAndMuzzle","Muzzle aperture",(-4.515,.17,0),(.035,.23,.31),"black",.006)
 box("BarrelAndMuzzle","Energy emitter",(-4.72,.17,0),(.42,.13,.18),"core",.010)
-box("BarrelAndMuzzle","Muzzle energy lance",(-4.96,.17,0),(.42,.085,.115),"core",.008)
+box("BarrelAndMuzzle","Muzzle energy lance",(-4.96,.17,0),(.42,.055,.105),"hot",.006)
+box("BarrelAndMuzzle","Lance white-pink core",(-4.96,.17,0),(.38,.026,.052),"core",.004)
 box("BarrelAndMuzzle","Lance magenta sheath",(-4.94,.085,0),(.46,.035,.16),"hot",.006)
 box("BarrelAndMuzzle","Emitter lower pink rail",(-4.72,.075,0),(.48,.045,.25),"hot",.008)
 box("BarrelAndMuzzle","Muzzle left side pixel",(-4.42,.33,.27),(.16,.065,.06),"pink")
@@ -179,10 +180,10 @@ for ri,x in enumerate(ring_x):
     # dark structural clamp behind every luminous ring
     box("EnergyCage","Hoop dark carrier",(x,.30,0),(.125,1.10,.82),"black",.018)
     # Four glowing rails form a complete rectangular loop around Y/Z section.
-    box("EnergyCage","Hoop upper magenta rail",(x,.875,0),(.115,.085,.91),"hot",.012)
+    box("EnergyCage","Hoop upper magenta rail",(x,.875,0),(.12,.12,1.08),"pink",.012)
     box("EnergyCage","Hoop lower magenta rail",(x,-.275,0),(.115,.085,.91),"pink",.012)
     for zs in (-1,1):
-        box("EnergyCage","Hoop outer vertical rail",(x,.30,zs*.535),(.115,1.12,.09),"hot",.012)
+        box("EnergyCage","Hoop outer vertical rail",(x,.30,zs*.535),(.12,1.12,.10),"pink",.012)
         # luminous narrow inset runs, broken into small square cells
         for j in range(8):
             y=-.20+j*.145
@@ -363,8 +364,8 @@ for zs in (-1,1):
         side_plate("Stock","Stock glyph pixel",3.76+gx*.045,.51+gy*.045,zs*.50,.035,.035,.014,"hot",.003)
     # open triangular stock frame: two rails plus angled brace, leaving a real empty window
     beam("Stock","Stock upper diagonal rail",(1.52,.22),(4.02,.02),.15,.15,"black",z=zs*.47)
-    beam("Stock","Stock lower diagonal rail",(1.65,-.77),(4.02,.02),.14,.15,"burg_hi",z=zs*.47)
-    beam("Stock","Stock front triangle brace",(1.55,.20),(2.30,-.76),.13,.15,"maroon",z=zs*.47)
+    beam("Stock","Stock lower diagonal rail",(1.65,-.77),(4.02,.02),.14,.15,"dark",z=zs*.47)
+    beam("Stock","Stock front triangle brace",(1.55,.20),(2.30,-.76),.13,.15,"dark",z=zs*.47)
     beam("Stock","Stock rear triangle brace",(2.30,-.76),(4.02,.02),.095,.15,"dark",z=zs*.47)
     beam("Stock","Stock brace emissive trace",(2.34,-.72),(3.72,-.08),.025,.018,"hot",z=zs*.55)
     # small metal rivets on truss joints
@@ -416,12 +417,12 @@ empty("MuzzlePoint",(-4.67,.17,0))
 def pres_cube(name,loc,dims,material):
     return cube(presentation,name,loc,dims,material,.0)
 # floor plane
-bpy.ops.mesh.primitive_plane_add(size=18,location=(0,-1.90,0))
+bpy.ops.mesh.primitive_plane_add(size=60,location=(0,-1.90,0))
 floor=bpy.context.object; floor.name="Studio floor"
 for c in list(floor.users_collection): c.objects.unlink(floor)
 presentation.objects.link(floor); floor.data.materials.append(M["floor"])
 # grid lines on floor plane (horizontal/vertical)
-for i in range(-18,19):
+for i in range(-120,121):
     p=i*.25
     pres_cube("Grid X",(p,-1.894,0),(0.008,.004,18),"grid")
     pres_cube("Grid Z",(0,-1.894,p),(18,.004,.008),"grid")
@@ -429,8 +430,8 @@ for i in range(-18,19):
 world=bpy.data.worlds.new("Warm ivory studio") if not bpy.data.worlds else bpy.data.worlds[0]
 scene.world=world; world.use_nodes=True
 bg=world.node_tree.nodes.get("Background")
-bg.inputs["Color"].default_value=(.40,.33,.29,1)
-bg.inputs["Strength"].default_value=.26
+bg.inputs["Color"].default_value=(.48,.42,.36,1)
+bg.inputs["Strength"].default_value=.30
 
 def area(name,loc,power,size,color):
     d=bpy.data.lights.new(name,"AREA"); d.energy=power; d.shape="DISK"; d.size=size
@@ -440,7 +441,7 @@ def area(name,loc,power,size,color):
     return o
 area("Large warm key",(-3.8,6.0,4.6),560,5.5,(1.0,.84,.78))
 area("Cool soft fill",(1.5,3.8,-4.5),300,4.5,(.78,.82,1.0))
-area("Pink rim",(4.8,3.5,3.5),240,3.0,(1.0,.48,.72))
+area("Pink rim",(4.8,3.5,3.5),90,3.0,(1.0,.72,.82))
 area("Front muzzle fill",(-5.5,2.0,1.5),140,2.5,(1.0,.68,.78))
 
 def camera(name,loc,target,ortho):
