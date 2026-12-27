@@ -1,0 +1,137 @@
+name: Build Issue 10 Magenta Crystal Soldier V2
+
+on:
+  push:
+    branches:
+      - temp/issue-10-v9-soldier-test
+    paths:
+      - blender/build_issue_010_soldier_v2.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: issue-10-soldier-v2
+  cancel-in-progress: false
+
+jobs:
+  build-soldier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out the isolated Issue 10 branch
+        uses: actions/checkout@v4
+
+      - name: Check out the verified Issue 7 Blender source and trace maps
+        uses: actions/checkout@v4
+        with:
+          repository: bobbillbob132754-maker/MobileFPS_AssetWorkshop
+          ref: asset/issue-7-armored-character
+          path: build/issue7
+
+      - name: Install Blender and image comparison support
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y blender xvfb libgl1-mesa-dri libegl1 python3-numpy python3-pil
+          blender --version
+          export PYTHONPATH="/usr/lib/python3/dist-packages:\${PYTHONPATH:-}"
+          blender --background --factory-startup --python-expr "import numpy; print('BLENDER_NUMPY=', numpy.__version__)"
+
+      - name: Download Issue 10 reference and verify trace-map match
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/issue10
+          curl -fL --retry 3 \
+            -o build/issue10/issue10_reference.jpg \
+            https://github.com/user-attachments/assets/7ab22b62-3dfb-43f5-abf0-24c9908779f4
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageStat
+          new_ref = Image.open("build/issue10/issue10_reference.jpg").convert("RGB")
+          traced_ref = Image.open("build/issue7/references/characters/issue_7_armored_character_reference.jpg").convert("RGB")
+          print("ISSUE10_REFERENCE_SIZE=", new_ref.size)
+          print("ISSUE7_TRACED_REFERENCE_SIZE=", traced_ref.size)
+          if new_ref.size != traced_ref.size:
+              raise SystemExit("Reference dimensions differ; Issue 7 trace maps cannot be reused safely.")
+          diff = ImageChops.difference(new_ref, traced_ref)
+          mean_delta = sum(ImageStat.Stat(diff).mean) / 3.0
+          print("REFERENCE_MEAN_ABSOLUTE_PIXEL_DELTA=", round(mean_delta, 4))
+          if mean_delta > 5.0:
+              raise SystemExit("Issue 10 reference differs materially from Issue 7; stopping instead of building from mismatched trace maps.")
+          print("REFERENCE_TRACE_MATCH=PASS")
+          PY
+
+      - name: Build editable Blender model, GLB, and five presentation views
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export PYTHONPATH="/usr/lib/python3/dist-packages:\${PYTHONPATH:-}"
+          xvfb-run -a blender --background --factory-startup \
+            --python blender/build_issue_010_soldier_v2.py \
+            2>&1 | tee build/issue10-soldier-v2-build.log
+
+      - name: Validate exported GLB and render images
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, struct
+          from PIL import Image
+          asset = Path("assets/characters/issue_010_magenta_crystal_soldier_v2")
+          glb = asset / "magenta_crystal_soldier_v2.glb"
+          data = glb.read_bytes()
+          if len(data) < 20 or data[:4] != b"glTF":
+              raise SystemExit("GLB header missing or invalid")
+          version, total_length = struct.unpack_from("<II", data, 4)
+          if version != 2 or total_length != len(data):
+              raise SystemExit(f"Invalid GLB header: version={version}, declared={total_length}, actual={len(data)}")
+          json_length, chunk_type = struct.unpack_from("<I4s", data, 12)
+          if chunk_type != b"JSON":
+              raise SystemExit("GLB first chunk is not JSON")
+          doc = json.loads(data[20:20+json_length].decode("utf-8").rstrip(" \t\r\n\0"))
+          meshes = doc.get("meshes", [])
+          primitives = sum(len(mesh.get("primitives", [])) for mesh in meshes)
+          materials = doc.get("materials", [])
+          if not meshes or not primitives or not materials:
+              raise SystemExit(f"GLB content incomplete: meshes={len(meshes)}, primitives={primitives}, materials={len(materials)}")
+          print("GLB_STRUCTURE=PASS", "bytes=", len(data), "meshes=", len(meshes), "primitives=", primitives, "materials=", len(materials))
+          for view in ("front", "rear", "side", "top", "three_quarter"):
+              path = asset / "renders" / f"{view}.png"
+              image = Image.open(path)
+              image.verify()
+              image = Image.open(path)
+              if image.size != (1024, 1024):
+                  raise SystemExit(f"Unexpected render dimensions for {view}: {image.size}")
+              print("RENDER=PASS", view, image.size, path.stat().st_size)
+          blend = asset / "magenta_crystal_soldier_v2.blend"
+          if blend.stat().st_size < 100_000:
+              raise SystemExit("Editable Blender file is unexpectedly small")
+          print("BLEND=PASS", blend.stat().st_size)
+          print("ISSUE10_V2_OUTPUTS=PASS")
+          PY
+
+      - name: Commit completed Issue 10 model and renders to the isolated branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add assets/characters/issue_010_magenta_crystal_soldier_v2
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build Issue 10 magenta crystal soldier V2"
+          git push origin HEAD:temp/issue-10-v9-soldier-test
+
+      - name: Upload the completed asset package and build log
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-10-magenta-crystal-soldier-v2
+          path: |
+            assets/characters/issue_010_magenta_crystal_soldier_v2/
+            build/issue10/issue10_reference.jpg
+            build/issue10-soldier-v2-build.log
+          if-no-files-found: error
+          retention-days: 30
