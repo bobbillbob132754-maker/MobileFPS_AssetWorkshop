@@ -303,14 +303,15 @@ for index in range(14):
     ))
     shard.scale = base_scale
     shard.data.materials.append(pink if index % 3 else pale)
-    shard.rotation_euler = (angle * 0.4, angle, angle * 1.3)
+    # Keep the mist wake vertical while the crystal spins around the vertical axis.
+    shard.rotation_euler = (0.0, 0.0, 0.0)
     shard.keyframe_insert(data_path="location", frame=1)
     shard.keyframe_insert(data_path="scale", frame=1)
     shard.location = Vector((xy.x, xy.y, z + height * 0.22))
     shard.keyframe_insert(data_path="location", frame=73)
     shard.scale = base_scale * 0.001
     shard.keyframe_insert(data_path="scale", frame=73)
-    animate_rotation(shard, 2, 0.55 if index % 2 else -0.55, angle)
+    animate_rotation(shard, 2, 0.55 if index % 2 else -0.55, angle * 1.3)
     add_mist_puffs(
         shard,
         "VFX_CrystalTrail_%02d" % index,
