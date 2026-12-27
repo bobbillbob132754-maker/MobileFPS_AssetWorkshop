@@ -35,12 +35,18 @@ func _ready() -> void:
 	model.name = "V18SoldierWithBlenderVFX"
 	_pivot.add_child(model)
 	var animation_player := _find_animation_player(model)
-	if animation_player != null and animation_player.get_animation_list().size() > 0:
-		animation_player.play(animation_player.get_animation_list()[0])
+	if animation_player != null:
+		var animation_names := animation_player.get_animation_list()
+		print("VFX_ANIMATION_COUNT=", animation_names.size())
+		if not animation_names.is_empty():
+			var active_animation := animation_player.get_animation(animation_names[0])
+			print("VFX_ANIMATION_DURATION=", active_animation.length)
+			animation_player.play(animation_names[0])
 
 	var camera := Camera3D.new()
-	camera.position = Vector3(2.05, 1.12, 4.05)
-	camera.fov = 38.0
+	# Fill more of the 16:9 showcase frame while keeping the orbital VFX visible.
+	camera.position = Vector3(1.48, 0.81, 2.92)
+	camera.fov = 32.0
 	camera.current = true
 	add_child(camera)
 	camera.look_at(Vector3(0.0, 0.02, 0.0), Vector3.UP)
