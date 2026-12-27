@@ -1,0 +1,88 @@
+name: Extract Issue #11 reference video frames
+
+on:
+  push:
+    branches:
+      - asset/emerald-chronometer-assault-rifle
+    paths:
+      - .github/workflows/extract-issue11-reference-frames.yml
+
+permissions:
+  contents: read
+
+jobs:
+  extract-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Install FFmpeg and image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg python3-pil
+
+      - name: Download original Issue #11 MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reference_frames
+          curl --fail --location --retry 3 --connect-timeout 20 \
+            "https://github.com/user-attachments/assets/225251af-0a46-42f8-b106-46801a7b270c" \
+            --output /tmp/issue11-reference.mp4
+          test -s /tmp/issue11-reference.mp4
+          ffprobe -v error -show_entries format=duration,size \
+            -show_entries stream=codec_name,width,height,avg_frame_rate \
+            -of json /tmp/issue11-reference.mp4 > reference_frames/video-metadata.json
+          cat reference_frames/video-metadata.json
+
+      - name: Extract evenly spaced high-resolution reference stills
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -loglevel error -y \
+            -i /tmp/issue11-reference.mp4 \
+            -vf "fps=1.5,scale=1280:-1:flags=lanczos" \
+            -q:v 2 reference_frames/frame_%02d.jpg
+          test "$(find reference_frames -maxdepth 1 -name 'frame_*.jpg' | wc -l)" -ge 5
+
+      - name: Build a labelled contact sheet and timestamp index
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          import json, math
+          root = Path("reference_frames")
+          files = sorted(root.glob("frame_*.jpg"))
+          metadata = json.loads((root / "video-metadata.json").read_text())
+          duration = float(metadata["format"]["duration"])
+          rate = 1.5
+          thumb_w, thumb_h, label_h, columns = 320, 180, 26, 4
+          rows = math.ceil(len(files) / columns)
+          sheet = Image.new("RGB", (columns * thumb_w, rows * (thumb_h + label_h)), (18, 22, 24))
+          draw = ImageDraw.Draw(sheet)
+          index = []
+          for i, path in enumerate(files):
+              frame_no = int(path.stem.split("_")[-1])
+              t = (frame_no - 1) / rate
+              im = Image.open(path).convert("RGB")
+              im.thumbnail((thumb_w, thumb_h), Image.Resampling.LANCZOS)
+              x = (i % columns) * thumb_w
+              y = (i // columns) * (thumb_h + label_h)
+              sheet.paste(im, (x, y))
+              draw.text((x + 7, y + thumb_h + 5), f"Frame {frame_no:02d}  |  approx {t:.2f}s", fill=(238, 242, 238))
+              index.append({"frame": frame_no, "approx_seconds": round(t, 3), "file": path.name})
+          sheet.save(root / "contact_sheet.jpg", quality=92)
+          (root / "frame-index.json").write_text(json.dumps({
+              "duration_seconds": duration,
+              "sampling_fps": rate,
+              "frames": index
+          }, indent=2) + "\n")
+          print(f"Extracted {len(files)} frames from a {duration:.2f}s video.")
+          PY
+
+      - name: Upload Issue #11 frame pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue11-video-reference-frames
+          path: reference_frames/
+          if-no-files-found: error
+          retention-days: 30
