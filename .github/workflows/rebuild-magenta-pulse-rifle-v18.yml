@@ -73,22 +73,22 @@ jobs:
               "# -- Compact optic, sized to the small raised sight in the reference.",
               "# -- Magazine:",
               """# -- Compact optic, sized to the small raised sight in the reference.
-          box('OpticModule',(0.05,0.73,0),(0.46,0.28,0.38),'black')
-          box('OpticModule',(0.04,0.82,0),(0.39,0.15,0.41),'burg')
-          box('OpticModule',(0.02,0.905,0),(0.31,0.055,0.34),'plum')
-          # Lens faces forward toward the muzzle; the lens is recessed in its housing.
-          box('OpticModule',(-0.192,0.75,0),(0.040,0.145,0.24),'gun')
-          box('OpticModule',(-0.216,0.75,0),(0.018,0.105,0.18),'hot')
-          box('OpticModule',(-0.229,0.75,0),(0.012,0.062,0.12),'darkglass')
-          box('OpticModule',(-0.238,0.75,0),(0.008,0.036,0.075),'core')
+          # Low-profile voxel optic with a short hood and a recessed magenta lens.
+          box('OpticModule',(0.05,0.635,0),(0.36,0.21,0.34),'black')
+          box('OpticModule',(0.04,0.70,0),(0.31,0.12,0.36),'burg')
+          box('OpticModule',(0.02,0.775,0),(0.26,0.045,0.30),'plum')
+          box('OpticModule',(-0.145,0.65,0),(0.032,0.11,0.20),'gun')
+          box('OpticModule',(-0.165,0.65,0),(0.015,0.075,0.15),'hot')
+          box('OpticModule',(-0.177,0.65,0),(0.012,0.048,0.105),'darkglass')
+          box('OpticModule',(-0.188,0.65,0),(0.008,0.027,0.065),'core')
           for zsign in (-1,1):
-              side_plate('OpticModule',0.05,0.75,zsign*0.214,0.30,0.12,0.025,'plum')
-              side_plate('OpticModule',0.10,0.79,zsign*0.229,0.12,0.035,0.02,'hot')
-          # Two tiny reticle pixels and rail clamps.
-          for x in (-0.07,0.03,0.13):
-              box('OpticModule',(x,0.94,0),(0.035,0.018,0.045),'hot')
-          box('OpticModule',(-0.16,0.60,0),(0.18,0.08,0.32),'black')
-          box('OpticModule',(0.14,0.60,0),(0.18,0.08,0.32),'black')""",
+              side_plate('OpticModule',0.05,0.65,zsign*0.18,0.25,0.10,0.022,'plum')
+              side_plate('OpticModule',0.10,0.69,zsign*0.195,0.10,0.03,0.018,'hot')
+          # Small top reticle pixels and low mounting feet.
+          for x in (-0.04,0.035,0.11):
+              box('OpticModule',(x,0.805,0),(0.026,0.012,0.035),'hot')
+          box('OpticModule',(-0.10,0.535,0),(0.15,0.06,0.28),'black')
+          box('OpticModule',(0.12,0.535,0),(0.15,0.06,0.28),'black')""",
               "optic"
           )
 
@@ -298,14 +298,17 @@ jobs:
                   if i%2==0:
                       side_plate('Body',x0,0.105,z*0.45,0.018,0.025,0.018,'steel')
               # stepped diamond power crystal on each receiver cheek
-              cx,cy=0.34,0.275
-              diamond_rows=[1,3,5,7,5,3,1]
+              # One framed faceted power crystal replaces the two cluttered round marks.
+              side_plate('Body',0.28,0.27,z*0.462,.23,.24,.024,'black')
+              side_plate('Body',0.28,0.27,z*0.482,.19,.20,.022,'burg')
+              cx,cy=0.28,0.27
+              diamond_rows=[1,3,5,3,1]
               for row,count in enumerate(diamond_rows):
-                  yy=cy+(3-row)*0.036
+                  yy=cy+(2-row)*0.034
                   for col in range(count):
-                      xx=cx+(col-(count-1)/2)*0.036
-                      mat='core' if (row==3 and col==3) else ('hot' if row in (2,3,4) else 'pink')
-                      side_plate('Body',xx,yy,z*0.455,0.033,0.033,0.024,mat)
+                      xx=cx+(col-(count-1)/2)*0.034
+                      mat='core' if (row==2 and col==2) else ('hot' if row in (1,2,3) else 'pink')
+                      side_plate('Body',xx,yy,z*0.502,0.030,0.030,0.022,mat)
               # smaller inset stones above and toward the forward receiver edge
               for (cx2,cy2) in ((-0.39,0.31),(-0.22,0.25)):
                   for dx,dy,sz,mat in ((0,0,.060,'pink'),(-.025,0,.032,'hot'),(.025,0,.032,'hot'),(0,.025,.032,'hot'),(0,-.025,.032,'hot')):
@@ -386,10 +389,10 @@ jobs:
               for i in range(4):
                   side_plate('OpticModule',-0.01+i*.055,0.80,z*.245,.025,.025,.018,'steel')
           # TOP SURFACES: continuous stepped rail, short tooth blocks and top receiver vents.
-          for i in range(30):
-              xx=-2.08+i*.046
-              box('Handguard',(xx,0.715,0),(0.025,0.035,0.20),'black')
-              box('Handguard',(xx,0.739,0),(0.015,0.018,0.13),'steel' if i%5==0 else 'gun')
+          for i in range(28):
+              xx=-2.04+i*.048
+              box('Handguard',(xx,0.699,0),(0.022,0.018,0.16),'black')
+              box('Handguard',(xx,0.712,0),(0.014,0.010,0.10),'steel' if i%5==0 else 'gun')
           for i in range(14):
               xx=-0.50+i*.065
               box('Body',(xx,0.615,0),(0.028,0.028,0.34),'black')
@@ -432,6 +435,8 @@ jobs:
           s = s.replace("(0.9,0.01,0.26), 1.2)", "(0.9,0.01,0.26), 0.75)", 1)
           s = s.replace("(1.0,0.025,0.38), 2.6)", "(1.0,0.025,0.38), 1.7)", 1)
           s = s.replace("(1.0,0.26,0.68), 4.0)", "(1.0,0.26,0.68), 2.8)", 1)
+          s = s.replace("'three physically segmented square energy collars'", "'five physically segmented square energy hoops'", 1)
+          s = s.replace("'side rune/inlay blocks'", "'side rune/inlay blocks','five physical energy hoops','expanded receiver and handguard micro-geometry'", 1)
           p.write_text(s, encoding="utf-8")
           print("Added high-density voxel detailing, five segmented energy hoops, and toned studio lighting.")
           PY
