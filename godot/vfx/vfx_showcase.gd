@@ -10,7 +10,7 @@ func _ready() -> void:
 	environment.background_color = Color("090914")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color("a7a0c5")
-	environment.ambient_light_energy = 0.62
+	environment.ambient_light_energy = 0.38
 	environment.glow_enabled = true
 	environment.glow_intensity = 1.1
 	environment.glow_bloom = 0.18
@@ -21,7 +21,7 @@ func _ready() -> void:
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-34.0, -28.0, 0.0)
 	key.light_color = Color("d7d8ff")
-	key.light_energy = 1.65
+	key.light_energy = 0.82
 	add_child(key)
 
 	_pivot = Node3D.new()
@@ -45,7 +45,7 @@ func _ready() -> void:
 
 	var camera := Camera3D.new()
 	# Fill more of the 16:9 showcase frame while keeping the orbital VFX visible.
-	camera.position = Vector3(1.48, 0.81, 2.92)
+	camera.position = Vector3(-1.48, 0.81, -2.92)
 	camera.fov = 32.0
 	camera.current = true
 	add_child(camera)
