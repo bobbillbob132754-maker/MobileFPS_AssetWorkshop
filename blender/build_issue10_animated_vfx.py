@@ -49,7 +49,23 @@ width = max(size.x, 0.5)
 depth = max(size.y, 0.5)
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+# Blender 4.x uses BLENDER_EEVEE_NEXT; Blender 5.0 exposes BLENDER_EEVEE.
+# Select a renderer available in the installed Blender build instead of assuming
+# one specific enum identifier.
+available_engines = {
+    item.identifier
+    for item in scene.render.bl_rna.properties["engine"].enum_items
+}
+for engine_name in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE", "CYCLES"):
+    if engine_name in available_engines:
+        scene.render.engine = engine_name
+        break
+else:
+    raise RuntimeError(
+        "No supported render engine found; available engines: %s"
+        % sorted(available_engines)
+    )
+print("BLENDER_RENDER_ENGINE", scene.render.engine)
 scene.render.resolution_x = 960
 scene.render.resolution_y = 960
 scene.render.resolution_percentage = 100
