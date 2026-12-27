@@ -242,22 +242,24 @@ def make_mist_trail(name, start, drift, size, start_frame, layers):
     scene.collection.objects.link(anchor)
     direction = drift.normalized()
     anchor.rotation_euler = direction.to_track_quat("Y", "Z").to_euler()
-    trail_offset = Vector((0.0, size * 0.95, 0.0))
-    anchor.location = start - direction * (size * 0.95)
+    # Place the mist anchor ahead of the fragment so its puffs trail backward
+    # but remain outside the body clearance shell even at the first visible frame.
+    trail_ahead = size * 2.60
+    anchor.location = start + direction * trail_ahead
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="location", frame=1)
     anchor.keyframe_insert(data_path="scale", frame=1)
-    anchor.location = start + drift * 0.38 - direction * (size * 0.95)
+    anchor.location = start + drift * 0.45 + direction * trail_ahead
     anchor.scale = (1.0, 1.0, 1.0)
     anchor.keyframe_insert(data_path="location", frame=8 + start_frame)
     anchor.keyframe_insert(data_path="scale", frame=8 + start_frame)
-    anchor.location = start + drift * 0.80 - direction * (size * 0.95)
+    anchor.location = start + drift + direction * trail_ahead
     anchor.scale = (0.62, 0.62, 0.62)
     anchor.keyframe_insert(data_path="location", frame=49 + start_frame)
     anchor.keyframe_insert(data_path="scale", frame=49 + start_frame)
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="scale", frame=min(73, 66 + start_frame))
-    add_mist_puffs(anchor, name, layers, size * 1.35, Vector((1.0, 1.0, 1.0)))
+    add_mist_puffs(anchor, name, layers, size * 1.05, Vector((1.0, 1.0, 1.0)))
 
 # No orbit bands, perimeter rails, or continuous arcs: the effect is built
 # from directional voxel plumes emitted at a handful of points on the armour.
@@ -359,23 +361,23 @@ for emitter in emitter_specs:
         if emitter["palette"] == "mixed" and palette_roll < 0.24:
             material = cyan_hot if palette_roll < 0.10 else cyan
             mist_layers = [
-                (mist_cyan_bright, size * 0.90, 0.95),
-                (mist_cyan_mid, size * 1.85, 1.20),
-                (mist_cyan_soft, size * 2.85, 1.42),
+                (mist_cyan_bright, size * 0.42, 0.58),
+                (mist_cyan_mid, size * 0.95, 0.80),
+                (mist_cyan_soft, size * 1.42, 1.00),
             ]
         elif palette_roll < 0.12:
             material = pale
             mist_layers = [
-                (mist_bright, size * 0.90, 0.95),
-                (mist_mid, size * 1.85, 1.20),
-                (mist_soft, size * 2.85, 1.42),
+                (mist_bright, size * 0.42, 0.58),
+                (mist_mid, size * 0.95, 0.80),
+                (mist_soft, size * 1.42, 1.00),
             ]
         else:
             material = pink if local_index % 2 else magenta
             mist_layers = [
-                (mist_bright, size * 0.90, 0.95),
-                (mist_mid, size * 1.85, 1.20),
-                (mist_soft, size * 2.85, 1.42),
+                (mist_bright, size * 0.42, 0.58),
+                (mist_mid, size * 0.95, 0.80),
+                (mist_soft, size * 1.42, 1.00),
             ]
 
         # Alternate beveled cubes with sharper diamonds to echo the floating
@@ -410,18 +412,6 @@ for emitter in emitter_specs:
         )
         mist_count += 1
 
-        # A short same-colour rectangular afterimage follows one in three cubes.
-        if local_index % 3 == 0:
-            trail_dimensions = Vector((size * 0.16, size * rng.uniform(1.8, 2.8), size * 0.16))
-            trail_start = start - drift.normalized() * (size * 1.05)
-            streak = add_voxel_cube(
-                "VFX_%s_Afterimage_%03d" % (emitter["name"], fragment_index),
-                trail_start,
-                trail_dimensions,
-                material,
-                bevel=0.035
-            )
-            animate_voxel_fragment(streak, trail_start, drift * 0.88, trail_dimensions, rotation, start_frame)
         fragment_index += 1
 
 print("VFX_EMITTER_COUNT", len(emitter_specs), "VOXEL_FRAGMENTS", fragment_index, "DIRECTIONAL_MIST_TRAILS", mist_count)
