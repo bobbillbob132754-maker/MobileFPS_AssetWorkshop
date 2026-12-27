@@ -414,12 +414,14 @@ area_light("Studio_Key", (center.x-width*2.0, center.y+height*1.6, center.z+dept
 area_light("Studio_Magenta_Rim", (center.x+width*1.8, center.y+height*0.8, center.z-depth*2.0), (1.0,0.04,0.34), 600, height*1.1)
 area_light("Studio_Fill", (center.x+width*1.2, center.y+height*0.1, center.z+depth*1.1), (0.34,0.18,1.0), 180, height*1.4)
 
-# Render 18 frames as an animation proof.
-scene.render.filepath = os.path.join(RENDER_DIR, "frame_")
-for frame in range(1, 73, 4):
-    scene.frame_set(frame)
-    scene.render.filepath = os.path.join(RENDER_DIR, "frame_%03d.png" % frame)
-    bpy.ops.render.render(write_still=True)
+# Render one representative frame as a lightweight Blender export check.
+# The full 18-frame motion proof is captured later in Godot 4.8 after the
+# exported GLB has passed import and runtime validation.
+scene.frame_set(37)
+scene.render.resolution_x = 640
+scene.render.resolution_y = 640
+scene.render.filepath = os.path.join(RENDER_DIR, "frame_037.png")
+bpy.ops.render.render(write_still=True)
 
 # Export the untouched base mesh plus Blender-authored animated VFX.
 scene.frame_set(1)
