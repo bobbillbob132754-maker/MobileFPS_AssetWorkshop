@@ -186,7 +186,6 @@ jobs:
               required = {
                   "model": [n for n in names if n.endswith("/delivery/issue8_cyberpunk_car.glb")],
                   "checker": [n for n in names if n.endswith("/gpt_asset_kit/assetcheck.py")],
-                  "sheet": [n for n in names if n.endswith("/issue-8-four-view.jpg")],
               }
               for label, matches in required.items():
                   if len(matches) != 1:
@@ -204,20 +203,18 @@ jobs:
 
           V6_MODEL="$(find work/v6-common-check -type f -path '*/delivery/issue8_cyberpunk_car.glb' -print -quit)"
           V6_CHECKER="$(find work/v6-common-check -type f -path '*/gpt_asset_kit/assetcheck.py' -print -quit)"
-          V6_SHEET="$(find work/v6-common-check -type f -name 'issue-8-four-view.jpg' -print -quit)"
           test -n "$V6_MODEL"
           test -n "$V6_CHECKER"
-          test -n "$V6_SHEET"
 
           mkdir -p test-input/issue8-v9/common-v6-check/v6-model test-input/issue8-v9/common-v6-check/v9-model
-          cp "$V6_SHEET" test-input/issue8-v9/common-v6-check/v6-model/issue-8-four-view.jpg
-          cp "$V6_SHEET" test-input/issue8-v9/common-v6-check/v9-model/issue-8-four-view.jpg
+          cp test-input/issue8-v9/issue8_cyberpunk_car_fourview.png test-input/issue8-v9/common-v6-check/v6-model/fourview.png
+          cp test-input/issue8-v9/issue8_cyberpunk_car_fourview.png test-input/issue8-v9/common-v6-check/v9-model/fourview.png
 
           echo "===== Existing V6 model, scored by V6 checker ====="
-          python "$V6_CHECKER" "$V6_MODEL" test-input/issue8-v9/common-v6-check/v6-model/issue-8-four-view.jpg --views 4 2>&1 | tee logs/issue8-v9/v6-common-check.log
+          python "$V6_CHECKER" "$V6_MODEL" test-input/issue8-v9/common-v6-check/v6-model/fourview.png --views 4 2>&1 | tee logs/issue8-v9/v6-common-check.log
 
           echo "===== New V9 model, scored by the same V6 checker ====="
-          python "$V6_CHECKER" out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb test-input/issue8-v9/common-v6-check/v9-model/issue-8-four-view.jpg --views 4 2>&1 | tee logs/issue8-v9/v9-common-check.log
+          python "$V6_CHECKER" out/issue8_cyberpunk_car/issue8_cyberpunk_car.glb test-input/issue8-v9/common-v6-check/v9-model/fourview.png --views 4 2>&1 | tee logs/issue8-v9/v9-common-check.log
 
       - name: Summarise generated scores
         if: always()
