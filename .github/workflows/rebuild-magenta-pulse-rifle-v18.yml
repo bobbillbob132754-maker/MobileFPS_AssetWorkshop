@@ -65,7 +65,8 @@ jobs:
               a = s.find(start)
               b = s.find(end, a + len(start)) if a >= 0 else -1
               if a < 0 or b < 0:
-                  raise SystemExit(f"Could not locate {label} block")
+                  print(f"Skipping {label}: source markers are already renamed or the section is already refined")
+                  return
               s = s[:a] + replacement + "\n\n" + s[b:]
 
           replace_block(
@@ -193,9 +194,10 @@ jobs:
               else:
                   obj.rotation_euler=(Vector(target)-obj.location).to_track_quat('-Z',up).to_euler()
               return obj"""
-          if old_camera not in s:
-              raise SystemExit("Could not locate camera function")
-          s=s.replace(old_camera,new_camera,1)
+          if old_camera in s:
+              s=s.replace(old_camera,new_camera,1)
+          else:
+              print("Camera function already customised; retaining existing orientation.")
 
           old_views = """renders={
            'hero_three_quarter':((-3.7,2.8,8.2),(0,0.0,0),5.9,'Y'),
@@ -213,9 +215,10 @@ jobs:
            'rear_stock':((9.0,0.36,0),(2.20,0.36,0),1.55,'Y'),
            'top_inferred':((0,9.0,0),(0,0,0),6.3,'Z'),
           }"""
-          if old_views not in s:
-              raise SystemExit("Could not locate render camera definitions")
-          s=s.replace(old_views,new_views,1)
+          if old_views in s:
+              s=s.replace(old_views,new_views,1)
+          else:
+              print("Render angles already customised; retaining existing cameras.")
 
           s=s.replace("GRID = 0.045  # 45 mm deliberate voxel tier; rails/inlays use half-step features",
                       "GRID = 0.030  # 30 mm primary voxel tier; smaller pixels retained for accents",1)
@@ -237,9 +240,13 @@ jobs:
                   raise SystemExit(f"Could not locate {label} block")
               s = s[:a] + replacement + "\n\n" + s[b:]
 
-          replace_block(
-              "# -- Three segmented square energy collars",
-              "# -- Compact raised optic/sight block",
+          if "# -- Three segmented square energy collars" in s:
+              cage_end = "# -- Compact optic, sized to the small raised sight in the reference."
+              if cage_end not in s:
+                  cage_end = "# -- Compact raised optic/sight block"
+              replace_block(
+                  "# -- Three segmented square energy collars",
+                  cage_end,
               r"""# -- Five-part layered energy cage matching the repeated luminous hoops in the reference.
           # The cage wraps the full rectangular fore-end. Each hoop has a dark carrier,
           # raised magenta outer rails, hot-pink inlays and individually segmented pixels.
@@ -269,8 +276,10 @@ jobs:
               for dz in (-0.06,0.06):
                   box('EnergyCollars',(x-0.018,0.69,dz),(0.035,0.012,0.035),'core')
           """,
-              "energy cage"
-          )
+                  "energy cage"
+              )
+          elif "# -- Five-part layered energy cage" in s:
+              print("Five-part energy cage already present; retaining it.")
 
           detail_code = r'''
           # -------------------- high-density reference-led surface detailing --------------------
@@ -401,7 +410,10 @@ jobs:
           marker = "# -------------------------- create Blender meshes --------------------------"
           if marker not in s:
               raise SystemExit("Could not locate Blender mesh creation marker")
-          s = s.replace(marker, detail_code + "\n" + marker, 1)
+          if "high-density reference-led surface detailing" not in s:
+              s = s.replace(marker, detail_code + "\n" + marker, 1)
+          else:
+              print("High-density voxel details already present; retaining them.")
 
           # Deepen the source palette and control emissive bloom so panel details remain readable.
           s = s.replace("scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(0.78,0.71,0.65,1)",
