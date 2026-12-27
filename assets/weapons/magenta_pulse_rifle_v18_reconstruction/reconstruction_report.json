@@ -15,7 +15,7 @@
     1.1
   ],
   "blender_version": "4.0.2",
-  "grid_m": 0.045,
+  "grid_m": 0.03,
   "mesh_objects": 12,
   "mesh_names": [
     "Body",
@@ -31,7 +31,7 @@
     "Slide",
     "MuzzleParticles"
   ],
-  "triangles": 4680,
+  "triangles": 4800,
   "functional_nodes": [
     "BodyPivot",
     "MagPivot",
