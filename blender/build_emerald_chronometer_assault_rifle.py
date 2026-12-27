@@ -866,7 +866,7 @@ def main():
                              if name in ("Body", "Mag", "Slide", "Trigger")},
         "muzzle_point_m": list(weapon_objects["MuzzlePoint"].location),
         "materials": material_names,
-        "emissive_materials": ["Energy_Emerald", "Energy_Mint", "Energy_CoreWhite", "Energy_PaleTrail"],
+        "emissive_materials": ["Energy_Emerald", "Energy_Mint", "Energy_Core_MintWhite", "Energy_Pale_MintTrail"],
         "geometry_baseline": "WPN-001 Magenta Pulse Assault Rifle; firearm silhouette and functional layout retained",
         "style_reference_issues": [11, 12],
         "reference_views": {
