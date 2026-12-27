@@ -75,6 +75,8 @@ scene.render.fps = 24
 scene.frame_start = 1
 scene.frame_end = 72
 scene.render.image_settings.color_mode = "RGBA"
+if scene.world is None:
+    scene.world = bpy.data.worlds.new("VFX_StudioWorld")
 scene.world.color = (0.008, 0.004, 0.018)
 
 def emission_material(name, color, strength, alpha=1.0):
