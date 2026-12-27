@@ -1,0 +1,25 @@
+{
+  "asset_name": "Magenta Pulse Rifle \u2014 reference-first reconstruction",
+  "authoring": "Blender Python API; voxel cuboids, segmented hoops and explicit stock truss",
+  "reference": "User-supplied 1536x864 hero reference uploaded in this conversation",
+  "blender_version": "4.0.2",
+  "mesh_objects": 650,
+  "triangles": 7800,
+  "collections": [
+    "Receiver",
+    "ForeEnd",
+    "EnergyCage",
+    "BarrelAndMuzzle",
+    "OpticsAndSights",
+    "Magazine",
+    "PistolGrip",
+    "Stock",
+    "VFX"
+  ],
+  "energy_hoops": 5,
+  "weapon_axis": "X; muzzle -X, stock +X; Y vertical; Z width",
+  "hero_render": "hero_reference_match.png",
+  "glb": "magenta_pulse_rifle_v18_reference_match.glb",
+  "blend": "magenta_pulse_rifle_v18_reference_match.blend",
+  "validation": "Exported from Blender; Godot import and visual side-by-side review still required"
+}
