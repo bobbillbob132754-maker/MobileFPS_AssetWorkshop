@@ -53,16 +53,25 @@ depth = max(size.z, 0.5)
 # Keep all effects outside the complete X/Z footprint. Y is the vertical
 # axis in this imported glTF model. Use a circular envelope based on the
 # footprint half-diagonal, so clearance remains safe as orbit curves rotate.
-clearance = max(height * 0.06, 0.06)
-shell_radius = math.hypot(width * 0.5, depth * 0.5) + clearance
-shell_radius_x = shell_radius
-shell_radius_z = shell_radius
+clearance = max(height * 0.045, 0.05)
+shell_radius_x = width * 0.5 + clearance
+shell_radius_z = depth * 0.5 + clearance
 
 def shell_point(angle, extra=0.0):
-    radius = shell_radius + extra
+    # Intersect the radial direction with an expanded rectangle around the
+    # complete X/Z footprint. This hugs the armour more closely than a
+    # half-diagonal circle while retaining a measured clearance on every side.
+    c = math.cos(angle)
+    s = math.sin(angle)
+    limit_x = shell_radius_x + extra
+    limit_z = shell_radius_z + extra
+    radial_scale = min(
+        limit_x / max(abs(c), 0.00001),
+        limit_z / max(abs(s), 0.00001)
+    )
     return Vector((
-        center.x + math.cos(angle) * radius,
-        center.z + math.sin(angle) * radius
+        center.x + c * radial_scale,
+        center.z + s * radial_scale
     ))
 
 print("VFX_CHARACTER_BOUNDS", tuple(minimum), tuple(maximum))
@@ -133,12 +142,15 @@ def mist_material(name, color, strength, alpha):
     if emission_strength is not None:
         emission_strength.default_value = strength
     mat.node_tree.links.new(shader.outputs["BSDF"], out.inputs["Surface"])
-    # Dithered transparency keeps soft puffs visible in the Blender preview;
-    # the glTF exporter receives the Principled alpha for blended materials.
+    # Use blended transparency so the same soft puffs remain translucent
+    # in both the Blender render and the exported glTF material.
     try:
-        mat.surface_render_method = "DITHERED"
+        mat.surface_render_method = "BLENDED"
     except Exception:
-        pass
+        try:
+            mat.surface_render_method = "DITHERED"
+        except Exception:
+            pass
     return mat
 
 magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 3.2)
@@ -147,9 +159,12 @@ pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 6.5)
 violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 2.5)
 cyan = emission_material("VFX | Electric cyan voxel", (0.015, 0.58, 1.0), 4.2)
 cyan_hot = emission_material("VFX | Ice cyan core", (0.22, 0.88, 1.0), 5.2)
-mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 1.7, 0.30)
-mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 1.25, 0.17)
-mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.85, 0.09)
+mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 1.55, 0.34)
+mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 1.15, 0.22)
+mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.8, 0.12)
+mist_cyan_bright = mist_material("VFX | Cyan mist bright", (0.015, 0.58, 1.0), 1.45, 0.31)
+mist_cyan_mid = mist_material("VFX | Cyan mist mid", (0.015, 0.58, 1.0), 1.05, 0.19)
+mist_cyan_soft = mist_material("VFX | Cyan mist soft", (0.015, 0.58, 1.0), 0.75, 0.10)
 
 def animate_rotation(obj, axis, turns=1.0, phase=0.0):
     obj.rotation_mode = "XYZ"
@@ -220,20 +235,42 @@ def add_mist_puffs(parent, name_prefix, layers, base_size, parent_scale):
             polygon.use_smooth = True
     return
 
-# Break the energy into short neon rails rather than oversized continuous rings.
-# This keeps the soldier readable while retaining the bright, edge-hugging
-# magenta/cyan streak language of the new reference.
-rail_levels = (0.22, 0.52, 0.82)
-rail_segments = 5
+def make_mist_trail(name, start, drift, size, start_frame, layers):
+    # A non-rotating anchor lets the mist stay behind an upward-moving cube
+    # instead of spinning with the shard. The layered puffs fade as the cube
+    # drifts farther away from the soldier.
+    anchor = bpy.data.objects.new(name, None)
+    scene.collection.objects.link(anchor)
+    trail_offset = Vector((0.0, size * 0.75, 0.0))
+    anchor.location = start - trail_offset
+    anchor.scale = (0.001, 0.001, 0.001)
+    anchor.keyframe_insert(data_path="location", frame=1)
+    anchor.keyframe_insert(data_path="scale", frame=1)
+    anchor.location = start + drift * 0.38 - trail_offset
+    anchor.scale = (1.0, 1.0, 1.0)
+    anchor.keyframe_insert(data_path="location", frame=8 + start_frame)
+    anchor.keyframe_insert(data_path="scale", frame=8 + start_frame)
+    anchor.location = start + drift * 0.80 - trail_offset
+    anchor.scale = (0.58, 0.58, 0.58)
+    anchor.keyframe_insert(data_path="location", frame=49 + start_frame)
+    anchor.keyframe_insert(data_path="scale", frame=49 + start_frame)
+    anchor.scale = (0.001, 0.001, 0.001)
+    anchor.keyframe_insert(data_path="scale", frame=min(73, 66 + start_frame))
+    add_mist_puffs(anchor, name, layers, size * 0.82, Vector((1.0, 1.0, 1.0)))
+
+# Use a few short, separated neon accents. Their small angular spans keep
+# them reading as broken voxel-energy marks instead of continuous orbit rings.
+rail_levels = (0.28, 0.68)
+rail_segments = 4
 for level_index, height_factor in enumerate(rail_levels):
     for segment_index in range(rail_segments):
         angle_start = math.tau * segment_index / rail_segments + level_index * 0.17
         points = []
         for sample in range(18):
             t = sample / 17.0
-            angle = angle_start + (t - 0.5) * 0.34
-            shell = shell_point(angle, clearance * 0.36)
-            y = minimum.y + height * height_factor + math.sin(t * math.pi) * height * 0.018
+            angle = angle_start + (t - 0.5) * 0.12
+            shell = shell_point(angle, clearance * 0.22)
+            y = minimum.y + height * height_factor + math.sin(t * math.pi) * height * 0.008
             points.append(Vector((shell.x, y, shell.y)))
         rail = curve_object(
             "VFX_SegmentedNeonRail_%02d_%02d" % (level_index, segment_index),
@@ -245,60 +282,7 @@ for level_index, height_factor in enumerate(rail_levels):
         animate_rotation(rail, 1, 0.025 if segment_index % 2 else -0.025, angle_start)
         animate_pulse(rail, 0.94, 1.06)
 
-# Short vertical and diagonal energy slashes follow the outside perimeter.
-# None spans the full body height, so the fragments—not giant loops—are the
-# dominant visual feature.
-for slash_index in range(12):
-    base_angle = math.tau * slash_index / 12.0
-    y0 = minimum.y + height * (0.12 + 0.065 * (slash_index % 5))
-    y1 = min(maximum.y + clearance * 0.18, y0 + height * (0.095 + 0.018 * (slash_index % 3)))
-    points = []
-    for sample in range(12):
-        t = sample / 11.0
-        angle = base_angle + 0.055 * math.sin(t * math.pi) * (1 if slash_index % 2 else -1)
-        shell = shell_point(angle, clearance * (0.48 + 0.08 * math.sin(t * math.pi)))
-        y = y0 * (1.0 - t) + y1 * t
-        points.append(Vector((shell.x, y, shell.y)))
-    slash = curve_object(
-        "VFX_EdgeSlash_%02d" % slash_index,
-        points,
-        width * 0.0038,
-        cyan_hot if slash_index % 4 == 0 else pink,
-        origin=center
-    )
-    animate_rotation(slash, 1, 0.018 if slash_index % 2 else -0.018, base_angle)
-
-# Quick electrical snaps punctuate the rails. The arcs stay on the radial
-# shell and pulse briefly instead of forming a cage through the armour.
-for arc_index in range(9):
-    points = []
-    base_angle = math.tau * arc_index / 9.0
-    y0 = minimum.y + height * (0.42 + 0.045 * (arc_index % 4))
-    y1 = min(maximum.y + clearance * 0.55, y0 + height * (0.10 + 0.022 * (arc_index % 3)))
-    for sample in range(14):
-        t = sample / 13.0
-        jitter = 0.045 * math.sin(sample * 2.9 + arc_index * 3.7)
-        shell = shell_point(base_angle + jitter, clearance * 0.58)
-        y = y0 * (1.0 - t) + y1 * t + math.sin(sample * 1.9 + arc_index) * height * 0.006
-        points.append(Vector((shell.x, y, shell.y)))
-    arc = curve_object(
-        "VFX_PixelLightningArc_%02d" % arc_index,
-        points,
-        width * 0.0032,
-        cyan_hot if arc_index % 4 == 1 else pale,
-        origin=center
-    )
-    for pulse_index in range(3):
-        pulse_start = 1 + arc_index * 3 + pulse_index * 23
-        if pulse_start > 73:
-            continue
-        for frame, factor in (
-            (pulse_start, 0.05),
-            (min(pulse_start + 3, 73), 1.0),
-            (min(pulse_start + 7, 73), 0.05),
-        ):
-            arc.scale = (factor, factor, factor)
-            arc.keyframe_insert(data_path="scale", frame=frame)
+# The voxel fragments remain the dominant moving effect; long perimeter slashes and arcs are omitted.
 
 def add_voxel_cube(name, location, dimensions, material, bevel=0.12):
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
@@ -356,21 +340,21 @@ for cluster_index in range(cluster_count):
     anchor_angle = math.tau * cluster_index / cluster_count
     height_band = (0.16, 0.29, 0.46, 0.63, 0.79, 0.91)[cluster_index % 6]
     for local_index in range(fragments_per_cluster):
-        angle = anchor_angle + rng.uniform(-0.11, 0.11)
+        angle = anchor_angle + rng.uniform(-0.07, 0.07)
         radial = Vector((math.cos(angle), 0.0, math.sin(angle)))
         size = width * rng.uniform(0.014, 0.032)
         if local_index == 0 and cluster_index % 2 == 0:
             size *= 1.28
-        radius = shell_radius + clearance * rng.uniform(0.52, 1.05) + size
+        shell = shell_point(angle, size * rng.uniform(0.42, 0.62))
         start = Vector((
-            center.x + radial.x * radius,
+            shell.x,
             minimum.y + height * (height_band + rng.uniform(-0.045, 0.045)),
-            center.z + radial.z * radius
+            shell.y
         ))
         drift = Vector((
-            radial.x * rng.uniform(0.055, 0.13),
-            height * rng.uniform(0.13, 0.25),
-            radial.z * rng.uniform(0.055, 0.13)
+            radial.x * rng.uniform(0.04, 0.085),
+            height * rng.uniform(0.11, 0.20),
+            radial.z * rng.uniform(0.04, 0.085)
         ))
         dimensions = Vector((
             size * rng.uniform(0.72, 1.18),
@@ -401,6 +385,27 @@ for cluster_index in range(cluster_count):
         )
         animate_voxel_fragment(fragment, start, drift, dimensions, rotation, start_frame)
 
+        if material in (cyan, cyan_hot):
+            mist_layers = [
+                (mist_cyan_bright, size * 1.0, 0.72),
+                (mist_cyan_mid, size * 2.0, 0.94),
+                (mist_cyan_soft, size * 3.1, 1.14),
+            ]
+        else:
+            mist_layers = [
+                (mist_bright, size * 1.0, 0.72),
+                (mist_mid, size * 2.0, 0.94),
+                (mist_soft, size * 3.1, 1.14),
+            ]
+        make_mist_trail(
+            "VFX_MistTrail_%03d" % fragment_index,
+            start,
+            drift,
+            size,
+            start_frame,
+            mist_layers
+        )
+
         # Half of the chunks leave a slim, same-colour rectangular energy tail.
         # It follows the same upward path and fades before the particle vanishes.
         if fragment_index % 2 == 0:
@@ -424,7 +429,7 @@ for cluster_index in range(cluster_count):
             )
         fragment_index += 1
 
-print("VFX_VOXEL_BURSTS", fragment_index, "short neon rails", rail_levels.__len__() * rail_segments)
+print("VFX_VOXEL_BURSTS", fragment_index, "mist trails", fragment_index, "short neon accents", rail_levels.__len__() * rail_segments)
 
 # Add a controllable animated VFX action range and timeline markers.
 scene.timeline_markers.new("Energy surge", frame=19)

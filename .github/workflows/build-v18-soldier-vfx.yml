@@ -118,9 +118,7 @@ jobs:
             echo "Blender produced no VFX preview frames."
             exit 1
           fi
-          ffmpeg -y -framerate 6 -pattern_type glob -i 'out/issue_10_v18_soldier/vfx_frames/frame_*.png' \
-            -vf "fps=6,scale=900:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
-            out/issue_10_v18_soldier/vfx_motion_preview.gif
+          echo "Blender still render validated; Godot 4.8 creates the full motion GIF later."
 
       - name: Install Godot 4.8 and preview tools
         run: |
@@ -137,7 +135,6 @@ jobs:
           PROJECT="out/issue_10_v18_soldier/godot"
           mkdir -p "$PROJECT"
           cp out/issue_10_v18_soldier/issue_10_v18_soldier_vfx.glb "$PROJECT/"
-          cp godot/vfx/soldier_energy_vfx.gd "$PROJECT/"
           cp godot/vfx/vfx_showcase.gd "$PROJECT/"
           cp godot/vfx/vfx_showcase.tscn "$PROJECT/"
           cat > "$PROJECT/project.godot" <<'GODOT'
@@ -165,19 +162,20 @@ jobs:
 
           Open this folder as a Godot 4.8 project and run vfx_showcase.tscn.
 
-          The original 180-detail GLB is unchanged. soldier_energy_vfx.gd is
-          a separate runtime child component, so the effects can be removed,
-          tuned, or reused without rebuilding the character mesh.
+          The original 180-detail soldier mesh and materials are unchanged.
+          issue_10_v18_soldier_vfx.glb contains the Blender-authored animated
+          effects as separate objects, synchronized in one 3-second clip.
 
           Animated effects:
-          - pulsing chest-circuit overlay and moving visor scan
-          - two energy bands orbiting outside the full armour silhouette
-          - fourteen floating crystals rising and fading around the soldier
-          - GPU sparks rising on an outer shell with tapered magenta mist trails
-          - pulsing magenta chest and shoulder lights
+          - fourteen compact clusters containing 84 glowing voxel fragments
+          - short, separated magenta/cyan neon accents around the silhouette
+          - upward and outward drift with shrinking/fading cube fragments
+          - same-colour pink or cyan mist puffs behind each rising fragment
+          - slim rectangular energy streaks on alternating fragments
 
-          The live preview accepts left-mouse drag to rotate the character.
-          The component is authored for Godot 4.8 and the Mobile renderer.
+          The showcase plays the Blender-authored GLB animation in Godot 4.8.
+          No Godot-only effect authoring is used in this voxel VFX package.
+          Drag with the left mouse button to rotate the character.
           README
 
       - name: Import model and smoke-test the VFX scene in Godot 4.8
