@@ -1,0 +1,69 @@
+name: Inspect uploaded V18 asset kit
+
+on:
+  push:
+    branches:
+      - temp/asset-kit-v18-review
+    paths:
+      - asset_kit_v18.zip
+      - .github/workflows/inspect-v18-kit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the uploaded V18 package
+        uses: actions/checkout@v4
+
+      - name: Inventory and integrity-check the archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f asset_kit_v18.zip
+          python - <<'PY'
+          import hashlib, pathlib, stat, zipfile
+          p = pathlib.Path("asset_kit_v18.zip")
+          data = p.read_bytes()
+          z = zipfile.ZipFile(p)
+          bad = z.testzip()
+          rows = []
+          suspicious = []
+          for i in z.infolist():
+              mode = (i.external_attr >> 16) & 0xffff
+              kind = "symlink" if stat.S_ISLNK(mode) else "dir" if i.is_dir() else "file"
+              name = i.filename
+              normalized = pathlib.PurePosixPath(name)
+              if normalized.is_absolute() or ".." in normalized.parts or "\\\\" in name:
+                  suspicious.append(name)
+              rows.append(f"{kind:7} {i.file_size:10} bytes  {name}")
+          report = [
+              "V18 ARCHIVE INTEGRITY",
+              f"file: {p.name}",
+              f"bytes: {len(data)}",
+              f"sha256: {hashlib.sha256(data).hexdigest()}",
+              f"zip entries: {len(rows)}",
+              f"CRC test: {'PASS' if bad is None else 'FAIL: '+bad}",
+              f"path safety: {'PASS' if not suspicious else 'REVIEW: '+repr(suspicious)}",
+              "",
+              "ARCHIVE CONTENTS",
+              *rows,
+          ]
+          pathlib.Path("v18_archive_inventory.txt").write_text("\n".join(report)+"\n")
+          print("\n".join(report))
+          if bad is not None or suspicious:
+              raise SystemExit("Archive integrity/path-safety check failed")
+          PY
+
+      - name: Publish source package and inventory for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: asset-kit-v18-review-input
+          path: |
+            asset_kit_v18.zip
+            v18_archive_inventory.txt
+          if-no-files-found: error
+          retention-days: 14
