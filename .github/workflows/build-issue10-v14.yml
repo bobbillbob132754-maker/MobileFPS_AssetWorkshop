@@ -1,0 +1,141 @@
+name: Build Issue 10 Soldier with V14
+
+on:
+  push:
+    branches:
+      - temp/issue-10-v14-fresh
+    paths:
+      - .github/workflows/build-issue10-v14.yml
+      - views/issue10_v14_soldier.json
+      - test/v14/build-trigger.txt
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: issue-10-v14-soldier
+  cancel-in-progress: false
+
+jobs:
+  build-v14-character:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out fresh V14 branch
+        uses: actions/checkout@v4
+
+      - name: Install V14 dependencies and unpack uploaded kit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --user -r <(unzip -p asset_kit_v14.zip asset_kit/requirements.txt)
+          mkdir -p "$RUNNER_TEMP/v14"
+          unzip -q -o asset_kit_v14.zip -d "$RUNNER_TEMP/v14"
+          python3 "$RUNNER_TEMP/v14/asset_kit/test.py" 2>&1 | tee "$RUNNER_TEMP/v14-selftest.log"
+
+      - name: Prepare the original Issue 10 reference sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p views out
+          curl -fL --retry 3 \
+            https://github.com/user-attachments/assets/7ab22b62-3dfb-43f5-abf0-24c9908779f4 \
+            -o views/issue10_v14_soldier_sheet.jpg
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          import cv2
+          import numpy as np
+          kit = Path.home() / ".local/lib/python3.12/site-packages"
+          sys.path.insert(0, str(Path("$RUNNER_TEMP/v14/asset_kit")))
+          import assetcheck as ac
+          path = Path("views/issue10_v14_soldier_sheet.jpg")
+          bgr = cv2.imread(str(path))
+          if bgr is None:
+              raise SystemExit("Could not read the Issue 10 reference image.")
+          rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+          views = ac.find_views(rgb)
+          print("ISSUE10_SHEET_SIZE=", (rgb.shape[1], rgb.shape[0]))
+          print("V14_DETECTED_VIEWS=", len(views))
+          for i, mask in enumerate(views):
+              ys, xs = np.nonzero(mask)
+              if not len(xs):
+                  raise SystemExit(f"Detected view {i+1} is empty.")
+              print("VIEW", i+1, "bbox=", (int(xs.min()), int(ys.min()), int(xs.max()+1), int(ys.max()+1)), "pixels=", int(mask.sum()))
+          if len(views) != 4:
+              raise SystemExit(f"V14 character input requires four flat views; detected {len(views)}.")
+          print("V14_CHARACTER_SHEET_PREFLIGHT=PASS")
+          PY
+
+      - name: Build from V14 using only the Issue 10 reference sheet
+        shell: bash
+        run: |
+          set -euo pipefail
+          KIT="$RUNNER_TEMP/v14/asset_kit"
+          python3 "$KIT/build.py" views issue10_v14_soldier out/issue10_v14_soldier \
+            2>&1 | tee build-issue10-v14.log
+          test -s out/issue10_v14_soldier/issue10_v14_soldier.glb
+          test -s out/issue10_v14_soldier/report.txt
+          test -s out/issue10_v14_soldier/report.png
+          test -s out/issue10_v14_soldier/studio.png
+          test -s out/issue10_v14_soldier/grid.png
+          test -s out/issue10_v14_soldier/godot/viewer.tscn
+          test -s out/issue10_v14_soldier/godot/viewer.gd
+          echo "V14_BUILD_OUTPUTS=PASS"
+
+      - name: Validate generated V14 GLB structure and report
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, struct
+          p=Path("out/issue10_v14_soldier/issue10_v14_soldier.glb")
+          b=p.read_bytes()
+          if len(b)<20 or b[:4]!=b"glTF":
+              raise SystemExit("V14 output has no valid GLB header")
+          version,total=struct.unpack_from("<II",b,4)
+          n,kind=struct.unpack_from("<I4s",b,12)
+          if version!=2 or total!=len(b) or kind!=b"JSON":
+              raise SystemExit(f"Bad GLB header version={version} total={total}/{len(b)} chunk={kind}")
+          j=json.loads(b[20:20+n].decode("utf-8").rstrip(" \t\r\n\0"))
+          meshes=j.get("meshes",[])
+          materials=j.get("materials",[])
+          primitives=sum(len(m.get("primitives",[])) for m in meshes)
+          if not meshes or not primitives:
+              raise SystemExit("V14 GLB has no mesh primitives")
+          print("V14_GLB_PASS bytes=",len(b),"meshes=",len(meshes),"primitives=",primitives,"materials=",len(materials))
+          report=Path("out/issue10_v14_soldier/report.txt").read_text()
+          print("=== V14 MODEL REPORT ===")
+          print(report)
+          if "views used:" not in report:
+              raise SystemExit("V14 report is missing detected view names")
+          if "Character sheet:" not in report:
+              raise SystemExit("V14 did not enter the character-sheet modelling path")
+          print("V14_CHARACTER_MODE_PASS")
+          PY
+
+      - name: Commit V14 source sheet, settings, model and comparison reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add views/issue10_v14_soldier_sheet.jpg views/issue10_v14_soldier.json out/issue10_v14_soldier
+          git add build-issue10-v14.log
+          git commit -m "Build Issue 10 soldier from V14 reference sheet"
+          git push origin HEAD:temp/issue-10-v14-fresh
+
+      - name: Upload V14 model, source, renders and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-10-soldier-v14-fresh
+          path: |
+            views/issue10_v14_soldier_sheet.jpg
+            views/issue10_v14_soldier.json
+            out/issue10_v14_soldier/
+            build-issue10-v14.log
+            $RUNNER_TEMP/v14-selftest.log
+          if-no-files-found: error
+          retention-days: 30
