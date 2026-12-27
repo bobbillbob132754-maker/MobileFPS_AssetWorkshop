@@ -11,5 +11,5 @@
 ## Validation and limitations
 - The workflow validates the GLB v2 header and JSON scene structure, mesh primitives, materials, Blender file size, and all five PNG renders.
 - This is a static, unrigged character mesh; animation and rigging are not included.
-- First Godot 4.8 headless import exposed two integration issues: Blender source auto-import required an external Blender path, and the GLB export axis was rotated. The project now disables automatic .blend importing (the explicit GLB is the runtime asset), and the Blender exporter preserves the character's authored Y-up axis. Corrected GLB rebuilt successfully; Godot 4.8 scene/bounds revalidation is pending.
+- Godot 4.8 headless import and standalone scene/bounds test: PASS. The imported scene contains 116 MeshInstance3D nodes, with world bounds (1.470229, 1.97825, 1.111); Y is confirmed as the character's upright axis. The project disables automatic .blend importing because the explicit GLB is the runtime asset. The Blender exporter preserves the authored Y-up axis.
 - No visual assetcheck score is claimed by this build; the previous Issue 7 scoring tool failed on an empty-mask indexing edge case after its Blender model/export step had passed.
