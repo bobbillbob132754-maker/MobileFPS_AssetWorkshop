@@ -156,6 +156,10 @@ jobs:
             echo "Godot reported a script, import, or runtime error."
             exit 1
           fi
+          if ! grep -q "VFX_ANIMATION_COUNT=1" "$RUNNER_TEMP/godot-runtime.log"; then
+            echo "Godot did not import the expected single synchronized VFX animation."
+            exit 1
+          fi
 
       - name: Capture animated preview frames and create GIF
         shell: bash
