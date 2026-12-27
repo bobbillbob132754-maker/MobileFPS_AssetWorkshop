@@ -50,19 +50,18 @@ width = max(size.x, 0.5)
 depth = max(size.z, 0.5)
 
 # Keep all effects outside the complete X/Z footprint. Y is the vertical
-# axis in this imported glTF model. The superellipse encloses the model's
-# full rectangular footprint, including the shoulder/arm corners.
+# axis in this imported glTF model. Use a circular envelope based on the
+# footprint half-diagonal, so clearance remains safe as orbit curves rotate.
 clearance = max(height * 0.06, 0.06)
-corner_factor = math.cos(math.pi / 4.0) ** 0.5
-shell_radius_x = (width * 0.5 + clearance) / corner_factor
-shell_radius_z = (depth * 0.5 + clearance) / corner_factor
+shell_radius = math.hypot(width * 0.5, depth * 0.5) + clearance
+shell_radius_x = shell_radius
+shell_radius_z = shell_radius
 
 def shell_point(angle, extra=0.0):
-    c = math.cos(angle)
-    s = math.sin(angle)
+    radius = shell_radius + extra
     return Vector((
-        center.x + math.copysign(abs(c) ** 0.5 * (shell_radius_x + extra), c),
-        center.z + math.copysign(abs(s) ** 0.5 * (shell_radius_z + extra), s)
+        center.x + math.cos(angle) * radius,
+        center.z + math.sin(angle) * radius
     ))
 
 print("VFX_CHARACTER_BOUNDS", tuple(minimum), tuple(maximum))
@@ -218,9 +217,8 @@ def add_mist_puffs(parent, name_prefix, layers, base_size, parent_scale):
             polygon.use_smooth = True
     return
 
-# Orbit bands trace two levels around the OUTSIDE of the soldier. Their
-# rounded-rectangle footprint is deliberately larger than the full body
-# bounds, so the bands never slice through the torso or limbs.
+# Orbit bands trace two circular levels around the OUTSIDE of the soldier.
+# The full-footprint half-diagonal clearance remains safe through rotation.
 for index, (z_factor, extra, material) in enumerate((
     (0.34, 0.00, magenta),
     (0.66, clearance * 0.10, violet),
