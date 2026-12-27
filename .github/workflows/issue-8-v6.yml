@@ -19,7 +19,7 @@ jobs:
       - name: Install Blender and system dependencies
         run: |
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender python3-venv
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender python3-pil python3-venv
       - name: Extract V6 builder
         run: |
           mkdir -p work/v6
