@@ -1,0 +1,89 @@
+name: Inspect V14 Asset Builder for Issue 10
+
+on:
+  push:
+    branches:
+      - temp/issue-10-v14-fresh
+    paths:
+      - .github/workflows/inspect-v14-kit.yml
+      - test/v14/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-v14:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out fresh V14 branch
+        uses: actions/checkout@v4
+
+      - name: Download V14 kit and Issue 10 reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/v14/kit build/v14/out
+          curl -fL --retry 3 \
+            https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/main/asset_kit_v14.zip \
+            -o build/v14/asset_kit_v14.zip
+          curl -fL --retry 3 \
+            https://github.com/user-attachments/assets/7ab22b62-3dfb-43f5-abf0-24c9908779f4 \
+            -o build/v14/issue10_reference.jpg
+          python3 -m zipfile -e build/v14/asset_kit_v14.zip build/v14/kit
+
+      - name: Inspect archive, instructions, build entry points, and self-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee build/v14/inspection.txt
+          from pathlib import Path
+          import hashlib, zipfile
+          archive = Path("build/v14/asset_kit_v14.zip")
+          root = Path("build/v14/kit")
+          ref = Path("build/v14/issue10_reference.jpg")
+          print("V14_ARCHIVE_SIZE=", archive.stat().st_size)
+          print("V14_ARCHIVE_SHA256=", hashlib.sha256(archive.read_bytes()).hexdigest())
+          print("ISSUE10_REFERENCE_SIZE=", ref.stat().st_size)
+          with zipfile.ZipFile(archive) as zf:
+              print("=== ARCHIVE CONTENTS ===")
+              for item in zf.infolist():
+                  print(f"{item.filename}\t{item.file_size}")
+          print("=== EXTRACTED FILES ===")
+          for path in sorted(root.rglob("*")):
+              if path.is_file():
+                  print(path.relative_to(root), path.stat().st_size)
+          print("=== DOCUMENTATION ===")
+          for path in sorted(root.rglob("*")):
+              if path.is_file() and path.suffix.lower() in {".md", ".txt", ".rst"}:
+                  print(f"\n===== {path.relative_to(root)} =====")
+                  data = path.read_text(encoding="utf-8", errors="replace")
+                  print(data[:30000])
+          print("\n=== PYTHON ENTRY POINTS ===")
+          for path in sorted(root.rglob("*.py")):
+              print(f"\n===== {path.relative_to(root)} ({path.stat().st_size} bytes) =====")
+              data = path.read_text(encoding="utf-8", errors="replace")
+              if path.name in {"build.py", "test.py", "selftest.py"} or any(k in path.name.lower() for k in ("trace","build","test")):
+                  print(data[:40000])
+          PY
+          echo "=== PYTHON MODULE HELP ===" | tee -a build/v14/inspection.txt
+          find build/v14/kit -maxdepth 4 -type f \( -name 'build.py' -o -name 'test.py' -o -name 'selftest.py' \) -print0 |
+            while IFS= read -r -d '' file; do
+              echo "===== $file --help =====" | tee -a build/v14/inspection.txt
+              python3 "$file" --help 2>&1 | head -100 | tee -a build/v14/inspection.txt || true
+            done
+          echo "=== REFERENCE IMAGE ==="
+          file build/v14/issue10_reference.jpg
+          echo "=== V14 INSPECTION COMPLETE ==="
+
+      - name: Upload V14 source, Issue 10 reference, and inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-10-v14-kit-inspection
+          path: |
+            build/v14/asset_kit_v14.zip
+            build/v14/issue10_reference.jpg
+            build/v14/inspection.txt
+          if-no-files-found: error
+          retention-days: 30
