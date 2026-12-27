@@ -9,8 +9,13 @@ on:
       - scenes/issue_010_soldier_v2_test.tscn
       - scripts/characters/issue_010_soldier_v2_test.gd
       - registry/ASSET_REGISTER.csv
+      - project.godot
       - .github/workflows/validate-issue-10-godot-4-8.yml
   workflow_dispatch:
+
+concurrency:
+  group: issue-10-godot-48-validation
+  cancel-in-progress: true
 
 permissions:
   contents: read
