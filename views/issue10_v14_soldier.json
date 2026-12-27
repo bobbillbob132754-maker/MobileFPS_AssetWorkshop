@@ -1,0 +1,9 @@
+{
+  "type": "character",
+  "blocks": 180,
+  "texture": "art",
+  "rain": false,
+  "particles": false,
+  "glow": 190,
+  "relief": 5
+}
