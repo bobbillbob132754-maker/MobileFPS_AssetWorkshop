@@ -93,12 +93,13 @@ def cube(col,name,loc,dims,material,bevel=.022,rot=(0,0,0)):
     return o
 def box(part,name,loc,dims,material,bevel=.022,rot=0):
     return cube(collection(part),name,loc,dims,material,bevel,(0,0,math.radians(rot)))
-def beam(part,name,a,b,thick,depth,material,bevel=.018):
+def beam(part,name,a,b,thick,depth,material,bevel=.018,z=0):
     ax,ay=a; bx,by=b
     dx,dy=bx-ax,by-ay
     length=math.hypot(dx,dy)
-    return box(part,name,((ax+bx)/2,(ay+by)/2,0),(length,thick,depth),material,bevel,
-               math.degrees(math.atan2(dy,dx)))
+    o=cube(collection(part),name,((ax+bx)/2,(ay+by)/2,z),(length,thick,depth),material,bevel,
+           (0,0,math.atan2(dy,dx)))
+    return o
 def side_plate(part,name,x,y,z,dx,dy,dz,material,bevel=.012,rot=0):
     return box(part,name,(x,y,z),(dx,dy,dz),material,bevel,rot)
 def pixel_run(part,name,points,z,material,size=.045,depth=.025):
@@ -336,11 +337,11 @@ for zs in (-1,1):
     for gx,gy in glyph2:
         side_plate("Stock","Stock glyph pixel",3.76+gx*.045,.51+gy*.045,zs*.50,.035,.035,.014,"hot",.003)
     # open triangular stock frame: two rails plus angled brace, leaving a real empty window
-    beam("Stock","Stock upper diagonal rail",(1.52,.22),(4.02,.02),.15,.15,"black")
-    beam("Stock","Stock lower diagonal rail",(1.65,-.77),(4.02,.02),.14,.15,"burg_hi")
-    beam("Stock","Stock front triangle brace",(1.55,.20),(2.30,-.76),.13,.15,"maroon")
-    beam("Stock","Stock rear triangle brace",(2.30,-.76),(4.02,.02),.095,.15,"dark")
-    beam("Stock","Stock brace emissive trace",(2.34,-.72),(3.72,-.08),.025,.018,"hot")
+    beam("Stock","Stock upper diagonal rail",(1.52,.22),(4.02,.02),.15,.15,"black",z=zs*.47)
+    beam("Stock","Stock lower diagonal rail",(1.65,-.77),(4.02,.02),.14,.15,"burg_hi",z=zs*.47)
+    beam("Stock","Stock front triangle brace",(1.55,.20),(2.30,-.76),.13,.15,"maroon",z=zs*.47)
+    beam("Stock","Stock rear triangle brace",(2.30,-.76),(4.02,.02),.095,.15,"dark",z=zs*.47)
+    beam("Stock","Stock brace emissive trace",(2.34,-.72),(3.72,-.08),.025,.018,"hot",z=zs*.55)
     # small metal rivets on truss joints
     for x,y in ((1.62,.12),(2.30,-.76),(3.92,.0)):
         side_plate("Stock","Stock truss rivet",x,y,zs*.50,.065,.065,.025,"steel",.006)
