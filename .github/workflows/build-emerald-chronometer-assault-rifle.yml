@@ -5,13 +5,11 @@ on:
       - asset/emerald-chronometer-assault-rifle
     paths:
       - blender/build_emerald_chronometer_assault_rifle.py
-      - assets/weapons/emerald_chronometer_assault_rifle/README.md
       - scripts/emerald_chronometer_rifle_showcase.gd
       - scenes/emerald_chronometer_rifle_showcase.tscn
       - scripts/emerald_chronometer_rifle_first_person_test.gd
       - scenes/emerald_chronometer_rifle_first_person_test.tscn
       - assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.tscn
-      - assets/weapons/emerald_chronometer_assault_rifle/README.md
       - .github/workflows/build-emerald-chronometer-assault-rifle.yml
   workflow_dispatch:
 
@@ -143,3 +141,4 @@ jobs:
           git fetch origin "$GITHUB_REF_NAME"
           git rebase "origin/$GITHUB_REF_NAME"
           git push origin "HEAD:asset/emerald-chronometer-assault-rifle"
+
