@@ -117,8 +117,10 @@ box("BarrelAndMuzzle","Muzzle collar side armour",(-4.18,.17,.32),(.32,.30,.08),
 box("BarrelAndMuzzle","Muzzle collar opposite armour",(-4.18,.17,-.32),(.32,.30,.08),"dark")
 box("BarrelAndMuzzle","Muzzle face surround",(-4.42,.17,0),(.16,.36,.48),"dark")
 box("BarrelAndMuzzle","Muzzle aperture",(-4.515,.17,0),(.035,.23,.31),"black",.006)
-box("BarrelAndMuzzle","Energy emitter",(-4.62,.17,0),(.30,.13,.18),"core",.012)
-box("BarrelAndMuzzle","Emitter lower pink rail",(-4.62,.075,0),(.34,.045,.25),"hot",.008)
+box("BarrelAndMuzzle","Energy emitter",(-4.72,.17,0),(.42,.13,.18),"core",.010)
+box("BarrelAndMuzzle","Muzzle energy lance",(-4.96,.17,0),(.42,.085,.115),"core",.008)
+box("BarrelAndMuzzle","Lance magenta sheath",(-4.94,.085,0),(.46,.035,.16),"hot",.006)
+box("BarrelAndMuzzle","Emitter lower pink rail",(-4.72,.075,0),(.48,.045,.25),"hot",.008)
 box("BarrelAndMuzzle","Muzzle left side pixel",(-4.42,.33,.27),(.16,.065,.06),"pink")
 box("BarrelAndMuzzle","Muzzle right side pixel",(-4.42,.33,-.27),(.16,.065,.06),"hot")
 
@@ -377,6 +379,8 @@ box("Stock","Stock top butt cap",(4.02,.73,0),(.20,.12,.92),"dark",.012)
 # Floating energy pixels and fine pale shard fragments around weapon
 # ---------------------------------------------------------------------------
 particles=[
+ (-4.82,.24,.15,.060),(-4.92,.34,-.12,.052),(-5.04,.12,.06,.048),
+ (-5.18,.28,-.20,.045),(-5.31,.04,.16,.042),(-5.43,.23,-.07,.038),
  (-3.58,.78,.36,.070),(-3.36,.98,-.10,.055),(-3.16,.89,.24,.050),
  (-2.92,1.04,-.25,.060),(-2.68,.92,.28,.047),(-2.42,1.10,-.10,.054),
  (-2.18,.89,.33,.045),(-1.94,1.02,-.24,.052),(-1.73,.88,.22,.044),
@@ -412,15 +416,15 @@ empty("MuzzlePoint",(-4.67,.17,0))
 def pres_cube(name,loc,dims,material):
     return cube(presentation,name,loc,dims,material,.0)
 # floor plane
-bpy.ops.mesh.primitive_plane_add(size=18,location=(0,-2.18,0))
+bpy.ops.mesh.primitive_plane_add(size=18,location=(0,-1.90,0))
 floor=bpy.context.object; floor.name="Studio floor"
 for c in list(floor.users_collection): c.objects.unlink(floor)
 presentation.objects.link(floor); floor.data.materials.append(M["floor"])
 # grid lines on floor plane (horizontal/vertical)
 for i in range(-18,19):
     p=i*.25
-    pres_cube("Grid X",(p,-2.174,0),(0.008,.004,18),"grid")
-    pres_cube("Grid Z",(0,-2.174,p),(18,.004,.008),"grid")
+    pres_cube("Grid X",(p,-1.894,0),(0.008,.004,18),"grid")
+    pres_cube("Grid Z",(0,-1.894,p),(18,.004,.008),"grid")
 
 world=bpy.data.worlds.new("Warm ivory studio") if not bpy.data.worlds else bpy.data.worlds[0]
 scene.world=world; world.use_nodes=True
@@ -436,7 +440,7 @@ def area(name,loc,power,size,color):
     return o
 area("Large warm key",(-3.8,6.0,4.6),560,5.5,(1.0,.84,.78))
 area("Cool soft fill",(1.5,3.8,-4.5),300,4.5,(.78,.82,1.0))
-area("Pink rim",(4.8,3.5,3.5),420,3.0,(1.0,.48,.72))
+area("Pink rim",(4.8,3.5,3.5),240,3.0,(1.0,.48,.72))
 area("Front muzzle fill",(-5.5,2.0,1.5),140,2.5,(1.0,.68,.78))
 
 def camera(name,loc,target,ortho):
