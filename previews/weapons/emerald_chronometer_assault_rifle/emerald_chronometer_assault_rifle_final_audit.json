@@ -52,7 +52,7 @@
     "roll_degrees": -4.209
   },
   "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, visible brass clock indices and hands, soft concentric emerald-mint rails, separated segmented tick scale, radial emerald vortex filaments and animated energy sparks",
+  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, visible brass clock indices and hands, thin dark-emerald metallic orbital rails, separated emissive mint tick scale, radial emerald vortex filaments and animated energy sparks",
   "design_grid_size_m": 0.018,
   "grid_size_m": 0.009,
   "mesh_objects": 56,
@@ -114,8 +114,8 @@
     "BrassReceiverHardware",
     "GoldRailInlays"
   ],
-  "vertices": 559536,
-  "faces": 140008,
+  "vertices": 555224,
+  "faces": 138930,
   "bounds_m": {
     "x": 2.3275,
     "y": 0.522,
@@ -203,8 +203,8 @@
     "emerald_chronometer_rifle_final_top_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 15623424,
-  "blend_bytes": 28636744,
-  "glb_sha256": "d63518f9b89afd16b7992eead8883b4e6d634cdc9f931a3f35382aba8214c41b",
-  "blend_sha256": "08b785d0b57a5860509e6ccdd46f36ae33fcc5ea43aad044f419deeac12c2f4a"
+  "glb_bytes": 15506924,
+  "blend_bytes": 28431928,
+  "glb_sha256": "7341cd1caccc6a4490559ceeca2d22052c317a05c3fff05cacc9b204e15a39aa",
+  "blend_sha256": "fd0f700aa7483c5e3bfa63994922e591b1ad09d6174d0eef9f130e7536153d49"
 }
