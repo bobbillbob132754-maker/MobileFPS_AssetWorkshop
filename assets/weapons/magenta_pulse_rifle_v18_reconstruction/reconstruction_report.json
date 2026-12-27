@@ -51,7 +51,9 @@
   ],
   "render_files": {
     "hero_three_quarter": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/hero_three_quarter.png",
+    "opposite_three_quarter": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/opposite_three_quarter.png",
     "side_reference": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/side_reference.png",
+    "side_opposite": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/side_opposite.png",
     "front_muzzle": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/front_muzzle.png",
     "rear_stock": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/rear_stock.png",
     "top_inferred": "/home/runner/work/MobileFPS_AssetWorkshop/MobileFPS_AssetWorkshop/assets/weapons/magenta_pulse_rifle_v18_reconstruction/top_inferred.png"
