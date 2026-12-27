@@ -316,11 +316,11 @@ def animate_voxel_fragment(obj, start, drift, dimensions, rotation, start_frame)
 # inside the soldier's armour.
 rng = random.Random(1810)
 emitter_specs = [
-    {"name":"LeftShoulder",  "angle":math.pi - 0.76, "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
-    {"name":"RightShoulder", "angle":math.pi + 0.76, "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
-    {"name":"LeftBoot",      "angle":math.pi - 0.92, "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
-    {"name":"RightBoot",     "angle":math.pi + 0.92, "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
-    {"name":"CrestFountain", "angle":math.pi,        "height":0.965,"count":18, "up":0.20, "out":0.11, "palette":"mixed"},
+    {"name":"LeftShoulder",  "angle":0.0,       "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
+    {"name":"RightShoulder", "angle":math.pi,   "height":0.79, "count":22, "up":0.27, "out":0.17, "palette":"pink"},
+    {"name":"LeftBoot",      "angle":0.0,       "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
+    {"name":"RightBoot",     "angle":math.pi,   "height":0.105,"count":16, "up":0.37, "out":0.20, "palette":"pink"},
+    {"name":"CrestFountain", "angle":math.pi/2, "height":0.965,"count":18, "up":0.20, "out":0.11, "palette":"mixed"},
 ]
 fragment_index = 0
 mist_count = 0
@@ -340,18 +340,33 @@ for emitter in emitter_specs:
         elif local_index % 5 == 0:
             size *= rng.uniform(0.58, 0.78)  # fine sparks
         extra = size * 0.72 + clearance * 0.12
-        shell = shell_point(angle, extra)
         cross_spread = tangential * rng.uniform(-width * 0.022, width * 0.022)
-        start = Vector((
-            shell.x + cross_spread.x,
-            emitter_y + rng.uniform(-height * 0.028, height * 0.028),
-            shell.y + cross_spread.z
-        ))
-        drift = (
-            radial * rng.uniform(emitter["out"] * 0.68, emitter["out"] * 1.22)
-            + Vector((0.0, height * rng.uniform(emitter["up"] * 0.70, emitter["up"] * 1.28), 0.0))
-            + tangential * rng.uniform(-width * 0.018, width * 0.018)
-        )
+        if emitter["name"] == "CrestFountain":
+            # The crown source starts above the helmet instead of on the body shell.
+            start = Vector((
+                center.x + cross_spread.x,
+                maximum.y + clearance + size * 0.82,
+                center.z + cross_spread.z
+            ))
+        else:
+            shell = shell_point(angle, extra)
+            start = Vector((
+                shell.x + cross_spread.x,
+                emitter_y + rng.uniform(-height * 0.028, height * 0.028),
+                shell.y + cross_spread.z
+            ))
+        if emitter["name"] == "CrestFountain":
+            drift = Vector((
+                rng.uniform(-width * 0.045, width * 0.045),
+                height * rng.uniform(emitter["up"] * 0.80, emitter["up"] * 1.35),
+                rng.uniform(-depth * 0.045, depth * 0.045)
+            ))
+        else:
+            drift = (
+                radial * rng.uniform(emitter["out"] * 0.68, emitter["out"] * 1.22)
+                + Vector((0.0, height * rng.uniform(emitter["up"] * 0.70, emitter["up"] * 1.28), 0.0))
+                + tangential * rng.uniform(-width * 0.018, width * 0.018)
+            )
         dimensions = Vector((
             size * rng.uniform(0.76, 1.22),
             size * rng.uniform(0.82, 1.38),
