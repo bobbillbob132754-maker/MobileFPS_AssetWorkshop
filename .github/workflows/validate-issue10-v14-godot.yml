@@ -46,7 +46,18 @@ jobs:
             res://scenes/issue_010_v14_soldier_test.tscn --quit-after 10 \
             2>&1 | tee build/issue10-v14-godot/scene-test.log
           grep -q "ISSUE10_V14_GODOT_PASS" build/issue10-v14-godot/scene-test.log
+          # Test the exact V14 handoff layout: copy the supplied godot folder to res://<asset name>/.
+          mkdir -p issue10_v14_soldier
+          cp -a out/issue10_v14_soldier/godot/. issue10_v14_soldier/
+          "$GODOT_BIN" --headless --path . \
+            res://issue10_v14_soldier/viewer.tscn --quit-after 10 \
+            2>&1 | tee build/issue10-v14-godot/viewer-test.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" build/issue10-v14-godot/viewer-test.log; then
+            echo "V14 supplied viewer reported an error."
+            exit 1
+          fi
           echo "ISSUE10_V14_GODOT_4_8_VALIDATION=PASS"
+          echo "ISSUE10_V14_SUPPLIED_VIEWER=PASS"
 
       - name: Upload Godot 4.8 import and axis test logs
         uses: actions/upload-artifact@v4
