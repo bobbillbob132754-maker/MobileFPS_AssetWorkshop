@@ -55,17 +55,17 @@ M={
  "dark":mat("Blackened gunmetal",(.050,.047,.061),.72,.34),
  "steel":mat("Cool gunmetal edges",(.22,.23,.27),.78,.31),
  "steel_hi":mat("Machined steel highlight",(.38,.39,.43),.82,.26),
- "burg":mat("Deep oxblood burgundy",(.20,.025,.075),.42,.36),
- "burg_hi":mat("Raised wine-red armour",(.34,.045,.12),.40,.32),
- "maroon":mat("Dark magenta alloy",(.30,.018,.105),.48,.32),
- "pink":mat("Magenta enamel",(.90,.035,.36),.26,.28,(.9,.02,.28),.75),
- "hot":mat("Hot pink emissive",(.98,.08,.48),.15,.24,(1.0,.025,.38),1.75),
- "core":mat("White-pink energy core",(1.0,.56,.86),.05,.2,(1.0,.26,.68),3.0),
+ "burg":mat("Deep oxblood burgundy",(.145,.014,.050),.42,.39),
+ "burg_hi":mat("Raised wine-red armour",(.245,.026,.082),.40,.34),
+ "maroon":mat("Dark magenta alloy",(.19,.012,.065),.48,.35),
+ "pink":mat("Magenta enamel",(.78,.025,.25),.26,.30,(.9,.02,.28),.52),
+ "hot":mat("Hot pink emissive",(.93,.055,.40),.15,.26,(1.0,.025,.38),1.30),
+ "core":mat("White-pink energy core",(1.0,.42,.72),.05,.2,(1.0,.26,.68),2.1),
  "glass":mat("Dark optic glass",(.025,.018,.055),.35,.16,(.2,.02,.16),.25),
  "rubber":mat("Stock recoil rubber",(.025,.022,.03),.05,.8),
- "pale":mat("Floating pale energy fragments",(.68,.64,.68),.05,.35,(.35,.22,.34),.45),
- "floor":mat("Warm ivory studio floor",(.79,.73,.66),.0,.78),
- "grid":mat("Subtle floor grid",(.59,.53,.48),.0,.9)
+ "pale":mat("Floating pale energy fragments",(.31,.28,.32),.05,.55,(.11,.06,.12),.10),
+ "floor":mat("Warm ivory studio floor",(.61,.53,.46),.0,.82),
+ "grid":mat("Subtle floor grid",(.42,.36,.32),.0,.92)
 }
 
 # ---------------------------------------------------------------------------
@@ -117,8 +117,8 @@ box("BarrelAndMuzzle","Muzzle collar side armour",(-4.18,.17,.32),(.32,.30,.08),
 box("BarrelAndMuzzle","Muzzle collar opposite armour",(-4.18,.17,-.32),(.32,.30,.08),"dark")
 box("BarrelAndMuzzle","Muzzle face surround",(-4.42,.17,0),(.16,.36,.48),"dark")
 box("BarrelAndMuzzle","Muzzle aperture",(-4.515,.17,0),(.035,.23,.31),"black",.006)
-box("BarrelAndMuzzle","Energy emitter",(-4.59,.17,0),(.19,.105,.16),"core",.012)
-box("BarrelAndMuzzle","Emitter lower pink rail",(-4.59,.095,0),(.25,.035,.23),"hot",.008)
+box("BarrelAndMuzzle","Energy emitter",(-4.62,.17,0),(.30,.13,.18),"core",.012)
+box("BarrelAndMuzzle","Emitter lower pink rail",(-4.62,.075,0),(.34,.045,.25),"hot",.008)
 box("BarrelAndMuzzle","Muzzle left side pixel",(-4.42,.33,.27),(.16,.065,.06),"pink")
 box("BarrelAndMuzzle","Muzzle right side pixel",(-4.42,.33,-.27),(.16,.065,.06),"hot")
 
@@ -132,8 +132,8 @@ box("OpticsAndSights","Front sight bright notch",(-3.78,1.115,0),(.07,.025,.05),
 # FORE-END: long, narrow, stepped rectangular handguard
 # ---------------------------------------------------------------------------
 box("ForeEnd","Handguard structural core",(-2.18,.16,0),(3.62,.66,.82),"black",.035)
-box("ForeEnd","Top handguard armour",(-2.18,.485,0),(3.58,.20,.78),"burg",.025)
-box("ForeEnd","Top armour ridge",(-2.18,.595,0),(3.52,.075,.64),"burg_hi",.012)
+box("ForeEnd","Top handguard armour",(-2.18,.485,0),(3.58,.20,.78),"dark",.025)
+box("ForeEnd","Top armour ridge",(-2.18,.595,0),(3.52,.075,.64),"burg",.012)
 box("ForeEnd","Lower handguard rail",(-2.18,-.205,0),(3.64,.10,.86),"maroon",.012)
 for zs in (-1,1):
     z=zs*.425
@@ -170,23 +170,23 @@ for i in range(31):
 ring_x=(-2.95,-2.60,-2.25,-1.90,-1.55)
 for ri,x in enumerate(ring_x):
     # dark structural clamp behind every luminous ring
-    box("EnergyCage","Hoop dark carrier",(x,.20,0),(.145,.94,1.03),"black",.018)
+    box("EnergyCage","Hoop dark carrier",(x,.20,0),(.125,.82,.82),"black",.018)
     # Four glowing rails form a complete rectangular loop around Y/Z section.
-    box("EnergyCage","Hoop upper magenta rail",(x,.675,0),(.105,.075,.93),"pink",.014)
-    box("EnergyCage","Hoop lower magenta rail",(x,-.275,0),(.105,.075,.93),"pink",.014)
+    box("EnergyCage","Hoop upper magenta rail",(x,.675,0),(.115,.085,.91),"hot",.012)
+    box("EnergyCage","Hoop lower magenta rail",(x,-.275,0),(.115,.085,.91),"pink",.012)
     for zs in (-1,1):
-        box("EnergyCage","Hoop outer vertical rail",(x,.20,zs*.465),(.105,.91,.075),"hot",.014)
+        box("EnergyCage","Hoop outer vertical rail",(x,.20,zs*.535),(.115,.84,.09),"hot",.012)
         # luminous narrow inset runs, broken into small square cells
         for j in range(7):
             y=-.15+j*.115
-            box("EnergyCage","Hoop segmented inset",(x-.058,y,zs*.51),(.035,.068,.018),
+            box("EnergyCage","Hoop segmented inset",(x-.062,y,zs*.588),(.042,.074,.020),
                 "core" if j in (2,3,4) else "pink",.004)
         # small clamp shoes on both sides of every hoop
         for y in (-.20,.55):
-            box("EnergyCage","Hoop clamp shoe",(x+.078,y,zs*.405),(.07,.12,.14),"steel",.01)
+            box("EnergyCage","Hoop clamp shoe",(x+.078,y,zs*.45),(.07,.12,.14),"steel",.01)
     # top cap squares and tiny bright central pixel
     for z in (-.24,0,.24):
-        box("EnergyCage","Hoop top cap pixel",(x,.724,z),(.09,.035,.09),
+        box("EnergyCage","Hoop top cap pixel",(x,.733,z),(.09,.035,.09),
             "core" if z==0 else "hot",.006)
 
 # ---------------------------------------------------------------------------
@@ -202,6 +202,8 @@ box("Receiver","Top cover plate",(.47,.685,0),(1.92,.11,.82),"burg_hi",.012)
 for zs in (-1,1):
     z=zs*.485
     side_plate("Receiver","Receiver side armour",.48,.205,z,1.72,.62,.075,"burg",.018)
+    side_plate("Receiver","Dark receiver perimeter frame",.48,.205,zs*.535,1.80,.70,.045,"black",.012)
+    side_plate("Receiver","Raised receiver cheek plate",.47,.205,zs*.565,1.53,.50,.035,"maroon",.010)
     side_plate("Receiver","Upper receiver inlay",.47,.47,zs*.53,1.55,.10,.035,"dark",.008)
     side_plate("Receiver","Neon channel undercut",.45,.46,zs*.552,1.34,.045,.018,"black",.004)
     # A crisp stepped circuit path: long strip, terminals, right-angle branches.
@@ -368,7 +370,7 @@ for i,(x,y,z,ang) in enumerate(((-3.6,1.45,-.7,-18),(-2.8,1.55,.8,22),
                                 (-1.8,1.62,-.6,-23),(-.9,1.42,.9,19),
                                 (.7,1.65,-.8,-17),(1.55,.95,.9,26),
                                 (2.7,1.22,-.7,-23),(3.2,.10,.9,18))):
-    o=box("VFX","Pale suspended energy shard",(x,y,z),(.045,.78,.035),"pale",.006,rot=ang)
+    o=box("VFX","Pale suspended energy shard",(x,y,z),(.018,.54,.018),"pale",.003,rot=ang)
     o.rotation_euler[1]=math.radians(6 if i%2 else -6)
 
 # Pivots / attach points for future first-person animation.
@@ -402,8 +404,8 @@ for i in range(-18,19):
 world=bpy.data.worlds.new("Warm ivory studio") if not bpy.data.worlds else bpy.data.worlds[0]
 scene.world=world; world.use_nodes=True
 bg=world.node_tree.nodes.get("Background")
-bg.inputs["Color"].default_value=(.76,.68,.60,1)
-bg.inputs["Strength"].default_value=.42
+bg.inputs["Color"].default_value=(.56,.47,.40,1)
+bg.inputs["Strength"].default_value=.34
 
 def area(name,loc,power,size,color):
     d=bpy.data.lights.new(name,"AREA"); d.energy=power; d.shape="DISK"; d.size=size
@@ -411,10 +413,10 @@ def area(name,loc,power,size,color):
     o=bpy.data.objects.new(name,d); presentation.objects.link(o); o.location=loc
     o.rotation_euler=(Vector((0,0,0))-o.location).to_track_quat("-Z","Y").to_euler()
     return o
-area("Large warm key",(-3.8,6.0,4.6),1550,5.5,(1.0,.84,.78))
-area("Cool soft fill",(1.5,3.8,-4.5),850,4.5,(.78,.82,1.0))
-area("Pink rim",(4.8,3.5,3.5),1050,3.0,(1.0,.48,.72))
-area("Front muzzle fill",(-5.5,2.0,1.5),420,2.5,(1.0,.68,.78))
+area("Large warm key",(-3.8,6.0,4.6),760,5.5,(1.0,.84,.78))
+area("Cool soft fill",(1.5,3.8,-4.5),420,4.5,(.78,.82,1.0))
+area("Pink rim",(4.8,3.5,3.5),600,3.0,(1.0,.48,.72))
+area("Front muzzle fill",(-5.5,2.0,1.5),210,2.5,(1.0,.68,.78))
 
 def camera(name,loc,target,ortho):
     d=bpy.data.cameras.new(name); d.type="ORTHO"; d.ortho_scale=ortho
