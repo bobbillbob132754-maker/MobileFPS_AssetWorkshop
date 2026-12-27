@@ -17,6 +17,7 @@ var _rings: Array[MeshInstance3D] = []
 var _ring_bases: Array[Vector3] = []
 var _shards: Array[MeshInstance3D] = []
 var _phases: Array[float] = []
+var _shard_materials: Array[StandardMaterial3D] = []
 var _lights: Array[OmniLight3D] = []
 var _chest_panel: MeshInstance3D
 var _visor_panel: MeshInstance3D
@@ -49,17 +50,21 @@ func _process(delta: float) -> void:
 
 	for i in range(_shards.size()):
 		var phase: float = _phases[i] + _clock * (0.55 + float(i % 3) * 0.12)
-		var radius: float = 0.57 + 0.025 * sin(_clock * 1.7 + float(i))
-		_shards[i].position = Vector3(
-			cos(phase) * radius,
-			0.23 + 0.22 * sin(phase * 1.35 + _clock * 0.35),
-			sin(phase) * 0.34
-		)
+		var shell := _shell_point(phase)
+		var rise: float = fposmod(_clock * 0.18 + float(i) / float(_shards.size()), 1.0)
+		var fade_in: float = smoothstep(0.0, 0.13, rise)
+		var fade_out: float = 1.0 - smoothstep(0.72, 1.0, rise)
+		var visibility: float = clamp(fade_in * fade_out, 0.0, 1.0)
+		_shards[i].position = Vector3(shell.x, -0.82 + rise * 1.92, shell.y)
 		_shards[i].rotation = Vector3(
 			_clock * (0.7 + float(i % 2) * 0.25),
 			phase * 0.7,
 			0.5 * sin(_clock * 1.4 + float(i))
 		)
+		_shards[i].scale = Vector3.ONE * (0.45 + 0.55 * visibility)
+		_shard_materials[i].albedo_color.a = 0.86 * visibility
+
+
 
 	for i in range(_lights.size()):
 		var base_energy: float = 1.25 if i == 0 else 0.72
@@ -140,6 +145,16 @@ void fragment() {
 	material.set_shader_parameter("effect_strength", intensity)
 	return material
 
+func _shell_point(angle: float) -> Vector2:
+	# Rounded rectangular orbit sized beyond the V18 model's X/Z footprint.
+	# At diagonal angles it still clears the armour's bounding-box corners.
+	var c: float = cos(angle)
+	var s: float = sin(angle)
+	return Vector2(
+		sign(c) * pow(abs(c), 0.5) * 0.86,
+		sign(s) * pow(abs(s), 0.5) * 0.42
+	)
+
 func _build_rings() -> void:
 	var shader := Shader.new()
 	shader.code = """
@@ -163,75 +178,115 @@ void fragment() {
 		var ring := MeshInstance3D.new()
 		ring.name = "OrbitingEnergyBand_%d" % i
 		var torus := TorusMesh.new()
-		torus.inner_radius = 0.545 if i == 0 else 0.415
-		torus.outer_radius = 0.56 if i == 0 else 0.43
-		torus.ring_segments = 96
-		torus.pipe_rings = 8
+		# Both toruses lie horizontally in X/Z and clear the model footprint.
+		torus.inner_radius = 0.895 if i == 0 else 0.785
+		torus.outer_radius = 0.915 if i == 0 else 0.805
+		torus.ring_segments = 128
+		torus.pipe_rings = 10
 		ring.mesh = torus
 		ring.material_override = material
-		ring.position.y = 0.38 if i == 0 else -0.12
-		var base := Vector3(deg_to_rad(22.0 if i == 0 else -14.0), 0.0, deg_to_rad(26.0 if i == 0 else -18.0))
+		ring.position.y = 0.40 if i == 0 else -0.28
+		var base := Vector3(PI * 0.5 + deg_to_rad(5.0 if i == 0 else -7.0), 0.0, deg_to_rad(8.0 if i == 0 else -11.0))
 		ring.rotation = base
 		_ring_bases.append(base)
 		_rings.append(ring)
 		add_child(ring)
 
+
 func _build_shards() -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = HOT_PINK
-	material.emission_enabled = true
-	material.emission = MAGENTA
-	material.emission_energy_multiplier = 3.8
-	material.roughness = 0.24
-	for i in range(8):
+	for i in range(14):
 		var shard := MeshInstance3D.new()
-		shard.name = "FloatingCrystalShard_%02d" % i
+		shard.name = "RisingCrystalShard_%02d" % i
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(0.026, 0.082, 0.026)
 		shard.mesh = mesh
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_color = Color(1.0, 0.32, 0.82, 0.0)
+		material.emission_enabled = true
+		material.emission = MAGENTA
+		material.emission_energy_multiplier = 3.8
+		material.roughness = 0.24
 		shard.material_override = material
 		_shards.append(shard)
-		_phases.append(TAU * float(i) / 8.0)
+		_shard_materials.append(material)
+		_phases.append(TAU * float(i) / 14.0)
 		add_child(shard)
+
 
 func _build_sparks() -> void:
 	var process_material := ParticleProcessMaterial.new()
-	process_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	process_material.emission_sphere_radius = 0.44
+	# Emit from a narrow cylindrical shell outside the soldier, not from a
+	# volume that includes the chest, arms, or legs.
+	process_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_RING
+	process_material.emission_ring_axis = Vector3.UP
+	process_material.emission_ring_height = 2.05
+	process_material.emission_ring_radius = 0.86
+	process_material.emission_ring_inner_radius = 0.78
 	process_material.direction = Vector3(0.0, 1.0, 0.0)
-	process_material.spread = 180.0
-	process_material.initial_velocity_min = 0.08
-	process_material.initial_velocity_max = 0.32
-	process_material.gravity = Vector3(0.0, 0.12, 0.0)
+	process_material.spread = 10.0
+	process_material.initial_velocity_min = 0.12
+	process_material.initial_velocity_max = 0.36
+	process_material.gravity = Vector3(0.0, 0.06, 0.0)
 	process_material.damping_min = 0.08
 	process_material.damping_max = 0.24
-	process_material.scale_min = 0.45
-	process_material.scale_max = 1.15
+	process_material.scale_min = 0.55
+	process_material.scale_max = 1.2
 	process_material.color = PALE_PINK
+
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.18, 0.72, 0.92))
+	fade.add_point(0.42, Color(1.0, 0.12, 0.68, 0.56))
+	fade.set_color(1, Color(1.0, 0.10, 0.65, 0.0))
+	var fade_texture := GradientTexture1D.new()
+	fade_texture.gradient = fade
+	process_material.color_ramp = fade_texture
 
 	var spark_material := StandardMaterial3D.new()
 	spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	spark_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	spark_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	spark_material.albedo_color = Color(1.0, 0.45, 0.9, 0.9)
+	spark_material.albedo_color = Color(1.0, 0.30, 0.82, 0.92)
 	spark_material.emission_enabled = true
 	spark_material.emission = HOT_PINK
-	spark_material.emission_energy_multiplier = 5.0
+	spark_material.emission_energy_multiplier = 4.5
+	spark_material.use_particle_trails = true
+
 	var spark_mesh := QuadMesh.new()
-	spark_mesh.size = Vector2(0.018, 0.018)
+	spark_mesh.size = Vector2(0.022, 0.022)
 	spark_mesh.material = spark_material
 
+	var taper := Curve.new()
+	taper.add_point(Vector2(0.0, 0.82))
+	taper.add_point(Vector2(0.28, 0.58))
+	taper.add_point(Vector2(0.68, 0.22))
+	taper.add_point(Vector2(1.0, 0.0))
+	var mist_trail := RibbonTrailMesh.new()
+	mist_trail.shape = RibbonTrailMesh.SHAPE_FLAT
+	mist_trail.sections = 14
+	mist_trail.section_length = 0.045
+	mist_trail.section_segments = 2
+	mist_trail.size = 0.045
+	mist_trail.curve = taper
+	mist_trail.material = spark_material
+
 	var sparks := GPUParticles3D.new()
-	sparks.name = "ContinuousCrystalSparks"
+	sparks.name = "RisingPinkSparksWithMistTails"
 	sparks.amount = particle_count
-	sparks.lifetime = 2.4
+	sparks.lifetime = 2.25
 	sparks.explosiveness = 0.0
-	sparks.randomness = 0.7
+	sparks.randomness = 0.85
 	sparks.emitting = true
+	sparks.trail_enabled = true
+	sparks.trail_lifetime = 0.78
+	sparks.draw_passes = 2
 	sparks.process_material = process_material
 	sparks.draw_pass_1 = spark_mesh
+	sparks.draw_pass_2 = mist_trail
+	sparks.visibility_aabb = AABB(Vector3(-1.25, -1.25, -0.85), Vector3(2.5, 2.9, 1.7))
 	add_child(sparks)
+
 
 func _build_lights() -> void:
 	var chest := OmniLight3D.new()
