@@ -152,18 +152,18 @@ def mist_material(name, color, strength, alpha):
             pass
     return mat
 
-magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 3.2)
-pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 6.2)
-pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 8.0)
-violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 3.3)
-cyan = emission_material("VFX | Electric cyan voxel", (0.015, 0.58, 1.0), 5.2)
-cyan_hot = emission_material("VFX | Ice cyan core", (0.22, 0.88, 1.0), 6.4)
-mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 0.55, 0.12)
-mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 0.30, 0.06)
-mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.15, 0.03)
-mist_cyan_bright = mist_material("VFX | Cyan mist bright", (0.015, 0.58, 1.0), 0.50, 0.11)
-mist_cyan_mid = mist_material("VFX | Cyan mist mid", (0.015, 0.58, 1.0), 0.28, 0.055)
-mist_cyan_soft = mist_material("VFX | Cyan mist soft", (0.015, 0.58, 1.0), 0.14, 0.028)
+magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 1.7)
+pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 2.5)
+pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 3.2)
+violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 1.6)
+cyan = emission_material("VFX | Electric cyan voxel", (0.015, 0.58, 1.0), 2.4)
+cyan_hot = emission_material("VFX | Ice cyan core", (0.22, 0.88, 1.0), 3.0)
+mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 0.15, 0.045)
+mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 0.065, 0.022)
+mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.025, 0.009)
+mist_cyan_bright = mist_material("VFX | Cyan mist bright", (0.015, 0.58, 1.0), 0.14, 0.042)
+mist_cyan_mid = mist_material("VFX | Cyan mist mid", (0.015, 0.58, 1.0), 0.06, 0.020)
+mist_cyan_soft = mist_material("VFX | Cyan mist soft", (0.015, 0.58, 1.0), 0.022, 0.008)
 
 def animate_rotation(obj, axis, turns=1.0, phase=0.0):
     obj.rotation_mode = "XYZ"
@@ -314,11 +314,11 @@ def animate_voxel_fragment(obj, start, drift, dimensions, rotation, start_frame)
 # inside the soldier's armour.
 rng = random.Random(1810)
 emitter_specs = [
-    {"name":"LeftShoulder",  "angle":0.0,       "height":0.79, "count":30, "up":0.34, "out":0.23, "palette":"pink"},
-    {"name":"RightShoulder", "angle":math.pi,   "height":0.79, "count":30, "up":0.34, "out":0.23, "palette":"pink"},
-    {"name":"LeftBoot",      "angle":0.0,       "height":0.105,"count":22, "up":0.43, "out":0.27, "palette":"pink"},
-    {"name":"RightBoot",     "angle":math.pi,   "height":0.105,"count":22, "up":0.43, "out":0.27, "palette":"pink"},
-    {"name":"CrestFountain", "angle":math.pi/2, "height":0.965,"count":24, "up":0.26, "out":0.11, "palette":"mixed"},
+    {"name":"LeftShoulder",  "angle":0.0,       "height":0.79, "count":18, "up":0.42, "out":0.16, "palette":"pink"},
+    {"name":"RightShoulder", "angle":math.pi,   "height":0.79, "count":18, "up":0.42, "out":0.16, "palette":"pink"},
+    {"name":"LeftBoot",      "angle":0.0,       "height":0.105,"count":12, "up":0.50, "out":0.20, "palette":"pink"},
+    {"name":"RightBoot",     "angle":math.pi,   "height":0.105,"count":12, "up":0.50, "out":0.20, "palette":"pink"},
+    {"name":"CrestFountain", "angle":math.pi/2, "height":0.965,"count":18, "up":0.34, "out":0.0,  "palette":"mixed"},
 ]
 fragment_index = 0
 mist_count = 0
@@ -330,7 +330,7 @@ for emitter in emitter_specs:
     for local_index in range(emitter["count"]):
         # A narrow cone keeps each emitter visually coherent, with a few wider
         # pieces around its edges like the separated cubes in the car reference.
-        angle = base_angle + rng.gauss(0.0, 0.085)
+        angle = base_angle + rng.gauss(0.0, 0.17)
         radial = Vector((math.cos(angle), math.sin(angle), 0.0))
         size = width * rng.uniform(0.025, 0.058)
         if local_index % 8 == 0:
@@ -338,7 +338,7 @@ for emitter in emitter_specs:
         elif local_index % 4 == 0:
             size *= rng.uniform(0.48, 0.72)  # fine sparks
         extra = size * 1.10 + clearance * 0.16
-        cross_spread = tangential * rng.uniform(-width * 0.022, width * 0.022)
+        cross_spread = tangential * rng.uniform(-width * 0.048, width * 0.048)
         if emitter["name"] == "CrestFountain":
             # The crown source starts above the helmet instead of on the body shell.
             start = Vector((
@@ -415,15 +415,17 @@ for emitter in emitter_specs:
         )
         start_frame = rng.randint(0, 7)
         animate_voxel_fragment(fragment, start, drift, dimensions, rotation, start_frame)
-        make_mist_trail(
-            "VFX_%s_Mist_%03d" % (emitter["name"], fragment_index),
-            start,
-            drift,
-            size,
-            start_frame,
-            mist_layers
-        )
-        mist_count += 1
+        # Only larger hero fragments leave haze, keeping every cube face visible.
+        if local_index % 3 == 0:
+            make_mist_trail(
+                "VFX_%s_Mist_%03d" % (emitter["name"], fragment_index),
+                start,
+                drift,
+                size,
+                start_frame,
+                mist_layers
+            )
+            mist_count += 1
 
         fragment_index += 1
 
@@ -445,7 +447,7 @@ camera.location = (center.x - width*1.40, center.y + depth*7.30, center.z + heig
 direction = target - camera.location
 camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 camera.data.dof.use_dof = False
-camera.data.lens = 58
+camera.data.lens = 42
 scene.camera = camera
 
 def area_light(name, location, color, power, size):

@@ -112,6 +112,30 @@ jobs:
           print("VFX_GLTF_ANIMATION_DURATION", maximum_time)
           if maximum_time < 2.9:
               raise SystemExit("Merged VFX animation is shorter than the 3-second showcase loop")
+
+          # Verify Blender Z-up authoring is exported as glTF Y-up and that
+          # the particle positions span the soldier's boot-to-crest height.
+          base_vertical = []
+          for node in document.get("nodes", []):
+              if node.get("name") in ("Body", "Arm_L", "Arm_R") and "mesh" in node:
+                  mesh = document["meshes"][node["mesh"]]
+                  for primitive in mesh.get("primitives", []):
+                      accessor = document["accessors"][primitive["attributes"]["POSITION"]]
+                      base_vertical.extend((accessor["min"][1], accessor["max"][1]))
+          voxel_heights = [
+              node.get("translation", [0.0, 0.0, 0.0])[1]
+              for node in document.get("nodes", [])
+              if "_Voxel_" in node.get("name", "")
+          ]
+          if not base_vertical or not voxel_heights:
+              raise SystemExit("Cannot verify soldier and voxel vertical bounds")
+          base_min_y, base_max_y = min(base_vertical), max(base_vertical)
+          voxel_min_y, voxel_max_y = min(voxel_heights), max(voxel_heights)
+          print("VFX_GLTF_VERTICAL_BOUNDS", base_min_y, base_max_y, voxel_min_y, voxel_max_y)
+          if voxel_min_y > base_min_y + 0.30:
+              raise SystemExit("Boot plume starts too high in exported GLB")
+          if voxel_max_y < base_max_y + 0.02:
+              raise SystemExit("Crest plume does not extend above the helmet in exported GLB")
           node_names = {node.get("name", ""): node for node in document.get("nodes", [])}
           voxel_nodes = [
               node for node in document.get("nodes", [])
@@ -184,8 +208,8 @@ jobs:
           Animated effects:
           - five concentrated shoulder, boot and crown energy emitters
           - dense outward/upward streams of bright cubes and crystal fragments
-          - fragment scale and mist fade together as each plume disperses
-          - soft same-colour magenta or cyan haze behind every moving fragment
+          - fragment scale fades as each plume disperses
+          - subtle same-colour mist trails behind selected larger fragments
           - no orbit rings, perimeter rails, or solid bars crossing the armour
 
           The showcase plays the Blender-authored GLB animation in Godot 4.8.

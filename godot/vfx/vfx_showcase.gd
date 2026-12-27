@@ -7,13 +7,13 @@ var _dragging: bool = false
 func _ready() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("090914")
+	environment.background_color = Color("a8a5ad")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("a7a0c5")
-	environment.ambient_light_energy = 0.38
+	environment.ambient_light_color = Color("d7d2df")
+	environment.ambient_light_energy = 0.50
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.78
-	environment.glow_bloom = 0.07
+	environment.glow_intensity = 0.42
+	environment.glow_bloom = 0.025
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
@@ -21,8 +21,36 @@ func _ready() -> void:
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-34.0, -28.0, 0.0)
 	key.light_color = Color("d7d8ff")
-	key.light_energy = 0.82
+	key.light_energy = 0.95
 	add_child(key)
+
+	# Pale studio floor and subtle square grid, like the reference render.
+	var floor := MeshInstance3D.new()
+	var floor_mesh := PlaneMesh.new()
+	floor_mesh.size = Vector2(14.0, 14.0)
+	floor.mesh = floor_mesh
+	floor.position = Vector3(0.0, -0.915, 0.0)
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color("aaa7af")
+	floor_material.roughness = 0.92
+	floor.material_override = floor_material
+	add_child(floor)
+
+	var grid_material := StandardMaterial3D.new()
+	grid_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	grid_material.albedo_color = Color("85818c")
+	var grid_mesh := ImmediateMesh.new()
+	grid_mesh.surface_begin(Mesh.PRIMITIVE_LINES, grid_material)
+	for i in range(-12, 13):
+		var line := float(i) * 0.5
+		grid_mesh.surface_add_vertex(Vector3(-6.0, -0.908, line))
+		grid_mesh.surface_add_vertex(Vector3(6.0, -0.908, line))
+		grid_mesh.surface_add_vertex(Vector3(line, -0.908, -6.0))
+		grid_mesh.surface_add_vertex(Vector3(line, -0.908, 6.0))
+	grid_mesh.surface_end()
+	var grid := MeshInstance3D.new()
+	grid.mesh = grid_mesh
+	add_child(grid)
 
 	_pivot = Node3D.new()
 	_pivot.name = "SoldierPivot"
@@ -45,11 +73,11 @@ func _ready() -> void:
 
 	var camera := Camera3D.new()
 	# Fill more of the 16:9 showcase frame while keeping the orbital VFX visible.
-	camera.position = Vector3(-1.28, 0.72, -2.72)
-	camera.fov = 40.0
+	camera.position = Vector3(-1.42, 0.86, -3.32)
+	camera.fov = 46.0
 	camera.current = true
 	add_child(camera)
-	camera.look_at(Vector3(0.0, 0.02, 0.0), Vector3.UP)
+	camera.look_at(Vector3(0.0, 0.12, 0.0), Vector3.UP)
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
 	if node is AnimationPlayer:
