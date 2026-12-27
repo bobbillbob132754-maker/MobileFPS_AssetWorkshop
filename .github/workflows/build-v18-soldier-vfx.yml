@@ -6,6 +6,7 @@ on:
       - temp/issue-10-v18-vfx
     paths:
       - .github/workflows/build-v18-soldier-vfx.yml
+      - blender/**
       - godot/vfx/**
   workflow_dispatch:
 
@@ -68,17 +69,23 @@ jobs:
 
       - name: Create animated VFX in Blender with Python
         run: |
+          set -euo pipefail
           mkdir -p out/issue_10_v18_soldier/blender_vfx out/issue_10_v18_soldier/vfx_frames
           blender --background --python blender/build_issue10_animated_vfx.py -- \
             --input out/issue_10_v18_soldier/issue_10_v18_soldier.glb \
             --output out/issue_10_v18_soldier/issue_10_v18_soldier_vfx.glb \
             --blend out/issue_10_v18_soldier/blender_vfx/issue_10_v18_soldier_vfx.blend \
             --render-dir out/issue_10_v18_soldier/vfx_frames
+          test -s out/issue_10_v18_soldier/issue_10_v18_soldier_vfx.glb
+          test -s out/issue_10_v18_soldier/blender_vfx/issue_10_v18_soldier_vfx.blend
+          FRAME_COUNT="$(find out/issue_10_v18_soldier/vfx_frames -maxdepth 1 -type f -name 'frame_*.png' | wc -l)"
+          if [ "$FRAME_COUNT" -lt 1 ]; then
+            echo "Blender produced no VFX preview frames."
+            exit 1
+          fi
           ffmpeg -y -framerate 6 -pattern_type glob -i 'out/issue_10_v18_soldier/vfx_frames/frame_*.png' \
             -vf "fps=6,scale=900:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
             out/issue_10_v18_soldier/vfx_motion_preview.gif
-          test -s out/issue_10_v18_soldier/issue_10_v18_soldier_vfx.glb
-          test -s out/issue_10_v18_soldier/blender_vfx/issue_10_v18_soldier_vfx.blend
 
       - name: Install Godot 4.8 and preview tools
         run: |
