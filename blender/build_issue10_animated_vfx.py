@@ -226,18 +226,24 @@ for index in range(64):
     s = width * (0.0025 + 0.0025 * ((index % 4)/3.0))
     spark.scale = (s, s, s*1.7)
     spark.data.materials.append(pale if index % 7 == 0 else magenta)
-    start = 1 + (index % 24)
-    spark.location.z -= height * 0.035
-    spark.keyframe_insert(data_path="location", frame=start)
-    spark.location.z += height * 0.07
-    spark.keyframe_insert(data_path="location", frame=start + 24)
-    spark.scale = (0.0001, 0.0001, 0.0001)
-    spark.keyframe_insert(data_path="scale", frame=start)
-    spark.scale = (s, s, s*1.7)
-    spark.keyframe_insert(data_path="scale", frame=start + 4)
-    spark.keyframe_insert(data_path="scale", frame=start + 17)
-    spark.scale = (0.0001, 0.0001, 0.0001)
-    spark.keyframe_insert(data_path="scale", frame=start + 24)
+    base_z = spark.location.z
+    # Three staggered rise-and-fade bursts keep every spark active throughout
+    # the complete 72-frame animation instead of stopping after its first pass.
+    phase = index % 8
+    for pulse_index in range(3):
+        start = 1 + phase + pulse_index * 24
+        end = start + 16
+        spark.location.z = base_z - height * 0.035
+        spark.keyframe_insert(data_path="location", frame=start)
+        spark.location.z = base_z + height * 0.035
+        spark.keyframe_insert(data_path="location", frame=end)
+        spark.scale = (0.0001, 0.0001, 0.0001)
+        spark.keyframe_insert(data_path="scale", frame=start)
+        spark.scale = (s, s, s*1.7)
+        spark.keyframe_insert(data_path="scale", frame=start + 3)
+        spark.keyframe_insert(data_path="scale", frame=start + 12)
+        spark.scale = (0.0001, 0.0001, 0.0001)
+        spark.keyframe_insert(data_path="scale", frame=end)
 
 # Add a controllable animated VFX action range and timeline markers.
 scene.timeline_markers.new("Energy surge", frame=19)
