@@ -1,6 +1,6 @@
 # WPN-002 — Emerald Chronometer Assault Rifle
 
-**Status:** automated Blender build queued on `asset/emerald-chronometer-assault-rifle`.
+**Status:** V4 Blender build and Godot 4.8 validation passed; generated `.blend` and `.glb` are committed on `asset/emerald-chronometer-assault-rifle`.
 
 ## Design intent
 
@@ -22,10 +22,10 @@ The WPN-001 rifle is the geometry baseline, not the final visual target: the lon
 - `blender/build_emerald_chronometer_assault_rifle.py` — authoritative Python / Blender builder.
 - `assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.blend` — editable Blender project.
 - `assets/weapons/emerald_chronometer_assault_rifle/emerald_chronometer_assault_rifle.glb` — Godot-compatible glTF 2.0 asset, including the chronometer rotor action.
-- `previews/weapons/emerald_chronometer_assault_rifle/` — eight studio review renders and a machine-readable audit.
+- `previews/weapons/emerald_chronometer_assault_rifle/` — five 1280×720 studio review renders and a machine-readable audit.
 
 ## Validation / quality gate
 
-GitHub Actions installs Blender, compiles the builder, creates the editable project, GLB, five 1280x720 camera renders and audit, checks required weapon pivots and non-empty exports, then imports and smoke-tests the dedicated Godot 4.8 showcase including the animated chronometer ring and vortex. The pipeline stores the generated package on this branch and uploads a review artifact.
+GitHub Actions installs Blender, compiles the builder, creates the editable project, GLB, five 1280x720 camera renders and audit, checks required weapon pivots and non-empty exports, then imports and smoke-tests the dedicated Godot 4.8 showcase including the animated chronometer ring and vortex. The pipeline stores the generated package on this branch and uploads a review artifact. The Blender animation timeline includes the final keyframe at frame 121.
 
 Style reference details were sampled from Issue #11 at 1.5 fps through the dedicated GitHub frame-extraction workflow; Issue #12 supplies additional manually selected views. The current target keeps the clockwork and vortex effects integrated into a recognisable firearm. This is not a claim of frame-perfect reconstruction; final acceptance still depends on reviewing the generated renders against the extracted contact sheet and refining visible gaps.

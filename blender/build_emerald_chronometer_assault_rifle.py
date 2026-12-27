@@ -789,7 +789,7 @@ def build_weapon(asset_collection, materials):
     vortex_sparks = weapon_objects.get("ChronoEnergySparks")
     scene = bpy.context.scene
     scene.frame_start = 1
-    scene.frame_end = 120
+    scene.frame_end = 121
     for moving_part, turns, group_name in (
         (rotor, 1.0, "Chronometer Gear Rotor"),
         (hands, 1.0 / 12.0, "Chronometer Clock Hands"),
