@@ -12,8 +12,8 @@ func _ready() -> void:
 	environment.ambient_light_color = Color("a7a0c5")
 	environment.ambient_light_energy = 0.38
 	environment.glow_enabled = true
-	environment.glow_intensity = 1.1
-	environment.glow_bloom = 0.18
+	environment.glow_intensity = 0.78
+	environment.glow_bloom = 0.07
 	var world := WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)

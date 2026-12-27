@@ -159,12 +159,12 @@ pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 8.0)
 violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 3.3)
 cyan = emission_material("VFX | Electric cyan voxel", (0.015, 0.58, 1.0), 5.2)
 cyan_hot = emission_material("VFX | Ice cyan core", (0.22, 0.88, 1.0), 6.4)
-mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 1.55, 0.34)
-mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 1.15, 0.22)
-mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.8, 0.12)
-mist_cyan_bright = mist_material("VFX | Cyan mist bright", (0.015, 0.58, 1.0), 1.45, 0.31)
-mist_cyan_mid = mist_material("VFX | Cyan mist mid", (0.015, 0.58, 1.0), 1.05, 0.19)
-mist_cyan_soft = mist_material("VFX | Cyan mist soft", (0.015, 0.58, 1.0), 0.75, 0.10)
+mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 0.55, 0.12)
+mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 0.30, 0.06)
+mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.15, 0.03)
+mist_cyan_bright = mist_material("VFX | Cyan mist bright", (0.015, 0.58, 1.0), 0.50, 0.11)
+mist_cyan_mid = mist_material("VFX | Cyan mist mid", (0.015, 0.58, 1.0), 0.28, 0.055)
+mist_cyan_soft = mist_material("VFX | Cyan mist soft", (0.015, 0.58, 1.0), 0.14, 0.028)
 
 def animate_rotation(obj, axis, turns=1.0, phase=0.0):
     obj.rotation_mode = "XYZ"
@@ -244,7 +244,7 @@ def make_mist_trail(name, start, drift, size, start_frame, layers):
     anchor.rotation_euler = direction.to_track_quat("Y", "Z").to_euler()
     # Place the mist anchor ahead of the fragment so its puffs trail backward
     # but remain outside the body clearance shell even at the first visible frame.
-    trail_ahead = size * 2.60
+    trail_ahead = size * 2.10
     anchor.location = start + direction * trail_ahead
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="location", frame=1)
@@ -259,7 +259,7 @@ def make_mist_trail(name, start, drift, size, start_frame, layers):
     anchor.keyframe_insert(data_path="scale", frame=49 + start_frame)
     anchor.scale = (0.001, 0.001, 0.001)
     anchor.keyframe_insert(data_path="scale", frame=min(73, 66 + start_frame))
-    add_mist_puffs(anchor, name, layers, size * 1.05, Vector((1.0, 1.0, 1.0)))
+    add_mist_puffs(anchor, name, layers, size * 0.68, Vector((1.0, 1.0, 1.0)))
 
 # No orbit bands, perimeter rails, or continuous arcs: the effect is built
 # from directional voxel plumes emitted at a handful of points on the armour.
@@ -376,23 +376,23 @@ for emitter in emitter_specs:
         if emitter["palette"] == "mixed" and palette_roll < 0.24:
             material = cyan_hot if palette_roll < 0.10 else cyan
             mist_layers = [
-                (mist_cyan_bright, size * 0.42, 0.58),
-                (mist_cyan_mid, size * 0.95, 0.80),
-                (mist_cyan_soft, size * 1.42, 1.00),
+                (mist_cyan_bright, size * 0.28, 0.50),
+                (mist_cyan_mid, size * 0.72, 0.70),
+                (mist_cyan_soft, size * 1.20, 0.85),
             ]
         elif palette_roll < 0.12:
             material = pale
             mist_layers = [
-                (mist_bright, size * 0.42, 0.58),
-                (mist_mid, size * 0.95, 0.80),
-                (mist_soft, size * 1.42, 1.00),
+                (mist_bright, size * 0.28, 0.50),
+                (mist_mid, size * 0.72, 0.70),
+                (mist_soft, size * 1.20, 0.85),
             ]
         else:
             material = pink if local_index % 2 else magenta
             mist_layers = [
-                (mist_bright, size * 0.42, 0.58),
-                (mist_mid, size * 0.95, 0.80),
-                (mist_soft, size * 1.42, 1.00),
+                (mist_bright, size * 0.28, 0.50),
+                (mist_mid, size * 0.72, 0.70),
+                (mist_soft, size * 1.20, 0.85),
             ]
 
         # Alternate beveled cubes with sharper diamonds to echo the floating
@@ -443,11 +443,11 @@ camera_data = bpy.data.cameras.new("VFX_StudioCamera")
 camera = bpy.data.objects.new("VFX_StudioCamera", camera_data)
 scene.collection.objects.link(camera)
 # Match the front three-quarter side used by the validated V18 beauty render.
-camera.location = (center.x - width*3.00, center.y + height*1.55, center.z + depth*0.35)
+camera.location = (center.x - width*1.55, center.y + height*0.90, center.z - depth*7.3)
 direction = target - camera.location
 camera.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 camera.data.dof.use_dof = False
-camera.data.lens = 58
+camera.data.lens = 42
 scene.camera = camera
 
 def area_light(name, location, color, power, size):
