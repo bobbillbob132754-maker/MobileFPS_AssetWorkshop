@@ -77,6 +77,21 @@ jobs:
           file build/v14/issue10_reference.jpg
           echo "=== V14 INSPECTION COMPLETE ==="
 
+
+      - name: Run V14 self-test and inspect issue-trigger workflow template
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r build/v14/kit/asset_kit/requirements.txt
+          cd build/v14/kit/asset_kit
+          python3 test.py 2>&1 | tee ../../v14-selftest.log
+          echo "=== V14 ISSUE WORKFLOW TEMPLATE ===" | tee -a ../../inspection.txt
+          cat build-assets.yml | tee -a ../../inspection.txt
+          echo "=== V14 BUILD FUNCTION MAP ===" | tee -a ../../inspection.txt
+          grep -nE '^(def |DEFAULTS|if __name__)' build.py | tee -a ../../inspection.txt
+          echo "=== V14 FETCH MODULE ===" | tee -a ../../inspection.txt
+          cat fetch.py | tee -a ../../inspection.txt
+
       - name: Upload V14 source, Issue 10 reference, and inspection report
         uses: actions/upload-artifact@v4
         with:
