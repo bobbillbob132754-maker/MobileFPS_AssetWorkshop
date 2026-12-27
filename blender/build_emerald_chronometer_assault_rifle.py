@@ -573,12 +573,11 @@ def build_weapon(asset_collection, materials):
     collar_accents = part("BrassEnergyCollarClips", "BrassBright")
     for x in (-42, -30, -18):
         xf = x * 2
-        for sy in (-1, 1):
-            for sz in (-1, 1):
-                collar_accents.fine_box(xf-1, xf+2, -sz*16-2, -sz*16+1,
-                                        sz*14, sz*17)
-                collar_accents.fine_box(xf-1, xf+2, sy*14, sy*17,
-                                        -sz*16-2, -sz*16+1)
+        for side in (-1, 1):
+            for vertical in (-1, 1):
+                y0, y1 = sorted((side * 14, side * 17))
+                z0, z1 = sorted((vertical * 14, vertical * 17))
+                collar_accents.fine_box(xf-1, xf+2, y0, y1, z0, z1)
 
     # Brass receiver screws and tiny upper-rail highlight teeth.
     brass_hardware = part("BrassReceiverHardware", "Brass")
