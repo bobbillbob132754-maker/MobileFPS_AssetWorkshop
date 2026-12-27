@@ -1,1 +1,2 @@
 Trigger Godot 4.8 import and Y-up axis validation for the V14 GLB.
+Also test the V14 supplied viewer scene after copying its Godot folder into the named asset directory.
