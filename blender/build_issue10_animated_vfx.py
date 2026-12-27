@@ -2,6 +2,7 @@ import bpy
 import math
 import os
 import sys
+import random
 from mathutils import Vector, Matrix
 
 def arg_value(name, default=None):
@@ -144,6 +145,8 @@ magenta = emission_material("VFX | Magenta plasma", (1.0, 0.018, 0.36), 3.2)
 pink = emission_material("VFX | Hot crystal core", (1.0, 0.12, 0.62), 4.8)
 pale = emission_material("VFX | Arc white-hot centre", (1.0, 0.48, 0.82), 6.5)
 violet = emission_material("VFX | Deep violet energy", (0.25, 0.015, 1.0), 2.5)
+cyan = emission_material("VFX | Electric cyan voxel", (0.015, 0.58, 1.0), 4.2)
+cyan_hot = emission_material("VFX | Ice cyan core", (0.22, 0.88, 1.0), 5.2)
 mist_bright = mist_material("VFX | Pink mist bright", (1.0, 0.045, 0.48), 1.7, 0.30)
 mist_mid = mist_material("VFX | Pink mist mid", (1.0, 0.045, 0.48), 1.25, 0.17)
 mist_soft = mist_material("VFX | Pink mist soft", (1.0, 0.045, 0.48), 0.85, 0.09)
@@ -217,172 +220,211 @@ def add_mist_puffs(parent, name_prefix, layers, base_size, parent_scale):
             polygon.use_smooth = True
     return
 
-# Orbit bands trace two circular levels around the OUTSIDE of the soldier.
-# The full-footprint half-diagonal clearance remains safe through rotation.
-for index, (z_factor, extra, material) in enumerate((
-    (0.34, 0.00, magenta),
-    (0.66, clearance * 0.10, violet),
-)):
+# Break the energy into short neon rails rather than oversized continuous rings.
+# This keeps the soldier readable while retaining the bright, edge-hugging
+# magenta/cyan streak language of the new reference.
+rail_levels = (0.22, 0.52, 0.82)
+rail_segments = 5
+for level_index, height_factor in enumerate(rail_levels):
+    for segment_index in range(rail_segments):
+        angle_start = math.tau * segment_index / rail_segments + level_index * 0.17
+        points = []
+        for sample in range(18):
+            t = sample / 17.0
+            angle = angle_start + (t - 0.5) * 0.34
+            shell = shell_point(angle, clearance * 0.36)
+            y = minimum.y + height * height_factor + math.sin(t * math.pi) * height * 0.018
+            points.append(Vector((shell.x, y, shell.y)))
+        rail = curve_object(
+            "VFX_SegmentedNeonRail_%02d_%02d" % (level_index, segment_index),
+            points,
+            width * (0.0065 if segment_index % 3 else 0.0085),
+            cyan if (segment_index + level_index) % 5 == 0 else magenta,
+            origin=center
+        )
+        animate_rotation(rail, 1, 0.025 if segment_index % 2 else -0.025, angle_start)
+        animate_pulse(rail, 0.94, 1.06)
+
+# Short vertical and diagonal energy slashes follow the outside perimeter.
+# None spans the full body height, so the fragments—not giant loops—are the
+# dominant visual feature.
+for slash_index in range(12):
+    base_angle = math.tau * slash_index / 12.0
+    y0 = minimum.y + height * (0.12 + 0.065 * (slash_index % 5))
+    y1 = min(maximum.y + clearance * 0.18, y0 + height * (0.095 + 0.018 * (slash_index % 3)))
     points = []
-    for i in range(161):
-        t = math.tau * i / 160
-        xy = shell_point(t, extra)
-        y = minimum.y + height * z_factor + math.sin(t * 3.0) * height * 0.012
-        points.append(Vector((xy.x, y, xy.y)))
-    ring = curve_object(
-        "VFX_OrbitBand_%02d" % index,
+    for sample in range(12):
+        t = sample / 11.0
+        angle = base_angle + 0.055 * math.sin(t * math.pi) * (1 if slash_index % 2 else -1)
+        shell = shell_point(angle, clearance * (0.48 + 0.08 * math.sin(t * math.pi)))
+        y = y0 * (1.0 - t) + y1 * t
+        points.append(Vector((shell.x, y, shell.y)))
+    slash = curve_object(
+        "VFX_EdgeSlash_%02d" % slash_index,
         points,
-        width * 0.010,
-        material,
-        True,
+        width * 0.0038,
+        cyan_hot if slash_index % 4 == 0 else pink,
         origin=center
     )
-    animate_rotation(ring, 1, 0.36 if index == 0 else -0.48)
-    animate_pulse(ring, 0.97, 1.035)
+    animate_rotation(slash, 1, 0.018 if slash_index % 2 else -0.018, base_angle)
 
-# Three upward-spiralling plasma streamers follow the same outer shell. They
-# rise past the head rather than crossing the chest or passing through armour.
-for index in range(3):
+# Quick electrical snaps punctuate the rails. The arcs stay on the radial
+# shell and pulse briefly instead of forming a cage through the armour.
+for arc_index in range(9):
     points = []
-    phase = index * math.tau / 3.0
-    for i in range(140):
-        t = i / 139.0
-        angle = phase + t * math.tau * 1.22
-        xy = shell_point(angle, clearance * 0.22)
-        y = minimum.y - clearance * 0.20 + (height + clearance * 0.62) * t
-        points.append(Vector((xy.x, y, xy.y)))
-    ribbon = curve_object(
-        "VFX_PlasmaStreamer_%02d" % index,
-        points,
-        width * 0.0055,
-        pink if index == 0 else violet,
-        origin=center
-    )
-    animate_rotation(ribbon, 1, 0.22 if index % 2 == 0 else -0.22, phase)
-
-# Electrical discharges jump along the outside perimeter, never across the
-# body-facing front plane. Each discharge fades between four short pulses.
-for arc_index in range(7):
-    points = []
-    base_angle = math.tau * arc_index / 7.0
-    y0 = minimum.y + height * (0.48 + 0.035 * (arc_index % 3))
-    y1 = min(maximum.y + clearance * 0.65, y0 + height * (0.14 + 0.025 * (arc_index % 2)))
-    for j in range(17):
-        t = j / 16.0
-        jitter = 0.075 * math.sin(j * 3.1 + arc_index * 4.7)
-        xy = shell_point(base_angle + jitter, clearance * 0.28)
-        y = y0 * (1.0 - t) + y1 * t + math.sin(j * 1.7 + arc_index) * height * 0.012
-        points.append(Vector((xy.x, y, xy.y)))
+    base_angle = math.tau * arc_index / 9.0
+    y0 = minimum.y + height * (0.42 + 0.045 * (arc_index % 4))
+    y1 = min(maximum.y + clearance * 0.55, y0 + height * (0.10 + 0.022 * (arc_index % 3)))
+    for sample in range(14):
+        t = sample / 13.0
+        jitter = 0.045 * math.sin(sample * 2.9 + arc_index * 3.7)
+        shell = shell_point(base_angle + jitter, clearance * 0.58)
+        y = y0 * (1.0 - t) + y1 * t + math.sin(sample * 1.9 + arc_index) * height * 0.006
+        points.append(Vector((shell.x, y, shell.y)))
     arc = curve_object(
-        "VFX_LightningArc_%02d" % arc_index,
+        "VFX_PixelLightningArc_%02d" % arc_index,
         points,
-        width * 0.0040,
-        pale if arc_index % 3 == 0 else magenta,
+        width * 0.0032,
+        cyan_hot if arc_index % 4 == 1 else pale,
         origin=center
     )
-    for pulse_index in range(4):
-        pulse_start = 1 + arc_index * 2 + pulse_index * 18
+    for pulse_index in range(3):
+        pulse_start = 1 + arc_index * 3 + pulse_index * 23
         if pulse_start > 73:
             continue
         for frame, factor in (
-            (pulse_start, 0.08),
+            (pulse_start, 0.05),
             (min(pulse_start + 3, 73), 1.0),
-            (min(pulse_start + 7, 73), 0.08),
+            (min(pulse_start + 7, 73), 0.05),
         ):
             arc.scale = (factor, factor, factor)
             arc.keyframe_insert(data_path="scale", frame=frame)
 
-# Floating crystals drift upward around the shell and dissolve above the
-# soldier. Their short, same-colour puffs create a soft pink mist wake.
-for index in range(14):
-    angle = math.tau * index / 14.0
-    xy = shell_point(angle, clearance * 0.30)
-    y = minimum.y + height * (0.08 + 0.78 * ((index * 5 % 14) / 13.0))
-    bpy.ops.mesh.primitive_ico_sphere_add(
-        subdivisions=1,
-        radius=1.0,
-        location=(xy.x, y, xy.y)
+def add_voxel_cube(name, location, dimensions, material, bevel=0.12):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
+    obj = bpy.context.object
+    obj.name = name
+    bevel_modifier = obj.modifiers.new("VoxelEdgeChamfer", "BEVEL")
+    bevel_modifier.width = bevel
+    bevel_modifier.segments = 1
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier=bevel_modifier.name)
+    obj.scale = dimensions
+    obj.data.materials.append(material)
+    return obj
+
+def animate_voxel_fragment(obj, start, drift, dimensions, rotation, start_frame):
+    # Staggered scale-in/out makes each chunk blink into a bright cube, then
+    # drift up/outward and disappear like the voxel debris in the reference.
+    obj.location = start
+    obj.rotation_euler = rotation
+    obj.scale = dimensions * 0.001
+    obj.keyframe_insert(data_path="location", frame=1)
+    obj.keyframe_insert(data_path="rotation_euler", frame=1)
+    obj.keyframe_insert(data_path="scale", frame=1)
+    obj.location = start + drift * 0.45
+    obj.rotation_euler = (
+        rotation[0] + 0.85,
+        rotation[1] + 1.15,
+        rotation[2] - 0.72
     )
-    shard = bpy.context.object
-    shard.name = "VFX_FloatingCrystal_%02d" % index
-    base_scale = Vector((
-        width * 0.014,
-        height * (0.021 + 0.008 * (index % 3)),
-        width * 0.012
-    ))
-    shard.scale = base_scale
-    shard.data.materials.append(pink if index % 3 else pale)
-    # Keep the mist wake vertical while the crystal spins around the vertical axis.
-    shard.rotation_euler = (0.0, 0.0, 0.0)
-    shard.keyframe_insert(data_path="location", frame=1)
-    shard.keyframe_insert(data_path="scale", frame=1)
-    shard.location = Vector((xy.x, y + height * 0.22, xy.y))
-    shard.keyframe_insert(data_path="location", frame=73)
-    shard.scale = base_scale * 0.001
-    shard.keyframe_insert(data_path="scale", frame=73)
-    animate_rotation(shard, 1, 0.55 if index % 2 else -0.55, angle * 1.3)
-    add_mist_puffs(
-        shard,
-        "VFX_CrystalTrail_%02d" % index,
-        (
-            # Overlapping soft puffs make a continuous plume rather than
-            # isolated beads; opacity decreases farther behind the shard.
-            (mist_bright, height * 0.018, 1.55),
-            (mist_mid, height * 0.045, 1.85),
-            (mist_mid, height * 0.075, 1.95),
-            (mist_soft, height * 0.108, 1.90),
-        ),
-        height * 0.017,
-        base_scale
+    obj.scale = dimensions
+    obj.keyframe_insert(data_path="location", frame=8 + start_frame)
+    obj.keyframe_insert(data_path="rotation_euler", frame=8 + start_frame)
+    obj.keyframe_insert(data_path="scale", frame=8 + start_frame)
+    obj.location = start + drift
+    obj.rotation_euler = (
+        rotation[0] + 1.55,
+        rotation[1] + 2.2,
+        rotation[2] - 1.35
     )
+    obj.scale = dimensions * 0.82
+    obj.keyframe_insert(data_path="location", frame=49 + start_frame)
+    obj.keyframe_insert(data_path="rotation_euler", frame=49 + start_frame)
+    obj.keyframe_insert(data_path="scale", frame=49 + start_frame)
+    obj.scale = dimensions * 0.001
+    obj.keyframe_insert(data_path="scale", frame=min(73, 66 + start_frame))
 
-# Sixty-four energy sparks follow staggered rising paths around the shell.
-# Each carries a tapered magenta haze trail; the bright core and its mist both
-# travel upward and fade instead of spawning inside the soldier.
-for index in range(64):
-    angle = index * 2.399963
-    extra = clearance * 0.38
-    start_xy = shell_point(angle, extra)
-    end_xy = shell_point(angle + 0.46, extra)
-    start_y = minimum.y + height * (0.04 + 0.82 * ((index * 29 % 64) / 63.0))
-    end_y = start_y + height * (0.20 + 0.08 * (index % 4) / 3.0)
+# Voxel bursts are distributed in clusters around the full outside silhouette.
+# Every path starts beyond the radial clearance shell and then travels farther
+# out while rising; no fragment is emitted from inside the character.
+rng = random.Random(1809)
+cluster_count = 14
+fragments_per_cluster = 6
+fragment_index = 0
+for cluster_index in range(cluster_count):
+    anchor_angle = math.tau * cluster_index / cluster_count
+    height_band = (0.16, 0.29, 0.46, 0.63, 0.79, 0.91)[cluster_index % 6]
+    for local_index in range(fragments_per_cluster):
+        angle = anchor_angle + rng.uniform(-0.11, 0.11)
+        radial = Vector((math.cos(angle), 0.0, math.sin(angle)))
+        size = width * rng.uniform(0.014, 0.032)
+        if local_index == 0 and cluster_index % 2 == 0:
+            size *= 1.28
+        radius = shell_radius + clearance * rng.uniform(0.52, 1.05) + size
+        start = Vector((
+            center.x + radial.x * radius,
+            minimum.y + height * (height_band + rng.uniform(-0.045, 0.045)),
+            center.z + radial.z * radius
+        ))
+        drift = Vector((
+            radial.x * rng.uniform(0.055, 0.13),
+            height * rng.uniform(0.13, 0.25),
+            radial.z * rng.uniform(0.055, 0.13)
+        ))
+        dimensions = Vector((
+            size * rng.uniform(0.72, 1.18),
+            size * rng.uniform(0.78, 1.42),
+            size * rng.uniform(0.72, 1.18)
+        ))
+        palette_roll = rng.random()
+        if palette_roll < 0.20:
+            material = cyan_hot
+        elif palette_roll < 0.34:
+            material = cyan
+        elif palette_roll < 0.54:
+            material = pale
+        else:
+            material = pink if local_index % 2 else magenta
+        start_frame = rng.randint(0, 7)
+        rotation = (
+            rng.uniform(-0.8, 0.8),
+            rng.uniform(-math.pi, math.pi),
+            rng.uniform(-0.8, 0.8)
+        )
+        fragment = add_voxel_cube(
+            "VFX_VoxelBurst_%03d" % fragment_index,
+            start,
+            dimensions,
+            material,
+            bevel=0.10
+        )
+        animate_voxel_fragment(fragment, start, drift, dimensions, rotation, start_frame)
 
-    bpy.ops.mesh.primitive_ico_sphere_add(
-        subdivisions=1,
-        radius=1.0,
-        location=(start_xy.x, start_y, start_xy.y)
-    )
-    spark = bpy.context.object
-    spark.name = "VFX_EnergySpark_%03d" % index
-    core_size = width * (0.0032 + 0.0017 * ((index % 4) / 3.0))
-    base_scale = Vector((core_size, core_size * 1.7, core_size))
-    spark.scale = base_scale * 0.001
-    spark.data.materials.append(pale if index % 7 == 0 else magenta)
-    spark.keyframe_insert(data_path="location", frame=1)
-    spark.keyframe_insert(data_path="scale", frame=1)
+        # Half of the chunks leave a slim, same-colour rectangular energy tail.
+        # It follows the same upward path and fades before the particle vanishes.
+        if fragment_index % 2 == 0:
+            trail_dimensions = Vector((size * 0.20, size * rng.uniform(2.4, 3.6), size * 0.20))
+            trail_start = start - Vector((0.0, size * 1.25, 0.0))
+            trail = add_voxel_cube(
+                "VFX_VoxelStreak_%03d" % fragment_index,
+                trail_start,
+                trail_dimensions,
+                material,
+                bevel=0.08
+            )
+            trail_drift = drift * 0.88
+            animate_voxel_fragment(
+                trail,
+                trail_start,
+                trail_drift,
+                trail_dimensions,
+                rotation,
+                start_frame
+            )
+        fragment_index += 1
 
-    spark.location = Vector((end_xy.x, end_y, end_xy.y))
-    spark.keyframe_insert(data_path="location", frame=73)
-    spark.scale = base_scale
-    spark.keyframe_insert(data_path="scale", frame=9)
-    spark.keyframe_insert(data_path="scale", frame=52)
-    spark.scale = base_scale * 0.001
-    spark.keyframe_insert(data_path="scale", frame=73)
-
-    add_mist_puffs(
-        spark,
-        "VFX_SparkTrail_%03d" % index,
-        (
-            # Four overlapping layers form a visible tapered pink haze wake.
-            (mist_bright, height * 0.018, 1.35),
-            (mist_mid, height * 0.046, 1.65),
-            (mist_mid, height * 0.078, 1.90),
-            (mist_soft, height * 0.112, 1.95),
-        ),
-        height * 0.020,
-        base_scale
-    )
-
+print("VFX_VOXEL_BURSTS", fragment_index, "short neon rails", rail_levels.__len__() * rail_segments)
 
 # Add a controllable animated VFX action range and timeline markers.
 scene.timeline_markers.new("Energy surge", frame=19)
