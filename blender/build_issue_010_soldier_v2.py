@@ -370,7 +370,7 @@ def main():
         export_format="GLB",
         use_selection=True,
         export_apply=True,
-        export_yup=True,
+        export_yup=False,
         export_materials="EXPORT",
     )
 
