@@ -1,0 +1,183 @@
+name: Build V18 soldier animated VFX test
+
+on:
+  push:
+    branches:
+      - temp/issue-10-v18-vfx
+    paths:
+      - .github/workflows/build-v18-soldier-vfx.yml
+      - godot/vfx/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test-vfx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install V18 dependencies
+        run: |
+          unzip -q asset_kit_v18.zip -d "$RUNNER_TEMP/v18"
+          python -m pip install -r "$RUNNER_TEMP/v18/asset_kit/requirements.txt"
+
+      - name: Fetch original Issue 10 reference
+        env:
+          GITHUB_EVENT_PATH: issue-event.json
+        run: |
+          python - <<'PY'
+          import json, os
+          event = {"issue": {
+            "number": 10,
+            "title": "Issue 10 V18 Soldier VFX",
+            "body": "Original reference sheet: https://github.com/user-attachments/assets/7ab22b62-3dfb-43f5-abf0-24c9908779f4"
+          }}
+          with open(os.environ["GITHUB_EVENT_PATH"], "w") as f:
+              json.dump(event, f)
+          PY
+          python "$RUNNER_TEMP/v18/asset_kit/fetch.py"
+
+      - name: Build the refined 180-detail V18 soldier
+        run: |
+          cat > views/issue_10_v18_soldier.json <<'JSON'
+          {
+            "blocks": 180
+          }
+          JSON
+          python "$RUNNER_TEMP/v18/asset_kit/build.py" views issue_10_v18_soldier out/issue_10_v18_soldier
+
+      - name: Validate the base model and render comparison views
+        run: |
+          python "$RUNNER_TEMP/v18/asset_kit/assetcheck.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb views/issue_10_v18_soldier.png --ortho
+          python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/rear_three_quarter.png --yaw 145 --pitch 18
+          python "$RUNNER_TEMP/v18/asset_kit/beauty.py" out/issue_10_v18_soldier/issue_10_v18_soldier.glb --out out/issue_10_v18_soldier/front_three_quarter.png --yaw -32 --pitch 16
+
+      - name: Install Godot 4.8 and preview tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ffmpeg libgl1-mesa-dri libglx-mesa0
+          wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O "$RUNNER_TEMP/godot.zip"
+          mkdir -p "$RUNNER_TEMP/godot"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Assemble standalone Godot VFX showcase
+        run: |
+          PROJECT="out/issue_10_v18_soldier/godot"
+          mkdir -p "$PROJECT"
+          cp out/issue_10_v18_soldier/issue_10_v18_soldier.glb "$PROJECT/"
+          cp godot/vfx/soldier_energy_vfx.gd "$PROJECT/"
+          cp godot/vfx/vfx_showcase.gd "$PROJECT/"
+          cp godot/vfx/vfx_showcase.tscn "$PROJECT/"
+          cat > "$PROJECT/project.godot" <<'GODOT'
+          ; Standalone Godot 4.8 preview of the V18 soldier with animated VFX.
+          config_version=5
+
+          [application]
+          config/name="Issue 10 V18 Soldier - Animated VFX"
+          run/main_scene="res://vfx_showcase.tscn"
+          config/features=PackedStringArray("4.8", "GL Compatibility")
+
+          [display]
+          window/size/viewport_width=1280
+          window/size/viewport_height=720
+          window/size/window_width_override=1280
+          window/size/window_height_override=720
+
+          [rendering]
+          renderer/rendering_method="mobile"
+          environment/defaults/default_clear_color=Color(0.035, 0.035, 0.08, 1)
+          GODOT
+          cat > "$PROJECT/README_VFX.txt" <<'README'
+          V18 ISSUE 10 SOLDIER — ANIMATED VFX TEST
+          =========================================
+
+          Open this folder as a Godot 4.8 project and run vfx_showcase.tscn.
+
+          The original 180-detail GLB is unchanged. soldier_energy_vfx.gd is
+          a separate runtime child component, so the effects can be removed,
+          tuned, or reused without rebuilding the character mesh.
+
+          Animated effects:
+          - pulsing chest-circuit overlay and moving visor scan
+          - two segmented energy bands rotating around the torso
+          - eight floating crystal shards orbiting the soldier
+          - continuous GPU spark particles around the armour
+          - pulsing magenta chest and shoulder lights
+
+          The live preview accepts left-mouse drag to rotate the character.
+          The component is authored for Godot 4.8 and the Mobile renderer.
+          README
+
+      - name: Import model and smoke-test the VFX scene in Godot 4.8
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="out/issue_10_v18_soldier/godot"
+          "$GODOT_BIN" --headless --path "$PROJECT" --editor --import --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          "$GODOT_BIN" --headless --path "$PROJECT" --quit-after 120 2>&1 | tee "$RUNNER_TEMP/godot-runtime.log"
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR:" "$RUNNER_TEMP/godot-import.log" "$RUNNER_TEMP/godot-runtime.log"; then
+            echo "Godot reported a script, import, or runtime error."
+            exit 1
+          fi
+
+      - name: Capture animated preview frames and create GIF
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="out/issue_10_v18_soldier/godot"
+          PREVIEW="$RUNNER_TEMP/vfx-frames"
+          mkdir -p "$PREVIEW"
+          cat > "$PROJECT/capture_frames.gd" <<'GDSCRIPT'
+          extends SceneTree
+
+          func _initialize() -> void:
+              call_deferred("_capture")
+
+          func _capture() -> void:
+              var packed := load("res://vfx_showcase.tscn") as PackedScene
+              if packed == null:
+                  push_error("Could not load VFX showcase scene.")
+                  quit(1)
+                  return
+              root.add_child(packed.instantiate())
+              await process_frame
+              var output_dir := OS.get_environment("PREVIEW_DIR")
+              for i in range(18):
+                  await create_timer(0.14).timeout
+                  await RenderingServer.frame_post_draw
+                  var frame := root.get_texture().get_image()
+                  var path := output_dir.path_join("frame_%02d.png" % i)
+                  var result := frame.save_png(path)
+                  if result != OK:
+                      push_error("Failed to save preview frame: " + path)
+                      quit(1)
+                      return
+              quit()
+          GDSCRIPT
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 PREVIEW_DIR="$PREVIEW" \
+            "$GODOT_BIN" --path "$PROJECT" --rendering-method gl_compatibility \
+            --rendering-driver opengl3 --script "$PROJECT/capture_frames.gd" \
+            2>&1 | tee "$RUNNER_TEMP/godot-preview.log"
+          test "$(find "$PREVIEW" -name 'frame_*.png' | wc -l)" -eq 18
+          ffmpeg -y -framerate 10 -i "$PREVIEW/frame_%02d.png" \
+            -vf "fps=10,scale=900:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
+            out/issue_10_v18_soldier/vfx_motion_preview.gif
+
+      - name: Package V18 soldier, animated VFX project and previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-10-v18-soldier-animated-vfx
+          path: |
+            out/issue_10_v18_soldier/
+            views/issue_10_v18_soldier.png
+          if-no-files-found: error
+          retention-days: 14
