@@ -31,6 +31,27 @@ jobs:
           test -s views/magenta_pulse_rifle_back.jpg
           test -s views/magenta_pulse_rifle.json
 
+      - name: Namespace V18 seed objects before creating functional rifle assemblies
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("blender/build_magenta_pulse_rifle_v18.py")
+          source = p.read_text(encoding="utf-8")
+          old = """    for obj in seed_objects:
+                  for col in list(obj.users_collection):
+          """
+          new = """    for obj in seed_objects:
+                  obj.name = 'V18_SEED__' + obj.name
+                  if obj.data is not None:
+                      obj.data.name = 'V18_SEED__' + obj.data.name
+                  for col in list(obj.users_collection):
+          """
+          if old not in source:
+              raise SystemExit("Could not find the V18 seed collection block to patch")
+          p.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
+          grep -n -A7 'for obj in seed_objects:' blender/build_magenta_pulse_rifle_v18.py
+
       - name: Install Blender
         run: |
           sudo apt-get update
