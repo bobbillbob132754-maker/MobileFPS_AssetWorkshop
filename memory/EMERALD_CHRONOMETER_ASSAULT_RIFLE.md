@@ -101,3 +101,9 @@
 - Documentation-only README edits were removed from the workflow push path list. The workflow file itself was changed and committed at 12c16b8609d7eec96abf15b33869524b99faaa04; this queued run 52122834282. It is a repeat build triggered by the workflow change, not by any change to WPN-002 model/test source.
 - Generated-output build commit from run 13 is 547a9ea7c06049f55393c85c1de562d0620f0441. WPN-002 remains isolated; main HEAD stays 15e6ab96065f8523cd110d5aaa45b98e3700d36d, and WPN-001 branch HEAD stays a13ebde426a6fa74c17b25bfe805308ece724a90.
 - Live-game controller integration, a rendered/visually reviewed first-person camera screenshot on the target device, and handset performance/thermal profiling remain outstanding. The connected repository is only the standalone asset workshop; do not claim integration into the FPS gameplay project without that project.
+
+
+### Stage 9 — documentation and catalogue handover
+- Updated assets/weapons/emerald_chronometer_assault_rifle/README.md at commit cba49462422bd7f79c0fabec2dc1f91d16b0ba0e with correct V5 audit metrics, six animation clip names, install/root/showcase/first-person scene paths, controls, smoke output and explicit live-game integration boundary.
+- Updated registry/ASSET_REGISTER.csv at commit 430b322f1a50af816fdc6fab95eee3fbad19bda5; the WPN-002 row remains a valid 10-column CSV row with status in_progress, and its validation note now cites successful run 52122364393 rather than the first failed timing attempt.
+- Updated build workflow at commit 12c16b8609d7eec96abf15b33869524b99faaa04 to exclude the package README from Blender build triggers. Its own push started follow-on run 52122834282; this run is a workflow-configuration rebuild only, while run 52122364393 is the successful source/model/harness validation.
