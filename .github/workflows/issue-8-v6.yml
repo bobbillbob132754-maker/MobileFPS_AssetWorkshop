@@ -23,7 +23,7 @@ jobs:
       - name: Install Blender and system dependencies
         run: |
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender python3-pil python3-venv
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender python3-pil python3-numpy python3-venv
       - name: Extract V6 builder
         run: |
           mkdir -p work/v6
@@ -93,6 +93,16 @@ jobs:
           work/v6/.venv/bin/python -m pip install --upgrade pip
           work/v6/.venv/bin/python -m pip install -r work/v6/gpt_asset_kit/requirements.txt
           echo "V6_PY=$GITHUB_WORKSPACE/work/v6/.venv/bin/python" >> "$GITHUB_ENV"
+      - name: Inspect V6 trace and build interfaces
+        run: |
+          cd work/v6/gpt_asset_kit
+          "$V6_PY" trace_view.py --help 2>&1 | tee ../../trace-view-help.txt
+          "$V6_PY" build_from_sheet.py --help 2>&1 | tee ../../build-from-sheet-help.txt
+          "$V6_PY" assetcheck.py --help 2>&1 | tee ../../assetcheck-help.txt
+          sed -n '1,360p' trace_view.py | tee ../../trace-view-source.txt
+          sed -n '1,420p' build_from_sheet.py | tee ../../build-from-sheet-source.txt
+          sed -n '1,300p' example_pink_rifle/build_pink_rifle.py | tee ../../example-builder-source.txt
+          blender --background --python-expr "import sys; print('BLENDER_PYTHON', sys.version); import numpy; print('BLENDER_NUMPY', numpy.__version__)"
       - name: Run V6 self-test
         continue-on-error: true
         timeout-minutes: 3
@@ -107,7 +117,8 @@ jobs:
           echo "V6_MODEL=$MODEL" >> "$GITHUB_ENV"
           "$V6_PY" assetcheck.py "$MODEL" ../../issue-8-four-view.jpg --views 4 --save-best
           mkdir -p issue8_cyberpunk_car/delivery
-          blender --background --python-expr "import bpy; bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')"
+          blender --background --python-expr "import bpy, numpy; print('BLENDER_IMPORT_NUMPY', numpy.__version__); bpy.ops.import_scene.gltf(filepath='$MODEL'); bpy.ops.wm.save_as_mainfile(filepath='issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend')"
+          test -s issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.blend
           cp "$MODEL" issue8_cyberpunk_car/delivery/issue8_cyberpunk_car.glb
           cp ../../issue-8-reference.jpg issue8_cyberpunk_car/delivery/reference.jpg
           cp ../../issue-8-four-view.jpg issue8_cyberpunk_car/delivery/four-view-sheet.jpg
