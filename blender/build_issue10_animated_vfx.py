@@ -182,9 +182,16 @@ def curve_object(name, points, bevel, material, cyclic=False, origin=None):
     obj.data.materials.append(material)
     return obj
 
-def add_mist_puffs(parent, name_prefix, layers, base_size):
+def add_mist_puffs(parent, name_prefix, layers, base_size, parent_scale):
     # Small transparent emissive puffs form a tapered plume behind each rising
-    # crystal/spark. Parenting makes the tail travel with the particle.
+    # crystal/spark. Convert the desired world-space puff size and trail offset
+    # into parent-local units so tiny animated core scales do not shrink the
+    # mist to an invisible speck.
+    safe_parent_scale = Vector((
+        max(abs(parent_scale.x), 0.00001),
+        max(abs(parent_scale.y), 0.00001),
+        max(abs(parent_scale.z), 0.00001)
+    ))
     for index, (material, offset, size_factor) in enumerate(layers):
         bpy.ops.mesh.primitive_uv_sphere_add(
             segments=12,
@@ -196,11 +203,12 @@ def add_mist_puffs(parent, name_prefix, layers, base_size):
         puff.name = "%s_Mist_%02d" % (name_prefix, index)
         puff.parent = parent
         puff.matrix_parent_inverse = Matrix.Identity(4)
-        puff.location = (0.0, 0.0, -offset)
+        puff.location = (0.0, 0.0, -offset / safe_parent_scale.z)
+        world_size = base_size * size_factor
         puff.scale = (
-            base_size * size_factor,
-            base_size * size_factor,
-            base_size * size_factor * 1.35
+            world_size / safe_parent_scale.x,
+            world_size / safe_parent_scale.y,
+            (world_size * 1.35) / safe_parent_scale.z
         )
         puff.data.materials.append(material)
         for polygon in puff.data.polygons:
@@ -319,7 +327,8 @@ for index in range(14):
             (mist_bright, height * 0.030, 1.25),
             (mist_soft, height * 0.070, 1.65),
         ),
-        height * 0.010
+        height * 0.010,
+        base_scale
     )
 
 # Sixty-four energy sparks follow staggered rising paths around the shell.
@@ -363,7 +372,8 @@ for index in range(64):
             (mist_mid, height * 0.060, 1.38),
             (mist_soft, height * 0.094, 1.62),
         ),
-        height * 0.012
+        height * 0.012,
+        base_scale
     )
 
 
