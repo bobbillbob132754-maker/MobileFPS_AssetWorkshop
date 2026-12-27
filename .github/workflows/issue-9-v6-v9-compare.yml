@@ -1,0 +1,353 @@
+name: Issue 9 V6 and V9 sniper comparison
+
+on:
+  push:
+    branches:
+      - temp/issue-9-v6-v9-compare
+    paths:
+      - ".github/workflows/issue-9-v6-v9-compare.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: issue-9-v6-v9-compare
+  cancel-in-progress: false
+
+jobs:
+  build-and-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout isolated comparison branch
+        uses: actions/checkout@v4
+        with:
+          ref: temp/issue-9-v6-v9-compare
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Blender for editable scene packaging
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender
+
+      - name: Extract V6 and V9 kits
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/v6 work/v9 test-input/issue9-v9 out/issue9-v6 out/issue9-v9 logs/issue9
+          unzip -q asset_builder_v6.zip -d work/v6
+          unzip -q asset_kit_v9.zip -d work/v9
+          find work/v6/gpt_asset_kit -maxdepth 2 -type f -printf '%P %s bytes\n' | sort > logs/issue9/v6-kit-files.txt
+          find work/v9/asset_kit -maxdepth 2 -type f -printf '%P %s bytes\n' | sort > logs/issue9/v9-kit-files.txt
+
+      - name: Install independent kit environments
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv work/v6/.venv
+          work/v6/.venv/bin/python -m pip install --upgrade pip
+          work/v6/.venv/bin/python -m pip install -r work/v6/gpt_asset_kit/requirements.txt
+          python -m venv work/v9/.venv
+          work/v9/.venv/bin/python -m pip install --upgrade pip
+          work/v9/.venv/bin/python -m pip install -r work/v9/asset_kit/requirements.txt
+          work/v6/.venv/bin/python work/v6/gpt_asset_kit/selftest.py 2>&1 | tee logs/issue9/v6-selftest.log
+          work/v9/.venv/bin/python work/v9/asset_kit/test.py 2>&1 | tee logs/issue9/v9-selftest.log
+
+      - name: Fetch Issue 9 source references and prepare matched views
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 'https://github.com/user-attachments/assets/dd52fd29-2271-440d-9df2-9d354721cee2' -o test-input/issue9-primary.jpg
+          curl -fL --retry 3 'https://github.com/user-attachments/assets/21d1ce5b-920b-4613-a127-b74d8c82e682' -o test-input/issue9-three-quarter.jpg
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          import json
+
+          root = Path("test-input")
+          source = Image.open(root / "issue9-primary.jpg").convert("RGB")
+          if source.size != (2048, 2048):
+              raise SystemExit(f"Unexpected Issue 9 primary reference size: {source.size}")
+          # The 2x2 sheet order is front end, left profile, right profile, rear end.
+          # Tight crops retain the original pixel size. The right profile is mirrored
+          # so both side views face the same direction for the reconstruction tools.
+          crops = {
+              "front": ((250, 220, 540, 840), False),
+              "left": ((510, 260, 1995, 790), False),
+              "right": ((590, 1210, 2010, 1840), True),
+              "back": ((245, 1200, 585, 1850), False),
+          }
+          v9 = root / "issue9-v9"
+          v9.mkdir(parents=True, exist_ok=True)
+          prepared = {}
+          for name, (bounds, flip) in crops.items():
+              im = source.crop(bounds)
+              if flip:
+                  im = ImageOps.mirror(im)
+              prepared[name] = im
+              im.save(v9 / f"issue9_emerald_sniper_rifle_{name}.png", optimize=True)
+
+          # V6 expects an equally sized horizontal strip: front | left | right | back.
+          panel_w, panel_h = 1600, 700
+          bg = (246, 238, 225)
+          strip = Image.new("RGB", (panel_w * 4, panel_h), bg)
+          for i, name in enumerate(("front", "left", "right", "back")):
+              im = prepared[name]
+              if im.width > panel_w or im.height > panel_h:
+                  raise SystemExit(f"{name} crop exceeds the comparison panel: {im.size}")
+              strip.paste(im, (i * panel_w + (panel_w - im.width) // 2,
+                               (panel_h - im.height) // 2))
+          strip.save(root / "issue9-fourview-v6.jpg", quality=98, subsampling=0)
+          strip.save(v9 / "issue9_emerald_sniper_rifle_fourview.png", optimize=True)
+          source.save(v9 / "issue9_emerald_sniper_rifle_reference.jpg", quality=98, subsampling=0)
+
+          # A 180-block reconstruction keeps the long weapon proportions while
+          # retaining sufficient resolution for the stepped rails, scope and stock.
+          settings = {
+              "blocks": 180,
+              "colours": 64,
+              "glow": 195,
+              "relief": 5,
+              "tolerance": 0,
+              "symmetric": False,
+              "flip": [],
+              "parts": {},
+              "yaw": -55,
+              "pitch": 30,
+              "rain": False,
+              "particles": True,
+              "type": "object"
+          }
+          (v9 / "issue9_emerald_sniper_rifle.json").write_text(
+              json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+          Image.open(root / "issue9-three-quarter.jpg").convert("RGB").save(
+              v9 / "issue9_emerald_sniper_rifle_three_quarter_reference.jpg", quality=98, subsampling=0)
+          print("Prepared four matched orthographic crops and retained the separate three-quarter reference.")
+          print("V6 sheet:", strip.size, "| V9 settings:", json.dumps(settings))
+          PY
+          cat > work/v6/issue9_parts.json <<'EOF'
+          {
+            "Barrel": [0, 17, 42, 25],
+            "Handguard": [35, 12, 66, 27],
+            "Bipod": [18, 24, 50, 34],
+            "Receiver": [62, 13, 88, 29],
+            "Stock": [82, 7, 116, 31],
+            "Grip": [70, 25, 93, 42],
+            "Magazine": [63, 28, 82, 42],
+            "Scope": [61, 0, 88, 15]
+          }
+          EOF
+          cat > logs/issue9/grid-choice.txt <<'EOF'
+          V6 grid selection:
+          - Automatic grid detection on the Issue 9 sheet selected 20.70 px.
+          - That produced a coarse 56 x 28 x 10 model in the initial preview.
+          - The comparison build intentionally uses 10.35 px (half-grid) to retain the
+            smaller stepped armour and energy details visible in Issue 9.
+          - The 10.35 px build measured 111 long x 56 high x 21 wide cells and 16,403
+            occupied cells in the local preflight. V6 parts boxes are supplied to create
+            separate named meshes. Depth remains estimated because there is no top view.
+          EOF
+
+      - name: Build Issue 9 with V6
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          mkdir -p out/issue9-v6/reference
+          cp test-input/issue9-fourview-v6.jpg out/issue9-v6/reference/fourview.jpg
+          work/v6/.venv/bin/python work/v6/gpt_asset_kit/build_from_sheet.py \
+            test-input/issue9-fourview-v6.jpg \
+            --cube 10.35 --length 1.35 --colours 64 \
+            --parts work/v6/issue9_parts.json \
+            --out out/issue9-v6/issue9_emerald_sniper_v6.glb \
+            2>&1 | tee logs/issue9/v6-build.log
+          test -s out/issue9-v6/issue9_emerald_sniper_v6.glb
+
+      - name: Build Issue 9 with V9
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          work/v9/.venv/bin/python work/v9/asset_kit/build.py \
+            test-input/issue9-v9 issue9_emerald_sniper_rifle out/issue9-v9 \
+            2>&1 | tee logs/issue9/v9-build.log
+          test -s out/issue9-v9/issue9_emerald_sniper_rifle.glb
+          mkdir -p out/issue9-v9/reference
+          cp test-input/issue9-fourview-v6.jpg out/issue9-v9/reference/fourview.jpg
+
+      - name: Score both models with the same V6 checker and run the V9 independent checker
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 35
+        run: |
+          set -uo pipefail
+          echo "===== V6 model — common V6 checker ====="
+          timeout 1200s work/v6/.venv/bin/python work/v6/gpt_asset_kit/assetcheck.py \
+            out/issue9-v6/issue9_emerald_sniper_v6.glb \
+            out/issue9-v6/reference/fourview.jpg --views 4 --save-best \
+            2>&1 | tee logs/issue9/v6-common-check.log
+          s1=${PIPESTATUS[0]}
+          echo "V6 checker exit: $s1"
+          echo "===== V9 model — same common V6 checker ====="
+          timeout 1200s work/v6/.venv/bin/python work/v6/gpt_asset_kit/assetcheck.py \
+            out/issue9-v9/issue9_emerald_sniper_rifle.glb \
+            out/issue9-v9/reference/fourview.jpg --views 4 --save-best \
+            2>&1 | tee logs/issue9/v9-common-check.log
+          s2=${PIPESTATUS[0]}
+          echo "V9 common checker exit: $s2"
+          echo "===== V9 kit's independent orthographic check ====="
+          timeout 1200s work/v9/.venv/bin/python work/v9/asset_kit/assetcheck.py \
+            out/issue9-v9/issue9_emerald_sniper_rifle.glb \
+            test-input/issue9-v9/issue9_emerald_sniper_rifle_fourview.png --ortho \
+            2>&1 | tee logs/issue9/v9-independent-check.log
+          s3=${PIPESTATUS[0]}
+          echo "V9 independent checker exit: $s3"
+          exit 0
+
+      - name: Render both models through the same studio renderer
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          set -uo pipefail
+          cp work/v6/gpt_asset_kit/beauty.py work/v6/gpt_asset_kit/beauty_common.py
+          # Keep the same rendering algorithm and camera for both models, at a
+          # reduced raster size to make the comparative render tractable.
+          sed -i 's/W, H = 3200, 1800/W, H = 1600, 900/' work/v6/gpt_asset_kit/beauty_common.py
+          sed -i 's/S = 2048/S = 1024/' work/v6/gpt_asset_kit/beauty_common.py
+          timeout 1200s work/v6/.venv/bin/python work/v6/gpt_asset_kit/beauty_common.py \
+            out/issue9-v6/issue9_emerald_sniper_v6.glb \
+            --out out/issue9-v6/studio-common.png --yaw -55 --pitch 26 --sparks \
+            2>&1 | tee logs/issue9/v6-studio.log
+          timeout 1200s work/v6/.venv/bin/python work/v6/gpt_asset_kit/beauty_common.py \
+            out/issue9-v9/issue9_emerald_sniper_rifle.glb \
+            --out out/issue9-v9/studio-common.png --yaw -55 --pitch 26 --sparks \
+            2>&1 | tee logs/issue9/v9-studio-common.log
+          # Keep the V9 kit's native output as a fallback as well.
+          test -s out/issue9-v6/studio-common.png || true
+          test -s out/issue9-v9/studio-common.png || true
+
+      - name: Package editable Blender scenes
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          cat > work/package_blends.py <<'PY'
+          import bpy
+          import sys
+          from pathlib import Path
+
+          args = sys.argv[sys.argv.index("--") + 1:]
+          for source, destination in zip(args[0::2], args[1::2]):
+              bpy.ops.wm.read_factory_settings(use_empty=True)
+              bpy.ops.import_scene.gltf(filepath=str(Path(source).resolve()))
+              bpy.ops.wm.save_as_mainfile(filepath=str(Path(destination).resolve()))
+              print("Saved editable Blender scene:", destination)
+          PY
+          blender --background --python work/package_blends.py -- \
+            out/issue9-v6/issue9_emerald_sniper_v6.glb out/issue9-v6/issue9_emerald_sniper_v6.blend \
+            out/issue9-v9/issue9_emerald_sniper_rifle.glb out/issue9-v9/issue9_emerald_sniper_rifle.blend \
+            2>&1 | tee logs/issue9/blender-package.log
+
+      - name: Create comparison board and score summary
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          import json
+
+          out = Path("out")
+          v6 = out / "issue9-v6"
+          v9 = out / "issue9-v9"
+          ref = Path("test-input/issue9-three-quarter.jpg")
+          candidates = [
+              ("Issue 9 reference", ref),
+              ("V6 reconstruction", v6 / "studio-common.png"),
+              ("V9 reconstruction", v9 / "studio-common.png"),
+          ]
+          fallback = v9 / "studio.png"
+          if not (v9 / "studio-common.png").is_file() and fallback.is_file():
+              candidates[2] = ("V9 native studio render", fallback)
+
+          W, H, HEADER = 960, 540, 74
+          canvas = Image.new("RGB", (W * 3, H + HEADER), (239, 232, 219))
+          draw = ImageDraw.Draw(canvas)
+          try:
+              font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+          except OSError:
+              font = ImageFont.load_default()
+          for i, (label, path) in enumerate(candidates):
+              draw.text((i * W + 28, 18), label, fill=(25, 31, 39), font=font)
+              if path.is_file():
+                  im = Image.open(path).convert("RGB")
+                  im = ImageOps.fit(im, (W, H), method=Image.Resampling.LANCZOS)
+                  canvas.paste(im, (i * W, HEADER))
+              else:
+                  draw.rectangle((i * W, HEADER, (i + 1) * W, HEADER + H), fill=(220, 210, 195))
+                  draw.text((i * W + 30, HEADER + 30), f"Missing render: {path}", fill=(80, 35, 35))
+          (out / "issue9-comparison.png").parent.mkdir(parents=True, exist_ok=True)
+          canvas.save(out / "issue9-comparison.png", optimize=True)
+
+          def load_scores(folder):
+              path = folder / "reference" / "checks" / "scores.json"
+              if not path.is_file():
+                  return None
+              return json.loads(path.read_text())
+          a, b = load_scores(v6), load_scores(v9)
+          def average(d, metric):
+              if not d:
+                  return None
+              vals = [d[f"{view}.{metric}"] for view in ("front", "side", "back") if f"{view}.{metric}" in d]
+              return round(sum(vals) / len(vals), 1) if vals else None
+          def fmt(x):
+              return "not available" if x is None else f"{x:.1f}"
+          rows = []
+          for metric in ("shape", "colour", "glow"):
+              rows.append(f"| {metric.title()} | {fmt(average(a, metric))} | {fmt(average(b, metric))} |")
+          report = [
+              "# Issue 9 — Emerald energy sniper rifle: V6 vs V9",
+              "",
+              "Both tools were given the same four orthographic crops from Issue #9. The second, three-quarter reference was retained for visual review only.",
+              "",
+              "| Common V6 checker (mean of front, side and rear) | V6 | V9 |",
+              "|---|---:|---:|",
+              *rows,
+              "",
+              "The V6 checker does not score the right-side duplicate separately. It scores front, side, side-without-arms (skipped when no Arm_* nodes exist), and rear. The V9 kit's independent four-view report is in this package.",
+              "",
+              "V6 used a 10.35 px half-grid after its automatic detector selected 20.70 px and produced an overly coarse first preview. V6 dimensions and voxel count are recorded in v6-build.log.",
+              "",
+              "No top view was supplied; internal depth and the top surface remain estimates for both reconstructions.",
+              "",
+              "Technical build/check completion does not constitute visual acceptance. Inspect the comparison image and both GLB/BLEND files before selecting a winner."
+          ]
+          (out / "ISSUE9_COMPARISON.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+          print("\n".join(report))
+          PY
+
+      - name: Upload Issue 9 comparison bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-9-v6-v9-sniper-comparison
+          path: |
+            out/issue9-v6/
+            out/issue9-v9/
+            out/issue9-comparison.png
+            out/ISSUE9_COMPARISON.md
+            test-input/issue9-primary.jpg
+            test-input/issue9-three-quarter.jpg
+            test-input/issue9-fourview-v6.jpg
+            test-input/issue9-v9/
+            logs/issue9/
+            work/v6/issue9_parts.json
+          if-no-files-found: warn
+          retention-days: 30
