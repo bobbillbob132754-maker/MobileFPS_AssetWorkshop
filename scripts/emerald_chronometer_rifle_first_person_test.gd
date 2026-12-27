@@ -1,4 +1,4 @@
-extends Node3D
+extends CharacterBody3D
 
 ## Standalone WPN-002 first-person handling test.
 ## This is a validation harness, not a replacement for the destination game's weapon controller.
@@ -6,6 +6,12 @@ extends Node3D
 const MAG_CAPACITY := 30
 const RELOAD_SECONDS := 0.62
 const FIRE_INTERVAL := 0.14
+const WALK_SPEED := 5.2
+const JUMP_SPEED := 4.5
+const GRAVITY := 12.0
+const LOOK_SENSITIVITY := 0.0024
+const TOUCH_LOOK_SENSITIVITY := 0.0030
+const JOYSTICK_RADIUS := 58.0
 
 @onready var camera: Camera3D = $Camera
 @onready var weapon_mount: Node3D = $Camera/WeaponMount
@@ -31,12 +37,22 @@ var ammo_label: Label
 var status_label: Label
 var fire_button: Button
 var reload_button: Button
+var joystick_base: Panel
+var joystick_knob: Panel
+
+var touch_move_vector := Vector2.ZERO
+var move_touch_id := -1
+var look_touch_id := -1
+var move_touch_origin := Vector2.ZERO
+var look_touch_last := Vector2.ZERO
 
 var magazine_home := Vector3.ZERO
 var slide_home := Vector3.ZERO
 var trigger_home := Vector3.ZERO
 var mount_home := Vector3.ZERO
 var mount_rotation_home := Vector3.ZERO
+var recoil_offset := Vector3.ZERO
+var recoil_rotation_offset := Vector3.ZERO
 
 var ammo_in_mag := MAG_CAPACITY
 var reserve_ammo := 90
@@ -50,7 +66,7 @@ var recoil_tween: Tween
 
 
 func _ready() -> void:
-	camera.position = Vector3.ZERO
+	camera.position = Vector3(0.0, 1.55, 0.0)
 	camera.current = true
 	weapon_mount.position = Vector3(0.28, -0.24, -0.82)
 	weapon.position = Vector3.ZERO
@@ -86,6 +102,15 @@ func _process(delta: float) -> void:
 	animation_clock += delta
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 
+	var movement_strength := clampf(Vector2(velocity.x, velocity.z).length() / WALK_SPEED, 0.0, 1.0)
+	var bob_offset := Vector3(
+		sin(animation_clock * 8.8) * 0.007 * movement_strength,
+		absf(cos(animation_clock * 17.6)) * 0.009 * movement_strength,
+		0.0
+	)
+	weapon_mount.position = mount_home + bob_offset + recoil_offset
+	weapon_mount.rotation = mount_rotation_home + recoil_rotation_offset
+
 	if Input.is_action_pressed("wpn002_fire") or touch_fire_held:
 		if fire_cooldown <= 0.0:
 			_fire_weapon()
@@ -104,9 +129,96 @@ func _process(delta: float) -> void:
 		chrono_sparks.rotate_y(delta * -0.46)
 
 
+func _physics_process(delta: float) -> void:
+	var input_vector := Input.get_vector("wpn002_move_left", "wpn002_move_right", "wpn002_move_forward", "wpn002_move_back")
+	input_vector = (input_vector + touch_move_vector).limit_length(1.0)
+
+	var forward := -global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var right := global_transform.basis.x
+	right.y = 0.0
+	right = right.normalized()
+	var movement := (right * input_vector.x + forward * -input_vector.y).normalized()
+
+	velocity.x = movement.x * WALK_SPEED
+	velocity.z = movement.z * WALK_SPEED
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	elif Input.is_action_just_pressed("wpn002_jump"):
+		velocity.y = JUMP_SPEED
+	else:
+		velocity.y = 0.0
+	move_and_slide()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_apply_look(event.relative, LOOK_SENSITIVITY)
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventScreenTouch:
+		_handle_screen_touch(event)
+	elif event is InputEventScreenDrag:
+		_handle_screen_drag(event)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("wpn002_reload") and not event.is_echo():
 		_begin_reload()
+
+
+func _handle_screen_touch(event: InputEventScreenTouch) -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	if event.pressed:
+		if move_touch_id == -1 and event.position.x < viewport_size.x * 0.44 and event.position.y > viewport_size.y * 0.52:
+			move_touch_id = event.index
+			move_touch_origin = event.position
+			touch_move_vector = Vector2.ZERO
+			_update_joystick_visual()
+		elif look_touch_id == -1 and not _touch_over_hud_buttons(event.position, viewport_size):
+			look_touch_id = event.index
+			look_touch_last = event.position
+	else:
+		if event.index == move_touch_id:
+			move_touch_id = -1
+			touch_move_vector = Vector2.ZERO
+			_update_joystick_visual()
+		if event.index == look_touch_id:
+			look_touch_id = -1
+
+
+func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	if event.index == move_touch_id:
+		var displacement := event.position - move_touch_origin
+		touch_move_vector = Vector2(
+			clampf(displacement.x / JOYSTICK_RADIUS, -1.0, 1.0),
+			clampf(displacement.y / JOYSTICK_RADIUS, -1.0, 1.0)
+		).limit_length(1.0)
+		_update_joystick_visual()
+	elif event.index == look_touch_id:
+		_apply_look(event.relative, TOUCH_LOOK_SENSITIVITY)
+		look_touch_last = event.position
+
+
+func _touch_over_hud_buttons(position: Vector2, viewport_size: Vector2) -> bool:
+	return position.x > viewport_size.x - 430.0 and position.y > viewport_size.y - 190.0
+
+
+func _apply_look(relative: Vector2, sensitivity: float) -> void:
+	rotation.y -= relative.x * sensitivity
+	camera.rotation.x = clampf(camera.rotation.x - relative.y * sensitivity, deg_to_rad(-78.0), deg_to_rad(78.0))
+
+
+func _update_joystick_visual() -> void:
+	if not is_instance_valid(joystick_knob):
+		return
+	joystick_knob.position = Vector2(48.0, 48.0) + touch_move_vector * 40.0
 
 
 func _bind_weapon_parts() -> void:
@@ -168,20 +280,30 @@ func _build_range_environment() -> void:
 	floor_material.albedo_color = Color(0.025, 0.041, 0.044, 1.0)
 	floor_material.metallic = 0.36
 	floor_material.roughness = 0.62
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "RangeFloorCollision"
+	floor_body.position = Vector3(0.0, -0.15, -16.0)
+	add_child(floor_body)
+	var floor_collision := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(70.0, 0.30, 70.0)
+	floor_collision.shape = floor_shape
+	floor_body.add_child(floor_collision)
+
 	var floor_mesh := PlaneMesh.new()
 	floor_mesh.size = Vector2(70.0, 70.0)
 	floor_mesh.material = floor_material
 	var floor := MeshInstance3D.new()
 	floor.name = "RangeFloor"
 	floor.mesh = floor_mesh
-	floor.position = Vector3(0.0, -1.4, -16.0)
-	add_child(floor)
+	floor.position.y = 0.15
+	floor_body.add_child(floor)
 
 
 func _build_range_target() -> void:
 	var target_body := StaticBody3D.new()
 	target_body.name = "RangeTarget"
-	target_body.position = Vector3(0.0, -0.05, -14.0)
+	target_body.position = Vector3(0.0, 1.48, -14.0)
 	target_body.add_to_group("range_target")
 	add_child(target_body)
 
@@ -277,7 +399,7 @@ func _build_hud() -> void:
 	status_label = Label.new()
 	status_label.position = Vector2(28.0, 91.0)
 	status_label.size = Vector2(760.0, 30.0)
-	status_label.text = "LMB / F  FIRE     R  RELOAD     TOUCH BUTTONS  •  FIXED RANGE CAMERA"
+	status_label.text = "WASD MOVE   •   HOLD RIGHT MOUSE / DRAG RIGHT SIDE TO LOOK   •   F FIRE   •   R RELOAD"
 	canvas.add_child(status_label)
 
 	var reticle := Label.new()
@@ -296,6 +418,33 @@ func _build_hud() -> void:
 
 	reload_button = _make_hud_button(canvas, "RELOAD", -410.0, -112.0, -228.0, -28.0)
 	reload_button.pressed.connect(_begin_reload)
+
+	var viewport_size := get_viewport().get_visible_rect().size
+	joystick_base = Panel.new()
+	joystick_base.name = "MoveJoystickBase"
+	joystick_base.position = Vector2(28.0, viewport_size.y - 188.0)
+	joystick_base.size = Vector2(150.0, 150.0)
+	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var base_style := StyleBoxFlat.new()
+	base_style.bg_color = Color(0.02, 0.10, 0.09, 0.42)
+	base_style.border_color = Color(0.30, 0.88, 0.65, 0.72)
+	base_style.set_border_width_all(2)
+	base_style.set_corner_radius_all(75)
+	joystick_base.add_theme_stylebox_override("panel", base_style)
+	canvas.add_child(joystick_base)
+
+	joystick_knob = Panel.new()
+	joystick_knob.name = "MoveJoystickKnob"
+	joystick_knob.position = Vector2(48.0, 48.0)
+	joystick_knob.size = Vector2(54.0, 54.0)
+	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var knob_style := StyleBoxFlat.new()
+	knob_style.bg_color = Color(0.19, 0.72, 0.50, 0.78)
+	knob_style.border_color = Color(0.62, 1.0, 0.80, 0.9)
+	knob_style.set_border_width_all(2)
+	knob_style.set_corner_radius_all(27)
+	joystick_knob.add_theme_stylebox_override("panel", knob_style)
+	joystick_base.add_child(joystick_knob)
 
 
 func _make_hud_button(parent: Control, text_value: String, left: float, top: float, right: float, bottom: float) -> Button:
@@ -330,6 +479,20 @@ func _register_input_actions() -> void:
 		var keyboard_reload := InputEventKey.new()
 		keyboard_reload.physical_keycode = KEY_R
 		InputMap.action_add_event("wpn002_reload", keyboard_reload)
+
+	_add_key_action("wpn002_move_forward", KEY_W)
+	_add_key_action("wpn002_move_back", KEY_S)
+	_add_key_action("wpn002_move_left", KEY_A)
+	_add_key_action("wpn002_move_right", KEY_D)
+	_add_key_action("wpn002_jump", KEY_SPACE)
+
+
+func _add_key_action(action_name: String, keycode: Key) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	var key_event := InputEventKey.new()
+	key_event.physical_keycode = keycode
+	InputMap.action_add_event(action_name, key_event)
 
 
 func _set_touch_fire(pressed: bool) -> void:
@@ -376,14 +539,14 @@ func _show_muzzle_flash() -> void:
 func _play_recoil() -> void:
 	if recoil_tween != null and recoil_tween.is_running():
 		recoil_tween.kill()
-	weapon_mount.position = mount_home
-	weapon_mount.rotation = mount_rotation_home
+	recoil_offset = Vector3.ZERO
+	recoil_rotation_offset = Vector3.ZERO
 	recoil_tween = create_tween()
 	recoil_tween.set_parallel(true)
-	recoil_tween.tween_property(weapon_mount, "position", mount_home + Vector3(0.0, 0.0, 0.045), 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	recoil_tween.tween_property(weapon_mount, "rotation", mount_rotation_home + Vector3(-0.055, 0.0, 0.0), 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	recoil_tween.chain().tween_property(weapon_mount, "position", mount_home, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	recoil_tween.parallel().tween_property(weapon_mount, "rotation", mount_rotation_home, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	recoil_tween.tween_property(self, "recoil_offset", Vector3(0.0, 0.0, 0.045), 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	recoil_tween.tween_property(self, "recoil_rotation_offset", Vector3(-0.055, 0.0, 0.0), 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	recoil_tween.chain().tween_property(self, "recoil_offset", Vector3.ZERO, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	recoil_tween.parallel().tween_property(self, "recoil_rotation_offset", Vector3.ZERO, 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _play_bolt_and_trigger() -> void:
@@ -450,6 +613,16 @@ func _run_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
+	var start_position := global_position
+	touch_move_vector = Vector2(0.0, -1.0)
+	await get_tree().create_timer(0.18).timeout
+	touch_move_vector = Vector2.ZERO
+	if global_position.z > start_position.z - 0.20:
+		push_error("WPN002_FIRST_PERSON_MOVE_TEST_FAILED")
+		get_tree().quit(1)
+		return
+	print("WPN002_MOVE=OK; DISTANCE=%.3f" % (start_position.z - global_position.z))
+
 	var starting_ammo := ammo_in_mag
 	_fire_weapon()
 	if ammo_in_mag != starting_ammo - 1:
@@ -464,7 +637,7 @@ func _run_smoke_test() -> void:
 		get_tree().quit(1)
 		return
 
-	print("WPN002_FIRST_PERSON_TEST=OK; FIRE=OK; RELOAD=OK; MAG=%d; RESERVE=%d" % [ammo_in_mag, reserve_ammo])
+	print("WPN002_FIRST_PERSON_TEST=OK; MOVE=OK; FIRE=OK; RELOAD=OK; MAG=%d; RESERVE=%d" % [ammo_in_mag, reserve_ammo])
 	get_tree().quit(0)
 
 
