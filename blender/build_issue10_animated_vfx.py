@@ -18,6 +18,18 @@ os.makedirs(RENDER_DIR, exist_ok=True)
 
 # Import the exact refined V18 mesh; never edit its geometry or materials.
 bpy.ops.wm.read_factory_settings(use_empty=True)
+# Ubuntu's Blender package uses its own Python path. Expose the matching
+# system dist-packages directory where python3-numpy is installed by CI.
+for package_path in ("/usr/lib/python3/dist-packages", "/usr/lib/python3/site-packages"):
+    if os.path.isdir(package_path) and package_path not in sys.path:
+        sys.path.insert(0, package_path)
+
+try:
+    import numpy as np
+    print("BLENDER_NUMPY_PREFLIGHT_OK", np.__version__, sys.version.split()[0])
+except Exception as exc:
+    raise RuntimeError("Blender Python cannot import the NumPy dependency required by the glTF importer: %s" % exc)
+
 bpy.ops.import_scene.gltf(filepath=INPUT)
 base_objects = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 if not base_objects:
