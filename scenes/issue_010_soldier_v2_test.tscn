@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/issue_010_magenta_crystal_soldier_v2/magenta_crystal_soldier_v2.tscn" id="1_soldier"]
+[ext_resource type="Script" path="res://scripts/characters/issue_010_soldier_v2_test.gd" id="2_test"]
+
+[node name="Issue10SoldierV2Test" type="Node3D"]
+script = ExtResource("2_test")
+
+[node name="Soldier" parent="." instance=ExtResource("1_soldier")]
