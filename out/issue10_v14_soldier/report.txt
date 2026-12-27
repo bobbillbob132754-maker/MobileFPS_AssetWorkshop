@@ -1,0 +1,11 @@
+ASSET issue10_v14_soldier: 61 long x 180 high x 121 wide, 300984 blocks
+views used: front, left, right, back
+
+front  shape 96  colour 95  lost 2%
+left   shape 96  colour 93  lost 1%
+right  shape 97  colour 96  lost 1%
+back   shape 96  colour 96  lost 1%
+
+Character sheet: 3rd view used as the side without the arm; arms built separately.
+
+These scores compare the model with YOUR FLAT VIEWS, not with a 3/4 reference. Not tested in Blender or Godot.
