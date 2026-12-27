@@ -293,6 +293,9 @@ bpy.ops.export_scene.gltf(
     filepath=OUTPUT,
     export_format="GLB",
     export_animations=True,
+    # Merge every active object action into one synchronized glTF clip so
+    # Godot can play all 90 effect objects together with a single AnimationPlayer.
+    export_animation_mode="ACTIVE_ACTIONS",
     export_frame_range=True,
     export_force_sampling=True,
     export_nla_strips=False,
