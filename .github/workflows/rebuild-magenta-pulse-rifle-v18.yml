@@ -8,6 +8,7 @@ on:
       - '.github/workflows/rebuild-magenta-pulse-rifle-v18.yml'
       - 'views/**'
       - 'reconstruction_source.zip'
+      - 'blender/build_magenta_pulse_rifle_v18_reference_match.py'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +26,7 @@ jobs:
         run: |
           unzip -o reconstruction_source.zip -d .
           test -s blender/build_magenta_pulse_rifle_v18.py
+          test -s blender/build_magenta_pulse_rifle_v18_reference_match.py
           test -s views/magenta_pulse_rifle_left.jpg
           test -s views/magenta_pulse_rifle_right.jpg
           test -s views/magenta_pulse_rifle_front.jpg
@@ -489,23 +491,23 @@ jobs:
           test -s out/v18_seed/magenta_pulse_rifle.glb
           echo "V18 source GLB ready: $(stat -c%s out/v18_seed/magenta_pulse_rifle.glb) bytes"
 
-      - name: Rebuild as separate voxel assemblies in Blender
+      - name: Rebuild directly from the hero reference in Blender
         run: |
           set -euo pipefail
-          mkdir -p assets/weapons/magenta_pulse_rifle_v18_reconstruction
-          blender --background --factory-startup --python blender/build_magenta_pulse_rifle_v18.py -- \
-            out/v18_seed/magenta_pulse_rifle.glb \
-            assets/weapons/magenta_pulse_rifle_v18_reconstruction
-          test -s assets/weapons/magenta_pulse_rifle_v18_reconstruction/magenta_pulse_rifle_v18_reconstructed.blend
-          test -s assets/weapons/magenta_pulse_rifle_v18_reconstruction/magenta_pulse_rifle_v18_reconstructed.glb
-          test -s assets/weapons/magenta_pulse_rifle_v18_reconstruction/reconstruction_report.json
+          mkdir -p assets/weapons/magenta_pulse_rifle_v18_reference_match
+          blender --background --factory-startup --python blender/build_magenta_pulse_rifle_v18_reference_match.py -- \
+            assets/weapons/magenta_pulse_rifle_v18_reference_match
+          test -s assets/weapons/magenta_pulse_rifle_v18_reference_match/magenta_pulse_rifle_v18_reference_match.blend
+          test -s assets/weapons/magenta_pulse_rifle_v18_reference_match/magenta_pulse_rifle_v18_reference_match.glb
+          test -s assets/weapons/magenta_pulse_rifle_v18_reference_match/reference_match_report.json
+          test -s assets/weapons/magenta_pulse_rifle_v18_reference_match/hero_reference_match.png
 
       - name: Persist generated Blender and Godot assets on this branch
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/weapons/magenta_pulse_rifle_v18_reconstruction
+          git add assets/weapons/magenta_pulse_rifle_v18_reconstruction assets/weapons/magenta_pulse_rifle_v18_reference_match
           if ! git diff --cached --quiet; then
             git commit -m 'Build V18 rifle reconstruction in Blender'
             git push origin HEAD:asset/magenta-pulse-rifle-v18-reconstruction
@@ -517,6 +519,7 @@ jobs:
           name: magenta-pulse-rifle-v18-blender-reconstruction
           path: |
             assets/weapons/magenta_pulse_rifle_v18_reconstruction/
+            assets/weapons/magenta_pulse_rifle_v18_reference_match/
             out/v18_seed/grid.png
             out/v18_seed/v18_build.log
           if-no-files-found: error
