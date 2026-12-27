@@ -325,10 +325,14 @@ for index in range(14):
         shard,
         "VFX_CrystalTrail_%02d" % index,
         (
-            (mist_bright, height * 0.030, 1.25),
-            (mist_soft, height * 0.070, 1.65),
+            # Overlapping soft puffs make a continuous plume rather than
+            # isolated beads; opacity decreases farther behind the shard.
+            (mist_bright, height * 0.018, 1.55),
+            (mist_mid, height * 0.045, 1.85),
+            (mist_mid, height * 0.075, 1.95),
+            (mist_soft, height * 0.108, 1.90),
         ),
-        height * 0.010,
+        height * 0.017,
         base_scale
     )
 
@@ -369,11 +373,13 @@ for index in range(64):
         spark,
         "VFX_SparkTrail_%03d" % index,
         (
-            (mist_bright, height * 0.028, 1.10),
-            (mist_mid, height * 0.060, 1.38),
-            (mist_soft, height * 0.094, 1.62),
+            # Four overlapping layers form a visible tapered pink haze wake.
+            (mist_bright, height * 0.018, 1.35),
+            (mist_mid, height * 0.046, 1.65),
+            (mist_mid, height * 0.078, 1.90),
+            (mist_soft, height * 0.112, 1.95),
         ),
-        height * 0.012,
+        height * 0.020,
         base_scale
     )
 
