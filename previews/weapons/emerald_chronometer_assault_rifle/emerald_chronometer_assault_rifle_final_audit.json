@@ -52,10 +52,10 @@
     "roll_degrees": -4.209
   },
   "construction": "9 mm fine-grid stepped voxel occupancy derived from 18 mm design grid; exposed-face culling; logical-part/material batching; hand-authored micro-layers",
-  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, ribbed open receiver cage, separated slide and stock panels, three segmented square energy collars, and hand-authored micro-layers",
+  "geometry_method": "fine-grained 9 mm voxel grid with exposed-face culling, layered firearm armour, three square mechanical foreguard housings with inner circular mint hoops, brass chronometer gear train, segmented holographic index rings, radial emerald vortex filaments and animated energy sparks",
   "design_grid_size_m": 0.018,
   "grid_size_m": 0.009,
-  "mesh_objects": 46,
+  "mesh_objects": 54,
   "mesh_names": [
     "MuzzlePlasma",
     "FloatingEnergyPixels",
@@ -101,19 +101,27 @@
     "ChronoSatelliteGears",
     "ChronoHands",
     "BrassEnergyCollarClips",
+    "ChronoHoloRing",
+    "ChronoHoloBrassArcs",
+    "ChronoVortexArcs",
+    "ChronoVortexFilaments",
+    "ChronoEnergySparks",
+    "CircularChronoHoopFrames",
+    "CircularChronoHoopSegments",
+    "CircularChronoHoopTerminals",
     "BrassReceiverHardware",
     "GoldRailInlays"
   ],
-  "vertices": 511264,
-  "faces": 127940,
+  "vertices": 561216,
+  "faces": 140428,
   "bounds_m": {
     "x": 2.3275,
-    "y": 0.468,
+    "y": 0.522,
     "z": 1.122
   },
   "bounds_min_m": [
     -1.2655,
-    -0.288,
+    -0.342,
     -0.522
   ],
   "bounds_max_m": [
@@ -192,8 +200,8 @@
     "emerald_chronometer_rifle_final_top_inferred.png"
   ],
   "blender_version": "4.0.2",
-  "glb_bytes": 14303460,
-  "blend_bytes": 26260032,
-  "glb_sha256": "32c070860b25ef45c90d219f5ed766bc2dd9259341833d378f3ad559c6b0b33c",
-  "blend_sha256": "3b87b9bd7449a0f9deb8a1a7b767a37515372a4091b66026c182d590e49c9800"
+  "glb_bytes": 15664804,
+  "blend_bytes": 28682564,
+  "glb_sha256": "7546f13956899674db335335316fc9a76a728d609a9067515eede82794cdbc63",
+  "blend_sha256": "8a53e019a74de8b42608918abbe0292b60d286e742e4652cd3661f65c88b5111"
 }
