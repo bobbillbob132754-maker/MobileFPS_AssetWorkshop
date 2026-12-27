@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
           curl -fL --retry 3 'https://github.com/user-attachments/assets/dd52fd29-2271-440d-9df2-9d354721cee2' -o test-input/issue9-primary.jpg
           curl -fL --retry 3 'https://github.com/user-attachments/assets/21d1ce5b-920b-4613-a127-b74d8c82e682' -o test-input/issue9-three-quarter.jpg
-          python - <<'PY'
+          work/v6/.venv/bin/python - <<'PY'
           from pathlib import Path
           from PIL import Image, ImageOps
           import json
@@ -259,7 +259,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          python - <<'PY'
+          work/v6/.venv/bin/python - <<'PY'
           from pathlib import Path
           from PIL import Image, ImageDraw, ImageFont, ImageOps
           import json
