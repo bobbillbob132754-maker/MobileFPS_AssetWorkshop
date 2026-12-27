@@ -138,6 +138,11 @@ box("ForeEnd","Lower handguard rail",(-2.18,-.205,0),(3.64,.10,.86),"maroon",.01
 for zs in (-1,1):
     z=zs*.425
     side_plate("ForeEnd","Long side cheek", -2.18,.15,z,3.48,.46,.09,"dark",.022)
+    # Raised grey front shroud panels like the machined segmented muzzle-side plates.
+    side_plate("ForeEnd","Front shroud grey face", -3.69,.15,zs*.53,.50,.34,.055,"steel",.012)
+    side_plate("ForeEnd","Front shroud dark inset", -3.69,.15,zs*.565,.34,.22,.025,"black",.008)
+    for vi in range(5):
+        side_plate("ForeEnd","Front shroud vent", -3.83+vi*.07,.15,zs*.586,.028,.13,.018,"steel_hi",.004)
     side_plate("ForeEnd","Side cheek inset", -2.18,.17,zs*.478,3.16,.29,.035,"black",.012)
     # Repeated vents with machined rims, running along fore-end.
     for i in range(15):
@@ -202,8 +207,11 @@ box("Receiver","Top cover plate",(.47,.685,0),(1.92,.11,.82),"burg_hi",.012)
 for zs in (-1,1):
     z=zs*.485
     side_plate("Receiver","Receiver side armour",.48,.205,z,1.72,.62,.075,"burg",.018)
-    side_plate("Receiver","Dark receiver perimeter frame",.48,.205,zs*.535,1.80,.70,.045,"black",.012)
-    side_plate("Receiver","Raised receiver cheek plate",.47,.205,zs*.565,1.53,.50,.035,"maroon",.010)
+    # Narrow perimeter rails frame the receiver plate without covering its circuitry.
+    side_plate("Receiver","Receiver frame front edge",-.36,.205,zs*.545,.045,.58,.03,"black",.008)
+    side_plate("Receiver","Receiver frame rear edge",1.32,.205,zs*.545,.045,.58,.03,"black",.008)
+    side_plate("Receiver","Receiver frame upper lip",.48,.505,zs*.545,1.72,.035,.03,"black",.006)
+    side_plate("Receiver","Receiver frame lower lip",.48,-.095,zs*.545,1.72,.035,.03,"black",.006)
     side_plate("Receiver","Upper receiver inlay",.47,.47,zs*.53,1.55,.10,.035,"dark",.008)
     side_plate("Receiver","Neon channel undercut",.45,.46,zs*.552,1.34,.045,.018,"black",.004)
     # A crisp stepped circuit path: long strip, terminals, right-angle branches.
