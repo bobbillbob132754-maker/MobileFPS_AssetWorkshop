@@ -1,0 +1,49 @@
+front: edge gap 65.4px of 1101px wide; camera yaw 14 pitch -1
+side: edge gap 13.8px of 1101px wide; camera yaw -91 pitch 0
+SKIPPED side_noarm: name the arm parts Arm_...
+back: edge gap 51.4px of 1101px wide; camera yaw 194 pitch -1
+front.glow                           5.4
+back.glow                           13.3
+side.zone.top2                      35.8
+side.glow                           38.1
+back.zone.top4                      43.8
+back.zone.top1                      44.0
+back.zone.top3                      46.3
+front.zone.top4                     48.1
+back.zone.top2                      49.5
+side.zone.top3                      52.8
+front.zone.top1                     54.9
+front.zone.top2                     62.5
+front.zone.top3                     63.4
+front.colour                        69.9
+side.zone.top1                      70.2
+back.colour                         71.6
+back.shape                          76.1
+back.zone.bottom3                   78.5
+front.shape                         78.6
+back.zone.bottom2                   78.8
+front.zone.bottom1                  79.3
+front.zone.bottom4                  80.5
+back.zone.bottom1                   81.4
+back.zone.bottom4                   81.4
+side.shape                          85.6
+front.zone.bottom3                  87.4
+side.zone.bottom3                   87.5
+side.zone.bottom2                   87.8
+front.zone.bottom2                  88.0
+side.zone.bottom4                   88.5
+front.zone.middle1                  89.0
+front.zone.middle4                  89.0
+side.colour                         89.8
+side.zone.bottom1                   90.5
+side.zone.top4                      90.6
+front.zone.middle3                  95.7
+front.zone.middle2                  96.0
+back.zone.middle4                   96.0
+back.zone.middle1                   97.6
+side.zone.middle4                   97.8
+side.zone.middle1                   98.6
+side.zone.middle3                   98.9
+side.zone.middle2                   99.9
+back.zone.middle2                  100.0
+back.zone.middle3                  100.0
