@@ -1,4 +1,4 @@
-name: VEH-002 Blender Baseline
+name: VEH-002 Blender Baseline and Improvement Passes
 
 on:
   workflow_dispatch:
@@ -6,6 +6,7 @@ on:
     paths:
       - "blender/source/veh-002/**"
       - "blender/inspect_vehicle_baseline.py"
+      - "blender/veh_002_improvement_pass.py"
       - ".github/workflows/veh-002-blender-baseline.yml"
 
 permissions:
@@ -41,7 +42,7 @@ jobs:
           test -s blender/source/veh-002/vehicle_v3.glb
           file blender/source/veh-002/vehicle_v3.glb
 
-      - name: Inspect and render baseline
+      - name: Inspect and render original V3 baseline
         shell: bash
         run: |
           "${RUNNER_TEMP}/blender/blender" --background --factory-startup \
@@ -49,10 +50,34 @@ jobs:
             --input blender/source/veh-002/vehicle_v3.glb \
             --output-dir "${RUNNER_TEMP}/veh-002-baseline"
 
-      - name: Upload baseline renders and report
+      - name: Upload untouched V3 baseline
         uses: actions/upload-artifact@v4
         with:
           name: VEH-002-baseline-${{ github.run_number }}
           path: ${{ runner.temp }}/veh-002-baseline/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Run Pass 01 — mesh integrity and topology
+        shell: bash
+        run: |
+          "${RUNNER_TEMP}/blender/blender" --background --factory-startup \
+            --python blender/veh_002_improvement_pass.py -- \
+            --input blender/source/veh-002/vehicle_v3.glb \
+            --output-dir "${RUNNER_TEMP}/veh-002-pass01"
+
+      - name: Render Pass 01 preview
+        shell: bash
+        run: |
+          "${RUNNER_TEMP}/blender/blender" --background --factory-startup \
+            --python blender/inspect_vehicle_baseline.py -- \
+            --input "${RUNNER_TEMP}/veh-002-pass01/vehicle_v3_pass01_geometry.glb" \
+            --output-dir "${RUNNER_TEMP}/veh-002-pass01/preview"
+
+      - name: Upload Pass 01 model, preview and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: VEH-002-improvement-pass-01-${{ github.run_number }}
+          path: ${{ runner.temp }}/veh-002-pass01/
           if-no-files-found: error
           retention-days: 14
