@@ -18,7 +18,11 @@ button{pointer-events:auto;border:1px solid #52657d;background:#172434eF;color:#
 <div id="bar"><h1>OBSIDIAN CIRCUIT GT · 3D VIEW</h1><button id="reset">Reset view</button></div>
 <div id="status">Starting 3D viewer…</div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/loaders/GLTFLoader.js';
 const status=document.querySelector('#status'), host=document.querySelector('#view');
