@@ -215,3 +215,14 @@ The armour component count also rose from 277 to 282, and its largest component 
 - Five orthographic occupancy masks: front +12, rear +12, left +14, right +14, top unchanged; no missing baseline cells. Full-car matched default-view comparison shows the change localized at the roof/windscreen junction.
 - Candidate 05 local Three.js viewer loaded at 2,220 mirrored placements. Final deployed orbit/zoom checks and physical Android checks are separate and must not be inferred from the local data audit.
 - Kept as an isolated review candidate pending the user's visual approval. Nothing published; main/live/checkpoint and protected GLB untouched.
+
+ 
+### Candidate 05 — deployed preview verification (30 December 2026)
+
+- **Deployment:** READY Vercel preview `dpl_9Ljg62qmqETYFHd2wjcJQQujjAp5` at `https://obsidian-circuit-voxel-gt-preview-i6pn8hra9-new-project-d9d8.vercel.app/`. The two viewer files were uploaded directly from the preview branch after Vercel's Git-source lookup returned `git_info_fail`. The deployment has no production alias; it belongs to the separate preview project.
+- **Access:** Temporary review link: `https://obsidian-circuit-voxel-gt-preview-i6pn8hra9-new-project-d9d8.vercel.app/?_vercel_share=Jh442adXqdLMlO2DJf29rt1woUBdldVl` (expires 31 December 2026 at 22:41:28 UTC).
+- **Exact-deployment browser check:** HTTP 200; viewer canvas present; status reports 2,220 mirrored blocks; fetched model version is Candidate 05 with 1,117 stored tokens and part counts a464,b17,c86,d82,e5,f97,g70,h243,i30,j23. Orbit drag and wheel zoom changed the rendered canvas. No console errors or failed requests.
+- **Phone-size layout check:** At 412×915 CSS pixels the same deployment continued to load, and the canvas filled the viewport. This is browser viewport emulation/resizing only, not a physical Android touch/pinch test.
+- **Integrity re-check:** Main model SHA remains `79ae4e08a1b2820fd322b0e4727eb878b26145e5`; checkpoint model SHA remains `80584bd5d3237df8c094f6893bdc253d10329cfd`; protected GLB SHA remains `d0cf894e9848c5cf7ce09d8bdf706f3942708880`.
+- **Final limitations:** No calibrated seven-camera 3D comparison, physical-phone test or formal reference-fit score. The matched 3D screenshot comparison used the same default camera/lighting; five orthographic masks were audited separately.
+- **Publication:** Not published. Main/live, checkpoint and protected GLB unchanged.
