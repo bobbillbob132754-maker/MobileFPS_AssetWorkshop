@@ -96,3 +96,14 @@
 - **Not checked:** Full seven-view quantitative comparison, physical Android touch/pinch and reset-view behaviour. See the branch `PROGRESS.md` for the exact lighting values and verification details.
 - **Published:** No. Live site and protected GLB remain unchanged.
 - **Next:** User reviews lighting before the front bumper/grille geometry is reconstructed.
+
+
+## Active preview branch pointer — 30 December 2026
+
+- **Branch:** [preview/front-bumper-grille-depth-2026-12-30](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/front-bumper-grille-depth-2026-12-30)
+- **Latest branch commit:** [b8aab45d0c6bc26e7d288c8e615c77efd997feb1](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/b8aab45d0c6bc26e7d288c8e615c77efd997feb1).
+- **Task:** Front bumper/grille depth only. The preview adds a recessed backing, a framed three-slat grille and a thicker chrome bumper band. The lighting remains as approved. No spoiler or unrelated model parts were changed.
+- **Model:** 1,112→1,115 stored tokens; 2,210→2,216 mirrored placements; +24 occupied backing/frame cells, no removed cells. Per-part counts and orthographic regression details are recorded in the branch PROGRESS.md.
+- **Interactive preview:** [Open the front bumper/grille preview](https://obsidian-circuit-voxel-gt-preview-8brhoksjv-new-project-d9d8.vercel.app/?_vercel_share=xqKPjxPhVtlRNUSUTUCKa7FZLr1N7spd). The exact deployment loaded in Chrome; front/side inspection, orbit, zoom and reset were checked. Physical Android touch and a complete seven-view screenshot set were not checked.
+- **Published:** No. Main live viewer/model and protected detailed GLB are unchanged.
+- **Next:** User reviews the front bumper/grille. Wait for approval before any spoiler work; do not publish without the exact command PUBLISH.
