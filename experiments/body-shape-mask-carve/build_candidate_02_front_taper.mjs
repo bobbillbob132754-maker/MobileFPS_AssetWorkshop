@@ -16,14 +16,14 @@ const digits = "0123456789abcdefghijklmnopqrstuvwxyz";
 
 function base36(value) {
   if (!Number.isInteger(value) || value < 0 || value >= 36) {
-    throw new Error(`Invalid base-36 value: ${value}`);
+    throw new Error(\`Invalid base-36 value: \${value}\`);
   }
   return digits[value];
 }
 
 function decode(token) {
   if (!/^[0-9a-z]{2}[0-9]{2}[0-9a-z]{3}$/.test(token)) {
-    throw new Error(`Malformed voxel token: ${token}`);
+    throw new Error(\`Malformed voxel token: \${token}\`);
   }
   return {
     x: parseInt(token[0], 36),
@@ -37,9 +37,9 @@ function decode(token) {
 
 function encode({ x, y, z, dx, dy, dz }) {
   if (z < 0 || z > 99 || dx < 1 || dy < 1 || dz < 1 || z + dz > 100) {
-    throw new Error(`Invalid voxel cuboid: ${JSON.stringify({ x, y, z, dx, dy, dz })}`);
+    throw new Error(\`Invalid voxel cuboid: \${JSON.stringify({ x, y, z, dx, dy, dz })}\`);
   }
-  return `${base36(x)}${base36(y)}${String(z).padStart(2, "0")}${base36(dx)}${base36(dy)}${base36(dz)}`;
+  return \`\${base36(x)}\${base36(y)}\${String(z).padStart(2, "0")}\${base36(dx)}\${base36(dy)}\${base36(dz)}\`;
 }
 
 function trimToken(token) {
@@ -84,21 +84,21 @@ const originalNonArmour = Object.fromEntries(
   Object.entries(model.vox).filter(([part]) => part !== "a")
 );
 model.vox.a = model.vox.a
-  .map((group) => group.trim().split(/\\s+/).filter(Boolean).flatMap(trimToken).join(" "))
+  .map((group) => group.trim().split(/\s+/).filter(Boolean).flatMap(trimToken).join(" "))
   .filter(Boolean);
 model.version = "1.0-body-shape-mask-carve-candidate-02-front-taper";
 
 for (const [part, groups] of Object.entries(originalNonArmour)) {
   if (JSON.stringify(model.vox[part]) !== JSON.stringify(groups)) {
-    throw new Error(`Protected material part ${part} changed unexpectedly.`);
+    throw new Error(\`Protected material part \${part} changed unexpectedly.\`);
   }
 }
 
-writeFileSync(outputPath, JSON.stringify(model, null, 2) + "\\n");
+writeFileSync(outputPath, JSON.stringify(model, null, 2) + "\n");
 console.log(JSON.stringify({
   status: "Candidate 02 rebuilt",
   outputPath,
-  armourTokenCount: model.vox.a.reduce((n, group) => n + group.split(/\\s+/).filter(Boolean).length, 0),
+  armourTokenCount: model.vox.a.reduce((n, group) => n + group.split(/\s+/).filter(Boolean).length, 0),
   protectedMaterialsPreserved: true,
   cutsByZ: Object.fromEntries(cuts),
 }, null, 2));
