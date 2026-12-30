@@ -159,10 +159,10 @@ def build_transforms(masks, wheel_centres):
         },
         "top": {
             "u": "z", "v": "x",
-            "px": "2591 - ((z + 0.5) - 3) * (1021 / 94)",
+            "px": "2591 - (z + 0.5) * (1021 / 100)",
             "py": "224 + (x + 0.5) * 11.5333",
-            "scaleZ": 1021 / 94, "scaleX": 519 / 45,
-            "calibration": "estimated from segmented silhouette length z≈3..97, cross-checked against the side-view wheelbase alignment",
+            "scaleZ": 1021 / 100, "scaleX": 519 / 45,
+            "calibration": "estimated from full 100-block grid length and segmented top-view silhouette bounds; not a measured camera fit",
         },
         "left": {
             "u": "z", "v": "y",
@@ -283,23 +283,43 @@ def main():
             counts = {str(t): 0 for t in report["thresholdsPixels"]}
             max_distance = 0.0
             outside5 = []
+            projected = defaultdict(list)
             for cell in sorted(cells):
-                px, py = pixel_for(view, cell, transforms)
+                x, y, z = cell
+                if view in ("front", "rear"):
+                    projected[(x, y)].append(cell)
+                elif view == "top":
+                    projected[(x, z)].append(cell)
+                else:
+                    projected[(z, y)].append(cell)
+            projected_counts = {str(t): 0 for t in report["thresholdsPixels"]}
+            for point, source_cells in projected.items():
+                representative = source_cells[0]
+                px, py = pixel_for(view, representative, transforms)
                 dist = sample_distance(panels[view], px, py)
                 max_distance = max(max_distance, dist)
                 for threshold in report["thresholdsPixels"]:
                     if dist > threshold:
-                        counts[str(threshold)] += 1
+                        counts[str(threshold)] += len(source_cells)
+                        projected_counts[str(threshold)] += 1
                 if dist > 5.0:
-                    outside5.append((cell, round(px, 1), round(py, 1), round(dist, 1)))
+                    outside5.append({
+                        "projectedPoint": list(point),
+                        "representativeVoxel": list(representative),
+                        "voxelsAtProjectedPoint": len(source_cells),
+                        "pixel": [round(px, 1), round(py, 1)],
+                        "distanceOutsidePixels": round(dist, 1),
+                    })
             bounds = None
             if outside5:
-                xyz = [v[0] for v in outside5]
-                bounds = [[min(p[i] for p in xyz) for i in range(3)],
-                          [max(p[i] for p in xyz) for i in range(3)]]
+                points = [v["representativeVoxel"] for v in outside5]
+                bounds = [[min(p[i] for p in points) for i in range(3)],
+                          [max(p[i] for p in points) for i in range(3)]]
             report["outsideMaskByPartAndView"][part][view] = {
                 "totalCells": len(cells),
+                "uniqueProjectedPixels": len(projected),
                 "outsideCells": counts,
+                "outsideProjectedPixels": projected_counts,
                 "maxOutsideDistancePixels": round(max_distance, 2),
                 "outside5pxGridBounds": bounds,
                 "outside5pxExamples": outside5[:20],
