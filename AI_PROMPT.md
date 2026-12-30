@@ -31,7 +31,7 @@ Follow these instructions in every chat. Before project work, read this file and
 - web-viewer/voxel-model.json: current editable voxel car shape and material data.
 - web-viewer/index.html: browser viewer; it loads voxel-model.json.
 - obsidian-circuit-voxel-gt (1).glb: detailed baked-shading model. Preserve unchanged.
-- reference/: saved reference material and source notes.
+- reference/: the three approved reference images and their source/usage note.
 - tools/render_orthographic.py: read-only orthographic drawings from voxel-model.json.
 - AI_PROMPT.md: these instructions.
 - PROGRESS.md: dated project history.
@@ -54,10 +54,17 @@ The old obsidian-circuit-voxel-gt-project.zip is historical only. Do not rebuild
 - Recount all parts before and after each edit. Explain every difference. Only the requested part may change.
 
 ## Reference-led checks
-1. Open the actual newest reference image. If it cannot be opened, stop and say so.
-2. Save the reference in reference/ and record its source URL/date.
-3. Name each view: front, rear, left, right, top or angled. State what each view cannot show.
-4. Match front/rear/side/top using flat orthographic views. For angled views, use at least six matching landmarks and calculate the camera; report fit error.
+The reference target is exactly these three images in reference/; do not add other image sources or silently substitute alternatives:
+1. REFERENCE_01_FIVE_VIEW.jpg — the flat front, rear, top, left-side and right-side sheet. Use this as the primary source for orthographic shape measurements and alignment. It is also the image attached to GitHub Issue #15.
+2. REFERENCE_02_FRONT_THREE_QUARTER.jpg — front three-quarter view. Use it to understand front corner depth, bonnet/nose transitions, front wheel/arch volume, windscreen and visible side details. Do not treat perspective lengths as exact orthographic measurements.
+3. REFERENCE_03_REAR_THREE_QUARTER.jpg — rear three-quarter view. Use it to understand rear corner depth, tail/rear panel transitions, spoiler, rear wheel/arch volume and visible side details. Do not treat perspective lengths as exact orthographic measurements.
+
+Use the three images together as complementary views of the same target. The five-view sheet remains the authority for flat-view proportions; angled images add depth/context and must not override measurable flat-view evidence. If a feature is hidden or ambiguous in all three, mark it hidden/uncertain rather than guessing.
+
+1. Open and inspect all three actual image files before a reference-led CHECK or FIX. If any cannot be opened, stop and say so.
+2. Record each image's source and role in reference/ISSUE_15_REFERENCE.md.
+3. Name views and state what each view cannot show.
+4. Match front/rear/side/top using flat orthographic views. For angled views, use at least six matching landmarks and calculate the camera; report fit error if using them quantitatively.
 5. Align using wheel centres and ground line. Rear wheel centre z=21.5, front wheel centre z=75.5; wheelbase=54 blocks.
 6. Use tools/render_orthographic.py to draw projections directly from the voxel JSON. Do not rely only on a 3D browser screenshot.
 7. Produce reference, current model, 50% overlay and difference map (red=extra model, blue=missing model).
