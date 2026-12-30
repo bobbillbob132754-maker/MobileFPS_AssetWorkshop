@@ -69,3 +69,19 @@ The armour component count also rose from 277 to 282, and its largest component 
 **Decision:** Reject this shoulder-trim rule. It was simulated in memory only. No Candidate 02 JSON was created, no model or material tokens were changed, and no new preview was made. Do not re-use this exact x-edge/z-band trim.
 
 **What remains:** Candidate 01 stays the latest isolated candidate. The remaining body mismatch needs better front/rear/top and vertical calibration and a more targeted shoulder/roof profile method. Do not make another geometry change until the mask registration and outlier locations are independently inspected.
+
+
+## 30 December 2026 — Refined roof and shoulder measurements (NO GEOMETRY CHANGE)
+
+- **Scope:** Measurement-only pass on `experiment/body-shape-mask-carve-2026-12-30`. The saved checkpoint model, Candidate 01, main model/viewer, main progress record, live site and protected GLB were not edited.
+- Re-opened all three approved reference images. Reference SHAs are recorded in `ROOF_SHOULDER_MEASUREMENT_AUDIT.md`.
+- **Found and corrected a measurement flaw:** the previous side-view crop ended at image row 1295 and clipped the lower tyre/body silhouette. A new reference-only crop extends to row 1318. Threshold 225 with a 7×7 close avoids the faint floor/shadow line; thresholds 200–225 gave stable side x-endpoints.
+- Refined side-wheelbase limits: left z=97.147..3.605, right z=97.013..3.540; mean front z=97.080, rear z=3.572, span=93.508 blocks.
+- Refined top calibration: bounds x=1575..2588, y=229..736; longitudinal scale 10.8333 px/block; transverse scale 11.2667 px/block.
+- Corrected side envelope calibration: y bounds approximately 978..1317 across 28 occupied vertical blocks, or 12.1071 px/block. The former 10.9655 px/block setting is superseded for roof/shoulder comparisons.
+- Compared the two side-reference roof contours with the checkpoint model's top occupied voxel at matching z stations. The strongest apparent vertical mismatch is z=49..65 (reference upper contour sits roughly 3–8 blocks above the model top edge). A model-only high ridge appears at z=69..71. Relevant current source tokens are listed in the measurement audit; no tokens were changed.
+- Top silhouette-width comparison flags possible excess width near z=4..12, z=68..80 and especially z=96. The core armour width around z=36..56 is mostly close, with a local z=48 wide slice. These are provisional mask diagnostics, not approval to trim anything; bright protected details and threshold effects can alter the apparent width.
+- **Decision:** No Candidate 02. Do not modify roof, shoulder, mirrors, lights, chrome, tyres or other parts until the flagged stations are checked with calibrated cross-view landmarks and material-aware overlays.
+- **Artifacts:** `ROOF_SHOULDER_MEASUREMENT_AUDIT.md` contains the revised calibration, profile tables, uncertainties and next inspection targets.
+- **Not checked:** Calibrated three-quarter camera reprojection, a fully revised/retested version of `analyze_reference_masks.py`, browser preview, interactive viewer, browser console or Android touch controls.
+- **Next:** Update and verify the reference-analysis script against these revised crops/transforms, then generate material-aware roof/shoulder overlays. Geometry must remain unchanged until that diagnostic passes.
