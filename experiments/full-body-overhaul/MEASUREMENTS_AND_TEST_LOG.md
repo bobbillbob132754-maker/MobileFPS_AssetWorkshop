@@ -106,3 +106,43 @@ The largest shell component is substantial, but 32 separate shell components and
 5. Only after the geometry passes those checks, make a dedicated interactive preview using the exact prototype data.
 
 No change has been made to the saved checkpoint, main progress record, main viewer, live website or protected GLB. No publish or merge has occurred.
+
+
+## Measurement refinement — native image size and independent view registration
+
+**Reference asset verification:** Read the JPEG headers directly from the exact approved files. All three are 2688 × 1512 pixels. Their Git blob SHAs remain the values listed above. The five-view sheet is a composite layout: the top panel and side panel are not drawn at the same pixel scale. A single shared pixels-per-block value would distort the body when measurements are transferred between views.
+
+**Registration method:** Keep the known wheel centres fixed at rear z=21.5 and front z=75.5 (54 blocks apart). Register the left-side panel and top panel independently using their visible wheel centres. The side panel gives an approximate scale of 13.2 pixels/block; the top panel is approximately 10.8 pixels/block. These are visual panel-coordinate estimates, not a result from automated image segmentation. The front/rear panels are used to cross-check full width; the top panel controls longitudinal half-width changes; the side panel controls upper height and longitudinal roof/nose/tail transitions.
+
+**Accuracy limits:** No automated pixel-edge extraction or camera reprojection solver is available in this pass. The station measurements below are refined visual estimates, not pixel-perfect traces. The wheel-centre z anchors and 54-block wheelbase are fixed. Half-width and top-height values remain estimated; hidden underside geometry remains uncertain. The angled images are still qualitative depth checks and have not been used to claim a calibrated camera fit.
+
+### Revised longitudinal cross-section stations
+
+The earlier draft was too narrow at the wheel/shoulder sections. The revised profile opens the main body to about 22 blocks per side, keeps the raised roof/cabin narrower at about 15 blocks per side, and retains the front/rear taper visible in the orthographic sheet.
+
+| z | Estimated half-width | Estimated top y | Region | Confidence |
+|---:|---:|---:|---|---|
+| 0 | 15.0 | 18.0 | Rear-most body/tail | Low |
+| 4 | 18.0 | 19.0 | Rear tail shoulder | Medium |
+| 12 | 21.0 | 21.0 | Rear deck | Medium |
+| 21.5 | 22.0 | 21.5 | Rear axle / quarter | z fixed; width estimated |
+| 29 | 21.0 | 22.0 | Rear quarter | Medium |
+| 35 | 18.0 | 25.0 | Rear cabin transition | Medium |
+| 41 | 15.0 | 28.0 | Rear roof transition | Medium |
+| 50 | 15.0 | 28.0 | Roof | Medium |
+| 59 | 15.0 | 28.0 | Roof / front transition | Medium |
+| 65 | 18.0 | 26.0 | Windscreen transition | Medium |
+| 70 | 21.0 | 22.0 | Bonnet/cabin transition | Medium |
+| 75.5 | 22.0 | 21.5 | Front axle / quarter | z fixed; width estimated |
+| 84 | 22.0 | 21.0 | Front bonnet | Medium |
+| 92 | 19.5 | 20.0 | Nose taper | Medium |
+| 97 | 16.5 | 17.0 | Nose | Low |
+| 99 | 13.5 | 15.0 | Front-most tip | Low |
+
+**Cross-view checks:** Maximum half-width is constrained by the front/rear orthographic views and the top-view body envelope; the narrow cabin is constrained by the top view and side-view cabin outline. Maximum shell height remains below the grid ceiling (y=28). The width and height values are control estimates for a voxel prototype; they are not presented as measured facts from the three-quarter pictures.
+
+## Prototype 02 — geometry method and validation
+
+Prototype 02 is generated from a filled, interpolated cross-sectional body volume, then converted to its exposed voxel boundary. This replaces the previous direct one-voxel surface tracing. Wheel-arch pockets are cut into the outer side zone while preserving the existing tyre and detail parts. Existing non-armour parts are copied unchanged from the saved checkpoint and their occupied cells are kept clear of the new armour boundary.
+
+The curved voxel transitions create some diagonal-only contacts. The builder adds minimal face-neighbour bridge cells where a safe path exists. Any remaining disconnected boundary is classified by its coordinates: the main outer shell must be face-connected; the separate wheel-arch inner liner is retained only as an intentional clearance surface behind the tyre. Unexplained single-cell fragments are removed. Full token, bounds, overlap, mirror and component checks are required before a preview can be considered.
