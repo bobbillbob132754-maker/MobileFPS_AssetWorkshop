@@ -48,3 +48,24 @@ No candidate geometry has been created. No preview is ready.
 - **Decision:** Candidate 01 is a promising narrow experiment, not a completed body overhaul. Keep it in the experiment folder for the next isolated test. Do not preview or publish it yet.
 - **Not checked:** Browser console, interactive viewer controls, physical Android touch/pinch, calibrated perspective camera fit or pixel-perfect landmark reprojection.
 - **Next:** Examine the remaining roof/side silhouette mismatch separately. Do not use the failed broad all-view carve.
+
+
+## 30 December 2026 — Candidate 02 shoulder-trim dry run (REJECTED; no file created)
+
+After Candidate 01, I mapped remaining armour disagreements in the top and side silhouettes. The disagreement clusters mainly at the outermost width columns near the front/rear taper, with smaller bands around the mid-body. A narrow in-memory test tried trimming armour only at x≤2 or x≥42 in the near-end ranges z=3..10 and z=90..97, where the top mask was more than 5 pixels outside the model projection.
+
+**Result:** The dry run would remove 111 full-model cells (about 1% of the Candidate 01 armour). It did not improve the top silhouette score and made both side scores worse:
+
+| View | Candidate 01 IoU | Shoulder-trim dry-run IoU |
+|---|---:|---:|
+| Front | 0.8923 | 0.8923 |
+| Rear | 0.8727 | 0.8727 |
+| Top | 0.8500 | 0.8500 |
+| Left side | 0.7969 | 0.7853 |
+| Right side | 0.7964 | 0.7844 |
+
+The armour component count also rose from 277 to 282, and its largest component shrank from 7,557 to 7,430 cells. A stricter x≤1 test removed nothing at the 10-pixel threshold. A looser 5-pixel test removed 136 cells and degraded both side scores further (left 0.7780, right 0.7771).
+
+**Decision:** Reject this shoulder-trim rule. It was simulated in memory only. No Candidate 02 JSON was created, no model or material tokens were changed, and no new preview was made. Do not re-use this exact x-edge/z-band trim.
+
+**What remains:** Candidate 01 stays the latest isolated candidate. The remaining body mismatch needs better front/rear/top and vertical calibration and a more targeted shoulder/roof profile method. Do not make another geometry change until the mask registration and outlier locations are independently inspected.
