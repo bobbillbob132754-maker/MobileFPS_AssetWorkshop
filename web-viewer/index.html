@@ -38,7 +38,7 @@ try{
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  host.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xe7edf4,0x4b443e,2.45));
+ scene.add(new THREE.HemisphereLight(0xe7edf4,0x4b443e,2.85));
  const key=new THREE.DirectionalLight(0xffead8,2.75);
  key.position.set(5,9,7);
  key.castShadow=true;
@@ -47,10 +47,10 @@ try{
  key.shadow.camera.top=8;key.shadow.camera.bottom=-8;
  key.shadow.bias=-0.00015;
  scene.add(key);
- const fill=new THREE.DirectionalLight(0xdce6f2,1.45);
+ const fill=new THREE.DirectionalLight(0xdce6f2,1.85);
  fill.position.set(-7,5,6);
  scene.add(fill);
- const frontFill=new THREE.DirectionalLight(0xfff0df,0.85);
+ const frontFill=new THREE.DirectionalLight(0xfff0df,1.25);
  frontFill.position.set(0,4,10);
  scene.add(frontFill);
  const rim=new THREE.DirectionalLight(0x91b7d8,0.95);
