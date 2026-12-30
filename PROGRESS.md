@@ -88,3 +88,13 @@
 - **Kept / published:** Pending visual regression gate; not published.
 - **Not checked:** Phone display/touch behaviour, numerical reference overlay scores, and visual match to all three approved references.
 - **Next:** Deploy a separate preview of this exact branch commit, capture matching front/rear/side/top/three-quarter views, inspect for collateral damage, and keep only if the whole car remains sound.
+
+
+## 30 December 2026 — FIX validation update: preview created, regression gate incomplete
+
+- **Preview source:** Created separate Vercel deployment from the exact branch viewer and voxel JSON after Git-based deployment failed with `git_info_fail`. Deployment is READY and returns HTTP 200. It is isolated from GitHub Pages/main.
+- **Visual inspection actually performed:** Opened the deployed page in Chromium and inspected a screenshot of the default front three-quarter view. The car is visible and the orange side trace is visible on the side surface. This is a single view only; it does not establish that all other areas are undamaged.
+- **Interaction checks:** The viewer reports 2,210 mirrored solid blocks and 66 inlays. Automated orbit/zoom attempts did not complete reliably in the sandbox (timed out / browser closed), so rotation, zoom and reset are not recorded as passed for this deployment.
+- **Whole-model regression gate:** Not passed yet. Matched before/after screenshots for front, rear, left, right, top and both three-quarter views have not been completed. No overlay/difference maps or reference scores were produced. No phone test was performed.
+- **Decision:** Do not ask the user to approve this candidate yet. Keep it on the preview branch for further validation only; do not publish.
+- **Next:** Complete reliable multi-view visual and interaction checks on the exact deployment, or stop and report the tooling blocker. Reject the candidate if any collateral damage is found.
