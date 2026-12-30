@@ -191,3 +191,68 @@ The prototype retains the exact 45 × 29 × 100 grid, 0.062 voxel size, x=22 mir
 ### Review gate still outstanding
 
 **Prototype 02 is not yet preview-ready.** The numeric geometry and token checks passed, but no generated orthographic drawings, reference overlays, difference maps, same-camera before/after screenshots, full seven-view visual regression, browser console check or Android touch test have been completed. No interactive preview has been deployed. The saved checkpoint, main model, viewer, live site and protected GLB were not changed.
+
+
+## 30 December 2026 — Prototype 02 seven-view visual regression audit (REJECTED)
+
+**Decision:** Prototype 02 fails the whole-car visual regression gate. Preserve the file as an experimental record, but do not make an interactive preview, merge it into the checkpoint, or publish it.
+
+### Saved visual evidence
+
+The following five-view overlays are saved in this experiment folder and are self-contained (the approved five-view reference image is embedded):
+
+- `checkpoint-five-view-overlay.svg` — saved checkpoint projected over the five-view reference.
+- `prototype-02-five-view-overlay.svg` — Prototype 02 projected over the same reference.
+- `prototype-02-difference-overlay.svg` — baseline-versus-candidate difference map; **red = checkpoint-only projected cells**, **blue = Prototype 02-only projected cells**.
+
+The difference map contains 400 checkpoint-only and 822 candidate-only projected cells summed across the five orthographic panels. These are projection-cell counts, not unique 3D voxel counts and not a reference-fit score.
+
+### Orthographic registration and limits
+
+The five flat projections were overlaid on the actual approved five-view image. The wheel-centre anchor and 54-block wheelbase were retained. Each panel used its own estimated pixel scale: front/rear 13.2 px/block, top 10.0 px/block, and left/right 12.8 px/block, with panel-specific origins recorded in the overlay generator.
+
+The overlay makes the model-versus-reference outline differences inspectable, but the transforms are still approximate visual registration. No automated reference segmentation, pixel-perfect landmark fit, intersection-over-union silhouette score, or inner-line alignment score was calculated. Do not report the overlay as a calibrated measurement.
+
+### Seven-view comparison against the saved checkpoint
+
+All five orthographic views and both oblique three-quarter views were inspected with the checkpoint and Prototype 02 rendered using the same projection/camera settings for each pair.
+
+| View | Regression finding |
+|---|---|
+| Front | The new shell is broader and smoother around the nose. Some chrome-facing detail is less exposed. |
+| Rear | Rear red tail-light faces are fully hidden by the new shell. The rear panel reads as a blanker, more solid surface. |
+| Top | The candidate changes the shoulder/cabin and body-edge outline; the difference map shows substantial added and removed regions rather than a small refinement. |
+| Left side | The body shell rises/expands around the cabin and side; the lower-side and wheel-area read is less faithful to the checkpoint. |
+| Right side | The same issue appears on the mirrored side. |
+| Front three-quarter | The bonnet/cabin surfaces appear more slab-like and obscure or reduce the visibility of existing surface details compared with the checkpoint. |
+| Rear three-quarter | The tail-light panel is obscured; the spoiler/rear-deck details are less distinct than in the checkpoint. |
+
+The three-quarter renders are fixed oblique software renders made with the same camera for the checkpoint and candidate. They were not camera-calibrated to the perspective reference photos, so they support a same-camera regression check, not a pixel-perfect perspective match.
+
+### Exposed-face regression diagnostic
+
+A separate grid-neighbour visibility diagnostic counted exposed faces by material and direction on the fully mirrored models. This is a geometry/occlusion diagnostic, not a screenshot-pixel score.
+
+| Diagnostic | Checkpoint | Prototype 02 | Change |
+|---|---:|---:|---:|
+| Armour side-facing exposed faces | 2,602 | 5,019 | +92.9% |
+| Armour top-facing exposed faces | 7,949 | 6,715 | -15.5% |
+| Tyre top-facing exposed faces | 1,422 | 1,036 | -27.1% |
+| Glass side-facing exposed faces | 336 | 233 | -30.7% |
+| Chrome front/nose exposed faces | 117 | 86 | -26.5% |
+| Red tail-light rear-facing exposed faces | 37 | 0 | -100% |
+| Tyre rear-facing exposed faces | 1,394 | 1,106 | -20.7% |
+
+The existing non-armour token lists were copied unchanged, but unchanged token lists did **not** preserve their visible appearance: the new armour shell occludes some of the original glass, tyre, chrome and rear-light surfaces. This is a major collateral visual regression and is sufficient to reject the candidate.
+
+### Renderer issue found
+
+The existing `tools/render_orthographic.py` top-view code contains an indexing error at the occupancy lookup: `volume[x, ys[-1]]` omits the z index. It was corrected only in a temporary copy for this audit as `volume[x, ys[-1], z]`. The shared renderer file was not changed. The generated five-view overlays were separately rebuilt from the exact token data and inspected over the approved reference.
+
+### Final result and remaining checks
+
+- **Prototype 02:** Rejected. Keep the experiment file intact as a failed candidate.
+- **Checkpoint/main/live viewer/GLB:** Unchanged.
+- **Preview:** Not created. No interactive preview or phone test was attempted.
+- **Not checked:** Browser console, live viewer behaviour, Android touch/pinch, calibrated three-quarter camera fit, pixel-perfect silhouette score, and exact inner-detail alignment.
+- **Next:** Stop this shell-generation approach after two failed prototype gates (Prototype 01 failed connectivity; Prototype 02 failed visual regression). Do not start Prototype 03 unless the user requests a different approach.
