@@ -113,3 +113,10 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Decision:** Keep Candidate 02 only as an isolated armour-layer experiment. It is not a completed front-taper fix and is not ready for an interactive preview. Do not edit bronze/lights/metal without a separate material-specific test and approval.
 - **Not checked:** interactive viewer, browser console, real Android touch/orbit/zoom, calibrated three-quarter camera fit. No preview deployment or publish.
 - **Next:** inspect the protected material overhangs at z93..97 as a measurement-only issue before choosing another edit.
+
+
+## Builder helper verification note — 30 December 2026
+
+- The helper `build_candidate_02_front_taper.mjs` is saved on this experiment branch. Its whitespace token split and output newline were corrected after final source inspection.
+- The geometry used for Candidate 02 was generated and validated by the same token-slice rule, and the committed candidate file was re-fetched and its part counts verified.
+- **Not claimed:** the standalone Node helper has not yet been independently executed from a local Node command after this correction. Treat it as a reproducibility aid pending that separate run.
