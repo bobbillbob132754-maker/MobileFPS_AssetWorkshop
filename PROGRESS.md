@@ -46,8 +46,10 @@
 ## Active preview branch pointer — 30 December 2026
 
 - **Branch:** [preview/orange-side-circuit-detail-2026-12-30](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/orange-side-circuit-detail-2026-12-30)
-- **Latest preview-branch commit:** [3a3ee4aff7b097f540d35b761c4fb09c2917d67a](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/3a3ee4aff7b097f540d35b761c4fb09c2917d67a).
-- **Current candidate:** Corrected orange surface-inlay face mapping in `web-viewer/index.html`. Stored-half inlays face −X; mirrored inlays face +X. The voxel JSON and all other model parts remain unchanged.
-- **Validation status:** Separate Vercel deployment is READY and an HTTP 200 browser render shows the car and orange side trace. However, automated orbit/zoom attempts did not complete reliably, and the mandatory matched whole-model multi-view regression checks are incomplete. The candidate is **not ready for user approval**; do not present the preview link as verified.
-- **Publication:** Not merged to `main`; not published. Main's live viewer and model remain unchanged.
-- **Next step:** Complete the required whole-car before/after checks and reliable interaction tests, or report the tooling blocker. Keep all work isolated from the live site.
+- **Latest preview-branch commit:** [73ef6163b41ed3c0f1513b98df2fd01432854715](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/73ef6163b41ed3c0f1513b98df2fd01432854715).
+- **Candidate status:** Orange side-circuit inlay face mapping is corrected. All 33 stored-side and all 33 mirrored-side inlays have inward body backing. Voxel JSON is unchanged; 2,210 solid mirrored blocks and 66 flush inlays render.
+- **Whole-model regression:** Matched seven-view before/after comparison completed (front, rear, left, right, top, front three-quarter, rear three-quarter). Differences are confined to the intended inlay trace/edge projection; front and rear images are identical. See the branch `PROGRESS.md` for pixel-difference counts and integrity checks.
+- **Orthographic tool:** Fixed a top-projection indexing typo in `tools/render_orthographic.py` on the preview branch and successfully generated all five orthographic projections.
+- **Interactive preview:** [Open the corrected phone-friendly 3D preview](https://obsidian-circuit-voxel-gt-preview-gg5mzhtgn-new-project-d9d8.vercel.app/?_vercel_share=OBkAIGmNSEH3WXeqcYXdSdXv6bQRcgTD). The share link expires 6 January 2027 at 15:44:56 UTC. The exact deployment passed HTTP load, model load, orbit, zoom, reset and mobile-size browser emulation checks. A physical phone test was not performed.
+- **Publication:** Not merged to `main`; not published. Main's live viewer/model and the protected detailed GLB remain unchanged.
+- **Next step:** User reviews the interactive preview. Wait for the exact command `PUBLISH` before copying any viewer changes to main or starting the next visual/model change.
