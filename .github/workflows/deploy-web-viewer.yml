@@ -40,3 +40,29 @@ jobs:
       - name: Publish web viewer
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Capture live 3D viewer preview
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+            page.on('pageerror', error => console.error('PAGE_ERROR:', error.message));
+            await page.goto('https://bobbillbob132754-maker.github.io/MobileFPS_AssetWorkshop/', { waitUntil: 'networkidle', timeout: 60000 });
+            await page.waitForTimeout(15000);
+            console.log('VIEWER_STATUS:', await page.locator('#status').innerText().catch(() => 'status element missing'));
+            await page.screenshot({ path: 'viewer-preview.png', fullPage: true });
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Upload visual preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-viewer-preview
+          path: viewer-preview.png
+          if-no-files-found: error
+          retention-days: 7
