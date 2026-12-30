@@ -112,3 +112,13 @@
 - **Decision:** Candidate kept on this preview branch and ready for user review. Not merged to main and not published. Main viewer/model and GitHub Pages remain untouched.
 - **Not checked:** Physical Android phone and touch/pinch on a real device; numeric side-reference overlay/outline score; Blender/physical export. The three approved reference files were opened and reviewed, but no quantitative camera fit was claimed.
 - **Next:** User reviews the direct interactive preview. Wait for the exact command PUBLISH before copying any viewer files to main; do not start another visual/model change before this candidate is approved or rejected.
+
+
+## 30 December 2026 — User review: orange-inlay preview rejected
+
+- **User review:** The user reports that the preview is visibly wrong: stray pieces project from the car, and the front bumper/grille and rear spoiler are missing or not represented correctly. The candidate is rejected for review; it must not be published.
+- **Reference check:** Re-opened the approved five-view, front three-quarter and rear three-quarter images. They clearly show a complete front fascia with horizontal grille and bumper, plus a distinct rear wing/spoiler. The current interactive preview does not reproduce those features adequately.
+- **Correction to previous validation claim:** The earlier pixel-difference comparison only established that the narrow inlay-rendering change altered a limited set of pixels relative to the already-existing voxel viewer. It did **not** establish that the underlying car matched the approved references. The previous statement that the spoiler, nose and lights remained in place was therefore not a valid reference-fit conclusion. Do not repeat that claim.
+- **Source comparison:** Compared main and preview voxel JSON. The preview adds exactly 33 one-cell tokens to part c; all other stored voxel parts are identical to main. From the inlay baseline commit 620a9ca to the latest viewer commit 73ef616, the voxel JSON is unchanged; the final viewer change only adjusts the placement of the marked inlay planes. The current voxel model's front/rear feature gaps are not newly deleted by that final viewer-only change. The cause of each protruding piece has not yet been mapped to specific tokens.
+- **Preservation:** No model or viewer files were changed during this review. Protected GLB remains untouched. Main/live viewer remains untouched. Preview is rejected, not approved or published.
+- **Next:** Do not reuse the rejected preview as an approval candidate. A new reference-led FIX must map the stray geometry and restore the missing front fascia / rear spoiler one defined part at a time, with orthographic overlays and full-model checks before a new interactive preview is offered.
