@@ -117,3 +117,16 @@
 - **Preserves:** Current neutral/warm lighting and the current front bumper/grille candidate, as an accepted working baseline for continuing improvements to other parts.
 - **Purpose:** Safe starting point for later part-specific work. Keep this checkpoint unchanged; make future work on a fresh preview branch from it.
 - **Status:** Saved, not published. Live main viewer and protected GLB remain unchanged.
+
+
+## 30 December 2026 — Preserve reusable voxel quality-control methods
+
+- **User decision:** Keep the reusable regression methods from the isolated full-body experiment; discard the two failed prototype model files and their one-off builder. The prototype JSONs and builder were deleted from experiment/full-body-overhaul-2026-12-30. Experiment audit notes and reference overlay evidence remain on that branch.
+- **Reusable audit tool:** Added tools/voxel_regression_audit.py. It expands model tokens with the viewer's exact mirror formula, validates tokens and grid bounds, detects duplicate cells and material overlaps, compares full 3D added/removed occupancy, compares five orthographic projection masks, and reports exposed-face counts per material and direction.
+- **Reference overlay support:** Added tools/five_view_panel_layout.example.json and optional reference overlay/difference image output to the audit tool. The included panel origins/scales are explicitly approximate; recalibrate each panel before treating an overlay as a measured fit.
+- **Difference-map convention:** Red = candidate-only / extra geometry. Blue = baseline-only / geometry missing from the candidate.
+- **Renderer correction:** Fixed the missing z index in the top-view occupancy lookup in tools/render_orthographic.py.
+- **Master instructions:** Updated AI_PROMPT.md with the reusable occupancy, mirroring, overlap, exposed-face, projection-difference and overlay procedures.
+- **Verification:** The audit tool ran on the saved checkpoint against rejected Prototype 02 before its deletion. It reported 11,963 added cells, 10,566 removed cells and an intersection-over-union of 0.2862; exposed-face checks again showed reduced visible side glass, tyre surfaces and rear red tail-light faces. An identical-model self-test returned zero added/removed cells, zero projection differences and an intersection-over-union of 1.0. The optional overlay path generated baseline, candidate and red/blue difference PNGs. The corrected orthographic renderer generated both checkpoint and candidate sheets with zero malformed/out-of-bounds tokens.
+- **Scope:** Only project instructions, read-only support tools, an example calibration layout and progress notes were changed on main. No web-viewer files, car geometry, saved checkpoint or protected GLB were changed. No website deployment was triggered.
+- **Next:** Use these checks for future candidate work. Keep the rejected cross-section shell method stopped unless a different approach is authorised.
