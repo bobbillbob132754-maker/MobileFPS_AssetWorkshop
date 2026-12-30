@@ -128,6 +128,22 @@ Use the three images together as complementary views of the same target. The fiv
 6. Show reference, before and after. Wait for PUBLISH.
 7. After PUBLISH, capture the live page and confirm it matches the approved preview.
 
+## Whole-model regression checks — required for every improvement
+
+A change must be checked for damage across the whole car, not only in the area being edited. A successful page load, model-load message, rotation test or zoom test does not prove that the visual change is safe.
+
+Before keeping or presenting any improvement:
+
+1. Capture or generate a **before** baseline from the exact starting branch/model and use the same camera, scale and lighting for the **after** comparison. Keep the source unchanged so the comparison is fair.
+2. Check all relevant views: front, rear, left side, right side, top, and front/rear three-quarter. Use the approved three reference images for reference-led work. Use the orthographic renderer and matching overlays/difference maps where applicable.
+3. Inspect the entire car for collateral damage, including body outline and proportions, roof/canopy, windscreen and windows, bonnet/nose, lights, front and rear panels, spoiler, tyres, wheel arches, sills, materials/colours, and any nearby detail affected by the edit.
+4. Check geometry and model integrity: exact part counts, token validity, grid bounds, overlaps, gaps, floating parts, backing/contact, mirroring, and whether the edit changed any part that was not authorised.
+5. Check the complete interactive viewer after the edit: model visibility, all sides, orbit, zoom, reset view, console/page errors and loading of the exact preview-branch data. Check on a real phone only when a phone test is actually available; otherwise say it was not checked.
+6. Compare the before and after results. Keep the change only if the intended improvement is clear and no unrelated area has become worse. If it damages another area, reject it or correct it before presenting it; do not ask the user to approve a known-bad candidate.
+7. Record what was actually checked, what was not checked, and any regression found in the same branch's `PROGRESS.md`. Never invent a visual check, score or device test.
+
+A preview is not ready just because it opens or responds to controls. **Whole-model visual regression checks are a required gate before sharing every improvement for review.**
+
 ## Preview access is mandatory
 Before making any visual/model change that is meant for the user to review, first make sure there is a safe way for the user to open and inspect that exact preview themselves.
 
