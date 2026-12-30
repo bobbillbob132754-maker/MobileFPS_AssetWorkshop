@@ -99,3 +99,17 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Decision:** no Candidate 02. Further geometry is held until the overlay locations are accepted and a single local change can be isolated. Do not lower the whole roof: the plateau already matches. Do not use shoulder-wide x-edge trimming previously tested and rejected.
 - **Not checked:** calibrated perspective camera fit, actual interactive preview, browser console, Android touch/pinch, or seven-view 3D viewer review.
 - **Next:** choose one local correction region only (front taper z=93–97 is the strongest top-view mismatch); keep the roof plateau and all protected non-armour materials untouched.
+
+
+## 30 December 2026 — Candidate 02 armour-only front taper (SAVED AS LIMITED EXPERIMENT)
+
+- Created `candidate-02-front-taper.json` from Candidate 01. Candidate 02 blob SHA: `aee66b4ea284f7a17061e4132c2e03b4340a0826`. Source Candidate 01 blob SHA: `673e0752a25f5a552999aa435897890f06eb3bfd`.
+- Only armour part `a` was narrowed at z=93..97. Stored-half minimum x kept: z93=5, z94=7, z95=9, z96=12, z97=12. All non-armour material token lists are byte-for-byte identical to Candidate 01.
+- Stored armour tokens: 436→426; total stored tokens: 1,088→1,078. Full-model armour cells: 11,071→10,931. Unique full-model occupied cells: 18,946→18,806. Exactly 140 full-model cells were removed; zero added. Existing overlap cells remain 2. Armour six-neighbour components: 277→275; largest component stays 7,557.
+- Armour-only width now tracks the top-view mask at the sampled taper stations: z93 35 vs 34.88 blocks, z94 31 vs 31.24, z95 27 vs 26.72, z96 21 vs 20.24, z97 21 vs 20.15.
+- Same-calibration mask IoU improved slightly in all three calibrated views: top 0.86181→0.86261; left 0.82514→0.82571; right 0.82588→0.82661. Model-only pixels beyond 2px tolerance decreased in all three; reference-only pixels rose slightly. These are automated diagnostics, not visual-quality grades.
+- **Important limitation:** complete-model width remains 43 blocks at z93..97 because protected bronze part `f` extends x=1..43 across all five slices. Orange light also extends beyond armour at z93..94; yellow light and metal extend beyond it at z96..97. The armour underlayer now matches the target width, but the visible full nose outline is not yet corrected. No protected material was changed.
+- Exposed-face checks show no decrease for protected parts; chrome, red light, tyres, glass and seats remain unchanged; other protected parts gain some exposed faces. Seven-view same-projection software contact sheet was reviewed. The two three-quarter views are approximate voxel-face projections, not interactive Three.js renders or camera-calibrated reference matches.
+- **Decision:** Keep Candidate 02 only as an isolated armour-layer experiment. It is not a completed front-taper fix and is not ready for an interactive preview. Do not edit bronze/lights/metal without a separate material-specific test and approval.
+- **Not checked:** interactive viewer, browser console, real Android touch/orbit/zoom, calibrated three-quarter camera fit. No preview deployment or publish.
+- **Next:** inspect the protected material overhangs at z93..97 as a measurement-only issue before choosing another edit.
