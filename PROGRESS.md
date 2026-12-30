@@ -99,3 +99,18 @@
 - **Preview deployment:** READY deployment `dpl_4LU3XaVHYzCBiP3D9cnWxnsoWxyH`. Direct interactive preview: https://obsidian-circuit-voxel-gt-preview-lxr3vdu47-new-project-d9d8.vercel.app/?_vercel_share=x0E84adKMx9ccTbkEXwEOt743k3SbYbH
 - **Published:** No. No files copied to main; live site and protected GLB unchanged.
 - **Next:** User reviews whether this lighting is clear enough for the front bumper/grille reconstruction. Keep lighting separate from the next front-geometry FIX.
+
+
+## 30 December 2026 — FIX attempt: front bumper and grille depth
+
+- **Target:** Reconstruct the front bumper/grille as one fascia feature, using the approved five-view and front three-quarter references. The rear spoiler, side circuits, roof, wheels, tyres, windows and other body areas were outside scope.
+- **Changes on this preview branch:** Added a one-voxel recessed backing behind the centre grille; split and recessed the inner grille backing at x=11 and x=12–20; added a narrow vertical grille side rail and a third horizontal grille slat around the existing centre badge; changed the upper bumper's front-facing strip from dark metal to chrome so it joins the existing lower chrome strip as a more substantial two-row bumper band. The lighting viewer remains unchanged from the approved lighting preview.
+- **Exact source edits:** armour token `a996231` was split into `a996131` and `b995131`; `ca96911` moved to `ca95911`. Metal part added `b996131` and `ca96911`, and moved `5798i11` to chrome part b. No other source tokens were changed.
+- **Part counts:** a 462→463, b 16→17, g 69→70; c 86, d 82, e 5, f 97, h 243, i 29 and j 23 unchanged. Total stored tokens 1,112→1,115. Mirrored placements 2,210→2,216.
+- **Geometry integrity:** Occupied cells 19,573→19,597 (+24 backing/frame cells; zero removed). Overlapping occupied cells remained 2→2. All tokens are seven characters and within the 45×29×100 grid. No stray geometry was added outside the front fascia. The protected detailed GLB was not edited.
+- **Orthographic regression:** Before/after material-projection cell differences: front 59, rear 0, top 35, left 0, right 0. Front and top differences are confined to the new fascia depth; rear and both side projections are unchanged. These are projection-difference counts, not reference-fit scores. No numeric outline/inner-line fit score was measured.
+- **3D preview checks:** Exact final deployment opened in Chrome at 1280×800. The model loaded and reported 2,216 mirrored blocks. Front three-quarter and near-front views were visually inspected; a side view was inspected. Orbit drag, wheel zoom and Reset view were exercised. Matched default-view and close-view screenshots were compared with the lighting baseline; the candidate shows the added grille slat/frame and brighter, thicker bumper band. The result is a review candidate, not a claim of exact 1:1 reference fit.
+- **Not checked:** Physical Android touch/pinch; formal seven-camera screenshot set; exact rear three-quarter screenshot on the final deployment; browser console audit; reference overlay/difference image and numeric fit score. No real-phone test was performed.
+- **Preview deployment:** READY deployment `dpl_F6RCBh4UdUPLk4QzTQkn7t87btTj`. Verified interactive preview: https://obsidian-circuit-voxel-gt-preview-8brhoksjv-new-project-d9d8.vercel.app/?_vercel_share=xqKPjxPhVtlRNUSUTUCKa7FZLr1N7spd
+- **Published?:** No. Work remains on `preview/front-bumper-grille-depth-2026-12-30`; main viewer/model, live site and protected GLB remain unchanged.
+- **Next:** User reviews the front bumper/grille preview. Do not begin spoiler work until the front fascia is accepted.
