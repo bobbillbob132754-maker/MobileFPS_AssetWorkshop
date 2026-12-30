@@ -163,3 +163,14 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Decision:** NO-GEOMETRY-CHANGE. Keep g@97 for now: it is useful backing for the front cap, but the assembly-to-armour gap remains uncertain and may be intentional. Do not alter protected material or body cells until the hidden connection can be judged with a calibrated depth reference.
 - Full cross-section ASCII maps and method: `experiments/body-shape-mask-carve/DEPTH_CROSS_SECTION_Z96_Z99_AUDIT.md`.
 - No interactive viewer, browser console, calibrated perspective match or phone test; no preview/publish. Main, checkpoint, live site, branch active viewer and protected GLB unchanged.
+
+
+## Bumper-to-armour interface check — 30 December 2026 (NO GEOMETRY CHANGE)
+
+- Reused Candidate 02 and the existing z=96–99 section analysis; no new model or duplicate report was created.
+- Expanded the exact mirrored grid and measured the nearest cells between the 193-cell fascia subassembly and armour. The minimum centre-to-centre distance is √2 voxel units. All 46 nearest pairs differ by one step on two axes: 23 pairs are offset in height+depth at the lower fascia edge, 21 are offset in height+depth at the upper edge, and 2 are width+height offsets at the outer transition.
+- Therefore this is **not an open one-voxel cavity**. The closest cubes touch along edges, but none share a full face. The fascia remains a separate six-face connected component from the armour; the diagonal seam is continuous along much of the central bumper edge.
+- Re-inspected the approved front three-quarter reference (same SHA `df89451812c4cd5be7cbe72edba5921a4b6b098d`). It shows a layered bumper/fascia with silver band, dark lower grille and lower lip; no obvious open air gap is visible at the corresponding exterior transition. Perspective and occlusion prevent proving hidden voxel-face attachment from this image.
+- **Decision:** the current stepped, edge-touching interface is plausible as an intentional bumper-to-body transition; no evidence supports filling it or moving the fascia. Keep all geometry unchanged. The only remaining uncertainty is whether the diagonal contact is an acceptable intentional seam or should be strengthened into a face-connected join; the reference cannot settle that hidden topology.
+- **Checks:** exact mirror expansion; full 6-neighbour component and nearest-pair distance classification; reference image visually re-inspected; no model tokens edited.
+- **Not checked:** interactive Three.js render from this candidate, calibrated 3/4 camera fit, browser console, physical Android touch/orbit or collision/physics. Nothing previewed or published.
