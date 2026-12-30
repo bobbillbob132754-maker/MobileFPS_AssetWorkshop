@@ -185,7 +185,7 @@ def build_transforms(masks, wheel_centres):
         ("left", CROPS["left"], left[0]["x"], left_scale, False),
         ("right", CROPS["right"], right[1]["x"], right_scale, True),
     ):
-        x_min, _, x_max, _ = panels[side_name]["bbox"]
+        x_min, _, x_max, _ = masks[side_name]["bbox"]
         if front_is_right:
             z_front_end = 75.5 + (x_max - side_wheel_x) / side_scale
             z_rear_end = 75.5 + (x_min - side_wheel_x) / side_scale
