@@ -149,3 +149,17 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Not checked:** interactive Three.js, browser console, calibrated three-quarter camera, physical Android controls. No preview or publish.
 - Detailed method, measurements and limitations: `experiments/body-shape-mask-carve/FRONT_VIEW_METAL_Z97_AUDIT.md`.
 - Main and experiment active viewer model remain untouched; root `PROGRESS.md`, checkpoint, live site and protected GLB remain unchanged.
+
+
+## Depth-aware front cross-sections z=96–99 — 30 December 2026 (NO GEOMETRY CHANGE)
+
+- Re-fetched Candidate 02 `aee66b4ea284f7a17061e4132c2e03b4340a0826`, reopened all three approved reference images, and re-read the main instructions and branch experiment records.
+- Expanded the candidate to the full 45×29×100 grid with the exact viewer x-mirror rule. Generated 45×29 x/y cross-sections for z=96, 97, 98 and 99. No multi-material overlaps occur in these four slices.
+- Slice occupancy counts: z96 a105,c14,d24,f38,g68 (249 total); z97 a42,d11,f22,g70 (145); z98 b70,g86 (156); z99 g39 (39).
+- The z97 metal part contains 70 cells: 39 at y7, 2 at y6 and 29 at y5. In the z97 slice it forms two four-neighbour groups (47-cell outer rail group and 23-cell central strip). The z98 cap joins them.
+- All 70 g@97 cells continue at the same x/y into z98: 35 as g and 35 under/with b. So this strip is useful as internal depth continuity/backing for the z98 fascia cap.
+- Only 6 g@97 cells have direct same-x/y rear contact at z96: 2 bronze f and 4 metal g. The 64 others do not have direct rear-face support at that same x/y location.
+- Six-face connected topology shows a 193-cell fascia subassembly spanning z96–98: 121 g, 70 b, 2 f. It contains all 70 g@97 cells but no armour a. Its nearest armour is Manhattan distance 2 (edge/diagonal-near, not face-sharing). Thus the fascia is internally connected but not face-connected to the main armour shell. This is a voxel topology diagnostic, not a physics/load simulation.
+- **Decision:** NO-GEOMETRY-CHANGE. Keep g@97 for now: it is useful backing for the front cap, but the assembly-to-armour gap remains uncertain and may be intentional. Do not alter protected material or body cells until the hidden connection can be judged with a calibrated depth reference.
+- Full cross-section ASCII maps and method: `experiments/body-shape-mask-carve/DEPTH_CROSS_SECTION_Z96_Z99_AUDIT.md`.
+- No interactive viewer, browser console, calibrated perspective match or phone test; no preview/publish. Main, checkpoint, live site, branch active viewer and protected GLB unchanged.
