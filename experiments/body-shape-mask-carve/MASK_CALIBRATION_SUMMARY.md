@@ -78,3 +78,16 @@ See [ROOF_SHOULDER_MEASUREMENT_AUDIT.md](ROOF_SHOULDER_MEASUREMENT_AUDIT.md) for
 - The profile audit identifies a likely roof-to-forward-shoulder mismatch around z=49..65 and a high model ridge at z=69..71. Top-width candidates for closer inspection are z=4..12, z=68..80 and z=96. The middle armour width around z=36..56 is mostly close, apart from a local wide slice at z=48.
 - These are measurement findings only. No geometry candidate was created. The angled references remain uncalibrated.
 - The original `analyze_reference_masks.py` still contains the earlier crop/threshold settings; do not treat a fresh run of that older script as using this revised calibration until it is updated and separately tested.
+
+
+## Verified analysis-script update — 30 December 2026
+
+- Replaced the previous analysis implementation with a tested read-only material-aware roof/shoulder analyser. Commit: `3a19f3cb0865427c672d77abdfa480063e87eb98`; blob SHA: `0faff2ccbe6ff12fc64add560dbb4c0905868767`.
+- Corrected side crops now include through row 1317; threshold 225 and 7×7 morphological close are used. Corrected top and side pixel-to-grid transforms are calculated from wheelbase and side silhouette envelope.
+- Fixed the top-view projection mapping so z is horizontal and x is vertical.
+- Outputs: material overlays and red/blue difference maps for top, left and right; corrected calibration JSON; roof and top-width profile data; model/token integrity counts.
+- Exact committed script execution succeeded with 1,115 stored tokens, 19,597 unique full-model cells, zero malformed/out-of-bounds tokens, and the reference SHA matching the approved image.
+- The roof plateau z=35–47 matches closely. The main low-profile mismatch is z=49–65. A separate high ridge appears z=69–71; metal contributes at z=69, while armour dominates at z=71.
+- Top width flags strongest excess at z=93–97, with a secondary shoulder band z=69–81 and a rear band z=5–11. The middle z=35–57 armour envelope is mostly close.
+- **Supersedes the earlier script's crop/threshold/transform settings** for roof/shoulder measurement. The previous script used the clipped crop ending at row 1295 and must not be used for calibrated roof profiling.
+- No model geometry or candidate changed. The report and overlay results remain diagnostic; top/vertical scales are envelope fits and the perspective views are not calibrated.
