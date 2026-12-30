@@ -1,6 +1,6 @@
 # Body-shape mask-carving experiment
 
-**Status:** New method selected for investigation. No candidate model or viewer files have been changed.
+**Status:** No-edit five-view calibration completed. Candidate 01 end-trim test saved and passed initial offline checks; it is not a final body fix and is not preview-ready.
 **Branch:** \`experiment/body-shape-mask-carve-2026-12-30\`
 **Control:** \`checkpoint/current-look-2026-12-30\` at \`ebef26ef1b3b4c47d88c4bd5478829656545a627\`
 **Purpose:** Test a large body-shape correction without touching the saved working car, the live viewer, or the normal project progression.
@@ -56,3 +56,13 @@ A calibration and mask diagnostic report only. It must include:
 - Protected-detail conflicts.
 - A before-state orthographic contact sheet.
 - A clear go/no-go decision before any candidate geometry is created.
+
+
+## Calibration and candidate status
+
+- The side-view wheelbase anchors independently measure the body envelope at z≈3.4..97.5 (about 94 blocks), while the existing grid remains 100 blocks long.
+- Candidate 01 tests only armour at z=0..2 and z=98. All other material parts remain untouched.
+- Candidate 01 passed token, bounds, overlap, protected-material and initial seven-view software-render regression checks. It is a narrow first step, not the full shape solution.
+- Front/rear/top and vertical panel calibration remains estimated; no perspective camera solve has been performed.
+- A broad “remove cells outside any one silhouette” carving attempt was simulated and rejected because it removed 17.1% of armour and fragmented the main shell.
+- Keep candidate 01 isolated. No preview, merge or publish until later body-shape passes and full regression are complete.
