@@ -46,9 +46,8 @@
 ## Active preview branch pointer — 30 December 2026
 
 - **Branch:** [preview/orange-side-circuit-detail-2026-12-30](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/orange-side-circuit-detail-2026-12-30)
-- **Latest preview-branch commit:** [6c25630653622db3cb759b08230c1a09d9dac305](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/6c25630653622db3cb759b08230c1a09d9dac305).
-- **Work recorded there:** One-part orange side-circuit detail candidate; part `c` increased by 33 one-cell blocks (86 → 119). The preview branch's own `PROGRESS.md` contains the full change details, validation and counts.
-- **Publication:** Not merged to `main`; not published. Main's live model remains unchanged by this candidate.
-- **Preview access status:** A separate, working interactive preview website for this exact branch has not yet been verified and supplied to the user. Under the mandatory preview rule in `AI_PROMPT.md`, this candidate is **not yet ready for user approval**. Do not ask the user to approve it from screenshots or a GitHub branch link alone.
-- **Next step:** Create and test a safe, phone-accessible preview website that loads this branch's exact viewer and voxel data, and verify that the car appears and can be rotated and zoomed. Keep the preview separate from the live Pages site. Do not publish without the exact command `PUBLISH`.
-
+- **Latest preview-branch commit:** [3a3ee4aff7b097f540d35b761c4fb09c2917d67a](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/3a3ee4aff7b097f540d35b761c4fb09c2917d67a).
+- **Current candidate:** Corrected orange surface-inlay face mapping in `web-viewer/index.html`. Stored-half inlays face −X; mirrored inlays face +X. The voxel JSON and all other model parts remain unchanged.
+- **Validation status:** Separate Vercel deployment is READY and an HTTP 200 browser render shows the car and orange side trace. However, automated orbit/zoom attempts did not complete reliably, and the mandatory matched whole-model multi-view regression checks are incomplete. The candidate is **not ready for user approval**; do not present the preview link as verified.
+- **Publication:** Not merged to `main`; not published. Main's live viewer and model remain unchanged.
+- **Next step:** Complete the required whole-car before/after checks and reliable interaction tests, or report the tooling blocker. Keep all work isolated from the live site.
