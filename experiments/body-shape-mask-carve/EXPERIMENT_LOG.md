@@ -134,3 +134,18 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Not checked:** calibrated front panel, calibrated perspective views, Three.js viewer, browser console, orbit/zoom or physical-phone testing. The Python mask analyser and full seven-view regression suite were not re-run for this measurement pass; the per-material coordinates and top-facing surfaces were computed directly from the fetched candidate JSON.
 - Detailed tables and limitations: `experiments/body-shape-mask-carve/MATERIAL_OVERHANG_MEASUREMENT_AUDIT.md`.
 - Main and branch active `web-viewer/voxel-model.json` remain unchanged at main SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5` and checkpoint SHA `80584bd5d3237df8c094f6893bdc253d10329cfd` respectively. No root `PROGRESS.md`, live site or protected GLB change; nothing published.
+
+
+## Flat front-view metal z=97 measurement — 30 December 2026 (NO GEOMETRY CHANGE)
+
+- Re-opened all three approved references and re-fetched Candidate 02 (blob `aee66b4ea284f7a17061e4132c2e03b4340a0826`). Read the exact main viewer and orthographic renderer projection logic to confirm that the front view shows the highest-z voxel at each x/y cell.
+- Segmented the flat front panel from the five-view reference (crop x=60–789, y=275–714; grayscale threshold 225; 7×7 close). Reference mask bounds: x=112–766, y=320–709. Candidate frontmost occupancy spans x=0–44, y=0–27. An envelope-fit affine registration gives x=14.5556 px/block and y=13.9286 px/block; the 4.50% scale difference means internal alignment remains approximate.
+- Whole-front binary mask IoU is 0.86026 (23,476 model-only and 5,507 reference-only pixels beyond 2px tolerance). This is an approximate full-front diagnostic only, not a metal-strip score.
+- **Decisive occlusion result:** the 70 distinct mirrored cells of part g at z=97 have zero frontmost cells. All 70 are hidden from the front by z=98 geometry: 35 by part g and 35 by part b. The front orthographic image cannot directly validate the z=97 metal backing.
+- The candidate's visible y=5–7 front band is 39 columns wide (x=3–41), but is supplied by z=98 material: y=5 is g@98; y=6–7 are b@98 across x=5–39 with g@98 on x=3–4 and x=40–41. Another central g band occurs at z=96 around y=9–11. These layers, not g@97, define the visible front face.
+- The reference has a broad neutral-grey fascia band; its approximate central span is x=156–718 px (about 38.7 blocks at the fitted x scale), with the main light-grey section around y=565–594 px. This is a visual landmark, not a hand-traced material mask. It supports the broad appearance but cannot identify the hidden z=97 layer.
+- **Decision:** NO-GEOMETRY-CHANGE. Do not trim or reshape part g at z=97 from front-view evidence. Keep all protected materials untouched. Any further judgment of that hidden depth layer requires a depth-aware side/top/section diagnostic.
+- Generated local supporting images: `/mnt/data/front_candidate02_material_overlay_clean.png` and `/mnt/data/front_candidate02_difference_clean.png`. They are software projections, not interactive viewer renders.
+- **Not checked:** interactive Three.js, browser console, calibrated three-quarter camera, physical Android controls. No preview or publish.
+- Detailed method, measurements and limitations: `experiments/body-shape-mask-carve/FRONT_VIEW_METAL_Z97_AUDIT.md`.
+- Main and experiment active viewer model remain untouched; root `PROGRESS.md`, checkpoint, live site and protected GLB remain unchanged.
