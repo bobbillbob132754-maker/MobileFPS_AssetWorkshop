@@ -124,3 +124,17 @@
 - **Preservation:** No model, viewer, reference, renderer, workflow or GLB file was edited to create this checkpoint. The protected detailed GLB and live main branch remain unchanged.
 - **Publication:** Not published. No files copied to main's web-viewer folder.
 - **Next:** Start any further part-specific work on a new preview branch based on this checkpoint. Keep this branch unchanged as the rollback point.
+
+
+## 30 December 2026 — Full-body overhaul Prototype 02 visual regression (REJECTED)
+
+- **Branch/scope:** `experiment/full-body-overhaul-2026-12-30` only. The saved checkpoint, main viewer/model, main progress record, live site and protected GLB were not changed.
+- **Reference views:** Generated and inspected self-contained five-view overlays for the checkpoint and Prototype 02, plus a blue/red silhouette difference map. The overlays use separate estimated panel scales; they are not pixel-perfect calibrated measurements.
+- **Seven-view check:** Compared front, rear, top, left side, right side, front three-quarter and rear three-quarter with matching projection/camera settings for each checkpoint/candidate pair. The two three-quarter renders are fixed oblique software renders, not camera-calibrated to the perspective references.
+- **Visual result:** Rejected. Prototype 02 expands/smooths the body shell around the cabin and sides, obscures rear tail-light and rear-deck detail, reduces visible glass/tyre surfaces, and reads more slab-like than the checkpoint. Rear red tail-light faces are fully occluded in the diagnostic.
+- **Grid visibility diagnostic:** Armour side-facing exposed faces 2,602 → 5,019 (+92.9%); armour top-facing 7,949 → 6,715 (-15.5%); tyre top-facing 1,422 → 1,036 (-27.1%); glass side-facing 336 → 233 (-30.7%); chrome front/nose 117 → 86 (-26.5%); red tail-light rear-facing 37 → 0 (-100%); tyre rear-facing 1,394 → 1,106 (-20.7%). These are exposed-face counts from the voxel occupancy diagnostic, not image-fit scores.
+- **Overlays:** `experiments/full-body-overhaul/checkpoint-five-view-overlay.svg`, `prototype-02-five-view-overlay.svg`, and `prototype-02-difference-overlay.svg`; the approved five-view image is embedded in each file. The difference map counts 400 checkpoint-only and 822 candidate-only projected cells across five views (not unique 3D voxels).
+- **Renderer finding:** The shared `tools/render_orthographic.py` top-projection expression omits the z index. A temporary copy was corrected for rendering only; the repository renderer was not modified.
+- **Keep/reject:** Prototype 02 remains saved as a rejected experiment. No preview was deployed; no publish occurred.
+- **Not checked:** Android touch/pinch, browser console, calibrated angled-camera fit, exact pixel silhouette score, and live viewer.
+- **Next:** Stop this shell-generation approach after Prototype 01 failed connectivity and Prototype 02 failed whole-car visual regression. Wait for a different user-authorised approach rather than creating Prototype 03 automatically.
