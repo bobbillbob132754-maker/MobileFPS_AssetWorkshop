@@ -159,10 +159,10 @@ def build_transforms(masks, wheel_centres):
         },
         "top": {
             "u": "z", "v": "x",
-            "px": "2591 - (z + 0.5) * 10.21",
+            "px": "2591 - ((z + 0.5) - 3) * (1021 / 94)",
             "py": "224 + (x + 0.5) * 11.5333",
-            "scaleZ": 1021 / 100, "scaleX": 519 / 45,
-            "calibration": "estimated from segmented silhouette bounding box and model grid length/width",
+            "scaleZ": 1021 / 94, "scaleX": 519 / 45,
+            "calibration": "estimated from segmented silhouette length z≈3..97, cross-checked against the side-view wheelbase alignment",
         },
         "left": {
             "u": "z", "v": "y",
@@ -194,7 +194,7 @@ def pixel_for(view, cell, transform):
     if view == "rear":
         return 848 + (x + 0.5) * (623 / 45), 704 - (y + 0.5) * (391 / 29)
     if view == "top":
-        return 2591 - (z + 0.5) * (1021 / 100), 224 + (x + 0.5) * (519 / 45)
+        return 2591 - ((z + 0.5) - 3) * (1021 / 94), 224 + (x + 0.5) * (519 / 45)
     if view == "left":
         a = transform["anchors"]
         return (a["leftWheelCentres"][0]["x"] +
@@ -231,6 +231,12 @@ def main():
     wheel_centres = {v: orange_wheel_centres(image, v) for v in ("left", "right")}
     transforms = build_transforms(panels, wheel_centres)
     parts, token_counts, errors = expand_model(data)
+    unique_cells = set().union(*parts.values())
+    owner_count = defaultdict(int)
+    for part_cells in parts.values():
+        for cell in part_cells:
+            owner_count[cell] += 1
+    overlap_cells = sum(1 for n in owner_count.values() if n > 1)
 
     # Non-armour materials are protected. Report their disagreements, never auto-delete them.
     report = {
@@ -243,6 +249,9 @@ def main():
         "voxelSize": data.get("voxelSize"),
         "storedTokenCounts": token_counts,
         "tokenErrors": errors,
+        "fullModelUniqueCells": len(unique_cells),
+        "overlapCellsBetweenParts": overlap_cells,
+        "fullModelCellsByPart": {k: len(v) for k, v in parts.items()},
         "segmentation": {
             "method": "grayscale < 238, 7x7 morphological close, largest external contour over 500 pixels filled",
             "warning": "This is an initial automated mask, not a hand-verified or pixel-perfect segmentation.",
