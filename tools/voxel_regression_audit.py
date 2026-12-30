@@ -315,7 +315,11 @@ def main() -> None:
         result["generatedImages"] = render_reference_images(
             args.reference_image, args.panel_layout, args.image_prefix,
             project(baseline["occupiedCells"]), project(candidate["occupiedCells"]))
-        result["referenceAlignment"] = "Uses the supplied panel calibration; its measured/estimated status is the operator's responsibility."
+        layout_data = json.loads(args.panel_layout.read_text(encoding="utf-8"))
+        result["referenceAlignment"] = {
+            "calibrationStatus": layout_data.get("calibrationStatus", "Not stated; treat alignment as unverified."),
+            "perPanelCalibration": True,
+        }
 
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
