@@ -159,10 +159,10 @@ def build_transforms(masks, wheel_centres):
         },
         "top": {
             "u": "z", "v": "x",
-            "px": "2591 - (z + 0.5) * (1021 / 100)",
+            "px": "2591 - ((z + 0.5) - 3.5) * (1021 / 94)",
             "py": "224 + (x + 0.5) * 11.5333",
-            "scaleZ": 1021 / 100, "scaleX": 519 / 45,
-            "calibration": "estimated from full 100-block grid length and segmented top-view silhouette bounds; not a measured camera fit",
+            "scaleZ": 1021 / 94, "scaleX": 519 / 45,
+            "calibration": "estimated from the measured 94-block body envelope (z≈3.5..97.5) and segmented top-view silhouette bounds; not a camera fit",
         },
         "left": {
             "u": "z", "v": "y",
@@ -179,10 +179,30 @@ def build_transforms(masks, wheel_centres):
             "calibration": "longitudinal scale measured from orange wheel centres; vertical scale estimated from silhouette height",
         },
     }
+    # Derive target end stations from each side-panel silhouette endpoint.
+    side_limits = {}
+    for side_name, side_crop, side_wheel_x, side_scale, front_is_right in (
+        ("left", CROPS["left"], left[0]["x"], left_scale, False),
+        ("right", CROPS["right"], right[1]["x"], right_scale, True),
+    ):
+        x_min, _, x_max, _ = panels[side_name]["bbox"]
+        if front_is_right:
+            z_front_end = 75.5 + (x_max - side_wheel_x) / side_scale
+            z_rear_end = 75.5 + (x_min - side_wheel_x) / side_scale
+        else:
+            z_front_end = 75.5 - (x_min - side_wheel_x) / side_scale
+            z_rear_end = 75.5 - (x_max - side_wheel_x) / side_scale
+        side_limits[side_name] = {
+            "frontEndZ": round(z_front_end, 2),
+            "rearEndZ": round(z_rear_end, 2),
+            "bodyLengthBlocks": round(z_front_end - z_rear_end, 2),
+        }
     transforms["anchors"] = {
         "rearWheelZ": rear_z, "frontWheelZ": front_z, "wheelbaseBlocks": 54,
         "leftWheelCentres": left, "rightWheelCentres": right,
         "leftPixelsPerBlock": left_scale, "rightPixelsPerBlock": right_scale,
+        "sideViewDerivedBodyLimits": side_limits,
+        "topViewBodyExtentAssumption": "z≈3.5..97.5 derived from both side-view silhouette bounds; longitudinal top scale uses 94 blocks",
     }
     return transforms
 
