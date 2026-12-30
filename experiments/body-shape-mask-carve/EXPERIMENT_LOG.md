@@ -206,3 +206,12 @@ The armour component count also rose from 277 to 282, and its largest component 
 - New preview deployment READY: `dpl_BQxhU7JNNsuDBmqwux57d9tBs3V4`, URL `https://obsidian-circuit-voxel-gt-preview-gfwydr4n9-new-project-d9d8.vercel.app/`.
 - Browser/WebGL visual inspection and physical Android orbit/zoom remain unverified. This is a corrected preview build, not a published model.
 - Main model, checkpoint, main progress, original experiment branch active model, live site and protected GLB remain unchanged.
+## Candidate 05 — forward roof extension and upper glass join (30 December 2026)
+
+- Continued from Candidate 04 after the user noted that the upper glass still had a gap and requested more roof forward with the glass meeting it.
+- Added one full-width roof strip at y=27 across z=49–55, and a stepped glass extension at z=55–58 that reaches the roof underside. Only material parts a (armour) and i (glass) changed.
+- Source: preview branch `preview/windscreen-transition-2026-12-30`, commit `7f68cefdbe6bdea63cce6754e4109521a64c1364`, model SHA `badb7c11f5a122fed8422e4fb621b8019e0f7c43`.
+- Full-grid audit against Candidate 04: +217 armour cells and +217 glass cells; +434 total, zero removed. No malformed or out-of-bounds tokens. All eight other part occupancies are identical. The 14 existing cross-material overlap cells are unchanged; no new overlaps.
+- Five orthographic occupancy masks: front +12, rear +12, left +14, right +14, top unchanged; no missing baseline cells. Full-car matched default-view comparison shows the change localized at the roof/windscreen junction.
+- Candidate 05 local Three.js viewer loaded at 2,220 mirrored placements. Final deployed orbit/zoom checks and physical Android checks are separate and must not be inferred from the local data audit.
+- Kept as an isolated review candidate pending the user's visual approval. Nothing published; main/live/checkpoint and protected GLB untouched.
