@@ -131,9 +131,11 @@ try{
    inlayMesh.castShadow=false;inlayMesh.receiveShadow=false;
    for(let i=0;i<inlayPlacements.length;i++){
     const [x,y,z,dx,dy,dz,mirrored]=inlayPlacements[i];
-    const faceX=mirrored?x:x+dx;
+    // Stored half: the body backs each inlay on +X, so its exposed face is x (outward -X).
+    // Mirrored half: the corresponding exposed face is x+dx (outward +X).
+    const faceX=mirrored?x+dx:x;
     const outwardOffset=unit*.025;
-    dummy.position.set((faceX-22.5)*unit+(mirrored?-outwardOffset:outwardOffset),(y+dy*.5)*unit,(z+dz*.5-50)*unit);
+    dummy.position.set((faceX-22.5)*unit+(mirrored?outwardOffset:-outwardOffset),(y+dy*.5)*unit,(z+dz*.5-50)*unit);
     dummy.rotation.set(0,mirrored?Math.PI/2:-Math.PI/2,0);
     dummy.scale.set(dz*unit,dy*unit,1);
     dummy.updateMatrix();
