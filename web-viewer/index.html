@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Obsidian Circuit GT — 3D Viewer</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d13;color:#eaf2ff;font:14px system-ui,sans-serif}
+#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#bar{position:fixed;top:env(safe-area-inset-top,12px);left:12px;right:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
+h1{font-size:14px;margin:0;letter-spacing:.08em;text-shadow:0 2px 8px #000}
+button{pointer-events:auto;border:1px solid #52657d;background:#172434eF;color:#fff;border-radius:10px;padding:10px 13px;font-weight:600}
+#status{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;background:#101a27dd;border:1px solid #31445a;border-radius:10px;padding:10px 12px;color:#b9cbe0}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="bar"><h1>OBSIDIAN CIRCUIT GT · 3D VIEW</h1><button id="reset">Reset view</button></div>
+<div id="status">Starting 3D viewer…</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/controls/OrbitControls.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/loaders/GLTFLoader.js';
+const status=document.querySelector('#status'), host=document.querySelector('#view');
+try{
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x090d13);scene.fog=new THREE.Fog(0x090d13,18,55);
+ const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(7,5,9);
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xb9d8ff,0x171b25,2));
+ const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(5,9,6);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x398dff,2.2);rim.position.set(-7,4,-5);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x111820,roughness:.78,metalness:.18}));floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);
+ const grid=new THREE.GridHelper(100,100,0x29415b,0x1a2a3b);grid.position.y=0;scene.add(grid);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.minDistance=2;controls.maxDistance=40;
+ const initial={position:camera.position.clone(),target:controls.target.clone()};
+ document.querySelector('#reset').onclick=()=>{camera.position.copy(initial.position);controls.target.copy(initial.target);controls.update()};
+ const url='https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/main/obsidian-circuit-voxel-gt%20%281%29.glb';
+ status.textContent='Loading car model from GitHub…';
+ new GLTFLoader().load(url,gltf=>{
+  const model=gltf.scene;scene.add(model);const box=new THREE.Box3().setFromObject(model);const size=box.getSize(new THREE.Vector3());const center=box.getCenter(new THREE.Vector3());model.position.sub(center);const max=Math.max(size.x,size.y,size.z);camera.position.set(max*1.35,max*.85,max*1.65);controls.target.set(0,0,0);controls.update();status.textContent='Model loaded · Drag to orbit · Pinch to zoom';
+ },xhr=>{if(xhr.total)status.textContent='Loading model… '+Math.round(xhr.loaded/xhr.total*100)+'%';},err=>{console.error(err);status.textContent='Could not load model. Check connection or model URL.'});
+ function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+ addEventListener('resize',resize);function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+}catch(e){console.error(e);status.textContent='Viewer failed to start: '+e.message}
+</script>
+</body></html>
