@@ -146,3 +146,48 @@ The earlier draft was too narrow at the wheel/shoulder sections. The revised pro
 Prototype 02 is generated from a filled, interpolated cross-sectional body volume, then converted to its exposed voxel boundary. This replaces the previous direct one-voxel surface tracing. Wheel-arch pockets are cut into the outer side zone while preserving the existing tyre and detail parts. Existing non-armour parts are copied unchanged from the saved checkpoint and their occupied cells are kept clear of the new armour boundary.
 
 The curved voxel transitions create some diagonal-only contacts. The builder adds minimal face-neighbour bridge cells where a safe path exists. Any remaining disconnected boundary is classified by its coordinates: the main outer shell must be face-connected; the separate wheel-arch inner liner is retained only as an intentional clearance surface behind the tyre. Unexplained single-cell fragments are removed. Full token, bounds, overlap, mirror and component checks are required before a preview can be considered.
+
+
+## Prototype 02 outcome — data and connectivity checks
+
+**Prototype file:** `experiments/full-body-overhaul/body-shell-prototype-02.json`  
+**Prototype blob SHA:** `aa17493c6c3d8a33bac2101b2a746c03085474d7`  
+**Builder:** `experiments/full-body-overhaul/build-prototype-02.mjs`  
+**Source checkpoint model SHA:** `80584bd5d3237df8c094f6893bdc253d10329cfd`
+
+### Build method
+
+- Interpolated the revised 16 cross-section stations into a filled half-body volume.
+- Cut the wheel-arch clearance pockets around the fixed axle centres z=21.5 and z=75.5.
+- Extracted the exposed voxel boundary as armour, while keeping all occupied cells from the checkpoint's other material parts clear.
+- Added 51 minimum bridge cells to make diagonal-only surface contacts face-neighbour contacts where a safe route existed.
+- Removed one isolated surface cell at x=2, y=10, z=30 after the component report identified it as a standalone fragment.
+- Greedily packed the resulting cells into valid seven-character tokens. Every cuboid dimension is capped at 35 so its size remains one base-36 character.
+
+### Verified results
+
+| Check | Result |
+|---|---:|
+| Filled half-body volume | 38,080 cells |
+| New armour boundary | 7,570 cells |
+| Armour tokens | 369 |
+| Total stored tokens, all parts | 1,021 |
+| Armour face-connected components before bridging | 54 |
+| Bridge cells added | 51 |
+| Final armour face-connected components | 2 |
+| Largest outer-shell component | 7,402 cells |
+| Separate rear wheel-arch inner surface | 168 cells |
+| Armour components using 18-neighbour connectivity | 1 |
+| Armour components using 26-neighbour connectivity | 1 |
+| Armour overlap with existing material parts | 0 |
+| Malformed tokens | 0 |
+| Out-of-bounds tokens | 0 |
+| Non-armour part lists changed | No |
+
+The 168-cell surface is located behind the rear wheel region (x=4–7, y=3–15, z=15–27). It is kept separate rather than bridging through the tyre-clearance area. This is treated as the inner wheel-arch surface, not as an exterior loose fragment, but its appearance still requires a visual check. The main outer shell is one face-connected region.
+
+The prototype retains the exact 45 × 29 × 100 grid, 0.062 voxel size, x=22 mirror plane and all non-armour material lists from the saved checkpoint. The saved half-model contains 11,536 occupied cells; applying the viewer's existing mirror rule gives 20,994 unique full-model cells. The viewer-placement estimate is 1,985 cuboid instances. These are geometry counts, not a visual-quality score.
+
+### Review gate still outstanding
+
+**Prototype 02 is not yet preview-ready.** The numeric geometry and token checks passed, but no generated orthographic drawings, reference overlays, difference maps, same-camera before/after screenshots, full seven-view visual regression, browser console check or Android touch test have been completed. No interactive preview has been deployed. The saved checkpoint, main model, viewer, live site and protected GLB were not changed.
