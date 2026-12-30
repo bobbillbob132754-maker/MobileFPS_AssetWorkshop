@@ -113,4 +113,4 @@ Prototype 02 is a geometry candidate only. Do not deploy it for review or merge 
 
 ## Final experiment decision — 30 December 2026
 
-Prototype 02 remains an archived experimental candidate only. Its filled shell obscures existing glass, tyres, chrome and rear red tail-light surfaces, despite preserving their source token lists. The seven-view regression failed. Do not deploy, merge, or publish it. Stop the current shell-generation method after the two failed prototype gates; wait for a different user-authorised approach. The saved checkpoint, main viewer, live site and protected GLB remain untouched.
+Prototype 02 failed the seven-view visual regression. Its JSON and one-off builder were deleted at the user's request; keep only the audit history and comparison evidence. Do not deploy, merge, or publish it. Stop the current shell-generation method after the two failed prototype gates; wait for a different user-authorised approach. Reusable occupancy/visibility regression methods are preserved on main. The saved checkpoint, main viewer, live site and protected GLB remain untouched.
