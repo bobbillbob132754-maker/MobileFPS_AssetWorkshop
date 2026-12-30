@@ -85,3 +85,17 @@
 - The Reset view button did not return to the starting camera after orbit on either baseline or candidate; both use the same main viewer HTML, so this is a pre-existing viewer-control issue, not caused by the grille change.
 - Candidate voxel source was restored on the preview branch to the exact main blob SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5`. No front candidate remains active. No spoiler work started; no main viewer/model or protected GLB change; nothing published.
 - Next: complete a stronger reference-led front bumper/grille design before moving on to the spoiler. Real phone/touch and formal fit score remain untested.
+
+
+## 30 December 2026 — Environment lighting preview
+
+- **Scope:** Viewer lighting only. No voxel geometry, material definitions, model tokens, camera framing, floor, grid, controls or protected GLB were edited.
+- **Starting baseline:** Main viewer SHA `ff45660e77f7bf1782d1145230f761f71e6b16a7`; voxel model SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5`. The model part counts remain a462, b16, c86, d82, e5, f97, g69, h243, i29, j23 (1,112 stored tokens; 2,210 mirrored placements).
+- **Lighting changes:** Replaced the strong blue key/rim balance with a neutral hemisphere and warm-white key, added neutral side fill and warm front fill, reduced the blue rim, and added a small shadow bias. A follow-up refinement raised hemisphere intensity 2.45→2.85, side fill 1.45→1.85 and front fill 0.85→1.25. Tone mapping and exposure were left unchanged.
+- **Preview source:** Branch `preview/environment-lighting-2026-12-30`, latest commit `e9bb74bb90bae6b85f394bb202ca7e1e71ec990a`; viewer blob SHA `200c4593f5682238a040e6e5d3d5d337f96cd9e1`; model blob SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5` (same as main).
+- **3D verification:** Exact final Vercel preview opened in Chromium at 1280×800. The voxel model rendered in the default three-quarter view and in a rotated front/top angle. Mouse drag changed the orbit; wheel input changed the camera distance. The same model on main was opened at the same viewport for a visual lighting comparison: main had a strong blue cast; the preview is more neutral, with warmer highlights and clearer wheel/side details. The front/top view remains dark in the black body areas; this is not claimed as fully solved.
+- **Regression:** The model JSON is identical to main, so stored tokens, part counts, mirrored geometry and shape are unchanged. No car geometry was changed. This was a lighting-only viewer adjustment.
+- **Not checked:** Full seven-view quantitative screenshot comparison, physical Android touch/pinch, and reset-view behaviour. The previous check found reset-view did not restore the camera on the shared viewer implementation; this lighting pass did not modify that control.
+- **Preview deployment:** READY deployment `dpl_4LU3XaVHYzCBiP3D9cnWxnsoWxyH`. Direct interactive preview: https://obsidian-circuit-voxel-gt-preview-lxr3vdu47-new-project-d9d8.vercel.app/?_vercel_share=x0E84adKMx9ccTbkEXwEOt743k3SbYbH
+- **Published:** No. No files copied to main; live site and protected GLB unchanged.
+- **Next:** User reviews whether this lighting is clear enough for the front bumper/grille reconstruction. Keep lighting separate from the next front-geometry FIX.
