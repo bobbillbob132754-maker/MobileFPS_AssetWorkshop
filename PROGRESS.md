@@ -65,3 +65,14 @@
 - **Kept / published:** Candidate kept on `preview/orange-side-circuit-detail-2026-12-30`; not merged to main and not published.
 - **Not checked:** Mobile-device performance, mobile browser rendering, numerical reference overlay/shape scores and physical export.
 - **Next item:** Verify the fresh interactive preview. Assess a separate higher-resolution model pass after the flush-detail preview is reviewed.
+
+
+## 30 December 2026 — FIX follow-up: correct inlay face offset (preview, not published)
+
+- **User feedback:** The first flush-inlay preview looked visibly wrong.
+- **Cause found by code inspection:** The surface planes were offset in the inward direction on both mirrored sides, placing them just behind the body face. This could cause the body surface to cover the orange planes or create inconsistent overlap. The first preview was therefore not visually acceptable; passing load/rotate/zoom checks was not sufficient.
+- **Correction:** Reversed the normal offset so both sides sit just outside their respective body faces, and increased the offset from 1% to 2.5% of a voxel to reduce z-fighting while remaining visually flush.
+- **Fresh preview:** Redeployed exact branch content to a separate Vercel preview. Confirmed HTTP 200, model status reports 2,210 mirrored blocks and 66 flush inlays, one WebGL canvas, rotate and zoom interactions change the rendered canvas, and no browser console/page errors were reported.
+- **Not checked:** Direct visual review on the user's phone; final appearance against the approved reference images still requires visual confirmation. No mobile-device testing performed.
+- **Published:** No. Main GitHub Pages viewer and main model remain unchanged.
+- **Next:** User reviews the corrected preview before any further change. Higher-resolution modelling remains a separate task.
