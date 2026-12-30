@@ -30,3 +30,21 @@
 The visual hull is an outer-envelope constraint only. It cannot recover all concave shapes or hidden surfaces. The five-view sheet is the authority for orthographic silhouettes. The angled images are qualitative until a valid camera calibration is solved. Existing glass, lights, chrome, tyres and other detail material surfaces must remain protected.
 
 No candidate geometry has been created. No preview is ready.
+
+
+## 30 December 2026 — Five-view mask calibration and Candidate 01 end-trim test
+
+- Opened and inspected all three approved reference images. The five-view reference is 2688×1512 px.
+- Ran the no-edit five-view mask analysis using the existing checkpoint model. The checkpoint has 1,115 stored tokens, zero malformed/out-of-bounds tokens, 19,597 unique full-model occupied cells, and two pre-existing cross-part overlaps.
+- Detected both orange wheel-ring centres in each side panel. The independently measured side longitudinal scales are 12.6574 px/block (left) and 12.6667 px/block (right).
+- Side silhouette endpoints give z=3.45..97.46 (left) and z=3.38..97.41 (right), both around 94.02 blocks total. This is the high-confidence measurement used for Candidate 01.
+- Front/rear/top panel origins and scales, and vertical side scales, remain estimates. Their IoU figures are diagnostic only. The three-quarter reference images have not been camera-calibrated.
+- A strict “remove every armour cell that lies outside any one silhouette mask” dry run was rejected: it would remove 17.1% of armour and break the main armour region into multiple large pieces. This broad carve was not saved as a model.
+- Candidate 01 was then generated as a much narrower test: remove only stored armour cells at z=0..2 and z=98. This removes 335 half-model cells / 651 unique mirrored full-model cells. All other material token lists are unchanged.
+- The reusable audit confirms: 1,088 tokens, 2,165 viewer placements, 18,946 full-model cells, 651 removed cells, zero added cells, zero malformed/out-of-bounds tokens, and the same two pre-existing overlap cells. Occupancy IoU versus the checkpoint is 0.9668.
+- Candidate 01 silhouette mask IoU: front 0.8923 (unchanged), rear 0.8727 (unchanged), top 0.8500 (from 0.8479), left 0.7969 (from 0.7872), right 0.7964 (from 0.7865). These remain approximate diagnostics.
+- Inspected matching-camera orthographic front/rear/top/left/right and fixed oblique front/rear three-quarter renders. The front grille, headlamps, bumper and wheels remain visible; rear tail lights, spoiler and rear deck remain visible. The only intended visual change is slight shortening of the two longitudinal armour ends.
+- Exposed-face diagnostics show no decrease for protected non-armour parts. Tyres, glass and seats have unchanged exposed-face counts. Some chrome/glow/bronze/metal/light faces become more exposed.
+- **Decision:** Candidate 01 is a promising narrow experiment, not a completed body overhaul. Keep it in the experiment folder for the next isolated test. Do not preview or publish it yet.
+- **Not checked:** Browser console, interactive viewer controls, physical Android touch/pinch, calibrated perspective camera fit or pixel-perfect landmark reprojection.
+- **Next:** Examine the remaining roof/side silhouette mismatch separately. Do not use the failed broad all-view carve.
