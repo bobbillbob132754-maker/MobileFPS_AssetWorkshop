@@ -39,6 +39,8 @@ Keep lasting project knowledge in these existing GitHub files instead of relying
 | `web-viewer/voxel-model.json` | Active editable voxel model used by the viewer on the branch being inspected. |
 | `web-viewer/index.html` | Viewer implementation and controls. |
 | `tools/render_orthographic.py` | Read-only orthographic drawings from voxel data. |
+| `tools/voxel_regression_audit.py` | Read-only before/after occupancy, mirroring, overlap and material-visibility diagnostics. |
+| `tools/five_view_panel_layout.example.json` | Example per-panel overlay alignment; its calibration is explicitly approximate. |
 | `obsidian-circuit-voxel-gt (1).glb` | Protected detailed baked-shading model. |
 | `.github/workflows/deploy-web-viewer.yml` | Live deployment trigger and behaviour. |
 
@@ -143,6 +145,29 @@ Before keeping or presenting any improvement:
 7. Record what was actually checked, what was not checked, and any regression found in the same branch's `PROGRESS.md`. Never invent a visual check, score or device test.
 
 A preview is not ready just because it opens or responds to controls. **Whole-model visual regression checks are a required gate before sharing every improvement for review.**
+
+## Reusable voxel occupancy and visibility regression
+
+Use these checks for substantial voxel edits, not only full-body experiments:
+
+1. Run `tools/voxel_regression_audit.py` with the exact baseline and candidate JSON files. It expands every valid token and applies the viewer's exact existing x-mirror formula. It reports per-part stored/rendered counts, malformed or out-of-bounds tokens, duplicate cells, material-overlap cells, full-model added/removed occupancy, and projection changes in front/rear/top/left/right views.
+2. Compare exposed faces by material and direction. This catches occlusion regressions: unchanged glass, tyre, chrome, light or other material tokens can still become hidden behind newly added armour. Treat these counts as diagnostics, not as a standalone visual-quality score.
+3. When a reference sheet and panel calibration are supplied, use the tool's optional `--reference-image`, `--panel-layout` and `--image-prefix` arguments to produce baseline and candidate overlays plus a difference map. Calibrate each panel independently because the five-view sheet is a composite and the top, side and end panels may use different pixel scales. Always state whether the calibration is measured or estimated.
+4. Keep the difference-map convention consistent: **red = candidate-only / extra geometry; blue = baseline-only / geometry missing from the candidate.** Never silently reverse these colours.
+5. Use `tools/render_orthographic.py` for the five orthographic drawings. It is read-only and its top-view occupancy lookup includes all three coordinates.
+6. These scripts do not generate a perspective camera solve and do not replace the matching-camera three-quarter comparisons, interactive viewer checks, browser-console checks or real-phone tests. Report those separately.
+
+Example numeric audit:
+
+```bash
+python tools/voxel_regression_audit.py --baseline before.json --candidate after.json --report regression-report.json
+```
+
+Example reference overlays (the example layout is only a rough starting point and must be calibrated before claiming a measured fit):
+
+```bash
+python tools/voxel_regression_audit.py --baseline before.json --candidate after.json --reference-image reference/REFERENCE_01_FIVE_VIEW.jpg --panel-layout tools/five_view_panel_layout.example.json --image-prefix /tmp/voxel-regression --report /tmp/voxel-regression-report.json
+```
 
 ## Preview access is mandatory
 Before making any visual/model change that is meant for the user to review, first make sure there is a safe way for the user to open and inspect that exact preview themselves.
