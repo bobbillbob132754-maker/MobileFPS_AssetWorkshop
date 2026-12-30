@@ -133,3 +133,83 @@ The top silhouette was sampled at 4-block z intervals. Width is measured in grid
 **No-go for a new geometry candidate yet.** The vertical and top orthographic calibration is now materially better, but the mask is still automated and the front/rear panel scales remain estimated. The three-quarter views have no calibrated camera fit. The roof and shoulder regions identified above need matching-landmark inspection and material-aware contour overlays before editing.
 
 No model file, candidate file, viewer, checkpoint, main progress record, live website, or protected GLB was changed during this measurement pass. No preview was created.
+ 
+
+## Verified material-aware overlay pass — 30 December 2026
+
+This section supersedes the preliminary profile values above where the two differ. It was produced by running the **exact committed** `analyze_reference_masks.py` script (commit `3a19f3cb0865427c672d77abdfa480063e87eb98`, blob `0faff2ccbe6ff12fc64add560dbb4c0905868767`) against the checkpoint model and approved five-view image.
+
+### Reproducible run
+
+```bash
+python analyze_reference_masks.py --model checkpoint-voxel-model.json --reference REFERENCE_01_FIVE_VIEW.jpg --output-dir outputs
+```
+
+- Exit code: 0.
+- Five-view image Git blob SHA: `c17391523f9ec96fb59563d09eb35fe7c1fc3c3c`.
+- Model SHA: `80584bd5d3237df8c094f6893bdc253d10329cfd`.
+- Stored tokens: a463, b17, c86, d82, e5, f97, g70, h243, i29, j23 = 1,115.
+- Unique full-model occupied cells: 19,597.
+- Malformed/out-of-bounds tokens: 0.
+- The script writes separate material overlays and difference maps for top, left and right views, plus calibration and machine-readable profile reports. It does not edit the source model.
+
+### Overlay interpretation
+
+Material overlays include all ten part categories. Green outlines are the reference mask; magenta outlines are the full-model projection. Difference maps use red for extra model pixels and blue for missing reference pixels, outside a 2-pixel tolerance.
+
+| View | Model-only extra pixels | Reference-only missing pixels |
+|---|---:|---:|
+| Top | 67,114 | 85 |
+| Left | 24,789 | 25,670 |
+| Right | 24,579 | 25,389 |
+
+These are raster diagnostics from automated masks, not quality grades. The top projection's large extra area is consistent with the visible excess width in several longitudinal bands.
+
+### Corrected roof/forward transition profile
+
+The reference profile was sampled in both side panels and averaged; the two sides agree closely. Values below compare the upper silhouette in grid-block coordinates (model top edge is max occupied y + 1).
+
+| z | Reference upper edge | Model upper edge | Reading |
+|---:|---:|---:|---|
+| 35–47 | 27.92 | 28 | Main roof plateau matches closely |
+| 49 | 27.92 | 26 | Model 1.92 blocks low |
+| 51 | 27.92 | 24 | Model 3.92 blocks low |
+| 53 | 27.92 | 22 | Model 5.92 blocks low |
+| 55 | 27.83–27.92 | 21 | Model about 6.9 blocks low |
+| 57 | 26.27–26.35 | 19 | Model about 7.3 blocks low |
+| 59 | 24.78–24.94 | 18 | Model about 6.8–6.9 blocks low |
+| 61 | 23.37–23.46 | 18 | Model about 5.4 blocks low |
+| 63 | 21.89–22.05 | 18 | Model about 3.9–4.1 blocks low |
+| 65 | 20.40–20.57 | 18 | Model about 2.4–2.6 blocks low |
+| 67 | 19.74 | 21 | Model about 1.3 blocks high |
+| 69 | 19.33 | 25 all materials; 21 armour-only | Metal raises the full silhouette; armour itself is about 1.7 blocks high |
+| 71 | 19.58 | 26 | Armour about 6.4 blocks high |
+| 73–81 | 24.12–25.11 | 26 | Model about 0.9–1.9 blocks high |
+| 83 | 21.14 | 25 all materials; 24 armour-only | Both are high; metal adds another block |
+| 85 | 18.25 | 17 | Model about 1.3 blocks low |
+
+**Finding:** The plateau around z=35–47 is already correct. The strongest low-profile mismatch is z=49–65. The section around z=69–71 is a different, too-high ridge. At z=69, metal contributes to the extreme top edge; at z=71 the top edge is armour. A future edit must treat these as separate material-specific problems rather than one continuous “roof” adjustment.
+
+### Corrected top-view width samples
+
+Width is measured across x at each z station. The comparison is between the segmented reference width and the armour-only voxel envelope, so protected materials do not silently dictate an armour edit.
+
+| z | Reference width | Armour width | Candidate issue |
+|---:|---:|---:|---|
+| 5 | 35.50 | 41 | About 5.5 blocks too wide |
+| 7–11 | 38.34–38.43 | 41 | About 2.6 blocks too wide |
+| 31 | 40.56 | 45 | About 4.4 blocks too wide |
+| 33 | 37.81 | 41 | About 3.2 blocks too wide |
+| 35–57 | 39.50–40.56 | 39 | Generally close |
+| 61 | 43.58 | 41 | Model about 2.6 blocks narrower |
+| 65 | 38.34 | 41 | About 2.7 blocks too wide |
+| 69–81 | 41.09 | 43 | About 1.9 blocks too wide |
+| 93 | 34.88 | 37 | About 2.1 blocks too wide |
+| 95 | 26.72 | 37 | About 10.3 blocks too wide |
+| 97 | 20.15 | 33 | About 12.9 blocks too wide |
+
+**Finding:** The strongest top silhouette problem is the front nose taper at z=93–97. A secondary broader width issue exists around z=69–81. The rear-end band z=5–11 is also wider than the reference. The middle z=35–57 armour envelope should be protected from broad trimming.
+
+### Decision
+
+**No-go for a geometry candidate in this pass.** The measurement script and overlays are now usable, but the mask is automated; the top and vertical scales are envelope fits, and the three-quarter camera views are still uncalibrated. Material-aware overlays must be inspected before any local adjustment. No armour or non-armour voxels were edited.
