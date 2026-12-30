@@ -243,6 +243,10 @@ def main():
         "voxelSize": data.get("voxelSize"),
         "storedTokenCounts": token_counts,
         "tokenErrors": errors,
+        "segmentation": {
+            "method": "grayscale < 238, 7x7 morphological close, largest external contour over 500 pixels filled",
+            "warning": "This is an initial automated mask, not a hand-verified or pixel-perfect segmentation.",
+        },
         "panelMasks": {
             v: {
                 "crop": list(panels[v]["crop"]),
@@ -269,17 +273,27 @@ def main():
         for view in ("front", "rear", "top", "left", "right"):
             counts = {str(t): 0 for t in report["thresholdsPixels"]}
             max_distance = 0.0
-            for cell in cells:
+            outside5 = []
+            for cell in sorted(cells):
                 px, py = pixel_for(view, cell, transforms)
                 dist = sample_distance(panels[view], px, py)
                 max_distance = max(max_distance, dist)
                 for threshold in report["thresholdsPixels"]:
                     if dist > threshold:
                         counts[str(threshold)] += 1
+                if dist > 5.0:
+                    outside5.append((cell, round(px, 1), round(py, 1), round(dist, 1)))
+            bounds = None
+            if outside5:
+                xyz = [v[0] for v in outside5]
+                bounds = [[min(p[i] for p in xyz) for i in range(3)],
+                          [max(p[i] for p in xyz) for i in range(3)]]
             report["outsideMaskByPartAndView"][part][view] = {
                 "totalCells": len(cells),
                 "outsideCells": counts,
                 "maxOutsideDistancePixels": round(max_distance, 2),
+                "outside5pxGridBounds": bounds,
+                "outside5pxExamples": outside5[:20],
             }
 
     report["protectedMaterialParts"] = [k for k in parts if k != "a"]
