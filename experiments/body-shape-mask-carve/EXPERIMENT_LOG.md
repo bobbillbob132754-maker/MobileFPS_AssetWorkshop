@@ -196,3 +196,13 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Preview deployment:** Vercel preview deployment `dpl_3aJV3kgTNrsnNxFwm8Ud5MHEp8UT`, URL `https://obsidian-circuit-voxel-gt-preview-qp26ex3h3-new-project-d9d8.vercel.app/`, state READY. The page and model-data endpoint returned HTTP 200; returned model version matches Candidate 03. No production target or production alias was assigned.
 - **Not verified:** No browser/WebGL render, browser console, orbit/zoom/reset, physical Android test or calibrated perspective comparison. The available Vercel desktop had no browser executable, so this candidate is deployed as an isolated preview but is not yet described as an interactively verified preview.
 - **Preservation:** Main model, main `PROGRESS.md`, checkpoint model, experiment branch active viewer model, live site and protected GLB were not changed. No publish.
+
+## Candidate 04 — roof restored, revised glass retained (30 December 2026)
+
+- User inspected Candidate 03 and reported: "Roof is gone and glass is okay." Treated this as a failed armour/roof change and preserved the glass work.
+- Rebuilt the preview model by restoring the armour token groups exactly from the protected checkpoint model (SHA `80584bd5d3237df8c094f6893bdc253d10329cfd`) while retaining Candidate 03's revised glass token groups unchanged.
+- Candidate 04 model SHA: `2c3147e13bfe593dc0442bc9313d311ea22d2bd8`; commit `410b91be05b0a94f280ab75e169760f90b43be10`.
+- Exact checks: armour token groups byte-identical to checkpoint; glass token groups still differ from checkpoint as intended; all other material groups carried forward unchanged. This restores the original roof armour rather than trying to patch the failed roof edit.
+- New preview deployment READY: `dpl_BQxhU7JNNsuDBmqwux57d9tBs3V4`, URL `https://obsidian-circuit-voxel-gt-preview-gfwydr4n9-new-project-d9d8.vercel.app/`.
+- Browser/WebGL visual inspection and physical Android orbit/zoom remain unverified. This is a corrected preview build, not a published model.
+- Main model, checkpoint, main progress, original experiment branch active model, live site and protected GLB remain unchanged.
