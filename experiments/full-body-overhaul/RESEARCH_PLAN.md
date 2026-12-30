@@ -1,6 +1,6 @@
 # Full-body overhaul experiment — research and test plan
 
-**Status:** Research completed; no model or viewer changes made yet.  
+**Status:** Research completed; Prototype 01 rejected at the first geometry gate; reference registration and station estimates refined; Prototype 02 geometry is being generated on this experiment branch only.  
 **Branch:** `experiment/full-body-overhaul-2026-12-30`  
 **Starting point:** Saved checkpoint `checkpoint/current-look-2026-12-30` at `ebef26ef1b3b4c47d88c4bd5478829656545a627`.  
 **Purpose:** Test a genuinely different full-body reconstruction method without changing the saved working appearance or the normal project progress record.
