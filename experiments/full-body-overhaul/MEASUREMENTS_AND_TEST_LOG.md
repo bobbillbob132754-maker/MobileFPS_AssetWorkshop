@@ -3,7 +3,7 @@
 **Date:** 30 December 2026  
 **Experiment branch:** `experiment/full-body-overhaul-2026-12-30`  
 **Control:** `checkpoint/current-look-2026-12-30`  
-**Status:** Prototype 01 generated; failed connectivity gate; not ready for an interactive preview.
+**Status:** Prototype 01 and Prototype 02 rejected. Their model JSON files and the Prototype 02-only builder were later deleted at the user's request; audit history and reference-overlay evidence are retained.
 
 ## Reference files opened and inspected
 
@@ -195,7 +195,7 @@ The prototype retains the exact 45 × 29 × 100 grid, 0.062 voxel size, x=22 mir
 
 ## 30 December 2026 — Prototype 02 seven-view visual regression audit (REJECTED)
 
-**Decision:** Prototype 02 fails the whole-car visual regression gate. Preserve the file as an experimental record, but do not make an interactive preview, merge it into the checkpoint, or publish it.
+**Decision:** Prototype 02 fails the whole-car visual regression gate. Its model JSON and one-off builder were subsequently deleted at the user's request. Keep the audit history and visual comparison evidence, but do not preview, merge or publish this design.
 
 ### Saved visual evidence
 
@@ -203,9 +203,9 @@ The following five-view overlays are saved in this experiment folder and are sel
 
 - `checkpoint-five-view-overlay.svg` — saved checkpoint projected over the five-view reference.
 - `prototype-02-five-view-overlay.svg` — Prototype 02 projected over the same reference.
-- `prototype-02-difference-overlay.svg` — baseline-versus-candidate difference map; **red = checkpoint-only projected cells**, **blue = Prototype 02-only projected cells**.
+- `prototype-02-difference-overlay.svg` — baseline-versus-candidate difference map; **red = Prototype 02-only projected cells (extra candidate geometry)**, **blue = checkpoint-only projected cells (geometry missing from the candidate)**.
 
-The difference map contains 400 checkpoint-only and 822 candidate-only projected cells summed across the five orthographic panels. These are projection-cell counts, not unique 3D voxel counts and not a reference-fit score.
+The corrected difference map uses red for 822 candidate-only and blue for 400 checkpoint-only projected cells summed across the five orthographic panels. These are projection-cell counts, not unique 3D voxel counts and not a reference-fit score.
 
 ### Orthographic registration and limits
 
@@ -247,12 +247,33 @@ The existing non-armour token lists were copied unchanged, but unchanged token l
 
 ### Renderer issue found
 
-The existing `tools/render_orthographic.py` top-view code contains an indexing error at the occupancy lookup: `volume[x, ys[-1]]` omits the z index. It was corrected only in a temporary copy for this audit as `volume[x, ys[-1], z]`. The shared renderer file was not changed. The generated five-view overlays were separately rebuilt from the exact token data and inspected over the approved reference.
+The existing `tools/render_orthographic.py` top-view code contains an indexing error at the occupancy lookup: `volume[x, ys[-1]]` omits the z index. It was first corrected in a temporary copy for the audit, then fixed in the shared `tools/render_orthographic.py` after the user authorised keeping the reusable checks. Both checkpoint and Prototype 02 renders completed with the corrected shared tool. The generated five-view overlays were separately rebuilt from the exact token data and inspected over the approved reference.
 
 ### Final result and remaining checks
 
-- **Prototype 02:** Rejected. Keep the experiment file intact as a failed candidate.
+- **Prototype 02:** Rejected. Its JSON was deleted from the experiment branch at the user's request. The failed candidate is not retained as an editable model.
 - **Checkpoint/main/live viewer/GLB:** Unchanged.
 - **Preview:** Not created. No interactive preview or phone test was attempted.
 - **Not checked:** Browser console, live viewer behaviour, Android touch/pinch, calibrated three-quarter camera fit, pixel-perfect silhouette score, and exact inner-detail alignment.
 - **Next:** Stop this shell-generation approach after two failed prototype gates (Prototype 01 failed connectivity; Prototype 02 failed visual regression). Do not start Prototype 03 unless the user requests a different approach.
+
+
+## User decision — keep quality-control methods, discard failed prototypes
+
+The user approved retaining the reusable methods and deleting the rejected designs.
+
+**Removed from this experiment branch:**
+- `experiments/full-body-overhaul/body-shell-prototype.json` — Prototype 01.
+- `experiments/full-body-overhaul/body-shell-prototype-02.json` — Prototype 02.
+- `experiments/full-body-overhaul/build-prototype-02.mjs` — one-off builder for the rejected Prototype 02.
+
+**Kept as evidence:** This report, the research plan, the saved checkpoint overlay, the Prototype 02 reference overlay and the corrected difference overlay. The three-view evidence refers to the deleted candidate historically; it is not a current build target.
+
+**Kept as reusable project tooling on main:**
+- `tools/voxel_regression_audit.py` — validates voxel tokens and grid bounds, applies the viewer's exact mirror rule, checks overlap/duplicates, compares full 3D occupied cells and five orthographic projections, and reports per-material exposed-face changes.
+- `tools/five_view_panel_layout.example.json` — a starting panel layout clearly marked as approximate. It must be measured/calibrated before anyone claims a precise reference fit.
+- `tools/render_orthographic.py` — its top-view indexing bug is corrected.
+
+**Tool verification:** The audit completed on the saved checkpoint against the rejected Prototype 02 before deletion. It reported 11,963 candidate-only 3D cells, 10,566 checkpoint-only 3D cells and an intersection-over-union of 0.2862. The five projected views reported the expected outline deltas. Its identical-model self-test returned zero added/removed cells, zero projection deltas and IoU 1.0. The optional reference-image path generated baseline overlay, candidate overlay and difference PNGs. The corrected orthographic renderer generated both five-view contact sheets without malformed or out-of-bounds tokens. The panel layout is approximate, so those output overlays are diagnostic, not a calibrated fit score.
+
+**Difference-map convention:** Red = candidate-only / extra geometry. Blue = baseline-only / geometry missing from candidate.
