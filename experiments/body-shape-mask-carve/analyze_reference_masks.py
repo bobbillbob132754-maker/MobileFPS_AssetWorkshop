@@ -1,453 +1,203 @@
 #!/usr/bin/env python3
-"""No-edit reference silhouette and voxel-conflict diagnostic for the body-shape experiment.
-
-Requires numpy and opencv-python-headless. It reads the checkpoint model and the
-approved five-view image; it never edits the model or creates a candidate.
-"""
+"""Read-only material-aware roof/shoulder silhouette audit for Obsidian Circuit Voxel GT."""
 from __future__ import annotations
-
-import json
-from collections import defaultdict
+import argparse, json, hashlib
 from pathlib import Path
-
 import cv2
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-MODEL_PATH = ROOT / "web-viewer" / "voxel-model.json"
-REFERENCE_PATH = ROOT / "reference" / "REFERENCE_01_FIVE_VIEW.jpg"
-OUT = ROOT / "experiments" / "body-shape-mask-carve"
-GRID = (45, 29, 100)
-REF_SHAS = {
-    "REFERENCE_01_FIVE_VIEW.jpg": "c17391523f9ec96fb59563d09eb35fe7c1fc3c3c",
-    "REFERENCE_02_FRONT_THREE_QUARTER.jpg": "df89451812c4cd5be7cbe72edba5921a4b6b098d",
-    "REFERENCE_03_REAR_THREE_QUARTER.jpg": "7f733a2053369bc3f68199dc77a9b341c3ad3d6f",
+GRID=(45,29,100)
+COLORS={
+ "a":(210,95,30),"b":(235,235,235),"c":(0,125,255),"d":(40,220,255),
+ "e":(60,60,235),"f":(80,135,190),"g":(170,170,170),"h":(35,35,35),
+ "i":(255,180,70),"j":(190,100,190)
 }
 
-# Crops exclude titles and the floor-line rows but retain the complete silhouette.
-CROPS = {
-    "front": (95, 245, 790, 705),
-    "rear":  (800, 245, 1510, 705),
-    "top":   (1530, 205, 2625, 780),
-    "left":  (60, 935, 1340, 1295),
-    "right": (1340, 935, 2680, 1295),
-}
+def blob_sha(path):
+    b=path.read_bytes()
+    return hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
 
-
-def decode_token(t: str):
-    if len(t) != 7:
-        raise ValueError("token length is not seven")
-    x, y = int(t[0], 36), int(t[1], 36)
-    z = int(t[2:4], 10)
-    dx, dy, dz = (int(t[i], 36) for i in (4, 5, 6))
-    if dx < 1 or dy < 1 or dz < 1:
-        raise ValueError("non-positive cuboid dimension")
-    return x, y, z, dx, dy, dz
-
-
-def expand_model(data):
-    W, H, L = data.get("gridSize", GRID)
-    if (W, H, L) != GRID:
-        raise ValueError(f"unexpected grid size: {(W,H,L)}")
-    cells_by_part = defaultdict(set)
-    errors = []
-    token_counts = {}
-    for part, groups in data["vox"].items():
-        tokens = [t for group in groups for t in group.split()]
-        token_counts[part] = len(tokens)
+def expand(data):
+    if tuple(data.get("gridSize",[]))!=GRID: raise ValueError("Unexpected model grid")
+    parts={}; counts={}; errors=[]
+    for part,groups in data["vox"].items():
+        tokens=" ".join(groups).split(); counts[part]=len(tokens); cells=set()
         for t in tokens:
             try:
-                x, y, z, dx, dy, dz = decode_token(t)
-                if x + dx > 23 or y + dy > H or z + dz > L:
-                    raise ValueError("outside half-grid")
-                placements = [(x, y, z, dx, dy, dz)]
-                # Exact mirror logic copied from web-viewer/index.html.
-                mx0 = max(23, 44 - (x + dx - 1))
-                mx1 = 45 - x
-                if mx1 > mx0:
-                    placements.append((mx0, y, z, mx1 - mx0, dy, dz))
-                for px, py, pz, sx, sy, sz in placements:
-                    for xx in range(px, px + sx):
-                        for yy in range(py, py + sy):
-                            for zz in range(pz, pz + sz):
-                                cells_by_part[part].add((xx, yy, zz))
-            except Exception as exc:
-                errors.append({"part": part, "token": t, "error": str(exc)})
-    return cells_by_part, token_counts, errors
+                if len(t)!=7: raise ValueError("token length must be 7")
+                x,y=int(t[0],36),int(t[1],36); z=int(t[2:4],10)
+                dx,dy,dz=(int(t[i],36) for i in (4,5,6))
+                if min(dx,dy,dz)<1 or x+dx>23 or y+dy>29 or z+dz>100:
+                    raise ValueError("invalid bounds or size")
+                places=[(x,dx)]
+                mx0=max(23,44-(x+dx-1)); mx1=45-x
+                if mx1>mx0: places.append((mx0,mx1-mx0))
+                for x0,sx in places:
+                    for xx in range(x0,x0+sx):
+                        for yy in range(y,y+dy):
+                            for zz in range(z,z+dz): cells.add((xx,yy,zz))
+            except Exception as exc: errors.append({"part":part,"token":t,"error":str(exc)})
+        parts[part]=cells
+    return parts,counts,errors
 
+def mask_panel(img,crop):
+    x1,y1,x2,y2=crop; view=img[y1:y2,x1:x2]
+    gray=cv2.cvtColor(view,cv2.COLOR_BGR2GRAY)
+    raw=cv2.morphologyEx((gray<225).astype(np.uint8)*255,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8))
+    cs,_=cv2.findContours(raw,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    good=[c for c in cs if cv2.contourArea(c)>500]
+    mask=np.zeros(gray.shape,np.uint8)
+    if good: cv2.drawContours(mask,[max(good,key=cv2.contourArea)],-1,255,cv2.FILLED)
+    ys,xs=np.where(mask>0)
+    box=[int(xs.min()+x1),int(ys.min()+y1),int(xs.max()+x1),int(ys.max()+y1)] if len(xs) else None
+    return {"crop":crop,"image":view,"mask":mask,"bbox":box,
+            "largestContourArea":round(float(cv2.contourArea(max(good,key=cv2.contourArea))),1) if good else 0}
 
-def extract_mask(image, name):
-    x1, y1, x2, y2 = CROPS[name]
-    crop = image[y1:y2, x1:x2]
-    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-    raw = (gray < 238).astype(np.uint8) * 255
-    raw = cv2.morphologyEx(raw, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
-    contours, _ = cv2.findContours(raw, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    contours = sorted(contours, key=cv2.contourArea, reverse=True)
-    good = [c for c in contours if cv2.contourArea(c) > 500]
-    mask = np.zeros(gray.shape, np.uint8)
-    if good:
-        cv2.drawContours(mask, good[:1], -1, 255, thickness=cv2.FILLED)
-    # Distance is 0 inside and grows outward. It lets us separate clear violations
-    # from tiny raster/calibration-boundary disagreements.
-    outside_distance = cv2.distanceTransform((mask == 0).astype(np.uint8), cv2.DIST_L2, 3)
-    ys, xs = np.where(mask > 0)
-    bbox = [
-        int(xs.min() + x1), int(ys.min() + y1),
-        int(xs.max() + x1), int(ys.max() + y1)
-    ] if len(xs) else None
-    return {
-        "name": name, "crop": (x1, y1, x2, y2), "mask": mask,
-        "outsideDistance": outside_distance,
-        "bbox": bbox,
-        "maskPixels": int((mask > 0).sum()),
-        "largestContourArea": round(float(cv2.contourArea(good[0])), 1) if good else 0,
-        "componentCountOver500px": len(good),
-    }
+def wheels(img,crop):
+    x1,y1,x2,y2=crop
+    hsv=cv2.cvtColor(img[y1:y2,x1:x2],cv2.COLOR_BGR2HSV)
+    m=cv2.inRange(hsv,np.array([5,90,100],np.uint8),np.array([35,255,255],np.uint8))
+    m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
+    cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    out=[]
+    for c in cs:
+        a=cv2.contourArea(c); x,y,w,h=cv2.boundingRect(c); p=cv2.arcLength(c,True)
+        circ=4*np.pi*a/(p*p) if p else 0
+        if a>8000 and .75<w/h<1.25 and circ>.65:
+            out.append({"x":round(x+w/2+x1,2),"y":round(y+h/2+y1,2)})
+    return sorted(out,key=lambda v:v["x"])
 
+def projections(parts,view):
+    if view=="top": return {p:{(x,z) for x,y,z in c} for p,c in parts.items()}
+    return {p:{(z,y) for x,y,z in c} for p,c in parts.items()}
 
-def orange_wheel_centres(image, name):
-    x1, y1, x2, y2 = CROPS[name]
-    crop = image[y1:y2, x1:x2]
-    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
-    orange = cv2.inRange(hsv, np.array([5, 90, 100], np.uint8),
-                         np.array([35, 255, 255], np.uint8))
-    orange = cv2.morphologyEx(orange, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    contours, _ = cv2.findContours(orange, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    result = []
-    for contour in contours:
-        area = cv2.contourArea(contour)
-        x, y, w, h = cv2.boundingRect(contour)
-        perimeter = cv2.arcLength(contour, True)
-        circularity = 4 * np.pi * area / (perimeter * perimeter) if perimeter else 0
-        aspect = w / h if h else 0
-        if area > 8000 and 0.75 < aspect < 1.25 and circularity > 0.65:
-            result.append({
-                "x": round(x + w / 2 + x1, 2),
-                "y": round(y + h / 2 + y1, 2),
-                "bbox": [int(w), int(h)],
-                "area": round(float(area), 1),
-                "circularity": round(float(circularity), 3),
-            })
-    return sorted(result, key=lambda p: p["x"])
+def render_overlay(panel,proj,view,cal,alpha=.32):
+    x1,y1,_,_=panel["crop"]; base=panel["image"].copy(); paint=np.zeros_like(base)
+    if view=="top":
+        sx,sy=cal["top"]["scaleZ"],cal["top"]["scaleX"]
+        def xy(u,v):
+            x,z=u,v
+            return (cal["top"]["xFront"]+(cal["top"]["zFront"]-(z+.5))*sx-x1,
+                    cal["top"]["yLeft"]+(x+.5)*sy-panel["crop"][1],sx,sy)
+    else:
+        sx,sy=cal[view]["scaleZ"],cal["side"]["scaleY"]
+        def xy(u,v):
+            z,y=u,v
+            px=(cal[view]["xFront"]+(cal[view]["zFront"]-(z+.5))*sx) if view=="left" else (cal[view]["xFront"]+((z+.5)-cal[view]["zFront"])*sx)
+            py=cal["side"]["yTop"]+(28-(y+.5))*sy
+            return px-x1,py-panel["crop"][1],sx,sy
+    for part in ["a","h","f","g","i","j","b","c","d","e"]:
+        if part not in proj: continue
+        for u,v in proj[part]:
+            px,py,w,h=xy(u,v)
+            xa=max(0,round(px-w/2)); xb=min(paint.shape[1]-1,round(px+w/2))
+            ya=max(0,round(py-h/2)); yb=min(paint.shape[0]-1,round(py+h/2))
+            if xb>=xa and yb>=ya: cv2.rectangle(paint,(xa,ya),(xb,yb),COLORS[part],-1)
+    blended=cv2.addWeighted(base,1-alpha,paint,alpha,0)
+    cs,_=cv2.findContours(panel["mask"],cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(blended,cs,-1,(60,230,80),2)
+    modelmask=np.zeros(panel["mask"].shape,np.uint8)
+    for cells in proj.values():
+        for u,v in cells:
+            px,py,w,h=xy(u,v)
+            xa=max(0,round(px-w/2)); xb=min(modelmask.shape[1]-1,round(px+w/2))
+            ya=max(0,round(py-h/2)); yb=min(modelmask.shape[0]-1,round(py+h/2))
+            if xb>=xa and yb>=ya: cv2.rectangle(modelmask,(xa,ya),(xb,yb),255,-1)
+    cs,_=cv2.findContours(modelmask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(blended,cs,-1,(220,40,220),2)
+    return blended,modelmask
 
-
-def build_transforms(masks, wheel_centres):
-    # Side-view z scales are measured directly from the known 54-block wheelbase.
-    left = wheel_centres["left"]
-    right = wheel_centres["right"]
-    if len(left) != 2 or len(right) != 2:
-        raise RuntimeError("Could not isolate exactly two orange wheel-ring centres on each side view")
-    rear_z, front_z = 21.5, 75.5
-    left_scale = (left[1]["x"] - left[0]["x"]) / (front_z - rear_z)
-    right_scale = (right[1]["x"] - right[0]["x"]) / (front_z - rear_z)
-    # Left side: front (high z) is left; right side: front (high z) is right.
-    transforms = {
-        "front": {
-            "u": "x", "v": "y",
-            "px": "127 + (x + 0.5) * 13.6889",
-            "py": "704 - (y + 0.5) * 13.5172",
-            "scaleX": 616 / 45, "scaleY": 392 / 29,
-            "calibration": "estimated from segmented silhouette bounding box and 45x29 grid",
-        },
-        "rear": {
-            "u": "x", "v": "y",
-            "px": "848 + (x + 0.5) * 13.8444",
-            "py": "704 - (y + 0.5) * 13.4828",
-            "scaleX": 623 / 45, "scaleY": 391 / 29,
-            "calibration": "estimated from segmented silhouette bounding box and 45x29 grid",
-        },
-        "top": {
-            "u": "z", "v": "x",
-            "px": "2591 - ((z + 0.5) - 3.5) * (1021 / 94)",
-            "py": "224 + (x + 0.5) * 11.5333",
-            "scaleZ": 1021 / 94, "scaleX": 519 / 45,
-            "calibration": "estimated from the measured 94-block body envelope (z≈3.5..97.5) and segmented top-view silhouette bounds; not a camera fit",
-        },
-        "left": {
-            "u": "z", "v": "y",
-            "px": f"{left[0]['x']} + (75.5 - (z + 0.5)) * {left_scale}",
-            "py": "1294 - (y + 0.5) * 10.9655",
-            "scaleZ": left_scale, "scaleY": 318 / 29,
-            "calibration": "longitudinal scale measured from orange wheel centres; vertical scale estimated from silhouette height",
-        },
-        "right": {
-            "u": "z", "v": "y",
-            "px": f"{right[1]['x']} + ((z + 0.5) - 75.5) * {right_scale}",
-            "py": "1294 - (y + 0.5) * 10.9655",
-            "scaleZ": right_scale, "scaleY": 318 / 29,
-            "calibration": "longitudinal scale measured from orange wheel centres; vertical scale estimated from silhouette height",
-        },
-    }
-    # Derive target end stations from each side-panel silhouette endpoint.
-    side_limits = {}
-    for side_name, side_crop, side_wheel_x, side_scale, front_is_right in (
-        ("left", CROPS["left"], left[0]["x"], left_scale, False),
-        ("right", CROPS["right"], right[1]["x"], right_scale, True),
-    ):
-        x_min, _, x_max, _ = masks[side_name]["bbox"]
-        if front_is_right:
-            z_front_end = 75.5 + (x_max - side_wheel_x) / side_scale
-            z_rear_end = 75.5 + (x_min - side_wheel_x) / side_scale
-        else:
-            z_front_end = 75.5 - (x_min - side_wheel_x) / side_scale
-            z_rear_end = 75.5 - (x_max - side_wheel_x) / side_scale
-        side_limits[side_name] = {
-            "frontEndZ": round(z_front_end, 2),
-            "rearEndZ": round(z_rear_end, 2),
-            "bodyLengthBlocks": round(z_front_end - z_rear_end, 2),
-        }
-    transforms["anchors"] = {
-        "rearWheelZ": rear_z, "frontWheelZ": front_z, "wheelbaseBlocks": 54,
-        "leftWheelCentres": left, "rightWheelCentres": right,
-        "leftPixelsPerBlock": left_scale, "rightPixelsPerBlock": right_scale,
-        "sideViewDerivedBodyLimits": side_limits,
-        "topViewBodyExtentAssumption": "z≈3.5..97.5 derived from both side-view silhouette bounds; longitudinal top scale uses 94 blocks",
-    }
-    return transforms
-
-
-def pixel_for(view, cell, transform):
-    x, y, z = cell
-    if view == "front":
-        return 127 + (x + 0.5) * (616 / 45), 704 - (y + 0.5) * (392 / 29)
-    if view == "rear":
-        return 848 + (x + 0.5) * (623 / 45), 704 - (y + 0.5) * (391 / 29)
-    if view == "top":
-        return 2591 - ((z + 0.5) - 3) * (1021 / 94), 224 + (x + 0.5) * (519 / 45)
-    if view == "left":
-        a = transform["anchors"]
-        return (a["leftWheelCentres"][0]["x"] +
-                (75.5 - (z + 0.5)) * a["leftPixelsPerBlock"],
-                1294 - (y + 0.5) * (318 / 29))
-    if view == "right":
-        a = transform["anchors"]
-        return (a["rightWheelCentres"][1]["x"] +
-                ((z + 0.5) - 75.5) * a["rightPixelsPerBlock"],
-                1294 - (y + 0.5) * (318 / 29))
-    raise KeyError(view)
-
-
-def render_projected_mask(view, projected, panel, transforms):
-    x1, y1, x2, y2 = panel["crop"]
-    image = np.zeros((y2 - y1, x2 - x1), dtype=np.uint8)
-    anchors = transforms["anchors"]
-    scales = {
-        "front": (616 / 45, 392 / 29),
-        "rear": (623 / 45, 391 / 29),
-        "top": (1021 / 94, 519 / 45),
-        "left": (anchors["leftPixelsPerBlock"], 318 / 29),
-        "right": (anchors["rightPixelsPerBlock"], 318 / 29),
-    }
-    cell_w, cell_h = scales[view]
-    for point in projected:
-        if view in ("front", "rear"):
-            representative = (point[0], point[1], 0)
-        elif view == "top":
-            representative = (point[0], 0, point[1])
-        else:
-            representative = (0, point[1], point[0])
-        px, py = pixel_for(view, representative, transforms)
-        xa = max(0, int(np.floor(px - cell_w / 2)) - x1)
-        xb = min(image.shape[1] - 1, int(np.ceil(px + cell_w / 2)) - x1)
-        ya = max(0, int(np.floor(py - cell_h / 2)) - y1)
-        yb = min(image.shape[0] - 1, int(np.ceil(py + cell_h / 2)) - y1)
-        if xb >= xa and yb >= ya:
-            cv2.rectangle(image, (xa, ya), (xb, yb), 255, thickness=cv2.FILLED)
-    return image
-
-
-def projection_masks(occupied):
-    output = {v: set() for v in ("front", "rear", "top", "left", "right")}
-    for x, y, z in occupied:
-        output["front"].add((x, y))
-        output["rear"].add((x, y))
-        output["top"].add((x, z))
-        output["left"].add((z, y))
-        output["right"].add((z, y))
-    return output
-
-
-def sample_distance(panel, px, py):
-    x1, y1, x2, y2 = panel["crop"]
-    ix, iy = int(round(px)) - x1, int(round(py)) - y1
-    dist = panel["outsideDistance"]
-    if ix < 0 or iy < 0 or ix >= dist.shape[1] or iy >= dist.shape[0]:
-        return 999.0
-    return float(dist[iy, ix])
-
+def diff_image(panel,modelmask,tol=2):
+    ref=panel["mask"]>0; model=modelmask>0; k=np.ones((2*tol+1,2*tol+1),np.uint8)
+    extra=model & ~(cv2.dilate(ref.astype(np.uint8),k)>0)
+    missing=ref & ~(cv2.dilate(model.astype(np.uint8),k)>0)
+    base=panel["image"].copy(); top=base.copy()
+    top[extra]=(0,0,255); top[missing]=(255,0,0)
+    return cv2.addWeighted(base,.62,top,.38,0),int(extra.sum()),int(missing.sum())
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    data = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
-    image = cv2.imread(str(REFERENCE_PATH))
-    if image is None:
-        raise RuntimeError("Could not read approved five-view reference")
-    height, width = image.shape[:2]
-    if (width, height) != (2688, 1512):
-        raise RuntimeError(f"Reference dimensions changed: {(width,height)}")
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--model",type=Path,required=True); ap.add_argument("--reference",type=Path,required=True)
+    ap.add_argument("--output-dir",type=Path,required=True); args=ap.parse_args()
+    args.output_dir.mkdir(parents=True,exist_ok=True)
+    model=json.loads(args.model.read_text()); img=cv2.imread(str(args.reference))
+    if img is None: raise RuntimeError("Reference image not readable")
+    h,w=img.shape[:2]
+    if (w,h)!=(2688,1512): raise RuntimeError(f"Wrong reference size: {(w,h)}")
+    boxes={"top":(1530,205,2625,780),"left":(60,935,1295,1318),"right":(1395,935,2680,1318)}
+    panels={v:mask_panel(img,c) for v,c in boxes.items()}
+    wl=wheels(img,(60,935,1340,1325)); wr=wheels(img,(1340,935,2680,1325))
+    if len(wl)!=2 or len(wr)!=2: raise RuntimeError("Could not identify two wheel centres on both sides")
+    lscale=(wl[1]["x"]-wl[0]["x"])/54; rscale=(wr[1]["x"]-wr[0]["x"])/54
+    lb,rb,tb=panels["left"]["bbox"],panels["right"]["bbox"],panels["top"]["bbox"]
+    ytop=(lb[1]+rb[1])/2; ybottom=(lb[3]+rb[3])/2; yscale=(ybottom-ytop)/28
+    zfl=75.5-(lb[0]-wl[0]["x"])/lscale; zrl=75.5-(lb[2]-wl[0]["x"])/lscale
+    zfr=75.5+(rb[2]-wr[1]["x"])/rscale; zrr=75.5+(rb[0]-wr[1]["x"])/rscale
+    zfront=(zfl+zfr)/2; zrear=(zrl+zrr)/2
+    cal={"top":{"xFront":tb[0],"yLeft":tb[1],"zFront":zfront,"scaleZ":(tb[2]-tb[0])/(zfront-zrear),"scaleX":(tb[3]-tb[1])/45},
+         "side":{"yTop":ytop,"yBottom":ybottom,"scaleY":yscale},
+         "left":{"xFront":wl[0]["x"],"zFront":75.5,"scaleZ":lscale},
+         "right":{"xFront":wr[1]["x"],"zFront":75.5,"scaleZ":rscale},
+         "anchors":{"wheelbase":54,"rearWheelZ":21.5,"frontWheelZ":75.5,"wheelCentresLeft":wl,"wheelCentresRight":wr,
+                    "frontZLeft":zfl,"frontZRight":zfr,"rearZLeft":zrl,"rearZRight":zrr,"bodyLength":zfront-zrear,
+                    "note":"Side longitudinal scales are wheelbase-measured. Top longitudinal scale uses mean side endpoints. Top width and side vertical scales are envelope fits, not independent rulers."}}
+    parts,counts,errors=expand(model)
+    if errors: raise RuntimeError(json.dumps(errors[:5]))
+    full=set().union(*parts.values()); diagnostics={}; material={}
+    for view,panel in panels.items():
+        proj=projections(parts,view); overlay,mm=render_overlay(panel,proj,view,cal)
+        diff,extra,missing=diff_image(panel,mm)
+        cv2.imwrite(str(args.output_dir/f"material-overlay-{view}.png"),overlay)
+        cv2.imwrite(str(args.output_dir/f"difference-{view}.png"),diff)
+        diagnostics[view]={"referencePixels":int((panel["mask"]>0).sum()),"modelPixels":int((mm>0).sum()),
+                          "extraBeyond2px":extra,"referenceMissingBeyond2px":missing}
+        material[view]={p:len(c) for p,c in proj.items()}
+    # Profile data for roof and front shoulder (z increases toward the front).
+    roof={}
+    for view in ("left","right"):
+        x1,y1,_,_=panels[view]["crop"]; mask=panels[view]["mask"]; rows=[]
+        for z in range(25,86,2):
+            s=cal[view]["scaleZ"]
+            px=cal[view]["xFront"]+((cal[view]["zFront"]-(z+.5))*s if view=="left" else ((z+.5)-cal[view]["zFront"])*s)
+            ix=round(px-x1); half=max(3,round(s*.45)); tops=[]
+            for col in range(max(0,ix-half),min(mask.shape[1],ix+half+1)):
+                ys=np.where(mask[:,col]>0)[0]
+                if len(ys): tops.append(float(ys.min()+y1))
+            refpx=float(np.median(tops)) if tops else None
+            refy=(cal["side"]["yBottom"]-refpx)/yscale if refpx is not None else None
+            yy=[y for x,y,zz in full if zz==z]; aa=[y for x,y,zz in parts["a"] if zz==z]
+            rows.append({"z":z,"referenceUpperEdge":round(refy,2) if refy is not None else None,
+                         "modelAllUpperEdge":max(yy)+1 if yy else None,"modelArmourUpperEdge":max(aa)+1 if aa else None})
+        roof[view]=rows
+    width_profile=[]
+    for z in range(5,99,2):
+        px=cal["top"]["xFront"]+(cal["top"]["zFront"]-(z+.5))*cal["top"]["scaleZ"]
+        ix=round(px-boxes["top"][0]); half=max(3,round(cal["top"]["scaleZ"]*.45)); spans=[]
+        mask=panels["top"]["mask"]; y0=boxes["top"][1]
+        for col in range(max(0,ix-half),min(mask.shape[1],ix+half+1)):
+            ys=np.where(mask[:,col]>0)[0]
+            if len(ys): spans.append((ys.min()+y0,ys.max()+y0))
+        refw=(np.median([v[1] for v in spans])-np.median([v[0] for v in spans]))/cal["top"]["scaleX"] if spans else None
+        xx=[x for x,y,zz in full if zz==z]; aa=[x for x,y,zz in parts["a"] if zz==z]
+        width_profile.append({"z":z,"referenceWidth":round(refw,2) if refw is not None else None,
+                              "modelAllWidth":max(xx)-min(xx)+1 if xx else None,
+                              "modelArmourWidth":max(aa)-min(aa)+1 if aa else None})
+    report={"status":"NO-GEOMETRY-EDIT DIAGNOSTIC","modelVersion":model.get("version"),
+            "reference":{"gitBlobSha":blob_sha(args.reference),"size":[w,h],"threshold":225,"morphology":"7x7 close"},
+            "model":{"storedTokenCounts":counts,"storedTotal":sum(counts.values()),"uniqueFullCells":len(full),"tokenErrors":len(errors)},
+            "panelBounds":{k:v["bbox"] for k,v in panels.items()},"calibration":cal,
+            "materialProjectedCells":material,"silhouetteDiagnostics":diagnostics,
+            "roofProfile":roof,"topWidthProfile":width_profile,
+            "limits":["Reference masks are automated outer silhouettes, not hand tracing.",
+                      "Front/rear orthographic and perspective camera calibration are not included.",
+                      "The side top contour can include roof-mounted accessories; material overlays must guide attribution.",
+                      "Non-armour materials remain protected. No geometry is added, removed or moved."]}
+    (args.output_dir/"mask-calibration.json").write_text(json.dumps(cal,indent=2)+"\n")
+    (args.output_dir/"mask-analysis-report.json").write_text(json.dumps(report,indent=2)+"\n")
+    print(json.dumps({"status":report["status"],"referenceSha":report["reference"]["gitBlobSha"],
+                      "tokens":counts,"fullCells":len(full),"panelBounds":report["panelBounds"],
+                      "scales":{"left":lscale,"right":rscale,"topZ":cal["top"]["scaleZ"],
+                                "topX":cal["top"]["scaleX"],"sideY":yscale},
+                      "outputs":[p.name for p in sorted(args.output_dir.glob("*"))]},indent=2))
 
-    panels = {v: extract_mask(image, v) for v in ("front", "rear", "top", "left", "right")}
-    wheel_centres = {v: orange_wheel_centres(image, v) for v in ("left", "right")}
-    transforms = build_transforms(panels, wheel_centres)
-    parts, token_counts, errors = expand_model(data)
-    unique_cells = set().union(*parts.values())
-    owner_count = defaultdict(int)
-    for part_cells in parts.values():
-        for cell in part_cells:
-            owner_count[cell] += 1
-    overlap_cells = sum(1 for n in owner_count.values() if n > 1)
-
-    # Non-armour materials are protected. Report their disagreements, never auto-delete them.
-    report = {
-        "status": "NO-EDIT DIAGNOSTIC ONLY",
-        "referenceFile": "reference/REFERENCE_01_FIVE_VIEW.jpg",
-        "referenceSha": REF_SHAS["REFERENCE_01_FIVE_VIEW.jpg"],
-        "imageSize": [width, height],
-        "modelVersion": data.get("version"),
-        "modelGrid": data.get("gridSize"),
-        "voxelSize": data.get("voxelSize"),
-        "storedTokenCounts": token_counts,
-        "tokenErrors": errors,
-        "fullModelUniqueCells": len(unique_cells),
-        "overlapCellsBetweenParts": overlap_cells,
-        "fullModelCellsByPart": {k: len(v) for k, v in parts.items()},
-        "segmentation": {
-            "method": "grayscale < 238, 7x7 morphological close, largest external contour over 500 pixels filled",
-            "warning": "This is an initial automated mask, not a hand-verified or pixel-perfect segmentation.",
-        },
-        "panelMasks": {
-            v: {
-                "crop": list(panels[v]["crop"]),
-                "bbox": panels[v]["bbox"],
-                "maskPixels": panels[v]["maskPixels"],
-                "largestContourArea": panels[v]["largestContourArea"],
-                "componentCountOver500px": panels[v]["componentCountOver500px"],
-            } for v in panels
-        },
-        "calibration": transforms,
-        "outsideMaskByPartAndView": {},
-        "thresholdsPixels": [0.5, 2.0, 5.0],
-        "limits": [
-            "Longitudinal side-view scales are measured from orange wheel centres and the fixed 54-block wheelbase.",
-            "Front, rear, top and vertical side-view scales remain estimated from silhouette bounds and grid dimensions.",
-            "The masks are silhouette constraints; they cannot identify hidden concave surfaces or depth by themselves.",
-            "Any non-armour disagreement is reported as a protected-detail conflict and is not an instruction to delete or move that material.",
-            "This is a no-edit diagnostic. No candidate geometry is created."
-        ],
-    }
-
-    for part, cells in parts.items():
-        report["outsideMaskByPartAndView"][part] = {}
-        for view in ("front", "rear", "top", "left", "right"):
-            counts = {str(t): 0 for t in report["thresholdsPixels"]}
-            max_distance = 0.0
-            outside5 = []
-            projected = defaultdict(list)
-            for cell in sorted(cells):
-                x, y, z = cell
-                if view in ("front", "rear"):
-                    projected[(x, y)].append(cell)
-                elif view == "top":
-                    projected[(x, z)].append(cell)
-                else:
-                    projected[(z, y)].append(cell)
-            projected_counts = {str(t): 0 for t in report["thresholdsPixels"]}
-            for point, source_cells in projected.items():
-                representative = source_cells[0]
-                px, py = pixel_for(view, representative, transforms)
-                dist = sample_distance(panels[view], px, py)
-                max_distance = max(max_distance, dist)
-                for threshold in report["thresholdsPixels"]:
-                    if dist > threshold:
-                        counts[str(threshold)] += len(source_cells)
-                        projected_counts[str(threshold)] += 1
-                if dist > 5.0:
-                    outside5.append({
-                        "projectedPoint": list(point),
-                        "representativeVoxel": list(representative),
-                        "voxelsAtProjectedPoint": len(source_cells),
-                        "pixel": [round(px, 1), round(py, 1)],
-                        "distanceOutsidePixels": round(dist, 1),
-                    })
-            bounds = None
-            if outside5:
-                points = [v["representativeVoxel"] for v in outside5]
-                bounds = [[min(p[i] for p in points) for i in range(3)],
-                          [max(p[i] for p in points) for i in range(3)]]
-            report["outsideMaskByPartAndView"][part][view] = {
-                "totalCells": len(cells),
-                "uniqueProjectedPixels": len(projected),
-                "outsideCells": counts,
-                "outsideProjectedPixels": projected_counts,
-                "maxOutsideDistancePixels": round(max_distance, 2),
-                "outside5pxGridBounds": bounds,
-                "outside5pxExamples": outside5[:20],
-            }
-
-    # Compare unique full-car silhouette masks against the five reference masks.
-    all_occupied = set().union(*parts.values())
-    projected = projection_masks(all_occupied)
-    report["silhouetteComparison"] = {}
-    for view in ("front", "rear", "top", "left", "right"):
-        model_mask = render_projected_mask(view, projected[view], panels[view], transforms) > 0
-        reference_mask = panels[view]["mask"] > 0
-        intersection = int(np.logical_and(model_mask, reference_mask).sum())
-        union = int(np.logical_or(model_mask, reference_mask).sum())
-        model_pixels = int(model_mask.sum())
-        reference_pixels = int(reference_mask.sum())
-        report["silhouetteComparison"][view] = {
-            "modelProjectedPixels": model_pixels,
-            "referenceMaskPixels": reference_pixels,
-            "intersectionPixels": intersection,
-            "unionPixels": union,
-            "intersectionOverUnion": round(intersection / union, 4) if union else 1.0,
-            "modelPrecision": round(intersection / model_pixels, 4) if model_pixels else 1.0,
-            "referenceRecall": round(intersection / reference_pixels, 4) if reference_pixels else 1.0,
-            "calibration": "Longitudinal side transforms are wheelbase-anchored; other panel scales are estimated. This score is diagnostic, not a calibrated quality grade.",
-        }
-    report["protectedMaterialParts"] = [k for k in parts if k != "a"]
-    report["protectedDetailConflicts"] = {
-        p: report["outsideMaskByPartAndView"][p]
-        for p in parts if p != "a"
-    }
-
-    # Save binary masks for reproducibility and a small panel sheet for human inspection.
-    for view, panel in panels.items():
-        cv2.imwrite(str(OUT / f"mask-{view}.png"), panel["mask"])
-    contact = np.full((600, 1600), 18, dtype=np.uint8)
-    placements = {
-        "front": (20, 30, 330, 260), "rear": (350, 30, 660, 260),
-        "top": (680, 30, 900, 260), "left": (20, 320, 770, 590),
-        "right": (800, 320, 1550, 590),
-    }
-    for view, panel in panels.items():
-        x1, y1, x2, y2 = placements[view]
-        mask = panel["mask"]
-        resized = cv2.resize(mask, (x2-x1, y2-y1), interpolation=cv2.INTER_NEAREST)
-        contact[y1:y2, x1:x2] = resized
-    cv2.imwrite(str(OUT / "reference-mask-contact-sheet.png"), contact)
-
-    (OUT / "mask-calibration.json").write_text(json.dumps(transforms, indent=2) + "\n")
-    (OUT / "mask-analysis-report.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({
-        "status": report["status"],
-        "imageSize": report["imageSize"],
-        "wheelCentres": wheel_centres,
-        "longitudinalScales": {
-            "left": transforms["anchors"]["leftPixelsPerBlock"],
-            "right": transforms["anchors"]["rightPixelsPerBlock"],
-        },
-        "panelBboxes": {v: panels[v]["bbox"] for v in panels},
-        "tokenErrors": len(errors),
-        "storedTokens": sum(token_counts.values()),
-        "reports": [
-            str(OUT / "mask-calibration.json"),
-            str(OUT / "mask-analysis-report.json"),
-            str(OUT / "reference-mask-contact-sheet.png"),
-        ],
-    }, indent=2))
-
-
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": main()
