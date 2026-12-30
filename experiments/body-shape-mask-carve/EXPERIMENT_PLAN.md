@@ -66,3 +66,5 @@ A calibration and mask diagnostic report only. It must include:
 - Front/rear/top and vertical panel calibration remains estimated; no perspective camera solve has been performed.
 - A broad “remove cells outside any one silhouette” carving attempt was simulated and rejected because it removed 17.1% of armour and fragmented the main shell.
 - Keep candidate 01 isolated. No preview, merge or publish until later body-shape passes and full regression are complete.
+- The next in-memory shoulder-trim rule (x<=2 or x>=42, z=3..10 / 90..97) was rejected: it left top IoU unchanged, reduced both side IoUs, and increased the armour component count. No Candidate 02 file was created. Do not repeat that rule.
+- Before further geometry, improve/independently inspect the front/rear/top and vertical mask calibration and inspect exact side/top silhouette outlier locations.
