@@ -81,6 +81,16 @@ Use the three images together as complementary views of the same target. The fiv
 6. Show reference, before and after. Wait for PUBLISH.
 7. After PUBLISH, capture the live page and confirm it matches the approved preview.
 
+## Preview access is mandatory
+Before making any visual/model change that is meant for the user to review, first make sure there is a safe way for the user to open and inspect that exact preview themselves.
+
+1. Every kept preview must have a direct, working browser link that the user can open on their phone. A GitHub branch page, source-code page, commit link or files that only the assistant can inspect do not count as a viewable preview.
+2. Prefer a separate preview website that loads the exact preview-branch files and lets the user inspect the result in the same way the final project will be viewed (including rotating/zooming the 3D model when the project is a 3D viewer).
+3. The preview must be isolated from the live site. Never switch, overwrite or repoint the main GitHub Pages deployment, and never change the live viewer just to make a preview available. Keep preview work on its own branch and use a separate safe preview deployment or hosting route.
+4. Before presenting the preview link, open and verify it yourself. Check that the page loads the correct preview version and that its main content works. For a 3D preview, check that the model appears and the user can rotate and zoom it. Do not claim mobile/device compatibility unless it was actually checked.
+5. Give the user the direct preview link and one simple instruction for opening it. Clearly state that it is a preview, not published/live.
+6. If a safe, working preview link cannot be created and verified, do not make a visual/model change and call it a preview. Explain the blocker and ask before using a different review method. Do not treat screenshots or a GitHub branch link as a substitute for an interactive preview when the user needs to inspect a 3D model themselves.
+
 ## Publishing
 - The GitHub Pages workflow watches web-viewer/ on main. A push there publishes automatically.
 - Never merge/copy preview files to main without the exact command PUBLISH.
