@@ -76,3 +76,15 @@
 - **Not checked:** Direct visual review on the user's phone; final appearance against the approved reference images still requires visual confirmation. No mobile-device testing performed.
 - **Published:** No. Main GitHub Pages viewer and main model remain unchanged.
 - **Next:** User reviews the corrected preview before any further change. Higher-resolution modelling remains a separate task.
+
+
+## 30 December 2026 — FIX follow-up: correct both inlay face mapping and run whole-model regression
+
+- **Target:** Correct the 33 orange circuit inlays only; no voxel coordinates, other parts, materials or GLB changes.
+- **Cause:** The previous follow-up reversed the face direction incorrectly. Geometry contact analysis shows the stored-half inlays are backed on +X, so their exposed face is x with outward normal −X. Mirrored inlays are backed on −X, so their exposed face is x+dx with outward normal +X.
+- **Exact change:** Updated only the viewer's inlay placement: stored half uses faceX=x and a −X offset; mirrored half uses faceX=x+dx and a +X offset. Plane rotations remain −90° and +90° respectively. Offset remains 2.5% of one voxel. No model tokens or other viewer behaviour changed.
+- **Counts:** All stored part counts remain a462, b16, c119, d82, e5, f97, g69, h243, i29, j23 (1,145 total); 2,210 solid mirrored blocks and 66 inlay planes remain. No malformed or out-of-bounds tokens. Existing 20 overlapping cells in the source voxel data are unchanged from main and this fix.
+- **Regression checks:** Geometry calculation confirms all 33 original inlays face away from their +X body backing and all 33 mirrored inlays face away from their −X body backing. The edit is confined to the inlay placement block; no other part's geometry transforms, materials or camera logic were changed. A fresh browser render and matched multi-view comparison are still required before deciding whether to keep the candidate.
+- **Kept / published:** Pending visual regression gate; not published.
+- **Not checked:** Phone display/touch behaviour, numerical reference overlay scores, and visual match to all three approved references.
+- **Next:** Deploy a separate preview of this exact branch commit, capture matching front/rear/side/top/three-quarter views, inspect for collateral damage, and keep only if the whole car remains sound.
