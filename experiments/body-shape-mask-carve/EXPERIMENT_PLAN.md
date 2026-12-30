@@ -1,19 +1,19 @@
 # Body-shape mask-carving experiment
 
 **Status:** No-edit five-view calibration completed. Candidate 01 end-trim test saved and passed initial offline checks; it is not a final body fix and is not preview-ready.
-**Branch:** \`experiment/body-shape-mask-carve-2026-12-30\`
-**Control:** \`checkpoint/current-look-2026-12-30\` at \`ebef26ef1b3b4c47d88c4bd5478829656545a627\`
+**Branch:** `experiment/body-shape-mask-carve-2026-12-30`
+**Control:** `checkpoint/current-look-2026-12-30` at `ebef26ef1b3b4c47d88c4bd5478829656545a627`
 **Purpose:** Test a large body-shape correction without touching the saved working car, the live viewer, or the normal project progression.
 
 ## Isolation rules
 
-- All work for this test belongs in \`experiments/body-shape-mask-carve/\` on this branch.
-- Treat \`web-viewer/voxel-model.json\` and \`web-viewer/index.html\` as read-only control files. Do not edit either path for this experiment.
+- All work for this test belongs in `experiments/body-shape-mask-carve/` on this branch.
+- Treat `web-viewer/voxel-model.json` and `web-viewer/index.html` as read-only control files. Do not edit either path for this experiment.
 - Do not change main, the saved checkpoint, the existing full-body-overhaul branch, the live website, or the protected detailed GLB.
-- Keep the experiment's own \`EXPERIMENT_LOG.md\`; do not update the repository-root \`PROGRESS.md\` for this test.
-- Use only the three approved reference images in \`reference/\`.
+- Keep the experiment's own `EXPERIMENT_LOG.md`; do not update the repository-root `PROGRESS.md` for this test.
+- Use only the three approved reference images in `reference/`.
 - No preview deployment until the candidate passes geometry, material-visibility, reference and seven-view whole-car regression checks.
-- No merge or publish. The exact user command \`PUBLISH\` remains mandatory for any future live release.
+- No merge or publish. The exact user command `PUBLISH` remains mandatory for any future live release.
 
 ## New method: five-view silhouette-constrained voxel carving
 
