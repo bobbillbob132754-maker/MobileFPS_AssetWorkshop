@@ -102,7 +102,7 @@ def main() -> None:
         for z in range(length):
             ys = np.flatnonzero(occupied[x, :, z])
             if ys.size:
-                top[x, z] = volume[x, ys[-1]]
+                top[x, z] = volume[x, ys[-1], z]
 
     def project(array: np.ndarray, mode: str) -> Image.Image:
         rows, columns = array.shape
