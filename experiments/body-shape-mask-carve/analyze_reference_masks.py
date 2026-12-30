@@ -228,6 +228,46 @@ def pixel_for(view, cell, transform):
     raise KeyError(view)
 
 
+def render_projected_mask(view, projected, panel, transforms):
+    x1, y1, x2, y2 = panel["crop"]
+    image = np.zeros((y2 - y1, x2 - x1), dtype=np.uint8)
+    anchors = transforms["anchors"]
+    scales = {
+        "front": (616 / 45, 392 / 29),
+        "rear": (623 / 45, 391 / 29),
+        "top": (1021 / 94, 519 / 45),
+        "left": (anchors["leftPixelsPerBlock"], 318 / 29),
+        "right": (anchors["rightPixelsPerBlock"], 318 / 29),
+    }
+    cell_w, cell_h = scales[view]
+    for point in projected:
+        if view in ("front", "rear"):
+            representative = (point[0], point[1], 0)
+        elif view == "top":
+            representative = (point[0], 0, point[1])
+        else:
+            representative = (0, point[1], point[0])
+        px, py = pixel_for(view, representative, transforms)
+        xa = max(0, int(np.floor(px - cell_w / 2)) - x1)
+        xb = min(image.shape[1] - 1, int(np.ceil(px + cell_w / 2)) - x1)
+        ya = max(0, int(np.floor(py - cell_h / 2)) - y1)
+        yb = min(image.shape[0] - 1, int(np.ceil(py + cell_h / 2)) - y1)
+        if xb >= xa and yb >= ya:
+            cv2.rectangle(image, (xa, ya), (xb, yb), 255, thickness=cv2.FILLED)
+    return image
+
+
+def projection_masks(occupied):
+    output = {v: set() for v in ("front", "rear", "top", "left", "right")}
+    for x, y, z in occupied:
+        output["front"].add((x, y))
+        output["rear"].add((x, y))
+        output["top"].add((x, z))
+        output["left"].add((z, y))
+        output["right"].add((z, y))
+    return output
+
+
 def sample_distance(panel, px, py):
     x1, y1, x2, y2 = panel["crop"]
     ix, iy = int(round(px)) - x1, int(round(py)) - y1
@@ -345,6 +385,27 @@ def main():
                 "outside5pxExamples": outside5[:20],
             }
 
+    # Compare unique full-car silhouette masks against the five reference masks.
+    all_occupied = set().union(*parts.values())
+    projected = projection_masks(all_occupied)
+    report["silhouetteComparison"] = {}
+    for view in ("front", "rear", "top", "left", "right"):
+        model_mask = render_projected_mask(view, projected[view], panels[view], transforms) > 0
+        reference_mask = panels[view]["mask"] > 0
+        intersection = int(np.logical_and(model_mask, reference_mask).sum())
+        union = int(np.logical_or(model_mask, reference_mask).sum())
+        model_pixels = int(model_mask.sum())
+        reference_pixels = int(reference_mask.sum())
+        report["silhouetteComparison"][view] = {
+            "modelProjectedPixels": model_pixels,
+            "referenceMaskPixels": reference_pixels,
+            "intersectionPixels": intersection,
+            "unionPixels": union,
+            "intersectionOverUnion": round(intersection / union, 4) if union else 1.0,
+            "modelPrecision": round(intersection / model_pixels, 4) if model_pixels else 1.0,
+            "referenceRecall": round(intersection / reference_pixels, 4) if reference_pixels else 1.0,
+            "calibration": "Longitudinal side transforms are wheelbase-anchored; other panel scales are estimated. This score is diagnostic, not a calibrated quality grade.",
+        }
     report["protectedMaterialParts"] = [k for k in parts if k != "a"]
     report["protectedDetailConflicts"] = {
         p: report["outsideMaskByPartAndView"][p]
