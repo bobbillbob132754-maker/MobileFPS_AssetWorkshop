@@ -1,6 +1,6 @@
 # Full-body overhaul experiment — research and test plan
 
-**Status:** Research completed; Prototype 01 rejected at the first geometry gate; reference registration and station estimates refined; Prototype 02 geometry is being generated on this experiment branch only.  
+**Status:** Prototype 02 generated on the experiment branch and passed token, bounds, overlap and connectivity checks. Orthographic reference overlays and whole-car visual regression remain outstanding; no interactive preview has been deployed.  
 **Branch:** `experiment/full-body-overhaul-2026-12-30`  
 **Starting point:** Saved checkpoint `checkpoint/current-look-2026-12-30` at `ebef26ef1b3b4c47d88c4bd5478829656545a627`.  
 **Purpose:** Test a genuinely different full-body reconstruction method without changing the saved working appearance or the normal project progress record.
@@ -104,3 +104,8 @@ These systems may be useful for optional visual inspiration, but generated geome
 The experimental body should not replace the current model merely because it looks different. It must show a measurable improvement against the approved references in the intended views, preserve all unedited components, keep the exact grid/model format, contain no malformed or out-of-bounds tokens, and have no unexplained gaps or floating pieces.
 
 If the full-body candidate is worse or introduces collateral damage, reject it and keep the saved checkpoint untouched.
+
+
+## Current experiment state
+
+Prototype 02 is a geometry candidate only. Do not deploy it for review or merge it into the saved checkpoint until orthographic projections, aligned reference overlays, difference maps and whole-car regression checks have been completed. The rear wheel-arch inner surface remains a separate face-connected region behind the tyre clearance and must be visually inspected.
