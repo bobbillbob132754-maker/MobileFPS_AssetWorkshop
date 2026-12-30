@@ -114,3 +114,13 @@
 - **Preview deployment:** READY deployment `dpl_F6RCBh4UdUPLk4QzTQkn7t87btTj`. Verified interactive preview: https://obsidian-circuit-voxel-gt-preview-8brhoksjv-new-project-d9d8.vercel.app/?_vercel_share=xqKPjxPhVtlRNUSUTUCKa7FZLr1N7spd
 - **Published?:** No. Work remains on `preview/front-bumper-grille-depth-2026-12-30`; main viewer/model, live site and protected GLB remain unchanged.
 - **Next:** User reviews the front bumper/grille preview. Do not begin spoiler work until the front fascia is accepted.
+
+
+## 30 December 2026 — Saved working checkpoint
+
+- **Checkpoint branch:** `checkpoint/current-look-2026-12-30`, created from the reviewed working branch `preview/front-bumper-grille-depth-2026-12-30` at source commit `b8aab45d0c6bc26e7d288c8e615c77efd997feb1`.
+- **Saved appearance:** Preserves the current neutral/warm studio lighting and the current front bumper/grille candidate exactly as they stood when the user asked to save the look.
+- **Meaning of approval:** The user is happy to preserve this appearance as a working baseline and continue improving other parts. This is not a claim that the entire car is finished or that the bumper is a perfect reference match.
+- **Preservation:** No model, viewer, reference, renderer, workflow or GLB file was edited to create this checkpoint. The protected detailed GLB and live main branch remain unchanged.
+- **Publication:** Not published. No files copied to main's web-viewer folder.
+- **Next:** Start any further part-specific work on a new preview branch based on this checkpoint. Keep this branch unchanged as the rollback point.
