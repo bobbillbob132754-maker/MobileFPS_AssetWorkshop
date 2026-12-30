@@ -85,3 +85,14 @@
 - The Reset view button did not return to the starting camera after orbit on either baseline or candidate; both use the same main viewer HTML, so this is a pre-existing viewer-control issue, not caused by the grille change.
 - Candidate voxel source was restored on the preview branch to the exact main blob SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5`. No front candidate remains active. No spoiler work started; no main viewer/model or protected GLB change; nothing published.
 - Next: complete a stronger reference-led front bumper/grille design before moving on to the spoiler. Real phone/touch and formal fit score remain untested.
+
+
+## 30 December 2026 — Active preview: clearer environment lighting
+
+- **Branch:** [preview/environment-lighting-2026-12-30](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/environment-lighting-2026-12-30)
+- **Latest commit:** [e9bb74bb90bae6b85f394bb202ca7e1e71ec990a](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/e9bb74bb90bae6b85f394bb202ca7e1e71ec990a)
+- **Scope:** Viewer lighting only; model JSON remains byte-for-byte identical to main (blob SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5`). No voxel geometry/material data or protected GLB changed.
+- **Preview:** [Open the interactive lighting preview](https://obsidian-circuit-voxel-gt-preview-lxr3vdu47-new-project-d9d8.vercel.app/?_vercel_share=x0E84adKMx9ccTbkEXwEOt743k3SbYbH). The exact deployment is READY and was opened in Chromium; model rendering, orbit drag and wheel zoom were observed. The preview changes the strong blue cast to a more neutral studio balance with stronger side/front fill. The black body remains dark in some front/top angles.
+- **Not checked:** Full seven-view quantitative comparison, physical Android touch/pinch and reset-view behaviour. See the branch `PROGRESS.md` for the exact lighting values and verification details.
+- **Published:** No. Live site and protected GLB remain unchanged.
+- **Next:** User reviews lighting before the front bumper/grille geometry is reconstructed.
