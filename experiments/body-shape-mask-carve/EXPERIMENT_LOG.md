@@ -85,3 +85,17 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Artifacts:** `ROOF_SHOULDER_MEASUREMENT_AUDIT.md` contains the revised calibration, profile tables, uncertainties and next inspection targets.
 - **Not checked:** Calibrated three-quarter camera reprojection, a fully revised/retested version of `analyze_reference_masks.py`, browser preview, interactive viewer, browser console or Android touch controls.
 - **Next:** Update and verify the reference-analysis script against these revised crops/transforms, then generate material-aware roof/shoulder overlays. Geometry must remain unchanged until that diagnostic passes.
+
+
+## 30 December 2026 — Corrected material-aware overlays (NO GEOMETRY CHANGE)
+
+- Replaced `analyze_reference_masks.py` with the corrected, read-only material-aware analyser. Commit `3a19f3cb0865427c672d77abdfa480063e87eb98`; blob `0faff2ccbe6ff12fc64add560dbb4c0905868767`.
+- Ran the exact committed script successfully against the saved checkpoint model SHA `80584bd5d3237df8c094f6893bdc253d10329cfd` and approved five-view reference SHA `c17391523f9ec96fb59563d09eb35fe7c1fc3c3c`.
+- Validation: 1,115 stored tokens (a463,b17,c86,d82,e5,f97,g70,h243,i29,j23), 19,597 unique full-model occupied cells, zero malformed/out-of-bounds tokens.
+- Corrected calibration reproduced: left/right wheelbase scales 12.6574 / 12.6667 px per block; top longitudinal/transverse scales 10.8333 / 11.2667 px per block; side vertical envelope scale 12.1071 px per block; averaged body endpoints z=97.080 / z=3.572 (93.508 blocks).
+- Generated material-aware reference overlays and 2-pixel-tolerance difference maps for top, left and right; saved machine-readable calibration and roof/width profiles locally for review.
+- Both side views independently show the same result: roof plateau z=35–47 is already close (model y=28, reference y≈27.92); forward transition z=49–65 is too low by about 2–7 blocks; high ridge at z=69–71 is too tall. At z=69, metal raises the outer silhouette; z=71 is armour-led.
+- Top outline: the strongest width excess is at front taper z=93–97 (up to about 13 blocks at z=97); a smaller excess is at z=69–81 (about 2 blocks) and rear z=5–11 (about 3–6 blocks). Middle armour width z=35–57 is mostly close and should not be broadly trimmed.
+- **Decision:** no Candidate 02. Further geometry is held until the overlay locations are accepted and a single local change can be isolated. Do not lower the whole roof: the plateau already matches. Do not use shoulder-wide x-edge trimming previously tested and rejected.
+- **Not checked:** calibrated perspective camera fit, actual interactive preview, browser console, Android touch/pinch, or seven-view 3D viewer review.
+- **Next:** choose one local correction region only (front taper z=93–97 is the strongest top-view mismatch); keep the roof plateau and all protected non-armour materials untouched.
