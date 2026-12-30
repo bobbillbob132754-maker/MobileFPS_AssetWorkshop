@@ -1,6 +1,6 @@
 # Full-body overhaul experiment — research and test plan
 
-**Status:** Prototype 02 generated on the experiment branch and passed token, bounds, overlap and connectivity checks. Orthographic reference overlays and whole-car visual regression remain outstanding; no interactive preview has been deployed.  
+**Status:** Prototype 02 failed the seven-view whole-car visual regression and is rejected. Two prototype gates have now failed (Prototype 01 connectivity; Prototype 02 visual preservation). No interactive preview has been deployed.  
 **Branch:** `experiment/full-body-overhaul-2026-12-30`  
 **Starting point:** Saved checkpoint `checkpoint/current-look-2026-12-30` at `ebef26ef1b3b4c47d88c4bd5478829656545a627`.  
 **Purpose:** Test a genuinely different full-body reconstruction method without changing the saved working appearance or the normal project progress record.
@@ -109,3 +109,8 @@ If the full-body candidate is worse or introduces collateral damage, reject it a
 ## Current experiment state
 
 Prototype 02 is a geometry candidate only. Do not deploy it for review or merge it into the saved checkpoint until orthographic projections, aligned reference overlays, difference maps and whole-car regression checks have been completed. The rear wheel-arch inner surface remains a separate face-connected region behind the tyre clearance and must be visually inspected.
+
+
+## Final experiment decision — 30 December 2026
+
+Prototype 02 remains an archived experimental candidate only. Its filled shell obscures existing glass, tyres, chrome and rear red tail-light surfaces, despite preserving their source token lists. The seven-view regression failed. Do not deploy, merge, or publish it. Stop the current shell-generation method after the two failed prototype gates; wait for a different user-authorised approach. The saved checkpoint, main viewer, live site and protected GLB remain untouched.
