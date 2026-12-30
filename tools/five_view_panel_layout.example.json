@@ -1,0 +1,54 @@
+{
+  "imageSize": [
+    2688,
+    1512
+  ],
+  "calibrationStatus": "Approximate visual starting point only. Re-measure and validate panel origins/scales before treating an overlay as a calibrated reference fit.",
+  "panels": {
+    "front": {
+      "originX": 118.5,
+      "originY": 315,
+      "scale": 13.2,
+      "uMax": 44,
+      "uReverse": false,
+      "vMax": 28,
+      "vReverse": true
+    },
+    "rear": {
+      "originX": 841,
+      "originY": 315,
+      "scale": 13.2,
+      "uMax": 44,
+      "uReverse": false,
+      "vMax": 28,
+      "vReverse": true
+    },
+    "top": {
+      "originX": 1549,
+      "originY": 230,
+      "scale": 10,
+      "uMax": 99,
+      "uReverse": true,
+      "vMax": 44,
+      "vReverse": false
+    },
+    "left": {
+      "originX": 51.2,
+      "originY": 924.8,
+      "scale": 12.8,
+      "uMax": 99,
+      "uReverse": true,
+      "vMax": 28,
+      "vReverse": true
+    },
+    "right": {
+      "originX": 1376,
+      "originY": 924.8,
+      "scale": 12.8,
+      "uMax": 99,
+      "uReverse": false,
+      "vMax": 28,
+      "vReverse": true
+    }
+  }
+}
