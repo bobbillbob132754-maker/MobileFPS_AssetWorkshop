@@ -120,3 +120,17 @@ The armour component count also rose from 277 to 282, and its largest component 
 - The helper `build_candidate_02_front_taper.mjs` is saved on this experiment branch. Its whitespace token split and output newline were corrected after final source inspection.
 - The geometry used for Candidate 02 was generated and validated by the same token-slice rule, and the committed candidate file was re-fetched and its part counts verified.
 - **Not claimed:** the standalone Node helper has not yet been independently executed from a local Node command after this correction. Treat it as a reproducibility aid pending that separate run.
+
+
+## Material-specific front overhang measurement — 30 December 2026 (NO GEOMETRY CHANGE)
+
+- Re-opened all three approved reference images and re-fetched Candidate 02 from the experiment branch. Reference image SHAs match the approved index; Candidate 02 remains `aee66b4ea284f7a17061e4132c2e03b4340a0826`.
+- Expanded Candidate 02 using the exact viewer mirror rule and measured parts `f` (bronze), `c` (orange light), `d` (yellow light) and `g` (metal) separately at z=93–97. Compared their top-facing cells (highest occupied y for each x/z) with the calibrated top-mask widths, so buried lower cells were not counted as visible top surface.
+- Bronze `f` reaches the full raw x bound 1–43 at all five slices, but only occupies 10 x columns per slice and forms sparse low corner pieces (y=1–8, falling to y=1–3 at z=97). Its top-facing cells outside the reference envelope are 6, 8, 8, 6 and 4 across z=93–97 respectively. This is not a continuous 43-block-wide bronze panel.
+- Orange `c` is a paired one-column marker at x=3/41 for z=93–95 (two top-facing outside cells per slice), then paired seven-column groups x=4–10 and 34–40 at z=96 (14 top-facing outside cells). It is absent at z=97.
+- Yellow `d` has 24 occupied cells at z=96 and 11 at z=97, but its outer cells are hidden from above by higher orange/metal surfaces; only three central top-facing cells remain, all inside the estimated envelope.
+- Metal `g` has only two top-facing outside cells at z=96. At z=97 it forms a broad x=3–41 strip across y=5–7, with 36 top-facing cells, 18 outside the estimated top envelope. This is the clearest top-facing conflict, but the front three-quarter reference visibly has a broad front bumper/fascia band, so the top mask alone does not justify trimming it.
+- **Decision:** NO-GEOMETRY-CHANGE. Do not change any protected material yet. Candidate 02 remains an armour-only experiment. Measure the flat front orthographic x/y envelope next, then decide whether the z=97 metal band is genuinely too wide.
+- **Not checked:** calibrated front panel, calibrated perspective views, Three.js viewer, browser console, orbit/zoom or physical-phone testing. The Python mask analyser and full seven-view regression suite were not re-run for this measurement pass; the per-material coordinates and top-facing surfaces were computed directly from the fetched candidate JSON.
+- Detailed tables and limitations: `experiments/body-shape-mask-carve/MATERIAL_OVERHANG_MEASUREMENT_AUDIT.md`.
+- Main and branch active `web-viewer/voxel-model.json` remain unchanged at main SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5` and checkpoint SHA `80584bd5d3237df8c094f6893bdc253d10329cfd` respectively. No root `PROGRESS.md`, live site or protected GLB change; nothing published.
