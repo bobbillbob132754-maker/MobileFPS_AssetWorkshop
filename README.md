@@ -2,6 +2,15 @@
 
 This repository contains the current Obsidian Circuit voxel-car project.
 
+## Start a new chat
+
+You do not need to paste the full project rules every time. Paste this short starter:
+
+> Continue my Obsidian Circuit Voxel GT project in https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop. Before doing anything, fetch and follow the latest AI_PROMPT.md and PROGRESS.md from the main branch, inspect the latest repository files and any relevant preview branch, and use GitHub as the source of truth. I am phone-only and not technical, so use simple words and one step at a time. Do not publish without my exact command PUBLISH. End project answers with: Changed · Checked · Not checked · Published? · Your next step.
+
+The full, authoritative project prompt is [AI_PROMPT.md](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/main/AI_PROMPT.md). The current project history is [PROGRESS.md](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/main/PROGRESS.md). Always fetch their latest main-branch versions at the start of a new chat; do not use an old pasted copy instead.
+
+
 ## Current working files
 
 - `web-viewer/voxel-model.json` — editable shape, voxel parts and materials.

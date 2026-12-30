@@ -42,3 +42,13 @@
 - **Workflow protection:** Only reference images and documentation were changed. No `web-viewer/` files, deployment workflow, voxel data or protected GLB were changed. The Pages workflow triggers only for `web-viewer/**` or its workflow file, so this reference-only commit does not trigger a viewer deployment.
 - **Not checked:** No model comparison, overlay, geometry measurement or viewer rendering was performed; this was reference registration only.
 - **Next item:** Use all three registered images for the next user-requested CHECK or FIX. Do not change the model unless the user requests it.
+
+## Active preview branch pointer — 30 December 2026
+
+- **Branch:** [preview/orange-side-circuit-detail-2026-12-30](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/orange-side-circuit-detail-2026-12-30)
+- **Latest preview-branch commit:** [6c25630653622db3cb759b08230c1a09d9dac305](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/6c25630653622db3cb759b08230c1a09d9dac305).
+- **Work recorded there:** One-part orange side-circuit detail candidate; part `c` increased by 33 one-cell blocks (86 → 119). The preview branch's own `PROGRESS.md` contains the full change details, validation and counts.
+- **Publication:** Not merged to `main`; not published. Main's live model remains unchanged by this candidate.
+- **Preview access status:** A separate, working interactive preview website for this exact branch has not yet been verified and supplied to the user. Under the mandatory preview rule in `AI_PROMPT.md`, this candidate is **not yet ready for user approval**. Do not ask the user to approve it from screenshots or a GitHub branch link alone.
+- **Next step:** Create and test a safe, phone-accessible preview website that loads this branch's exact viewer and voxel data, and verify that the car appears and can be rotated and zoomed. Keep the preview separate from the live Pages site. Do not publish without the exact command `PUBLISH`.
+

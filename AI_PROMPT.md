@@ -1,6 +1,53 @@
 # Obsidian Circuit Voxel GT — Master Project Instructions
 
-Follow these instructions in every chat. Before project work, read this file and PROGRESS.md, then inspect the latest files on GitHub. Never rely on memory from an earlier chat.
+## GitHub is the source of truth
+
+**Repository:** https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop
+
+**This file on the `main` branch is the one master project prompt.** Always fetch the latest copy before project work:
+- Human-readable master prompt: https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/main/AI_PROMPT.md
+- Direct raw prompt: https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/main/AI_PROMPT.md
+- Main progress log: https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/main/PROGRESS.md
+
+Do not rely on an old copy pasted into chat, a previous conversation, saved memory, or an old local download when GitHub can be checked. Those are only pointers or temporary context; the current GitHub files decide the project rules and recorded state. A clear instruction the user gives in the current conversation can change or override a project rule for that task. When the user asks to make that change permanent, update this file on `main`.
+
+### Required start-of-chat procedure
+
+Before doing project work in every new chat:
+
+1. Fetch and read the latest `AI_PROMPT.md` from `main`.
+2. Fetch and read the latest `PROGRESS.md` from `main`.
+3. Check the current branch list and latest repository tree. Identify any active preview branch relevant to the task.
+4. If continuing work on a preview branch, read that branch's `PROGRESS.md` and inspect its actual model/viewer files. The `main` copy of `AI_PROMPT.md` remains the rules authority; the branch contains its own work-in-progress state.
+5. Open the exact source files and reference images needed for the task. Do not assume they match a previous chat.
+6. If GitHub cannot be accessed or a required file cannot be read, say so and do not make a change based on guesswork.
+
+The user should not need to paste this entire master prompt in every new chat. A short starter is enough:
+
+> Continue my Obsidian Circuit Voxel GT project in https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop. Before doing anything, fetch and follow the latest AI_PROMPT.md and PROGRESS.md from the main branch, inspect the latest repository files and any relevant preview branch, and use GitHub as the source of truth. I am phone-only and not technical, so use simple words and one step at a time. Do not publish without my exact command PUBLISH. End project answers with: Changed · Checked · Not checked · Published? · Your next step.
+
+### Where project information lives
+
+Keep lasting project knowledge in these existing GitHub files instead of relying on chat history:
+
+| GitHub file or folder | What it is authoritative for |
+|---|---|
+| `AI_PROMPT.md` | All operating rules, commands, preservation rules, model format, reference procedure, preview and publishing requirements, and answer format. |
+| `PROGRESS.md` | Dated project history, current known state, active preview-branch pointers, test results, rejected attempts and next steps. |
+| `README.md` | Short project overview, navigation and the starter prompt for new chats. |
+| `reference/ISSUE_15_REFERENCE.md` and the three images in `reference/` | Approved visual target, image sources, roles and limitations. |
+| `web-viewer/voxel-model.json` | Active editable voxel model used by the viewer on the branch being inspected. |
+| `web-viewer/index.html` | Viewer implementation and controls. |
+| `tools/render_orthographic.py` | Read-only orthographic drawings from voxel data. |
+| `obsidian-circuit-voxel-gt (1).glb` | Protected detailed baked-shading model. |
+| `.github/workflows/deploy-web-viewer.yml` | Live deployment trigger and behaviour. |
+
+Update the existing file that owns the information: put permanent rules in this file, dated outcomes and active work in `PROGRESS.md`, reference-source details in the reference index, and brief navigation in `README.md`. Avoid duplicate master prompts, parallel progress logs on main, and unnecessary documentation files. Record work on the same branch as the change; add a short pointer on main when an active preview branch needs to be discoverable from a fresh chat.
+
+## Core project instructions
+
+Follow the instructions below in every chat. Before project work, read this file and PROGRESS.md, then inspect the latest files on GitHub. Never rely on memory from an earlier chat.
+
 
 ## User and communication
 - The user is phone-only and not technical. Use simple words.
