@@ -107,3 +107,13 @@
 - **Interactive preview:** [Open the front bumper/grille preview](https://obsidian-circuit-voxel-gt-preview-8brhoksjv-new-project-d9d8.vercel.app/?_vercel_share=xqKPjxPhVtlRNUSUTUCKa7FZLr1N7spd). The exact deployment loaded in Chrome; front/side inspection, orbit, zoom and reset were checked. Physical Android touch and a complete seven-view screenshot set were not checked.
 - **Published:** No. Main live viewer/model and protected detailed GLB are unchanged.
 - **Next:** User reviews the front bumper/grille. Wait for approval before any spoiler work; do not publish without the exact command PUBLISH.
+
+
+## Saved working checkpoint pointer — 30 December 2026
+
+- **Branch:** [checkpoint/current-look-2026-12-30](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/checkpoint/current-look-2026-12-30)
+- **Checkpoint commit:** [ebef26ef1b3b4c47d88c4bd5478829656545a627](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/commit/ebef26ef1b3b4c47d88c4bd5478829656545a627)
+- **Based on:** `preview/front-bumper-grille-depth-2026-12-30` at `b8aab45d0c6bc26e7d288c8e615c77efd997feb1`.
+- **Preserves:** Current neutral/warm lighting and the current front bumper/grille candidate, as an accepted working baseline for continuing improvements to other parts.
+- **Purpose:** Safe starting point for later part-specific work. Keep this checkpoint unchanged; make future work on a fresh preview branch from it.
+- **Status:** Saved, not published. Live main viewer and protected GLB remain unchanged.
