@@ -73,3 +73,10 @@ Candidate 01 is retained as an isolated experiment file for further work. It is 
 - No live viewer, main model, saved checkpoint, GLB, or root/main progress file changed.
 - Not checked: browser console, interactive viewer orbit/zoom/reset, Android touch/pinch, calibrated perspective camera fit, or pixel-perfect landmark reprojection.
 - Next experiment should investigate the remaining roof/side body silhouette disagreement separately, preserving all protected detail materials and repeating the same seven-view regression. Do not apply a broad all-view carve: the dry run that removed every armour cell outside any one mask removed 17.1% of armour and fragmented the body.
+
+
+## Follow-up dry run: shoulder trim rejected
+
+A separate in-memory end-shoulder trim (outer x columns x≤2 or x≥42, only near z=3..10 and z=90..97) was tested against Candidate 01. It removed 111 armour cells but left top IoU unchanged and reduced side IoU from 0.7969/0.7964 to 0.7853/0.7844. Armour components increased from 277 to 282. A wider 5-pixel threshold degraded side scores further.
+
+No candidate-02 file was created; this trim rule is rejected. Candidate 01 remains the only saved candidate. Further work must improve panel calibration and inspect the remaining outlier clusters before any new shape edit.
