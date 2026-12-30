@@ -42,3 +42,14 @@
 - **Workflow protection:** Only reference images and documentation were changed. No `web-viewer/` files, deployment workflow, voxel data or protected GLB were changed. The Pages workflow triggers only for `web-viewer/**` or its workflow file, so this reference-only commit does not trigger a viewer deployment.
 - **Not checked:** No model comparison, overlay, geometry measurement or viewer rendering was performed; this was reference registration only.
 - **Next item:** Use all three registered images for the next user-requested CHECK or FIX. Do not change the model unless the user requests it.
+
+
+## 30 December 2026 — FIX attempt: orange side circuit detailing (preview, not published)
+
+- **Target:** Add a clearer stepped orange circuit trace to the visible side body, using only part `c` (orange glow). The selected panel route follows the reference side view between approximately z=38–60 and y=11–15.
+- **Exact change:** Added 33 individual 1×1×1 emissive surface blocks. Each block sits one grid cell outside an existing armour/metal body surface and touches that body cell; all 33 positions were checked to be unoccupied before placement, so the new glow blocks do not overlap existing geometry. The existing c-part tokens were preserved.
+- **Voxel counts:** Stored total 1,112 → 1,145. Part c 86 → 119 (+33). All other part counts remain unchanged: a 462, b 16, d 82, e 5, f 97, g 69, h 243, i 29, j 23. Mirrored copies 1,098 → 1,131; viewer total 2,210 → 2,276.
+- **Comparison:** Before/after side projections were generated at the same orthographic grid scale. The stepped side trace is more detailed and closer to the reference's circuit decoration. The side silhouette in the y/z projection is unchanged because the new blocks occupy y/z locations already covered by the body. A numerical outline-overlap or inner-line score was not measured, so no percentage is claimed. The added side-edge blocks are also visible in the top projection; this is noted, not scored.
+- **Validation:** All 33 new blocks touch the existing body, with no cell overlap, malformed token, or out-of-bounds coordinate. Only part c was changed. The front/rear view endpoints are unaffected. A full 3/4 interactive render and mobile-device check were not performed.
+- **Kept / published:** Candidate retained on `preview/orange-side-circuit-detail-2026-12-30` for review only. Not merged to main and not published.
+- **Next item:** User reviews the preview before any PUBLISH. No further parts are changed in this pass.
