@@ -1,0 +1,66 @@
+# Reference mask calibration summary
+
+**Experiment branch:** experiment/body-shape-mask-carve-2026-12-30
+**Control:** checkpoint/current-look-2026-12-30
+**Date:** 30 December 2026
+**Mode:** No-edit reference measurement and diagnostic; candidate 01 is a separate test file.
+
+## Approved reference
+
+- Image: reference/REFERENCE_01_FIVE_VIEW.jpg
+- Git blob SHA: c17391523f9ec96fb59563d09eb35fe7c1fc3c3c
+- Native dimensions: 2688 × 1512 pixels
+- Segmentation method: grayscale threshold below 238, 7×7 morphological closing, then fill the largest external contour over 500 pixels in each manually bounded panel crop.
+- Segmentation is an automated first mask, not pixel-perfect manual tracing. Each panel must be visually inspected before any larger shape change.
+
+## Side-view wheelbase calibration
+
+The orange wheel-ring centres were detected independently in both side panels. The known wheelbase is 54 blocks between rear z=21.5 and front z=75.5.
+
+| View | Rear wheel centre (px) | Front wheel centre (px) | Scale |
+|---|---:|---:|---:|
+| Left side | (1058.5, 1226.5) | (375.0, 1226.5) | 12.6574 px/block |
+| Right side | (1629.5, 1226.5) | (2313.5, 1226.0) | 12.6667 px/block |
+
+The two longitudinal scales differ by less than 0.01 px/block.
+
+Using the side-panel outer silhouette endpoints and these wheel-centre anchors gives:
+
+| View | Front limit z | Rear limit z | Body length |
+|---|---:|---:|---:|
+| Left side | 97.46 | 3.45 | 94.02 blocks |
+| Right side | 97.41 | 3.38 | 94.03 blocks |
+
+This is the strongest measurement from this pass. Both sides independently indicate a body envelope around z=3.4–97.5, about 94 blocks long, within the existing 100-block grid. This is why candidate 01 only tests armour at the extreme end slices; it does not apply a full visual-hull carve.
+
+## Panel crops and estimated transforms
+
+| View | Image crop (x1,y1,x2,y2) | Mask bounds (x1,y1,x2,y2) | Calibration confidence |
+|---|---|---|---|
+| Front | 95,245,790,705 | 127,312,743,704 | Estimated from 45×29 grid and silhouette bounds |
+| Rear | 800,245,1510,705 | 848,313,1471,704 | Estimated from 45×29 grid and silhouette bounds |
+| Top | 1530,205,2625,780 | 1570,224,2591,743 | Estimated from 45×94 body length and 45-block width |
+| Left side | 60,935,1340,1295 | 97,976,1287,1294 | z scale measured from 54-block wheelbase; y scale estimated |
+| Right side | 1340,935,2680,1295 | 1400,976,2591,1294 | z scale measured from 54-block wheelbase; y scale estimated |
+
+Front/rear width and height scales, top width scale, and vertical side scale remain estimates. The front/rear/top panels are not treated as camera-calibrated. The three-quarter references remain qualitative; no multi-landmark perspective camera solve or reprojection error was calculated.
+
+## Baseline silhouette overlap diagnostics
+
+These are raster mask diagnostics under the transforms above, not calibrated quality grades.
+
+| View | IoU | Model precision | Reference recall |
+|---|---:|---:|---:|
+| Front | 0.8923 | 0.9116 | 0.9767 |
+| Rear | 0.8727 | 0.8921 | 0.9757 |
+| Top | 0.8479 | 0.8480 | 0.9999 |
+| Left side | 0.7872 | 0.9157 | 0.8487 |
+| Right side | 0.7865 | 0.9140 | 0.8493 |
+
+The top projection is close to full reference coverage but includes extra projected model area. Side projections show a more mixed outline mismatch. Do not interpret the scores as proof of a final shape or as a universal fit metric: several panel transforms are estimated.
+
+## Protected detail findings
+
+At a 5-pixel outside-mask threshold, the checkpoint's side-view tyre projections and glass projections largely remain within the segmented masks. Some chrome, bronze, glow and metal cells project beyond one or more silhouettes. Those parts are protected and are not automatically removed. Any disagreement is a conflict to inspect, not permission to change the detail.
+
+The starting model has 1,115 stored tokens, zero malformed or out-of-bounds tokens, 19,597 unique full-model occupied cells, and two pre-existing cross-part overlap cells.
