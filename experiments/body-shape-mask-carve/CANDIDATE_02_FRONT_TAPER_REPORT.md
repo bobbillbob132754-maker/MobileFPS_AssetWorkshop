@@ -84,3 +84,10 @@ Keep Candidate 02 as an isolated armour-only experiment for comparison, not as a
 - The local seven-view comparison sheet is available separately in this conversation.
 
 **Next:** Inspect the protected bronze/light/metal overhang as a separate measurement-only issue before deciding whether another material-specific test is justified.
+
+
+## Builder helper verification note — 30 December 2026
+
+- The helper `build_candidate_02_front_taper.mjs` is saved on this experiment branch. Its whitespace token split and output newline were corrected after final source inspection.
+- The geometry used for Candidate 02 was generated and validated by the same token-slice rule, and the committed candidate file was re-fetched and its part counts verified.
+- **Not claimed:** the standalone Node helper has not yet been independently executed from a local Node command after this correction. Treat it as a reproducibility aid pending that separate run.
