@@ -64,3 +64,17 @@ The top projection is close to full reference coverage but includes extra projec
 At a 5-pixel outside-mask threshold, the checkpoint's side-view tyre projections and glass projections largely remain within the segmented masks. Some chrome, bronze, glow and metal cells project beyond one or more silhouettes. Those parts are protected and are not automatically removed. Any disagreement is a conflict to inspect, not permission to change the detail.
 
 The starting model has 1,115 stored tokens, zero malformed or out-of-bounds tokens, 19,597 unique full-model occupied cells, and two pre-existing cross-part overlap cells.
+
+
+## Revised top and vertical calibration — 30 December 2026
+
+See [ROOF_SHOULDER_MEASUREMENT_AUDIT.md](ROOF_SHOULDER_MEASUREMENT_AUDIT.md) for the full station-by-station evidence.
+
+- **Important correction:** The earlier side-view crop ended at row 1295 and clipped the bottom of the reference car. Its 318-pixel vertical span and 10.9655 px/block value are superseded for roof/shoulder comparisons.
+- A new side crop extends to row 1318. With grayscale threshold 225 and a 7×7 close, stable mask bounds are left x=101..1285, y=977..1317; right x=1402..2586, y=979..1317.
+- The two wheelbase-anchored side measurements give a mean front limit z=97.080, rear limit z=3.572, and body span 93.508 blocks.
+- The refined top mask bounds are x=1575..2588 and y=229..736. Its calibrated scales are 10.8333 px/block longitudinally and 11.2667 px/block across the 45-block width.
+- The full side envelope maps to 339 pixels across the model's occupied y=0..27 range (28 blocks): 12.1071 px/block. This is an envelope calibration, not an independent physical ruler.
+- The profile audit identifies a likely roof-to-forward-shoulder mismatch around z=49..65 and a high model ridge at z=69..71. Top-width candidates for closer inspection are z=4..12, z=68..80 and z=96. The middle armour width around z=36..56 is mostly close, apart from a local wide slice at z=48.
+- These are measurement findings only. No geometry candidate was created. The angled references remain uncalibrated.
+- The original `analyze_reference_masks.py` still contains the earlier crop/threshold settings; do not treat a fresh run of that older script as using this revised calibration until it is updated and separately tested.
