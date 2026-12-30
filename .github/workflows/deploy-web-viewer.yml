@@ -59,16 +59,6 @@ jobs:
           })().catch(error => { console.error(error); process.exit(1); });
           NODE
 
-      - name: Upload current vehicle source for geometric inspection
-        uses: actions/upload-artifact@v4
-        with:
-          name: obsidian-vehicle-source
-          path: |
-            obsidian-circuit-voxel-gt (1).glb
-            obsidian-circuit-voxel-gt-project.zip
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Upload visual preview
         uses: actions/upload-artifact@v4
         with:
