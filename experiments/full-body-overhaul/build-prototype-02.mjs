@@ -132,6 +132,7 @@ for (const cell of solid) {
 }
 
 // Join safe diagonal-only contacts with minimal face-neighbour bridge cells.
+const initialShellComponents6 = components(shell, 6).length;
 const initial = componentMap(shell);
 const candidates = [];
 for (const cell of [...shell].sort()) {
@@ -252,7 +253,7 @@ fs.writeFileSync(outputPath, JSON.stringify(result, null, 2) + "\n");
 console.log(JSON.stringify({
   outputPath, sourceVersion: base.version, outputVersion: result.version,
   stations, solidCells: solid.size, armourCells: rebuiltArmour.size,
-  initialShellComponents6: components(shell, 6).length,
+  initialShellComponents6,
   bridgeCells, bridgeEdges, finalShellComponents6: shell6,
   finalShellComponents18: shell18.length, finalShellComponents26: shell26.length,
   armourTokens: tokens.length, malformed, outOfBounds, overlaps, otherPartsUnchanged
