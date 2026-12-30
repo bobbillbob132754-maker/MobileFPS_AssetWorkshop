@@ -53,3 +53,15 @@
 - **Validation:** All 33 new blocks touch the existing body, with no cell overlap, malformed token, or out-of-bounds coordinate. Only part c was changed. The front/rear view endpoints are unaffected. A full 3/4 interactive render and mobile-device check were not performed.
 - **Kept / published:** Candidate retained on `preview/orange-side-circuit-detail-2026-12-30` for review only. Not merged to main and not published.
 - **Next item:** User reviews the preview before any PUBLISH. No further parts are changed in this pass.
+
+
+## 30 December 2026 — FIX: orange side circuit converted to flush inlays (preview, not published)
+
+- **Target:** Make the 33 added orange side-circuit details sit flush with the existing body surface, matching the approved side and three-quarter references.
+- **Geometry correction:** A precise face-contact check found that all 33 orange cells have continuous backing immediately inward: 29 are backed by part a (armour) and 4 by part g (metal). Therefore an extra armour slab is not required and would unnecessarily thicken the body. This corrects the earlier preliminary conclusion that a body panel was missing.
+- **Exact change:** Kept all 33 orange tokens in part c and marked those exact tokens under `surfaceInlays.c`. Updated the viewer to render those tokens as thin, side-facing emissive planes aligned to the outward face of the existing body, instead of full-depth cubes. The plane offset is only 1% of a voxel to prevent surface flicker; the inlays do not create a raised cube layer. Both mirrored sides are rendered.
+- **Voxel counts:** Stored boxes remain 1,145 total. Per-part counts are unchanged: a 462, b 16, c 119, d 82, e 5, f 97, g 69, h 243, i 29, j 23. The 33 original added orange cells are retained as data, but the viewer now renders 66 mirrored orange surface inlays rather than 66 protruding cubes. Solid mirrored boxes are 2,210; surface inlays are 66.
+- **Validation before browser preview:** Confirmed all 33 marked inlay tokens exist in part c and every one has a body face directly behind it. No other voxel part or the protected GLB was changed. Interactive rendering, rotate/zoom and visual reference comparison remain to be checked on the fresh preview deployment.
+- **Kept / published:** Candidate kept on `preview/orange-side-circuit-detail-2026-12-30`; not merged to main and not published.
+- **Not checked:** Mobile-device performance, mobile browser rendering, numerical reference overlay/shape scores and physical export.
+- **Next item:** Verify the fresh interactive preview. Assess a separate higher-resolution model pass after the flush-detail preview is reviewed.
