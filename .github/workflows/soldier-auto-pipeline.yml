@@ -57,7 +57,7 @@ jobs:
               --output-dir assets/characters/voxel_soldier_fresh/generated
           fi
 
-      - name: Save updated comparison and five voxel views on this preview branch
+      - name: Save final speck-cleaned comparison and full voxel corner view
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
