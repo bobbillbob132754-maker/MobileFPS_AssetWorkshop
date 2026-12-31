@@ -298,7 +298,7 @@ try{
  const size=bounds.getSize(new THREE.Vector3());
  const targetY=size.y*.5;
  const requestedView=viewParams.get('view');
- if(viewParams.get('focus')==='scoop'&&['side','front','top'].includes(requestedView)){
+ if(viewParams.get('focus')==='scoop'&&['side','front','top','angled'].includes(requestedView)){
   const scoopTarget=new THREE.Vector3(0,1.63,1.83);
   controls.target.copy(scoopTarget);
   controls.minDistance=.2;
