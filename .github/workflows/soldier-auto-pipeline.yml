@@ -60,14 +60,18 @@ jobs:
               --output-dir assets/characters/voxel_soldier_fresh/generated
           fi
 
-      - name: Install free Blender package
+      - name: Download official Blender 4.5.16, check NumPy, export GLB and render six views
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
-
-      - name: Build solid surface mesh, export GLB and render six camera views
-        run: |
-          blender --background --python assets/characters/voxel_soldier_fresh/render_soldier_blender.py -- \
+          BLENDER_VERSION="4.5.16"
+          BLENDER_ARCHIVE="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          BLENDER_URL="https://download.blender.org/release/Blender4.5/${BLENDER_ARCHIVE}"
+          curl --fail --location --retry 2 "${BLENDER_URL}" --output "${BLENDER_ARCHIVE}"
+          tar -xf "${BLENDER_ARCHIVE}"
+          BLENDER_BIN="$PWD/blender-${BLENDER_VERSION}-linux-x64/blender"
+          test -x "${BLENDER_BIN}"
+          echo "Checking NumPy inside the downloaded Blender build..."
+          "${BLENDER_BIN}" --background --python-expr "import bpy; import numpy; print('BLENDER_NUMPY_IMPORT_OK', bpy.app.version_string, numpy.__version__)"
+          "${BLENDER_BIN}" --background --python assets/characters/voxel_soldier_fresh/render_soldier_blender.py -- \
             assets/characters/voxel_soldier_fresh/generated/soldier_voxels.npz \
             assets/characters/voxel_soldier_fresh/generated
           python assets/characters/voxel_soldier_fresh/make_render_board.py \
