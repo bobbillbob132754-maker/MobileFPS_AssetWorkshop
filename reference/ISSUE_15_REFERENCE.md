@@ -28,3 +28,7 @@ The reference target contains exactly three images. Use all three as complementa
 - Inspect all three actual files before a reference-led CHECK or FIX. If one cannot be opened, stop and report it.
 - If a detail is hidden or ambiguous in all three, label it hidden/uncertain rather than guessing.
 - The first image is the same five-view reference already attached to Issue #15; keep only this one repository copy in the three-image target.
+
+
+## Hood-box comparison output — 31 December 2026
+- `HOOD_BOX_V1_5_OVERLAY.svg` — one self-contained marked overlay for the front/top hood-box regions only. It embeds the five-view JPG and marks the Version 1.5 model footprint in red and the approximate reference edge in green dashed lines. See the dated result in `AI_NOTES.md` and `PROGRESS.md` for scales, grid-step estimates and limitations. No geometry was changed.
