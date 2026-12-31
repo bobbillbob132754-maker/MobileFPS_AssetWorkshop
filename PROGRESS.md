@@ -305,3 +305,14 @@
 - **Method/limits:** Opened all three registered reference images and inspected the seven-view browser artifact. No calibrated five-view overlay, per-panel fit score or block-offset measurement was completed. Findings above are qualitative only. No geometry edits were made.
 - **Changed:** Documentation only on `ai-notes`; no car, viewer, model, checkpoint, main/live or protected GLB changes. No new preview branch or deployment has been created yet. Not published.
 - **Next:** User selects the colour/lighting approach. Then create a fresh preview branch based on the daylight branch, adjust only material colours/properties and viewer lighting, prove the model JSON geometry is byte-for-byte unchanged, and run full seven-view browser checks before sharing the interactive link. Address the openings and hood box only in a later, separately approved shape pass; do not alter the striped glass without measured evidence.
+
+
+## 31 December 2026 — Balanced daylight graphite/orange preview pointer (visual test pending)
+
+- **Preview branch:** preview/daylight-graphite-colour-bloom-2026-12-31, based on daylight Version 1.4.
+- **User request:** Find why graphite appears pale grey on phone; fix colour and lighting only; preserve shape; show before/after and provide an interactive preview link. Option A was chosen.
+- **Cause and fix:** Dark graphite #1d232b was being overpowered by bright sky-only PMREM reflections with environment intensity 1.55, metalness 0.94 and roughness 0.16. Orange group c was opacity 0.48 and emissive intensity 2.7, with no bloom. Candidate keeps graphite base colour, lowers metal/reflection strength and daylight fill, adds a dark lower-ground reflection, enriches orange and adds restrained bloom. Full cause/fix details are in MISTAKES.md.
+- **Source:** Viewer SHA f5a4c72e3c69dc313d1ef08be66df3a6d41a2941; model SHA fdb592f7313634e0f0a853d9b8ab6dc3df9e45e8; model version 1.5. Exactly the viewer and voxel JSON files changed from the daylight branch; voxel geometry, grid/mirror and counts remain unchanged (1,125 stored / 2,236 mirrored).
+- **Interactive preview:** https://obsidian-circuit-voxel-gt-preview-16xc56lwp-new-project-d9d8.vercel.app/?_vercel_share=Dt45zih1KhXJyrSZjYEAK2wQKSKkAB66 . Vercel READY, isolated target null, no aliases; page and model HTTP 200. Not published. Share link is temporary.
+- **Verification:** GitHub Actions matched browser runs 52958048477 and 52958560020 are still in the render step; before/after artifacts are not yet available. Treat visual review as pending. Physical Android GPU, display and touch remain untested.
+- **Next:** Inspect matched seven-view before/after and phone-size DPR2 screenshots as soon as the test runner completes. User's appearance approval is still required; do not publish.
