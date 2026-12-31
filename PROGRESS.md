@@ -297,3 +297,8 @@
 - **Deployment:** `dpl_ABJNudfzkyryw3nGzMBPWZ8MFC1n`, READY; root and model endpoint HTTP 200.
 - **Fixed source:** `dd46f799b4d5d91dc22bd9bc096329daa93b4528`; model source unchanged at `31a75393c22e039c35994d78b3ade991512c3399`.
 - **Purpose:** The Playwright workflow reads the latest protected preview URL from this file and checks WebGL readiness, orbit, zoom and seven view captures. The active run is 52951611472; final results will be recorded after completion.
+
+
+### Active protected daylight URL for the next browser run — 31 December 2026
+
+https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c
