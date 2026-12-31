@@ -173,3 +173,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Finding:** The separate script avoids the renderer's NumPy top-view indexing fault. Its output is a flat voxel projection, not a lit 3D/browser render. The tight top projection shows the cap and base rim, but cannot show the hidden ribbed surfaces under the cap; the side projection is a silhouette and does not reproduce the reference's perspective depth. Do not treat flat projections as a full visual match.
 - **Prevention:** Use these views to confirm block envelopes and face placement only. Use the reference perspective for depth/visual judgement; do not claim rendered appearance from flat colour projections.
 - **Car impact:** None. Only the screenshot workflow on the isolated check branch changed; Version 1.5 voxel JSON stayed unchanged.
+
+
+### Hood scoop short-base preview — deployment and visual-check limits — 31 December 2026
+- **What happened:** The Git-linked Vercel deployment for `preview/hood-scoop-short-base-2026-12-31` ended in ERROR. A separate direct-source deployment then reached READY, but the browser inspection route could not open the deployment; the local network request also failed before connecting.
+- **Cause:** The first deployment route failed without a usable preview. The second route was created successfully, but this session could not reach it through the available browser/network checks. Do not assume READY means the page or 3D controls were visually checked.
+- **Workaround/status:** A 24-hour share link was created for the direct-source deployment. It has not been visually opened or verified in a browser. The GitHub Actions after-view workflow did not return a run in the available run lookup, so no after orthographic images were produced.
+- **Prevention:** Verify the exact deployment page and model in a browser before presenting it as a tested preview. If the browser cannot reach it, state that limitation and do not claim model visibility, orbit/zoom, or image comparison.
+- **Impact:** The model edit is saved only on the new preview branch. No main/live, checkpoint, selected source branch or protected GLB change. No approval or publication.
