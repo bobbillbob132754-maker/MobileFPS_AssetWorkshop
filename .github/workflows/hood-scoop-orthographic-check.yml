@@ -31,13 +31,13 @@ jobs:
           cp reference/REFERENCE_01_FIVE_VIEW.jpg scoop-check/reference-five-view.jpg
           cp reference/REFERENCE_02_FRONT_THREE_QUARTER.jpg scoop-check/reference-front-three-quarter.jpg
           python - <<'PY'
-          from PIL import Image, ImageDraw
+          from PIL import Image
           source = Image.open("/tmp/full-orthographic.png").convert("RGB")
-          # Crop boxes are derived from the renderer's documented layout and the
-          # exact hood-scoop voxel envelope recorded in this branch's PROGRESS.md.
+          # The scoop envelope is x=17..27, y=21..25, z=72..83.
+          # These crops are calculated from the orthographic renderer's panel origins.
           crops = {
               "hood-scoop-side.png": (174, 565, 310, 643),
-              "hood-scoop-front.png": (174, 145, 310, 643),
+              "hood-scoop-front.png": (174, 145, 310, 215),
               "hood-scoop-top.png": (1046, 245, 1182, 353),
           }
           for name, box in crops.items():
