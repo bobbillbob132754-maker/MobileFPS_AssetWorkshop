@@ -48,7 +48,7 @@ try{
   // This source model has one mesh and one material, so use a local-space
   // procedural finish rather than pretending it has separate body-part materials.
   // Build the finish as CPU vertex colours. This avoids custom GLSL and needs no UV map.
-  const mintMat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.42,roughness:.38,side:THREE.DoubleSide});
+  const mintMat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.18,roughness:.52,side:THREE.DoubleSide});
   model.traverse(o=>{
    if(!o.isMesh)return;
    const g=o.geometry, pos=g.attributes.position, norm=g.attributes.normal;
@@ -60,16 +60,16 @@ try{
     const top=smooth(.105,.205,y)*smooth(.15,.62,ny);
     const side=(1-smooth(.08,.17,y))*smooth(.10,.34,1-Math.abs(ny));
     const mask=Math.max(top,side*.62);
-    const u=x*42+(Math.abs(ny)<.35?y*8:0),v=(Math.abs(ny)<.35?z:y)*58;
+    const u=x*20+(Math.abs(ny)<.35?y*4:0),v=(Math.abs(ny)<.35?z:y)*24;
     const fu=Math.abs((u-Math.floor(u))-.5),fv=Math.abs((v-Math.floor(v))-.5);
-    const grid=1-smooth(.025,.075,Math.min(fu,fv));
-    const route=1-smooth(.018,.045,Math.abs(((u+Math.floor(v)*.17)*.5)-Math.round((u+Math.floor(v)*.17)*.5)));
-    const circuit=Math.max(grid*.24,route*.78)*mask;
+    const grid=1-smooth(.018,.038,Math.min(fu,fv));
+    const route=1-smooth(.012,.026,Math.abs(((u+Math.floor(v)*.17)*.5)-Math.round((u+Math.floor(v)*.17)*.5)));
+    const circuit=Math.max(grid*.10,route*.48)*mask;
     const strength=Math.min(1,circuit);
     const k=i*3;
-    colours[k]=.075+(0.12*strength);
-    colours[k+1]=.095+(0.82*strength);
-    colours[k+2]=.105+(0.62*strength);
+    colours[k]=.035+(0.13*strength);
+    colours[k+1]=.045+(0.88*strength);
+    colours[k+2]=.045+(0.48*strength);
    }
    g.setAttribute('color',new THREE.BufferAttribute(colours,3));
    o.castShadow=true;o.receiveShadow=true;o.material=mintMat;
