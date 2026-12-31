@@ -146,6 +146,30 @@ try{
  const unit=Number(data.voxelSize);
  const boxGeo=new THREE.BoxGeometry(1,1,1);
  const dummy=new THREE.Object3D();
+ // Debug-only edge overlay. It is never created in the normal viewer.
+ const debugEdgeGeometry=new THREE.EdgesGeometry(boxGeo);
+ const debugEdgeVertices=debugEdgeGeometry.attributes.position;
+ function addDebugOutlines(boxes,scale,originX,originY,originZ,label){
+  if(!debugScoopLayers||!boxes.length)return;
+  const points=[];
+  for(const box of boxes){
+   const [x,y,z,dx,dy,dz]=box;
+   const cx=x+dx*.5-originX,cy=y+dy*.5-originY,cz=z+dz*.5-originZ;
+   for(let i=0;i<debugEdgeVertices.count;i++){
+    // Slightly expand the wireframe to keep it clear of the coloured face.
+    const ex=debugEdgeVertices.getX(i)*dx*1.006;
+    const ey=debugEdgeVertices.getY(i)*dy*1.006;
+    const ez=debugEdgeVertices.getZ(i)*dz*1.006;
+    points.push((cx+ex)*scale,(cy+ey)*scale,(cz+ez)*scale);
+   }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  const lines=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:0x050505,depthTest:true,depthWrite:false}));
+  lines.name='debug_voxel_edges_'+label;
+  lines.renderOrder=10;
+  root.add(lines);
+ }
  let totalBoxes=0;
  for(const [key,lines] of Object.entries(data.vox)){
   const tokens=lines.join(' ').trim().split(/\s+/).filter(t=>t.length===7);
@@ -190,6 +214,7 @@ try{
   }
   mesh.instanceMatrix.needsUpdate=true;
   root.add(mesh);
+  addDebugOutlines(placements,unit,22.5,0,50,key);
   totalBoxes+=placements.length;
   if(hoodPlacements.length){
    const hoodMat=new THREE.MeshBasicMaterial({color:0xd5d9de});
@@ -204,6 +229,7 @@ try{
    }
    hoodMesh.instanceMatrix.needsUpdate=true;
    root.add(hoodMesh);
+   addDebugOutlines(hoodPlacements,unit,22.5,0,50,'hood-context');
   }
  }
  // Render the scoop-only fine grid as a separate voxel set. The rest of the car
@@ -266,6 +292,7 @@ try{
      }
      layerMesh.instanceMatrix.needsUpdate=true;
      root.add(layerMesh);
+     addDebugOutlines(layerBoxes,fineUnit,fineOriginX,fineOriginY,fineOriginZ,'scoop-'+layer);
      fineBoxCount+=layerBoxes.length;
     }
    }else{
