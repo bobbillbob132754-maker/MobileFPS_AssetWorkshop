@@ -41,31 +41,61 @@ def background_mask(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def remove_pink_crystals(rgb: np.ndarray, foreground: np.ndarray) -> tuple[np.ndarray, np.ndarray, dict]:
-    """Keep pink pixels inside the enclosed body outline; trim only outside crystals."""
+    """Keep every pink pixel enclosed by the body outline; trim only outside crystals."""
     a=rgb.astype(np.int16)
     r,g,b=a[:,:,0],a[:,:,1],a[:,:,2]
     pink=foreground & (r>105) & (b>105) & ((r-g)>24) & ((b-g)>18) & (np.maximum(r,b)-g>48)
-    # Build a conservative non-pink body outline. Only tiny enclosed holes are
-    # filled; open spaces between limbs remain connected to the outside.
+    # Fill holes only in a temporary copy used to classify pink pixels. Do not
+    # add those filled background pixels to the actual mask: real limb gaps stay open.
     seed=foreground & ~pink
-    outline=ndi.binary_closing(seed,structure=np.ones((3,3)),iterations=2)
-    holes=ndi.binary_fill_holes(outline) & ~outline
-    labels,n=ndi.label(holes)
-    sizes=np.bincount(labels.ravel())
-    max_hole=max(24,int(foreground.size*0.000015))
-    small_holes=(sizes<=max_hole)
-    small_holes[0]=False
-    fill=small_holes[labels]
-    body_outline=outline | fill
-    # Keep the pink portion that lies inside the body outline. Outside portions
-    # are crystal protrusions and are removed from the carving silhouette.
-    pink_inside=pink & body_outline
-    pink_outside=pink & ~body_outline
-    cleaned=(seed | pink_inside)
+    closed=ndi.binary_closing(seed,structure=np.ones((3,3)),iterations=1)
+    enclosed_outline=ndi.binary_fill_holes(closed)
+    pink_inside=pink & enclosed_outline
+    pink_outside=pink & ~enclosed_outline
+    cleaned=seed | pink_inside
     return cleaned,pink_outside,{"pink_total":int(pink.sum()),
         "pink_kept_inside":int(pink_inside.sum()),"pink_removed_outside":int(pink_outside.sum()),
-        "small_holes_filled":int(fill.sum()),"max_hole_pixels_filled":max_hole}
+        "background_pixels_filled":0}
 
+
+def remove_floating_specks(mask: np.ndarray) -> tuple[np.ndarray,int]:
+    """Remove tiny disconnected components without eroding connected soldier parts."""
+    labels,n=ndi.label(mask,structure=np.ones((3,3),dtype=np.uint8))
+    sizes=np.bincount(labels.ravel())
+    threshold=max(80,int(mask.size*0.000025))
+    keep=sizes>=threshold
+    keep[0]=False
+    cleaned=keep[labels]
+    return cleaned,int(np.count_nonzero(mask & ~cleaned))
+
+
+def hole_report(mask: np.ndarray) -> dict:
+    """Warn only on substantial compact holes inside the body core, not limb gaps."""
+    filled=ndi.binary_fill_holes(mask)
+    holes=filled & ~mask
+    labels,n=ndi.label(holes)
+    objects=ndi.find_objects(labels)
+    large=[]
+    all_holes=[]
+    # Real gaps between arms/body/legs are usually tall or near the outer edges.
+    # A likely damaging mask hole is compact and centred inside the torso/head core.
+    for idx,sl in enumerate(objects,1):
+        if sl is None: continue
+        y0,y1=sl[0].start,sl[0].stop
+        x0,x1=sl[1].start,sl[1].stop
+        area=int(np.count_nonzero(labels[sl]==idx))
+        item={"area":area,"box":[x0,y0,x1,y1]}
+        all_holes.append(item)
+        cx=(x0+x1)/2/max(1,mask.shape[1])
+        cy=(y0+y1)/2/max(1,mask.shape[0])
+        rw=(x1-x0)/max(1,mask.shape[1])
+        rh=(y1-y0)/max(1,mask.shape[0])
+        compact=(0.30<=cx<=0.70 and 0.16<=cy<=0.68 and rw<0.30 and rh<0.22)
+        if compact and area>=max(250,int(mask.sum()*0.02)):
+            large.append(item)
+    return {"hole_count":len(all_holes),"hole_pixels":int(holes.sum()),
+            "largest_hole_pixels":max([x["area"] for x in all_holes],default=0),
+            "large_body_core_holes":large,"large_hole_count":len(large)}
 
 def remove_floating_specks(mask: np.ndarray) -> tuple[np.ndarray,int]:
     """Remove tiny disconnected components without eroding connected soldier parts."""
@@ -359,9 +389,9 @@ def main():
         views,_=find_views(ndi.binary_closing(fg,iterations=2))
     masks={name:crop_mask(body,comp["box"]) for name,comp in views.items()}
     hole_checks={name:hole_report(mask) for name,mask in masks.items()}
-    bad={name:info for name,info in hole_checks.items() if info["large_holes"]}
+    bad={name:info for name,info in hole_checks.items() if info["large_body_core_holes"]}
     if bad:
-        details="; ".join(f"{name}: largest {info['largest_hole_pixels']} px (limit {info['large_hole_limit_pixels']} px)" for name,info in bad.items())
+        details="; ".join(f"{name}: {len(info['large_body_core_holes'])} large body-core hole(s)" for name,info in bad.items())
         raise RuntimeError("MASK HOLE WARNING: large enclosed holes detected — "+details+". Check the input or segmentation; refusing to carve.")
     # Back uses the fourth full-body view. Top is the lower-left overhead panel.
     required=("front","side","back","top")
