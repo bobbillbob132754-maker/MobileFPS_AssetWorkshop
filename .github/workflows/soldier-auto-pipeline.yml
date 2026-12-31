@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - preview/soldier-auto-pipeline
+      - preview/soldier-official-blender-4-5-16
     paths:
       - "assets/characters/voxel_soldier_fresh/*.jpg"
       - "assets/characters/voxel_soldier_fresh/*.jpeg"
