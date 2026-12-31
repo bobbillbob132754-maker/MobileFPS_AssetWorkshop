@@ -337,3 +337,6 @@
 - **Preservation:** Changes are isolated to this branch's viewer and progress notes. The outdoor-sky branch, earlier voxel/chrome branches, original GLB, main/live site, checkpoints and protected GLB remain unchanged. Soldier files and branches were not changed.
 - **Publication:** Not published.
 - **Next:** Deploy an isolated preview. User phone screenshot is needed for visual review because the available headless browser route did not produce a usable render.
+
+- **Preview deployment:** READY `dpl_F7w52xj2DjQYYQrmMc3dfNaW76q2` at `https://new-car-model-preview-4mpmlp11w-new-project-d9d8.vercel.app`. Preview only; no production target or alias.
+- **Final verification status:** GitHub source commits and Vercel READY state were confirmed. No actual browser render or screenshot was obtained; all graphics and phone performance remain unverified until opened on a WebGL-capable browser and visually reviewed.
