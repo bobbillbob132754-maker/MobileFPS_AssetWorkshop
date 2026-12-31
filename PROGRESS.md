@@ -316,3 +316,14 @@
 - **Exact source served:** After model endpoint and before model endpoint both returned HTTP 200 and byte-for-byte match their corresponding GitHub files. Viewer root, comparison page and both reference image endpoints returned HTTP 200.
 - **Still pending:** Actual WebGL screenshot review and orbit/zoom check of this exact deployment; whole-car rendered visual comparison; physical Android display/touch. Do not treat HTTP 200 or the source geometry audit as visual approval.
 - **Status:** Available for user review, preview only, not published.
+
+## 31 December 2026 — Hood scoop CHECK screenshot setup (no car changes)
+
+- **User request:** Check the Version 1.5 hood scoop from side, front and top against the registered references, then recommend whether the shorter/neater Option B remains best. No car edit is authorised before the user's OK.
+- **Starting source confirmed:** `preview/hood-scoop-refit-2026-12-31`, model Version 1.5, model JSON blob `a8731b316f5b42737876c3fcdfe30b1c3f3a37c5`. Later left-side alignment branches inspected in this check contain the older Version 1.0 Candidate 06 model, not a newer scoop revision. No newer hood-scoop model was found.
+- **Screenshot-only branch:** Created `preview/hood-scoop-check-2026-12-31` from the selected Version 1.5 scoop branch. Added only `.github/workflows/hood-scoop-orthographic-check.yml`; model JSON and viewer were not edited.
+- **Test result:** Runs 52979180337 and 52979225205 both failed in the existing `tools/render_orthographic.py` top-view projection due to incorrect NumPy indexing at line 105. No images or artifact were produced. The independent replacement projection script was then committed as `dd1fd1a1ded42b9837461a022de99c7c3d3bac0e`, but no run for that commit was observed; it remains unverified. Stop after the two failed runs.
+- **Not checked:** No actual side/front/top screenshot was seen; no calibrated reference overlay or front three-quarter visual comparison was completed; no browser/phone rendering was inspected.
+- **Current saved scoop dimensions (exact source coordinates):** lid x=18–26, z=73–81 at y=25 (9×9×1); base envelope x=17–27, z=72–83, y=21–24 (11×12 footprint, four levels); three-light front face remains at z=83. These are the existing Version 1.5 refit dimensions, not new Option B measurements.
+- **Decision:** Option B remains a reasonable direction based on the user's observation that the cap is about right and the ribbed/light section is too long and chunky, but its exact shorter dimensions are **not established**. Do not invent dimensions or edit the car until the reference views can be visually checked and the user approves.
+- **Protection:** Main/live, checkpoint, selected Version 1.5 branch, protected GLB and car model remain unchanged. No publication.
