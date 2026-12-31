@@ -14,7 +14,7 @@ fs.mkdirSync(out,{recursive:true});
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    page.on('requestfailed',r=>errors.push('request failed: '+r.url()));
-   const suffix=view==='whole-car'?'':('&view='+view+'&focus=scoop');
+   const suffix=view==='whole-car'?'':('&view='+view+'&focus=scoop&clean=1');
    const url='http://127.0.0.1:8000/'+state+'/index.html'+(suffix?'?'+suffix.slice(1):'');
    await page.goto(url,{waitUntil:'networkidle',timeout:90000});
    await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('blocks'),null,{timeout:90000});
