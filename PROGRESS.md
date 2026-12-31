@@ -326,3 +326,13 @@
 - **What is confirmed:** Only the viewer and material/model JSON were changed from the daylight base. The voxel geometry object, grid, mirror and all counts are unchanged. The Vercel deployment is isolated and not published. MISTAKES.md now records the cause, fix and browser test limitation.
 - **Not checked:** Matched after screenshots, fresh browser orbit/zoom, actual physical Android display/GPU and touch. Do not describe phone-size testing as a physical phone test.
 - **Next:** User can inspect the live interactive preview and report whether the graphite and orange now look right. If more automated verification is needed, first find a materially different route; do not retry the stalled Actions method unchanged.
+
+
+## 31 December 2026 — Version 1.5 wheel/front-bumper bloom refinement
+
+- User loves Version 1.5 and requested less glow around wheels and front bumper, with paint, orange colour, lighting and shape unchanged.
+- New isolated branch: preview/daylight-graphite-wheel-bumper-bloom-2026-12-31, based on Version 1.5 commit 4c6e2ffdf1d288a77909cf31bd94cefb425b6c47.
+- One viewer setting changed: UnrealBloomPass threshold 1.08 → 1.22; strength 0.38 and radius 0.22 unchanged. This limits halo to brighter highlights without recolouring the orange material or changing scene lighting.
+- Only web-viewer/index.html changed; no model/geometry changes. Commit 572e32a24ca1d3d262b42904261b3190a2f7a0a7.
+- Vercel deployment dpl_2uvfdzcbokWz1oYLy8s4BUsUaUqk was INITIALIZING when recorded. Preview link: https://obsidian-circuit-voxel-gt-preview-nbotp4np9-new-project-d9d8.vercel.app/ . Verify ready state and endpoints before handing over.
+- No publication. Browser rendering and physical phone checks remain unverified.
