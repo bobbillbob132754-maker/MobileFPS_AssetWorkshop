@@ -352,3 +352,7 @@
 - **Not checked:** Actual browser/WebGL load, completed voxel build, visual sky/reflections/shadows, orbit/zoom and Android performance. The previous automated browser route failed twice and remains stopped under the project rule.
 - **Publication:** Not published. A new isolated preview is required for the user to check.
 - **Next:** Deploy this fix as a preview only, then ask the user to open it on the phone and report whether the car appears.
+
+
+- **Fix preview deployment:** READY `dpl_FK2c8M4dLQVr65yE1JuUFX1LdC9W` at `https://new-car-model-preview-pgyek8nzy-new-project-d9d8.vercel.app`. This is an isolated preview deployment, not production.
+- **Deployment check:** Vercel reports READY. This confirms deployment availability only; no visual/browser test was performed and the car load still needs the user's phone check.
