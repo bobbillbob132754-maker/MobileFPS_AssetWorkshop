@@ -7,7 +7,14 @@ const outputDir = path.resolve('artifacts/daylight-browser-check');
 fs.mkdirSync(outputDir, { recursive: true });
 
 function findPreviewUrl() {
-  // Progress history is append-only: the newest URL at the end is the active protected deployment.
+  // CI serves the exact committed viewer locally; this bypasses Vercel SSO and browser-sandbox limits.
+  const suppliedUrl = process.env.PREVIEW_URL;
+  if (suppliedUrl) {
+    const parsed = new URL(suppliedUrl);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('PREVIEW_URL must use HTTP or HTTPS.');
+    return suppliedUrl;
+  }
+  // Fallback to the latest protected deployment recorded in progress history.
   const progress = fs.readFileSync('PROGRESS.md', 'utf8');
   const matches = progress.match(/https:\/\/[A-Za-z0-9.-]+\.vercel\.app\/\?_vercel_share=[A-Za-z0-9_-]+/g);
   if (!matches || matches.length === 0) {
@@ -47,7 +54,9 @@ async function main() {
       error: request.failure()?.errorText || 'unknown'
     }));
     page.on('response', response => {
-      if (response.status() >= 400) httpFailures.push({ status: response.status(), url: response.url() });
+      const responseUrl = new URL(response.url());
+      const harmlessFavicon = responseUrl.pathname === '/favicon.ico' && response.status() === 404;
+      if (response.status() >= 400 && !harmlessFavicon) httpFailures.push({ status: response.status(), url: response.url() });
     });
 
     let navigationError = null;
