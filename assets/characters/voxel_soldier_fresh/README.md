@@ -18,3 +18,10 @@ This folder is reserved for the new armoured voxel soldier with pink crystals.
 - The workflow commits generated outputs only to the current preview branch. It does not edit the saved soldier branch.
 - Uses a standard GitHub-hosted Ubuntu runner and free Python packages (Pillow, NumPy, SciPy). No AI API, paid model, Vercel deployment, or paid service is used.
 - This is an experimental first pass. View grouping and the top-panel match need human review on varied reference sheets.
+
+
+## Latest test
+- Workflow run: `53023600910` — successful on the committed reference JPG.
+- It detected four full-body views and the lower-left overhead view without fixed crop rectangles.
+- It saved 240,017 voxels and 11 rough overlapping body-part masks.
+- Review is still required before using the result as a model. The automatic splits are not a rig-ready skeleton or finished armour design.
