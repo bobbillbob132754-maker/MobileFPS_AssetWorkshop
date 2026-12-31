@@ -172,7 +172,7 @@ try{
  // Subtle bloom is reserved for the mint circuit blocks added below.
  const composer=new EffectComposer(renderer);
  composer.addPass(new RenderPass(scene,camera));
- const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.16,.32,.92);
+ const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.07,.28,.96);
  composer.addPass(bloomPass);
  composer.addPass(new OutputPass());
 
