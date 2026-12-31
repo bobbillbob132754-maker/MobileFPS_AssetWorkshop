@@ -154,7 +154,7 @@
     "originY": -6,
     "originZ": 75,
     "mirrorPlaneX": 67.5,
-    "description": "Cap/front-join repair draft. Preserves the existing hood-contact base and purple rear steps. Adds a blue top cap above the green neck and a green bridge joining the neck to the tall yellow front wall.",
+    "description": "Debug outline repair draft. Preserves the hood-contact base and purple rear steps. Adds a blue top cap and a full-height green bridge behind the yellow front wall to close the remaining visible side gap.",
     "vox": {
       "a": [
         [
@@ -239,10 +239,10 @@
         ],
         [
           27,
-          36,
+          26.25,
           123,
           6.75,
-          2.25,
+          12,
           1.5
         ]
       ],
