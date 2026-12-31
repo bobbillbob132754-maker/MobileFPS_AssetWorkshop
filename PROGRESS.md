@@ -195,3 +195,15 @@
 - **Not checked:** Actual WebGL render, full seven-view visual comparison, orbit/zoom on this deployment, browser console, physical Android appearance/touch, and material appearance under the new environment. The available Vercel browser desktop repeatedly closed before navigation/render could be completed. HTTP 200 is not treated as proof of a correct 3D render.
 - **Outcome:** Saved as an isolated first-pass candidate, not yet approved for visual review. No publication. Main/live, Candidate 06, checkpoint and protected GLB remain unchanged.
 - **Next:** Complete an actual browser/WebGL render and matched whole-car before/after checks before asking the user to judge or approve this lighting/material pass.
+
+
+### Verification update — 31 December 2026
+
+- **Actual hosted 3D render:** Completed in Chromium headless with SwiftShader. Page HTTP 200; canvas 1280×900; WebGL context created successfully; hosted model version read as `1.1-studio-lighting-material-candidate-01`.
+- **Runtime checks:** No page errors, no console errors, no failed requests. Orbit drag and wheel zoom were attempted; before/after rendered screenshots had different SHA-256 hashes, confirming the view changed.
+- **Full-car geometry regression:** Fetched Candidate 06 baseline and compared the complete `vox` objects; exact equality. Counts remain 1,125 stored boxes and 2,236 mirrored placements. Malformed tokens 0; out-of-bounds tokens 0.
+- **Five orthographic views:** Rendered front, rear, top, left and right from both Candidate 06 and Candidate 01 using the existing read-only orthographic renderer. A temporary test-only copy corrected a pre-existing top-projection indexing error; repository renderer was not changed. Occupied-pixel masks are identical across all five views (702,984 occupied pixels; silhouette XOR 0). Colour pixels differ as expected from material changes.
+- **Visual inspection:** The actual hosted page screenshot shows the car rendered in the new lighting environment. This confirms the scene is visible, but is not a calibrated colour/material quality assessment.
+- **Still not checked:** Seven separately captured camera-angle screenshots, real Android GPU/browser appearance, and touch controls on a physical phone. WebGL test used software SwiftShader, not the user's device GPU.
+- **Deployment:** Still READY, isolated, and has no deployment aliases. Share link is temporary. No production alias or publication.
+- **Outcome:** Runtime and full-car geometry integrity checks passed. Candidate is ready for the user's visual review as an experimental lighting/material pass; appearance is not yet user-approved.
