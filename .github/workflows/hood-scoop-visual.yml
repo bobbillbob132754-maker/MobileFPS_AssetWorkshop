@@ -6,6 +6,7 @@ on:
       - preview/hood-scoop-centred-front-rebuild-2026-12-31
       - preview/hood-scoop-height-origin-fix-2026-12-31
       - preview/hood-scoop-colour-debug-2026-12-31
+      - preview/hood-scoop-shape-fix-2026-12-31
     paths:
       - web-viewer/index.html
       - web-viewer/voxel-model.json
