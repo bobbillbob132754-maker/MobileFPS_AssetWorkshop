@@ -62,7 +62,7 @@ jobs:
         run: python3 scripts/crop_hood_reference.py
 
       - name: Upload debug-layer screenshot artifact
-        uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18b
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: hood-scoop-debug-views-${{ github.run_number }}
           path: |
