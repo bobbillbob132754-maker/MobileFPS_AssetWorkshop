@@ -99,3 +99,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Prevention:** After changing the scoop footprint, run a local 3D connected-cell check over the complete lid/base/neck/support assembly before saving; do not rely only on token bounds or part counts.
 - **Deployment input error:** The first Vercel create request used `target: "preview"`, which that API rejects because the accepted explicit target values are production, staging or a custom environment. No deployment was created by that request. Retried with target omitted; Vercel then created the intended default preview deployment, READY and with target null/no alias.
 - **Prevention:** For Vercel API deployments, leave target omitted for a normal isolated preview; verify returned target and aliases before sharing.
+
+## Left-side outline preview — Git-linked deployment failure and fallback — 31 December 2026
+
+- **What happened:** The Git-linked Vercel deployment for `preview/left-side-outline-overlay-2026-12-31` failed with `git_info_fail` before serving the page.
+- **Cause:** Vercel's Git-source deployment request failed while resolving Git information. The available error did not identify a more specific cause.
+- **Fix:** Did not repeat the same Git-linked request. Deployed the exact HTML, model JSON and registered reference image directly as source files instead. That deployment reached READY; the page, model JSON and reference image endpoints each returned HTTP 200.
+- **Prevention:** If Git-linked deployment reports `git_info_fail`, use a materially different source-file deployment path and verify every required endpoint before sharing.
+- **Limit:** The page's client-side canvas comparison and slider were not tested in a real browser session; HTTP 200 confirms files are served, not that the visual overlay renders correctly. No car/model/viewer source was changed.
