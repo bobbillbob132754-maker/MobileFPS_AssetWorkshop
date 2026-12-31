@@ -197,3 +197,13 @@
 - **Latest isolated deployment:** READY `dpl_Ei2eVDyN2gEL1AetG9BN6UMSXG7c` at `https://obsidian-circuit-voxel-gt-preview-5iijmfndk-new-project-d9d8.vercel.app/`; page/model HTTP 200; no aliases.
 - **Not ready for review:** WebGL rendering and full-view regression not performed because Vercel Hobby browser-sandbox quota is exhausted and the existing sandbox stopped. HTTP 200 and static source inspection are not treated as visual verification. Do not provide as a review-ready preview until a working browser route verifies it. Not published.
 - **Next:** Re-run exact deployment WebGL, orbit/zoom, console/network and seven-view checks after browser testing is available; then update status.
+
+
+## Active isolated daylight preview pointer — renderer fix and browser verification (31 December 2026)
+
+- **Branch:** `preview/daylight-sky-environment-2026-12-31`.
+- **Viewer fix:** Corrected renderer initialisation order before PMREM generation after GitHub-hosted Chromium captured a startup ReferenceError. Viewer source SHA `dd46f799b4d5d91dc22bd9bc096329daa93b4528`.
+- **Model:** Accepted Version 1.4 remains unchanged (SHA `31a75393c22e039c35994d78b3ade991512c3399`; 1,125 stored blocks / 2,236 mirrored placements).
+- **Preview:** READY isolated deployment `dpl_ABJNudfzkyryw3nGzMBPWZ8MFC1n`; root and model endpoints HTTP 200. Browser regression run 52951611472 is in progress; do not consider it review-ready until the 3D render, orbit/zoom and seven-view checks pass.
+- **Status:** Not published; live viewer, accepted model branch, Candidate 06, checkpoint and protected GLB remain unchanged.
+- **Next:** Review the browser run and its captured views, then record the actual result.
