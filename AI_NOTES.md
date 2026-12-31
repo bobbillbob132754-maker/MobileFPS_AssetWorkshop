@@ -2,15 +2,13 @@
 
 ## Current authority and saved state — 31 December 2026
 
-- **Newest saved version:** daylight environment experiment based on model Version 1.4, on `preview/daylight-sky-environment-2026-12-31`.
-- **User decision in this chat:** Treat daylight Version 1.4 as the newest saved version. The user has **not approved its appearance**. Keep it as the current saved experiment, not as a visually accepted/final look.
-- **No car changes authorised in this task.** The `ai-notes` branch is documentation-only; do not modify the viewer/model, checkpoint, main/live site or protected GLB.
-- **Latest daylight preview:** [Interactive daylight preview](https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c)
-- **Latest successful browser test:** [GitHub Actions run 52952346139](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/52952346139). Screenshot/result artifact: [daylight-preview-browser-check](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/52952346139/artifacts/18325355716) (recorded expiry 3 January 2027).
-- **Daylight viewer blob:** `dd46f799b4d5d91dc22bd9bc096329daa93b4528`.
-- **Model Version 1.4 blob:** `31a75393c22e039c35994d78b3ade991512c3399`.
-- **Integrity recorded:** 1,125 stored blocks / 2,236 mirrored placements; part counts a464,b17,c86,d82,e5,f97,g70,h243,i38,j23. Geometry/material data remained unchanged during the daylight pass.
-- **Main/live integrity recorded in progress log:** main viewer SHA `ff45660e77f7bf1782d1145230f761f71e6b16a7`; main model SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5`; protected GLB SHA `d0cf894e9848c5cf7ce09d8bdf706f3942708880`. These were recorded unchanged by the daylight test.
+- **Newest saved scoop version:** `1.8-visible-scoop-height-origin-fix` on `preview/hood-scoop-height-origin-fix-2026-12-31`. This corrects the fine-grid Y origin so the replacement scoop sits above the hood.
+- **Status:** Preview draft only. The user has not approved its appearance and it is not published. Never merge it to main without the exact command PUBLISH.
+- **Interactive preview:** [Open the corrected scoop preview](https://obsidian-circuit-hood-scoop-rebuild-khextvbvs-new-project-d9d8.vercel.app/?_vercel_share=WhrbHAo39VtVr09VQ7kXwhbY69WH6zA0) (temporary share link expires 1 January 2027 at 16:32:57 UTC).
+- **Latest successful full-context browser test:** [GitHub Actions run 53009262468](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53009262468). Side/front/top/whole-car and orbit/zoom screenshots were saved and opened; no page/console/request errors recorded.
+- **Root cause fixed:** Fine-grid source geometry was not skipped: 23 source cuboids correctly expanded to 46 mirrored instances. The error was `originY=15.75`, which placed the base floor at world Y=0.403 inside the car. Correct `originY=-6` puts the base floor at the actual hood top Y=1.302.
+- **Verification limit:** Physical Android GPU/display/touch and hidden underside contact remain untested. Chromium/SwiftShader captures are not a phone test.
+- **Main/live and protected baseline:** No writes to main, live deployment, checkpoint or protected GLB were made during this fix.
 
 ## What the daylight pass contains
 
@@ -31,7 +29,7 @@
 - User rejected `preview/front-lower-grille-2026-12-30` because the grille change was too subtle and did not reproduce the reference structure.
 - Tyre-only compression tests were rejected internally in the progress log due to visible material arcs/gaps; no model source changes were kept.
 - Satin material pass, metallic paint/shadow pass, orange translucent glow pass and daylight pass are experiments/candidates. Do not infer user approval of their appearance.
-- **Current open decision:** user must review the daylight Version 1.4 appearance. Do not publish or alter the car unless explicitly asked. Exact `PUBLISH` is required before production changes.
+- **Current open decision:** user must review the corrected hood scoop preview on their phone. Do not publish unless the user says `PUBLISH`.
 
 ## Preview branches and known links
 
@@ -41,6 +39,7 @@
 - `preview/material-realism-satin-pass-2026-12-31` — satin material experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-6oeebzkz2-new-project-d9d8.vercel.app/?_vercel_share=cDMQLOWNWK22IfGY0b0C55exBAzQlMc0
 - `preview/studio-lighting-material-pass-2026-12-31` — studio reflection/material experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-79ysatta0-new-project-d9d8.vercel.app/?_vercel_share=WDvx9zbb7njLp1VePKx2ZCJVzsevz21K
 - `preview/cabin-window-gap-fill-2026-12-31` — Candidate 06 roof/glass work baseline branch; exact historical preview link not re-established here.
+- `preview/hood-scoop-height-origin-fix-2026-12-31` — current scoop height-origin correction; preview link and final screenshots are recorded in the latest section of `PROGRESS.md` on that branch.
 - `preview/windscreen-transition-2026-12-30` — earlier roof/windscreen transition; recorded preview: https://obsidian-circuit-voxel-gt-preview-8brhoksjv-new-project-d9d8.vercel.app/?_vercel_share=xqKPjxPhVtlRNUSUTUCKa7FZLr1N7spd
 - Other branches recorded in the previous branch inspection: `preview/comparison-only-2026-12-30`, `preview/environment-lighting-2026-12-30`, `preview/front-bumper-grille-depth-2026-12-30`, `preview/front-lower-grille-2026-12-30`, `preview/orange-side-circuit-detail-2026-12-30`, `experiment/body-shape-mask-carve-2026-12-30`, `experiment/full-body-overhaul-2026-12-30`, and `checkpoint/current-look-2026-12-30`.
 - Do not treat temporary/expired share URLs as guaranteed to remain accessible. The full branch-specific progress history is in `PROGRESS.md`.
@@ -219,3 +218,12 @@ See `MISTAKES.md` for the detailed record. Key items:
 - Screenshot workflow baseline was updated to the approved 9-block base commit `c1e1bdc5aa59225a36d1208cd93ae84ad1736352`. Final run 53006985266 passed; matched side/front/top/whole-car captures were opened.
 - Shareable preview URL: https://obsidian-circuit-hood-scoop-rebuild-qalxdv591-new-project-d9d8.vercel.app/?_vercel_share=rVIawu2ywnW208bZgbU9dgBM9uDR0Q4L . Vercel returned HTTP 200 for the viewer and model. Temporary link expires 1 January 2027 at 16:19 UTC.
 - Still a draft; not approved or published. Physical phone GPU/touch and hidden underside contacts remain untested.
+
+
+## Hood scoop height-origin repair — 31 December 2026
+
+- User found the previous preview showed only a hollow ring. The actual cause was a vertical transform error: with `originY=15.75`, base floor fine Y25.5 mapped to world Y0.403 instead of hood Y1.302. All 23 fine-grid source boxes had loaded and mirrored to 46 instances; they were hidden inside the car, not dropped.
+- The earlier capture mode also culled nearby car geometry in `focus=scoop`, so it did not test hood occlusion. The full-context crop is now retained and the capture wait condition was updated to match the clarified status text.
+- Current preview branch: `preview/hood-scoop-height-origin-fix-2026-12-31`. Fine-grid `originY=-6`; base floor meets hood top at Y1.302. New browser run 53009262468 passed and its side/front/top/whole-car/orbit/zoom screenshots were opened.
+- Preview: https://obsidian-circuit-hood-scoop-rebuild-khextvbvs-new-project-d9d8.vercel.app/?_vercel_share=WhrbHAo39VtVr09VQ7kXwhbY69WH6zA0 . Viewer/model endpoints HTTP 200; share expires 1 Jan 2027 16:32:57 UTC.
+- Draft only, not approved or published; phone GPU/touch and hidden underside contact remain untested.
