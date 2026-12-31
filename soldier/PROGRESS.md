@@ -85,3 +85,15 @@
 - Visually opened both PNGs. The detected top mask matches the sheet's bottom-left overhead panel. The outline overlay follows the four full-body figures and the top panel. This is a successful test on this one sheet only, not proof it will handle every sheet layout.
 - Still needs a human: verify the panel labels on each new layout; check that pink removal has not erased wanted non-crystal pink parts; review the top-view alignment and depth mapping; inspect voxel gaps/overlaps and armour block shapes; adjust body-part cut heights/widths; and make/validate a rig-ready export. The current part bands are rough automatic splits, not a finished rig.
 - No soldier model has been approved. No changes were made to `asset/voxel-soldier`, `main`, car files, or the old soldier versions.
+
+
+## User-requested mask and voxel render fixes — 2026-12-31
+- User did not approve the prior draft. Fixed pink handling so pink pixels enclosed by the body outline are kept, while pink outside the outline is removed. The filled outline is used only for classification; no background pixels are added to the mask.
+- Removed small disconnected specks from the whole sheet and again inside each detected view.
+- Added a mask-hole gate. It fails with a clear `MASK HOLE WARNING` for large compact holes in the central body area; it does not fill open gaps between arms, torso and legs.
+- Torso depth now uses the no-arm profile (`rear_side`); arm depth uses the arm-visible profile (`side`).
+- Limited the overhead/top mask to the upper 58% of the soldier so it does not cut off hips, shins or boots.
+- Added front, side, back, top and front-corner voxel PNGs.
+- Latest Actions run `53025501947` succeeded. Report shows 284,346 occupied voxels, no large body-core holes, and 9,868 occupied voxels in the final eight height rows (boots reach the bottom).
+- Visually opened the final comparison and voxel-view board. The flat orthographic projections are present and the boots reach the bottom. The front-corner view is still too sparse/wire-like to count as a good solid 3D view, and a few detached flecks remain near the upper silhouette. These are not resolved.
+- No changes were made to `asset/voxel-soldier`, `main`, car files or old soldier versions. No approval is recorded.
