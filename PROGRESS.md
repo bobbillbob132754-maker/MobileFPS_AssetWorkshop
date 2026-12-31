@@ -170,3 +170,12 @@
 - **Phone-size viewport:** Resized browser to 412×915 CSS pixels; viewer continued loading and canvas filled the viewport. This is responsive viewport emulation, not a physical Android touch test.
 - **Known viewer control:** Reset view did not restore the initial camera after orbit/zoom. The viewer source SHA is unchanged from Candidate 05 (`200c4593f5682238a040e6e5d3d5d337f96cd9e1`); this is an existing viewer-control limitation, not introduced by the glass-only model change.
 - **Integrity:** Model edit is confined to glass part i. Main model, Candidate 05 branch, checkpoint, live site and protected GLB remain unchanged. Nothing published.
+
+ 
+### Candidate 06 — close cabin side inspection (31 December 2026)
+
+- Re-opened the exact Candidate 06 deployment and confirmed its HTML still returns HTTP 200. A fresh live Three.js render could not be started in the available browser session because Chromium failed to create a WebGL context; this is a test-environment limitation, not evidence of a viewer/model regression.
+- To inspect the exact deployed geometry, generated close side-biased and side/front-three-quarter software projections from the deployed Candidate 06 model data, with glass temporarily highlighted in blue for diagnostic visibility only. This highlight is not a material edit.
+- **Finding:** The upper side glass meets the roof edge; the side-window panel and descending front windscreen form a continuous connected glass region. The voxel-stepped edges are visible at close range, but there is no detached glass piece or obvious open hole through the cabin side.
+- **Geometry check:** Cabin side silhouette region z=48–62, y=17–27 contains zero enclosed empty cells. Glass component count remains 8; the 54 new mirrored cells attach to existing glass. Glass-to-armour face contacts increased from 190 to 210. No model files changed during this inspection.
+- **Limit:** The diagnostic projection verifies geometry and outline only. Because WebGL could not be created in this session, the exact live viewer's transparent-glass shading and optical appearance were not freshly re-verified. No changes or deployment were made.
