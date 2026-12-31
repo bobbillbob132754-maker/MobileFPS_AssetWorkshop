@@ -189,10 +189,17 @@ try{
    for(const box of boxes){
     const [x,y,z,dx,dy,dz]=box;
     if([x,y,z,dx,dy,dz].some(n=>!Number.isFinite(n))||dx<=0||dy<=0||dz<=0)continue;
-    placements.push([x,y,z,dx,dy,dz]);
-    const mx0=Math.max(34.5,mirrorPlaneX-(x+dx));
-    const mx1=mirrorPlaneX-x;
-    if(mx1>mx0+1e-8)placements.push([mx0,y,z,mx1-mx0,dy,dz]);
+    // Fine-grid source boxes are stored on the left half and mirrored at
+    // the exact centre plane. Clip boxes that cross the plane before mirroring.
+    const midX=mirrorPlaneX*0.5;
+    const leftX0=x;
+    const leftX1=Math.min(x+dx,midX);
+    if(leftX1>leftX0+1e-8){
+     placements.push([leftX0,y,z,leftX1-leftX0,dy,dz]);
+     const mx0=mirrorPlaneX-leftX1;
+     const mx1=mirrorPlaneX-leftX0;
+     if(mx1>mx0+1e-8)placements.push([mx0,y,z,mx1-mx0,dy,dz]);
+    }
    }
    const d=data.materials[key];
    if(!d)throw new Error('Missing material for fine scoop group '+key);
@@ -224,7 +231,7 @@ try{
  const targetY=size.y*.5;
  const requestedView=viewParams.get('view');
  if(viewParams.get('focus')==='scoop'&&['side','front','top'].includes(requestedView)){
-  const scoopTarget=new THREE.Vector3(0,1.45,1.70);
+  const scoopTarget=new THREE.Vector3(0,0.72,1.74);
   controls.target.copy(scoopTarget);
   controls.minDistance=.2;
   if(requestedView==='side')camera.position.set(cleanView?2.2:2.2,scoopTarget.y+.12,scoopTarget.z);
@@ -234,7 +241,7 @@ try{
    camera.position.set(0,scoopTarget.y+1.75,scoopTarget.z);
   }
   if(cleanView&&requestedView==='side')camera.zoom=1.65;
-  if(cleanView&&requestedView==='front')camera.zoom=1.30;
+  if(cleanView&&requestedView==='front')camera.zoom=1.85;
   if(cleanView&&requestedView==='top')camera.zoom=1.30;
  }else{
   controls.target.set(0,targetY,0);
