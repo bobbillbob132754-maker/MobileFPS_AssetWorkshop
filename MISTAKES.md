@@ -258,3 +258,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Why:** The local headless browser did not complete the external Vercel page load/render before the command timeout. The reason is not confirmed; do not label this a model or viewer error.
 - **Workaround/status:** A previous GitHub Actions run (53015786276) successfully produced and saved side/front/angled images for the earlier cap-only draft. Those were opened and showed the blue cap, three plus lights, and a remaining lower front-wall gap. They predate the full-height bridge and outlines, so they are diagnostic only.
 - **Prevention:** Do not reuse old captures as proof of a newer branch. Verify each requested screenshot's branch/commit matches the deployed source. If capture cannot complete, share only the verified READY preview link and state that new screenshots are not checked.
+
+
+### Hood scoop screenshot artifact action pin — 31 December 2026
+- **What happened:** The first artifact-workflow update used an incorrect full commit SHA for `actions/upload-artifact`. GitHub Actions run 53017365326 stopped at job setup before the screenshot capture began.
+- **Cause:** The action commit identifier was copied incorrectly; the version was not checked against the official release before saving the workflow.
+- **Fix:** Replaced it with the verified v4.6.2 commit `ea165f8d65b6e75b540449e92b4886f43607fa02`. The workflow now uploads the three debug PNGs and `debug-check.json` as a run artifact and no longer pushes screenshot files back into the preview branch.
+- **Prevention:** Verify the exact action version and full commit SHA from the official action release before editing the workflow. Keep screenshot outputs in immutable run artifacts rather than committing generated PNGs over shared branch files.
+- **Impact:** No voxel model, normal-view materials, main/live site, checkpoint or protected GLB was changed.
