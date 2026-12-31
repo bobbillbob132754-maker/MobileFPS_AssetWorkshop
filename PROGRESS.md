@@ -424,3 +424,10 @@
 - **Viewer-only outline change:** Added an EdgesGeometry/LineSegments overlay with thin near-black lines for all voxel placements. Creation is guarded by `debugScoopLayers`; normal mode creates no edge geometry or line materials. No normal-view appearance or material data was changed.
 - **Branch:** `preview/hood-scoop-cap-outline-debug-2026-12-31`. No production/main/checkpoint/protected GLB writes. Not approved or published.
 - **Verification pending:** No new screenshot run was started for this last branch update. The successful 53015786276 screenshots predate the full-height bridge and black outlines, so they are diagnostic only and must not be treated as proof of the final branch. New side/front/angled captures and normal-view regression still need to be made and opened. Physical Android display/touch remains untested.
+
+
+### Follow-up visual result — first cap/front-join screenshots — 31 December 2026
+- Run 53015786276 completed successfully. Side/front/angled images were saved on the preceding cap-front-join branch and opened.
+- Result: blue cap is visible in all three views; front view still shows three crisp plus lights. Purple rear steps remain present. Side image shows the new green bridge at the top, but a lower opening remains behind the yellow front wall. This confirms the first bridge was too short.
+- Current outline branch therefore extends that bridge to full height. The black EdgesGeometry/LineSegments overlay is guarded by debug mode only.
+- **Not checked:** No new screenshot run has been triggered for the full-height bridge plus outlines. The first images are linked for diagnosis only; they do not show the latest branch. No final visual approval or phone test.
