@@ -215,3 +215,18 @@
 - **Interactive preview:** [Open the isolated daylight car preview](https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c). Temporary protected share; no production alias. Not published.
 - **Integrity:** Main viewer/model and protected GLB remain unchanged. Physical Android GPU and touch controls were not tested.
 - **Next:** User review. Do not publish until the exact command `PUBLISH`.
+
+
+## User-approved daylight environment saved as checkpoint — 31 December 2026
+
+- **User approval:** The user reviewed the daylight preview and said, “Looks good now”. This approves the daylight presentation as the current accepted visual environment. It does not authorise publication.
+- **Saved checkpoint:** [checkpoint/approved-daylight-environment-2026-12-31](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/checkpoint/approved-daylight-environment-2026-12-31)
+- **Working preview branch:** [preview/daylight-sky-environment-2026-12-31](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/daylight-sky-environment-2026-12-31)
+- **Saved checkpoint commit:** `e636c2768c53f4cb3a86911f8b410956aec1b66e`. The checkpoint and preview branch point to the same saved state.
+- **Accepted viewer:** `web-viewer/index.html`, blob SHA `dd46f799b4d5d91dc22bd9bc096329daa93b4528`; renderer initialisation fixed; daylight sky, sky-derived metallic reflections, sunlight, sky fill and matte ground retained.
+- **Accepted model:** `web-viewer/voxel-model.json`, blob SHA `31a75393c22e039c35994d78b3ade991512c3399`; Version 1.4; 1,125 stored blocks / 2,236 mirrored placements. Geometry and materials were not changed for the daylight environment.
+- **Verification:** GitHub Actions [run 52952346139](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/52952346139) passed with Chromium/WebGL. Orbit, zoom and seven camera angles passed; no browser errors or failed requests. Screenshot/diagnostic artifact: [daylight-preview-browser-check](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/52952346139/artifacts/18325355716), retained until 3 January 2027.
+- **Interactive review link:** [Open the daylight preview](https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c). Deployment `dpl_ABJNudfzkyryw3nGzMBPWZ8MFC1n` is READY, with no aliases and no production target; the temporary share link expires 1 January 2027 at 09:54 UTC.
+- **Preservation:** Main/live viewer and model remain unchanged; protected detailed GLB remains unchanged. Physical Android GPU and touch testing were not performed.
+- **Publication:** Not published. Main branch is only updated with this progress pointer. A production change still requires the exact user command `PUBLISH`.
+- **Next:** Use the saved checkpoint as the starting point for future experiments. Keep every new change on a separate preview branch unless and until the user explicitly says `PUBLISH`.
