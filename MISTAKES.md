@@ -123,3 +123,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Baseline:** The thin horizontal line below the car is the printed ground/reference baseline, not vehicle geometry. Added a bottom-row long-horizontal-run filter to exclude it from the difference mask while retaining the wheel/tyre pixels.
 - **Prevention:** Calibrate marks against the visible hub centres in the source image, not a fixed percentage of the cropped canvas. Exclude long printed baselines from silhouette masks.
 - **Verification limit:** New Vercel deployment is READY and page/model/reference endpoints returned HTTP 200. The browser-rendered overlay and slider were not run in a live browser, so actual dot placement and baseline removal are source-measured but not visually confirmed in the rendered page. No car model was changed.
+
+
+### Left-side comparison broke after wheel-mark coordinate update — 31 December 2026
+- **What happened:** The user reported the new comparison rendered the car area blue and the green wheel guides missed the hubs.
+- **Cause found:** The updated page reused the newly converted reference hub Y coordinate as the vertical anchor for the model projection. The original working page used a separate projection anchor (H * 0.673); changing it shifted the projected model away from the reference and made the difference mask show widespread blue.
+- **Fix made:** Started again from preview/left-side-outline-crop-fix-2026-12-31 (the li3kk63ux version). Kept its original model projection anchors unchanged. Converted the full-sheet hub pixels into crop coordinates for the green marks only. Retained the ground-baseline exclusion. Saved on preview/left-side-wheel-marks-only-2026-12-31; only left-side-outline-comparison.html changed. Model JSON was not edited.
+- **Prevention:** Keep reference marker coordinates and model projection anchors as separate variables. Do not use a corrected marker position to re-anchor an otherwise working model projection.
+- **Verification limit:** Source was fetched back and the separate anchors/ground-line filter were confirmed. A browser-rendered screenshot could not be produced in this session, so the final overlay is not visually verified and no preview link should be presented as checked.
