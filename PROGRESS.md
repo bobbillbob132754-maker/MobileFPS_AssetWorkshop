@@ -289,3 +289,11 @@
 - **Model blob SHA:** `31a75393c22e039c35994d78b3ade991512c3399` (unchanged from accepted Version 1.4).
 - **Latest protected preview deployment:** `dpl_3zc5LC9dBhUZNDTEfrdbi9v9Aiu4`; URL: https://obsidian-circuit-voxel-gt-preview-hzj7sb9n7-new-project-d9d8.vercel.app/?_vercel_share=BNNys2ccHUnDdPQAcw39aeBI7PTI9qAL
 - **Status:** Deployment READY. Actual Chromium rendering and seven-view inspection are pending. Not published.
+
+
+### Corrected preview link — browser check target — 31 December 2026
+
+- **Exact current target:** https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c
+- **Deployment:** `dpl_ABJNudfzkyryw3nGzMBPWZ8MFC1n`, READY; root and model endpoint HTTP 200.
+- **Fixed source:** `dd46f799b4d5d91dc22bd9bc096329daa93b4528`; model source unchanged at `31a75393c22e039c35994d78b3ade991512c3399`.
+- **Purpose:** The Playwright workflow reads the latest protected preview URL from this file and checks WebGL readiness, orbit, zoom and seven view captures. The active run is 52951611472; final results will be recorded after completion.
