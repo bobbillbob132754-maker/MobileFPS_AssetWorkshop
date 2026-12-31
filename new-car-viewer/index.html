@@ -47,9 +47,33 @@ try{
   const model=gltf.scene;scene.add(model);
   // This source model has one mesh and one material, so use a local-space
   // procedural finish rather than pretending it has separate body-part materials.
-  // Diagnostic material: prove the model surface renders before adding circuits.
-  const mintMat=new THREE.MeshStandardMaterial({color:0x9aa5a8,metalness:.22,roughness:.48,side:THREE.DoubleSide});
-  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=mintMat;}});
+  // Build the finish as CPU vertex colours. This avoids custom GLSL and needs no UV map.
+  const mintMat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.42,roughness:.38,side:THREE.DoubleSide});
+  model.traverse(o=>{
+   if(!o.isMesh)return;
+   const g=o.geometry, pos=g.attributes.position, norm=g.attributes.normal;
+   if(!pos||!norm)return;
+   const colours=new Float32Array(pos.count*3);
+   const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+   for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ny=norm.getY(i);
+    const top=smooth(.105,.205,y)*smooth(.15,.62,ny);
+    const side=(1-smooth(.08,.17,y))*smooth(.10,.34,1-Math.abs(ny));
+    const mask=Math.max(top,side*.62);
+    const u=x*42+(Math.abs(ny)<.35?y*8:0),v=(Math.abs(ny)<.35?z:y)*58;
+    const fu=Math.abs((u-Math.floor(u))-.5),fv=Math.abs((v-Math.floor(v))-.5);
+    const grid=1-smooth(.025,.075,Math.min(fu,fv));
+    const route=1-smooth(.018,.045,Math.abs(((u+Math.floor(v)*.17)*.5)-Math.round((u+Math.floor(v)*.17)*.5)));
+    const circuit=Math.max(grid*.24,route*.78)*mask;
+    const strength=Math.min(1,circuit);
+    const k=i*3;
+    colours[k]=.075+(0.12*strength);
+    colours[k+1]=.095+(0.82*strength);
+    colours[k+2]=.105+(0.62*strength);
+   }
+   g.setAttribute('color',new THREE.BufferAttribute(colours,3));
+   o.castShadow=true;o.receiveShadow=true;o.material=mintMat;
+  });
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const span=Math.max(size.x,size.y,size.z)||1;controls.target.copy(center);
   camera.near=Math.max(span/10000,.001);camera.far=span*100;camera.updateProjectionMatrix();
