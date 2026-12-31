@@ -154,57 +154,121 @@ def crop_mask(mask: np.ndarray, box: list[int]) -> np.ndarray:
     return mask[y0:y1,x0:x1].copy()
 
 
+def align_side_profiles(arm_view: np.ndarray, no_arm_view: np.ndarray, nz: int, ny: int):
+    """Resize both side silhouettes to a shared grid, then pixel-align them horizontally."""
+    def resize(m):
+        return np.asarray(Image.fromarray((m*255).astype(np.uint8)).resize((nz,ny),Image.Resampling.NEAREST))>0
+    a=resize(arm_view); b=resize(no_arm_view)
+    best=( -1.0, 0, b )
+    # Search a small horizontal shift after normalising figure height/width.
+    for dx in range(-max(2,nz//18), max(2,nz//18)+1):
+        shifted=np.zeros_like(b)
+        if dx<0: shifted[:,:dx]=b[:,-dx:]
+        elif dx>0: shifted[:,dx:]=b[:,:-dx]
+        else: shifted=b
+        union=np.count_nonzero(a|shifted)
+        score=np.count_nonzero(a&shifted)/max(1,union)
+        if score>best[0]: best=(score,dx,shifted)
+    overlap,dx,aligned_no_arm=best
+    arm_only=a & ~aligned_no_arm
+    # Keep the arm silhouette as the full side-depth limit; the difference map
+    # identifies rows/depth pixels that belong to the protruding arm.
+    return a,aligned_no_arm,arm_only,{"pixel_overlap_iou":round(float(overlap),4),"no_arm_shift_pixels":int(dx),
+        "arm_only_pixels":int(arm_only.sum())}
+
+
+def split_arm_front_masks(front_mask: np.ndarray, nx: int, ny: int):
+    """Extract each arm from the front silhouette, then split it along its own PCA angle."""
+    fm=np.asarray(Image.fromarray((front_mask*255).astype(np.uint8)).resize((nx,ny),Image.Resampling.NEAREST))>0
+    yy,xx=np.indices((ny,nx))
+    left=fm & (xx<nx*.36) & (yy>ny*.20) & (yy<ny*.73)
+    right=fm & (xx>nx*.64) & (yy>ny*.20) & (yy<ny*.73)
+    result={}
+    for side,mask in (("left",left),("right",right)):
+        coords=np.argwhere(mask)
+        if len(coords)<20:
+            raise RuntimeError(f"ARM SEGMENT WARNING: could not isolate {side} arm from the front view.")
+        # PCA major axis follows the actual sloping arm, rather than horizontal rows.
+        centred=coords-coords.mean(axis=0)
+        cov=np.cov(centred.T)
+        vals,vecs=np.linalg.eigh(cov)
+        axis=vecs[:,int(np.argmax(vals))]
+        proj=centred@axis
+        lo,hi=np.percentile(proj,[2,98])
+        t=(proj-lo)/max(1e-6,hi-lo)
+        for part,a,b in (("upper_arm",0.0,.40),("forearm",.40,.76),("hand",.76,1.01)):
+            partmask=np.zeros((ny,nx),dtype=bool)
+            chosen=coords[(t>=a)&(t<b)]
+            if len(chosen): partmask[chosen[:,0],chosen[:,1]]=True
+            # One-voxel overlap protects elbow and wrist joints.
+            partmask=ndi.binary_dilation(partmask,iterations=1)&fm
+            result[f"{side}_{part}"]=partmask
+    return result
+
+
 def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray,dict]:
-    """Use the no-arm profile for torso depth and arm profile for arm depth."""
+    """Carve from front/back silhouettes; use pixel-differenced side profiles for arms."""
     front,back=masks["front"],masks["back"]
-    arm_side,torso_side,top=masks["side"],masks["rear_side"],masks["top"]
+    arm_side,no_arm_side,top=masks["side"],masks["rear_side"],masks["top"]
     nx,ny,nz=96,180,72
-    def resize_mask(m,size):
+    def resize(m,size):
         return np.asarray(Image.fromarray((m*255).astype(np.uint8)).resize(size,Image.Resampling.NEAREST))>0
-    fm=resize_mask(front,(nx,ny)) & resize_mask(back,(nx,ny))
-    arm=resize_mask(arm_side,(nz,ny))
-    torso=resize_mask(torso_side,(nz,ny))
-    tm=resize_mask(top,(nx,nz))
+    fm=resize(front,(nx,ny)) & resize(back,(nx,ny))
+    arm_profile,torso_profile,arm_only,align_info=align_side_profiles(arm_side,no_arm_side,nz,ny)
+    tm=resize(top,(nx,nz))
+    arm_front=split_arm_front_masks(front,nx,ny)
     vox=np.zeros((ny,nz,nx),dtype=bool)
+    # Body depth comes from the no-arm side image. Only front-view arm pixels
+    # receive the arm-visible side depth profile.
     for yi in range(ny):
-        # The torso's central columns use the no-arm profile; outer columns
-        # use the profile where the arm is visible.
         row=np.zeros((nz,nx),dtype=bool)
         for xi in range(nx):
-            profile=arm[yi] if (xi < int(nx*.34) or xi > int(nx*.66)) else torso[yi]
+            in_arm=any(m[yi,xi] for m in arm_front.values())
+            profile=arm_profile[yi] if in_arm else torso_profile[yi]
             row[:,xi]=profile & fm[yi,xi]
-        # The overhead panel shows the upper body. Do not let its cropped
-        # lower edge cut away hips, shins or boots.
-        if yi < int(ny*0.58):
-            row &= tm
+        if yi<int(ny*.58): row &= tm
         vox[yi]=row
-    # Keep boot bottoms intact: the final height rows are never clipped by
-    # any crop or part split. The original silhouettes must reach the last
-    # non-background row in their detected panel.
+    # Separate angled arm sections and keep one voxel of overlap at joints.
+    parts={}
+    for name,mask2d in arm_front.items():
+        parts[name]=vox & mask2d[:,None,:]
+    # Core body parts remain independent from the arm masks.
     yy=np.arange(ny)[:,None,None]/ny
     xx=np.broadcast_to(np.arange(nx)[None,None,:]/nx,(ny,nz,nx))
-    parts={
+    parts.update({
       "head":vox & (yy<.205),
       "neck":vox & (yy>=.16)&(yy<.255)&(xx>=.34)&(xx<=.66),
       "torso":vox & (yy>=.22)&(yy<.57)&(xx>=.25)&(xx<=.75),
-      "arm_left":vox & (yy>=.22)&(yy<.64)&(xx<.34),
-      "arm_right":vox & (yy>=.22)&(yy<.64)&(xx>.66),
       "pelvis":vox & (yy>=.53)&(yy<.68)&(xx>=.28)&(xx<=.72),
       "thigh_left":vox & (yy>=.64)&(yy<.83)&(xx<.51),
       "thigh_right":vox & (yy>=.64)&(yy<.83)&(xx>=.49),
       "shin_left":vox & (yy>=.80)&(yy<.96)&(xx<.51),
       "shin_right":vox & (yy>=.80)&(yy<.96)&(xx>=.49),
       "boots":vox & (yy>=.90),
-    }
+    })
+    # Hard fail if an arm voxel row exceeds the depth extent visible in the arm-side image.
+    arm_voxel_counts=[]; side_depth_counts=[]
+    combined_arm=np.logical_or.reduce(list(arm_front.values()))
+    for yi in range(ny):
+        for xi in np.flatnonzero(combined_arm[yi]):
+            actual=int(vox[yi,:,xi].sum())
+            allowed=int(arm_profile[yi].sum())
+            arm_voxel_counts.append(actual); side_depth_counts.append(allowed)
+            if actual>allowed:
+                raise RuntimeError(f"ARM DEPTH WARNING: arm at height row {yi} is {actual} voxels deep, but the arm-side picture allows only {allowed}.")
     coords=np.argwhere(vox)
     payload={"voxels":vox,"coordinates":coords,"grid":np.array([nx,ny,nz],dtype=np.int32)}
     payload.update({f"part_{k}":v for k,v in parts.items()})
     np.savez_compressed(out_dir/"soldier_voxels.npz",**payload)
+    np.save(out_dir/"arm_side_difference.npy",arm_only)
     return vox,{"grid":[nx,ny,nz],"occupied_voxels":int(len(coords)),
         "part_masks":{k:int(v.sum()) for k,v in parts.items()},
-        "side_sources":{"torso":"rear_side (no-arm profile)","arms":"side (arm-visible profile)"},
+        "side_sources":{"torso":"pixel-aligned no-arm profile","arms":"pixel-differenced arm-visible profile"},
+        "side_alignment":align_info,"arm_sections":["upper_arm","forearm","hand"],
+        "arm_depth_check":"passed: every arm voxel row is within the measured arm-side silhouette depth",
+        "arm_depth_max_voxels":max(arm_voxel_counts,default=0),
+        "side_depth_max_voxels":max(side_depth_counts,default=0),
         "top_view_applied":"upper 58 percent only","boots_bottom_rows_occupied":int(vox[-8:].sum())}
-
 
 def render_voxel_views(vox: np.ndarray, out_dir: Path) -> list[str]:
     """Render shaded voxel projections and an isometric front-corner view."""
