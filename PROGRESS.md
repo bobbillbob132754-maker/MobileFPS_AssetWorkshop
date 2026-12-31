@@ -427,3 +427,13 @@
 - Vercel deployment READY: `dpl_GYyGy2N7Q5fi3JhJ5sJ2L1wCU7c4`; page URL: https://obsidian-circuit-voxel-gt-preview-58cavflxa-new-project-d9d8.vercel.app/left-side-outline-comparison.html. Page, model and reference image endpoints returned HTTP 200.
 - **Not checked:** Could not run a live browser screenshot of the rendered overlay or test the slider. The hub coordinates were measured from the source raster and the baseline filter was checked in code, but the actual rendered placement/removal is not visually confirmed. Do not claim full visual verification.
 - **Car protection:** No voxel model, viewer, material, main/live, checkpoint or protected GLB file changed. No approval or publication.
+
+
+## Left-side wheel marks only — 31 December 2026
+- **Starting point:** preview/left-side-outline-crop-fix-2026-12-31 (the working li3kk63ux version requested by the user).
+- **Cause of broken follow-up:** The previous wheel-mark update tied the model projection's vertical anchor to the converted reference hub Y position. That shifted the model silhouette and caused widespread blue missing-model overlay.
+- **Change:** New branch preview/left-side-wheel-marks-only-2026-12-31, commit 3b4db0f6c11804e53acdbe1528d553a7e70f24fd. Kept the old model projection anchors exactly as in the working version. Converted the full-sheet hub pixel coordinates (about x=226 and 648, y=725 on the 1648×928 sheet) into crop coordinates for green guides only. Kept the long ground baseline excluded from the reference mask.
+- **Preservation:** Only left-side-outline-comparison.html changed. The voxel model JSON, viewer, car geometry, main/live, checkpoint and protected GLB were not changed.
+- **Checks:** Fetched the saved page back and checked the model anchor is still H * 0.673, while marker Y is independently crop-converted. Confirmed the ground-line filter remains present.
+- **Not checked:** Could not create a browser screenshot of the finished canvas overlay in this session. The actual rendered blue/red difference and green marker positions therefore remain visually unverified. Do not share a new preview link until a rendered picture is available and checked.
+- **User approval:** Not yet reviewed or approved.
