@@ -235,3 +235,13 @@ The armour component count also rose from 277 to 282, and its largest component 
 - Five-view projection audit: front/rear/top unchanged; both sides gain 27 cells; no missing baseline projection cells. Side silhouette gaps 44→17 per side, and the cabin window region's 27 gaps per side goes to zero. Remaining 17 per side are outside the cabin window and were not modified.
 - Same-view 3D browser comparisons for default, orbit, zoom and rear three-quarter were completed with no console errors or failed requests. Visual change remains in the side-window region; other parts retain matching projection/geometry.
 - Pending exact Candidate 06 deployment verification and the user review. No publication.
+
+ 
+### Candidate 06 — isolated deployment verification (31 December 2026)
+
+- **Deployment:** READY preview `dpl_FfWUR8CT5VoNURZPuzrnSC9NpFCx` at `https://obsidian-circuit-voxel-gt-preview-cxwod1sw2-new-project-d9d8.vercel.app/`. The two exact viewer files were uploaded from this branch to the separate Vercel preview project. No production target or alias was assigned.
+- **Review link:** `https://obsidian-circuit-voxel-gt-preview-cxwod1sw2-new-project-d9d8.vercel.app/?_vercel_share=E8wXd7uVaLKB4wMJDdYmvXbN145s3kI1`, expires 31 December 2026 at 23:29:43 UTC.
+- **Exact deployment check:** Page HTTP 200; model endpoint HTTP 200; exact version `1.0-cabin-window-gap-fill-candidate-06`; 1,125 stored tokens with part counts a464,b17,c86,d82,e5,f97,g70,h243,i38,j23; status reports 2,236 mirrored placements. Orbit drag and wheel zoom changed the rendered model. No console errors and no failed requests.
+- **Phone-size viewport:** Resized browser to 412×915 CSS pixels; viewer continued loading and canvas filled the viewport. This is responsive viewport emulation, not a physical Android touch test.
+- **Known viewer control:** Reset view did not restore the initial camera after orbit/zoom. The viewer source SHA is unchanged from Candidate 05 (`200c4593f5682238a040e6e5d3d5d337f96cd9e1`); this is an existing viewer-control limitation, not introduced by the glass-only model change.
+- **Integrity:** Model edit is confined to glass part i. Main model, Candidate 05 branch, checkpoint, live site and protected GLB remain unchanged. Nothing published.
