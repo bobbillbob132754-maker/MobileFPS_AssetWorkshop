@@ -179,3 +179,19 @@
 - **Finding:** The upper side glass meets the roof edge; the side-window panel and descending front windscreen form a continuous connected glass region. The voxel-stepped edges are visible at close range, but there is no detached glass piece or obvious open hole through the cabin side.
 - **Geometry check:** Cabin side silhouette region z=48–62, y=17–27 contains zero enclosed empty cells. Glass component count remains 8; the 54 new mirrored cells attach to existing glass. Glass-to-armour face contacts increased from 190 to 210. No model files changed during this inspection.
 - **Limit:** The diagnostic projection verifies geometry and outline only. Because WebGL could not be created in this session, the exact live viewer's transparent-glass shading and optical appearance were not freshly re-verified. No changes or deployment were made.
+
+
+## 31 December 2026 — Studio lighting and material pass 01
+
+- **Starting point:** Candidate 06 on `preview/cabin-window-gap-fill-2026-12-31`, commit `6fa6f5e26e71a13432704fc341315182a80e7c5d`. New isolated branch: `preview/studio-lighting-material-pass-2026-12-31`.
+- **Scope:** Viewer lighting and the existing material definitions only. No voxel geometry, part assignment, camera controls, floor/grid, protected GLB, checkpoint, Candidate 06 branch or main viewer/model was edited.
+- **Viewer change:** Added Three.js r160 `RoomEnvironment` and PMREM-generated scene reflections for metallic surfaces; replaced the earlier broad lighting with a warm key, neutral fill, warm front fill and cool rear rim; reduced exposure 1.15→1.0. Per-material environment intensity is supported by the viewer.
+- **Material change:** Refined graphite paint, chrome, bronze, gunmetal, tyres, glass, seats and the three emissive accent colours. The existing dark graphite / bronze / gunmetal identity and orange/yellow/red light accents are retained.
+- **Model version:** `1.1-studio-lighting-material-candidate-01`; model blob SHA `25f75879196e5be717b6a6e6d0292c35166bfba4`. Viewer blob SHA `c8f2235a26876219d85c1bcf8d3de1ecb729121d`.
+- **Geometry integrity:** The complete `vox` object is identical to Candidate 06. Stored part counts remain a464,b17,c86,d82,e5,f97,g70,h243,i38,j23; total 1,125 tokens and 2,236 mirrored placements. All voxel tokens were checked for seven-character length and grid bounds; zero invalid tokens.
+- **Branch comparison:** Exactly two files changed from Candidate 06: `web-viewer/index.html` and `web-viewer/voxel-model.json`. No geometry file, progress record outside this branch, or GLB changed.
+- **Deployment:** READY isolated Vercel deployment `dpl_9xHzMdJwxqzgYpQ6E5ypnaJhuiRv`, URL `https://obsidian-circuit-voxel-gt-preview-79ysatta0-new-project-d9d8.vercel.app/`. Temporary share URL `https://obsidian-circuit-voxel-gt-preview-79ysatta0-new-project-d9d8.vercel.app/?_vercel_share=WDvx9zbb7njLp1VePKx2ZCJVzsevz21K`, expiry 1 January 2027 08:22 UTC. Deployment has no production alias.
+- **HTTP verification:** Hosted page and `voxel-model.json` both returned HTTP 200. The served viewer source includes the new RoomEnvironment and studio lights; the served model reports the expected version and unchanged geometry counts.
+- **Not checked:** Actual WebGL render, full seven-view visual comparison, orbit/zoom on this deployment, browser console, physical Android appearance/touch, and material appearance under the new environment. The available Vercel browser desktop repeatedly closed before navigation/render could be completed. HTTP 200 is not treated as proof of a correct 3D render.
+- **Outcome:** Saved as an isolated first-pass candidate, not yet approved for visual review. No publication. Main/live, Candidate 06, checkpoint and protected GLB remain unchanged.
+- **Next:** Complete an actual browser/WebGL render and matched whole-car before/after checks before asking the user to judge or approve this lighting/material pass.
