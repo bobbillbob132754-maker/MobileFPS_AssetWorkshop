@@ -13,10 +13,7 @@ on:
     paths:
       - web-viewer/index.html
       - web-viewer/voxel-model.json
-      - web-viewer/hood-scoop-comparison.html
-      - scripts/capture_hood_scoop.cjs
       - scripts/capture_hood_scoop_debug.cjs
-      - scripts/crop_hood_reference.py
       - .github/workflows/hood-scoop-visual.yml
   workflow_dispatch:
 
@@ -26,40 +23,32 @@ permissions:
 jobs:
   screenshots:
     runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Install browser tools
         run: |
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
-          python3 -m pip install --user Pillow
 
-      - name: Prepare current and experiment viewers
-        env:
-          BASE_SHA: c1e1bdc5aa59225a36d1208cd93ae84ad1736352
+      - name: Prepare latest preview viewer
         run: |
           set -euo pipefail
-          mkdir -p /tmp/hood-scoop-run/current /tmp/hood-scoop-run/experiment web-viewer/captures
-          git show "$BASE_SHA:web-viewer/voxel-model.json" > /tmp/hood-scoop-run/current/voxel-model.json
-          cp web-viewer/index.html /tmp/hood-scoop-run/current/index.html
+          mkdir -p /tmp/hood-scoop-run/experiment web-viewer/captures
           cp web-viewer/index.html /tmp/hood-scoop-run/experiment/index.html
           cp web-viewer/voxel-model.json /tmp/hood-scoop-run/experiment/voxel-model.json
 
-      - name: Capture phone-size 3D views
+      - name: Capture side, front and angled debug views
         run: |
           set -euo pipefail
           python3 -m http.server 8000 --directory /tmp/hood-scoop-run >/tmp/hood-scoop-http.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           sleep 2
-          node scripts/capture_hood_scoop.cjs
           node scripts/capture_hood_scoop_debug.cjs
-
-      - name: Crop registered reference views
-        run: python3 scripts/crop_hood_reference.py
 
       - name: Upload debug-layer screenshot artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
