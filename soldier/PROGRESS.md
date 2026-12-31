@@ -74,3 +74,14 @@
 - The workflow uses a public repository and a standard GitHub-hosted runner. No external AI or paid service is used. No paid service was enabled.
 - First workflow test was triggered against the committed soldier reference sheet. At the time of this note, the run is still being checked; do not claim success until the job and generated files are verified.
 - This is an automation draft, not an approved soldier model. Manual review is still needed for view identification, mask quality, top-view alignment, and voxel shape quality.
+
+
+## Automatic pipeline test result — 2026-12-31
+- First run `53023411908` failed on a voxel array axis mismatch. Fixed the side-mask indexing and logged the cause.
+- Second run `53023485668` succeeded. It detected the front, side, rear-side, back and top panels from the actual 2688 × 1512 reference sheet.
+- The first top-panel candidate was a lower close-up panel. Corrected selection to use the leftmost qualifying compact panel in the lower detail row; the next run selected the actual overhead/top panel at box `[50, 1134, 443, 1415]`.
+- Final run `53023600910` succeeded. It removed 287,744 pink/magenta pixels, carved 240,017 occupied voxels on a 96 × 180 × 72 grid, and saved 11 separate part masks with overlap at the joints.
+- Generated and committed to this preview branch: `soldier_comparison.png`, `soldier_outline_overlay.png`, `mask_front.png`, `mask_side.png`, `mask_rear_side.png`, `mask_back.png`, `mask_top.png`, `soldier_voxels.npz`, and `report.json`.
+- Visually opened both PNGs. The detected top mask matches the sheet's bottom-left overhead panel. The outline overlay follows the four full-body figures and the top panel. This is a successful test on this one sheet only, not proof it will handle every sheet layout.
+- Still needs a human: verify the panel labels on each new layout; check that pink removal has not erased wanted non-crystal pink parts; review the top-view alignment and depth mapping; inspect voxel gaps/overlaps and armour block shapes; adjust body-part cut heights/widths; and make/validate a rig-ready export. The current part bands are rough automatic splits, not a finished rig.
+- No soldier model has been approved. No changes were made to `asset/voxel-soldier`, `main`, car files, or the old soldier versions.
