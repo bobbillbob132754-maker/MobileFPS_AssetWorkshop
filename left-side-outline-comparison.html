@@ -42,13 +42,14 @@ try{
   let run=0;for(let x=0;x<W;x++)if(refMask[y*W+x])run++;
   if(run>W*.30)for(let x=0;x<W;x++)refMask[y*W+x]=0;
  }
- // Keep the original model projection anchors unchanged: these are what made the model line up.
- const frontX=W*.234,rearX=W*.792,modelWheelY=H*.673+scale;
+ // Shift the complete model projection down by one model block; its wheel dots use this same anchor.
+ const frontX=W*.234,rearX=W*.792;
+ const scale=(rearX-frontX)/54;
+ const modelWheelY=H*.673+scale;
  // Convert full-sheet hub pixels into coordinates inside the cropped left-side canvas.
  const markerFrontX=((226-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;
  const markerRearX=((648-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;
  const markerY=((725-img.naturalHeight*.63)/(img.naturalHeight*.26))*H;
- const scale=(rearX-frontX)/54;
  const modelMask=new Uint8Array(W*H);
  function b36(v){return parseInt(v,36)}
  for(const list of Object.values(model.vox)){
