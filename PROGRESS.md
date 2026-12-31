@@ -130,3 +130,13 @@
 - **Verification:** The audit tool ran on the saved checkpoint against rejected Prototype 02 before its deletion. It reported 11,963 added cells, 10,566 removed cells and an intersection-over-union of 0.2862; exposed-face checks again showed reduced visible side glass, tyre surfaces and rear red tail-light faces. An identical-model self-test returned zero added/removed cells, zero projection differences and an intersection-over-union of 1.0. The optional overlay path generated baseline, candidate and red/blue difference PNGs. The corrected orthographic renderer generated both checkpoint and candidate sheets with zero malformed/out-of-bounds tokens.
 - **Scope:** Only project instructions, read-only support tools, an example calibration layout and progress notes were changed on main. No web-viewer files, car geometry, saved checkpoint or protected GLB were changed. No website deployment was triggered.
 - **Next:** Use these checks for future candidate work. Keep the rejected cross-section shell method stopped unless a different approach is authorised.
+
+
+## Active isolated preview pointer — cabin side-window gap fill (31 December 2026)
+
+- **Branch:** [preview/cabin-window-gap-fill-2026-12-31](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/cabin-window-gap-fill-2026-12-31)
+- **Model version:** `1.0-cabin-window-gap-fill-candidate-06`; model blob SHA `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`.
+- **Scope:** Filled the 27 missing side-profile cells per side at the roof/upper-window and forward cabin-glass transition using existing glass material. Full checks and limitations are recorded in the branch `PROGRESS.md` and `experiments/body-shape-mask-carve/EXPERIMENT_LOG.md`.
+- **Preview:** READY isolated Vercel deployment `dpl_FfWUR8CT5VoNURZPuzrnSC9NpFCx`; no production alias. The temporary user share link is recorded on the preview branch.
+- **Status:** Not published. Main voxel model, saved checkpoint, live viewer and protected GLB remain unchanged.
+- **Next:** User reviews Candidate 06 before any further shape correction. Wait for exact `PUBLISH` before copying any viewer files to main.
