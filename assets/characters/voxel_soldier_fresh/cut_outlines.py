@@ -86,7 +86,7 @@ def find_views(foreground: np.ndarray) -> dict:
            and c["width"] >= int(0.07*w) and c["height"] >= int(0.10*h)]
     if not lower:
         raise RuntimeError("Could not identify the compact overhead/top-view panel in the lower-left detail row.")
-    top=max(lower,key=lambda c:c["area"])
+    top=min(lower,key=lambda c:c["box"][0])
     views["top"]=top
     return views, labels
 
@@ -120,11 +120,32 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> dict:
         if yi >= int(ny*0.56):
             slab &= tm
         vox[yi]=slab
-    # Save compact occupied coordinate list for reproducible downstream use.
+    # Create rough, overlapping part volumes using straight normalized cut
+    # bands. Overlap at the neck, shoulders, elbows, hips and knees preserves joints.
+    yy=np.arange(ny)[:,None,None]/ny
+    xx=np.broadcast_to(np.arange(nx)[None,None,:]/nx,(ny,nz,nx))
+    parts={
+      "head": vox & (yy < 0.205),
+      "neck": vox & (yy >= 0.16) & (yy < 0.255) & (xx >= 0.34) & (xx <= 0.66),
+      "torso": vox & (yy >= 0.22) & (yy < 0.57) & (xx >= 0.25) & (xx <= 0.75),
+      "arm_left": vox & (yy >= 0.22) & (yy < 0.64) & (xx < 0.34),
+      "arm_right": vox & (yy >= 0.22) & (yy < 0.64) & (xx > 0.66),
+      "pelvis": vox & (yy >= 0.53) & (yy < 0.68) & (xx >= 0.28) & (xx <= 0.72),
+      "thigh_left": vox & (yy >= 0.64) & (yy < 0.83) & (xx < 0.51),
+      "thigh_right": vox & (yy >= 0.64) & (yy < 0.83) & (xx >= 0.49),
+      "shin_left": vox & (yy >= 0.80) & (yy < 0.96) & (xx < 0.51),
+      "shin_right": vox & (yy >= 0.80) & (yy < 0.96) & (xx >= 0.49),
+      "boots": vox & (yy >= 0.92),
+    }
+    # Keep a single master volume plus separately named, intentionally overlapping
+    # part masks for later rigging work. This is a first automatic split, not rig-ready.
     coords=np.argwhere(vox)
-    np.savez_compressed(out_dir/"soldier_voxels.npz", voxels=vox, coordinates=coords,
-                        grid=np.array([nx,ny,nz],dtype=np.int32))
+    payload={"voxels":vox,"coordinates":coords,"grid":np.array([nx,ny,nz],dtype=np.int32)}
+    payload.update({f"part_{name}":mask for name,mask in parts.items()})
+    np.savez_compressed(out_dir/"soldier_voxels.npz", **payload)
     return {"grid":[nx,ny,nz],"occupied_voxels":int(len(coords)),
+            "part_masks":{name:int(mask.sum()) for name,mask in parts.items()},
+            "joint_overlap":"intentional; normalized straight-cut bands",
             "top_view_applied_to_upper_fraction":0.44}
 
 
