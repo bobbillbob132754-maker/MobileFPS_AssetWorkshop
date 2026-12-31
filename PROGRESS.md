@@ -207,3 +207,18 @@
 - **Still not checked:** Seven separately captured camera-angle screenshots, real Android GPU/browser appearance, and touch controls on a physical phone. WebGL test used software SwiftShader, not the user's device GPU.
 - **Deployment:** Still READY, isolated, and has no deployment aliases. Share link is temporary. No production alias or publication.
 - **Outcome:** Runtime and full-car geometry integrity checks passed. Candidate is ready for the user's visual review as an experimental lighting/material pass; appearance is not yet user-approved.
+
+
+## 31 December 2026 — Material realism / satin finish pass 01
+
+- **Starting point:** Studio lighting and material pass 01, branch `preview/studio-lighting-material-pass-2026-12-31`, model version `1.1-studio-lighting-material-candidate-01`.
+- **New isolated branch:** `preview/material-realism-satin-pass-2026-12-31`.
+- **Scope:** Material properties only in `web-viewer/voxel-model.json`. Viewer lighting, studio reflection environment, Three.js setup, camera, floor/grid and all geometry remain unchanged. Viewer blob SHA is identical to pass 01: `c8f2235a26876219d85c1bcf8d3de1ecb729121d`.
+- **Changes:** Reduced the body paint clearcoat from 0.85 to 0.16; increased body roughness 0.30→0.46 and eased environment intensity 1.0→0.62 for a satin graphite finish. Chrome remains metallic but is less mirror-like (roughness 0.24, environment 0.95). Bronze is less glossy (roughness 0.42, clearcoat 0). Gunmetal is darker and softer (roughness 0.42, environment 0.72). Tyres and seats are more matte; window reflections are restrained. Existing orange/yellow/red emissive accent colours and intensities remain.
+- **Model version:** `1.2-material-realism-satin-candidate-01`; model blob SHA `4e9d8ad4100a8076b7b7929a909c274019331f66`.
+- **Part counts:** Unchanged from Candidate 06 and pass 01: a464,b17,c86,d82,e5,f97,g70,h243,i38,j23; total 1,125 stored boxes and 2,236 mirrored placements.
+- **Geometry and orthographic regression:** Full `vox` objects compare exactly equal. All expanded occupancy cells compare equal. Front/rear/top/left/right occupancy masks all report zero changed cells. Malformed/out-of-bounds voxel tokens: 0. Material values checked: no invalid colour, metalness, roughness, clearcoat, opacity or environment-intensity values.
+- **Hosted preview:** READY isolated deployment `dpl_GE11igbxTcA3vxYH6r6RZRQGXBLs` at `https://obsidian-circuit-voxel-gt-preview-6oeebzkz2-new-project-d9d8.vercel.app/`. Page and exact model endpoint both returned HTTP 200; served model version matches 1.2. Deployment has no aliases. Share link: `https://obsidian-circuit-voxel-gt-preview-6oeebzkz2-new-project-d9d8.vercel.app/?_vercel_share=cDMQLOWNWK22IfGY0b0C55exBAzQlMc0`, expiry 1 January 2027 08:39 UTC.
+- **Not checked:** A fresh WebGL screenshot of the exact 1.2 material set, matched seven-camera 3D before/after review, physical Android GPU/browser, or physical touch controls. The exact viewer implementation is unchanged from pass 01, whose WebGL render, orbit, zoom, console and network checks passed; however, that prior run does not count as a fresh render/visual confirmation of 1.2's material appearance.
+- **Outcome:** Isolated material candidate ready for user appearance review, not approved as final. No publishing. Main model/viewer, Candidate 06, checkpoint and protected GLB remain unchanged.
+- **Next:** User checks whether the softer body paint and more restrained metal reflections feel less plastic. If the blocky appearance remains dominant, treat edge/shape shading as a separate issue instead of making materials glossier again.
