@@ -1,0 +1,37 @@
+name: Car Blender render test
+
+on:
+  push:
+    branches:
+      - "preview/new-car-blender-render-test-*"
+    paths:
+      - "tools/car_blender_render.py"
+      - "f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb"
+      - ".github/workflows/car-blender-render.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender imagemagick
+      - name: Render four views
+        run: |
+          blender --background --factory-startup --python tools/car_blender_render.py
+      - name: Build contact sheet
+        run: |
+          montage render-front.png render-side.png render-rear.png render-top.png -tile 2x2 -geometry 900x650+16+16 -background '#151b24' car-blender-views.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: car-blender-render-draft
+          path: car-blender-views.png
+          if-no-files-found: error
+          retention-days: 7
