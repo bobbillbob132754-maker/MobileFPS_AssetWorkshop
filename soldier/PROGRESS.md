@@ -46,6 +46,6 @@
 - The reference sheet contains no clear full-body top view. The top model view is therefore a view of the draft geometry only; full-body top proportions cannot yet be checked against the sheet.
 - Draft is not approved. Stop here for user review; do not update `asset/voxel-soldier`.
 
-- Preview branch final saved commit: `c2218604a328f639d87daef72e9c5ad71434a0f2` (three commits ahead of baseline; all changed paths are inside `assets/characters/voxel_soldier_fresh/`).
+- Preview branch final saved commit: `ec74116da5cc5596c9ff047416abcbc8a6fae29f` (four commits ahead of baseline; all changed paths are inside `assets/characters/voxel_soldier_fresh/`).
 - Phone-sized comparison board was rendered and visually checked in this session. It shows the original sheet with front, side, back and top draft views.
 - No live hosted preview was created. The branch contains the viewer source, and the comparison board is attached in the ChatGPT response.
