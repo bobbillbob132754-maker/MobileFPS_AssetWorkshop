@@ -47,6 +47,17 @@ try{
  );
  skyUniforms['sunPosition'].value.copy(sunPosition);
 
+ // Create the WebGL renderer before generating the PMREM reflection map.
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.0;
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ host.appendChild(renderer.domElement);
+
  // Use the same daylight sky to light reflections on the metallic paint.
  const pmremGenerator=new THREE.PMREMGenerator(renderer);
  const environmentSky=new Sky();
@@ -65,15 +76,6 @@ try{
  environmentSky.material.dispose();
  pmremGenerator.dispose();
  const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);
- const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
- renderer.setSize(innerWidth,innerHeight);
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.0;
- renderer.shadowMap.enabled=true;
- renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- host.appendChild(renderer.domElement);
  // Natural daylight: a single warm sun, broad sky fill and softer reflected skylight.
  scene.add(new THREE.HemisphereLight(0xdcecff,0x756b5b,1.15));
  const key=new THREE.DirectionalLight(0xfff3df,3.2);
