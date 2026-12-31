@@ -360,3 +360,15 @@
 - Trust the registered references and recorded grid/wheel-centre data as source records. Trust the tyre percentages only as a rough within-test comparison. Do not use them as reference-fit proof. Treat hood/arch findings as visual flags only.
 - **Faster proposal, not started:** crop only the hood box and front wheel arches from the reference front/top/side views and matching model orthographic projections. Align with the known grid and wheel centres; create one small two-part overlay sheet and record only visible grid-step offsets. Check the hood box first, then arches separately. Use the front three-quarter reference only for depth. Skip whole-car seven-view rendering for this focused check. Mark hidden/ambiguous areas uncertain. Wait for the user to ask before resuming.
 - No measuring restarted; no car/viewer/model changes; no preview, checkpoint, main/live or protected GLB changes. No approval or publication.
+
+
+## 31 December 2026 — Version 1.5 hood-box-only overlay (analysis only)
+
+- User authorised a hood-box-only measurement comparison using the five-view sheet and Version 1.5 front/top views, glow off. No car edits. Other parts expressly out of scope.
+- Used Version 1.5 branch `preview/daylight-graphite-colour-bloom-2026-12-31`, model SHA `fdb592f7313634e0f0a853d9b8ab6dc3df9e45e8`; geometry-only projections have no bloom. Opened five-view reference (SHA `c17391523f9ec96fb59563d09eb35fe7c1fc3c3c`) and front three-quarter reference (SHA `df89451812c4cd5be7cbe72edba5921a4b6b098d`), with the angled view used for depth context only.
+- Front and top panels align when each is scaled separately to its own grid: about 8.35 px/step front, 6.2 px/step top. Top-view front points left.
+- Exact model box: base x=16–28 (13 steps wide), z=68–83 (16 steps long), y=21–24; cap y=25. Three-light row is about 7 steps wide and centred.
+- Estimated reference: front lamp row centred and about 7 steps wide; outer base cannot be separated from the hood in the front view. Top footprint about 13 wide ×13 long. Estimated current difference: base about 3 steps too long and centre about 4–5 steps too far rearward; width close. Reference edge estimates ±1 step; not pixel-segmented.
+- Overlay saved as `reference/HOOD_BOX_V1_5_OVERLAY.svg` (blob SHA `dc5704d51a8f3ac3d8c0685d7d7379c6368958ba`), self-contained with reference image embedded. Fetched back and checked for embedded image and overlay annotations; not browser-render tested.
+- Options offered: A move box forward ~5 steps (quick, leaves excess depth); B shorten by ~3 steps and adjust forward, retaining width/height/lamp row (recommended); C rebuild layered base/band/cap (most work/risk). No option selected or applied.
+- No car/model/viewer changes, no new preview branch or deployment, no other-part checks, no publishing.
