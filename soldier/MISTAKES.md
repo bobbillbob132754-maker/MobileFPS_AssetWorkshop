@@ -34,3 +34,11 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - Correction: rejected the hand-block geometry as the model source; traced front and side outlines for 19 separate body parts and intersected them to carve a fine 0.075-unit voxel grid.
 - Prevention: before any future shape task, verify that the model data contains traced outline contours and a carving/grid method, not just hand-authored box positions. Compare the output against the sheet before showing it.
 - Limits: the single side view is used as the side-depth outline for matching left/right parts. There is no full-body top reference, so top-view geometry must not be described as reference-verified.
+
+
+## Automatic pipeline implementation — 2026-12-31
+- Existing `cut_outlines.py` used fixed crop rectangles and was tied to an external local file path. That cannot support arbitrary uploaded sheets in Actions.
+- Replaced the fixed-crop approach in the soldier-folder copy with grey-background estimation plus border-connected background segmentation and component-based panel detection.
+- Prevention: do not assume one fixed sheet layout. Detect candidate panels by geometry and fail with a clear message when the expected full-body or top view cannot be identified.
+- Remaining known risk: a different sheet layout, non-grey background, touching panels, strong grey shadows, or fragmented subject silhouettes may confuse automatic segmentation. Human review is still required before model approval.
+- First Actions test is in progress; record the final result and any failure cause/fix after the run completes.
