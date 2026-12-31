@@ -8,6 +8,8 @@ on:
       - preview/hood-scoop-colour-debug-2026-12-31
       - preview/hood-scoop-contact-light-step-repair-2026-12-31
       - preview/hood-scoop-cap-front-join-2026-12-31
+      - preview/hood-scoop-cap-outline-debug-2026-12-31
+      - preview/hood-scoop-cap-front-join-2026-12-31
     paths:
       - web-viewer/index.html
       - web-viewer/voxel-model.json
