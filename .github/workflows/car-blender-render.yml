@@ -3,7 +3,7 @@ name: Car Blender render test
 on:
   push:
     branches:
-      - "preview/new-car-blender-render-test-*"
+      - "preview/car-blender-numpy-fix-*"
     paths:
       - "tools/car_blender_render.py"
       - "f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb"
@@ -19,16 +19,25 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender and image tools
+      - name: Install Blender, NumPy and image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender imagemagick
+          sudo apt-get install -y blender python3-numpy imagemagick
+      - name: Check NumPy inside Blender
+        run: |
+          PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH}" blender --background --factory-startup --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
       - name: Render four views
         run: |
-          blender --background --factory-startup --python tools/car_blender_render.py
+          export PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH}"
+          blender --background --factory-startup --python-exit-code 1 --python tools/car_blender_render.py
+          test -s render-front.png
+          test -s render-side.png
+          test -s render-rear.png
+          test -s render-top.png
       - name: Build contact sheet
         run: |
           montage render-front.png render-side.png render-rear.png render-top.png -tile 2x2 -geometry 900x650+16+16 -background '#151b24' car-blender-views.png
+          test -s car-blender-views.png
       - uses: actions/upload-artifact@v4
         with:
           name: car-blender-render-draft
