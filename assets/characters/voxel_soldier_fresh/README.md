@@ -35,3 +35,10 @@ This folder is reserved for the new armoured voxel soldier with pink crystals.
 - Top-view constraint is limited to the upper 58% so the boot bottoms are not clipped.
 - Five PNGs are generated: front, side, back, top and front-corner voxel views.
 - Known remaining issues: the front-corner image still looks sparse/wire-like rather than like a solid voxel soldier, and a few detached flecks remain. Do not treat this draft as approved.
+
+
+## Three.js phone preview — 2026-12-31
+- Added `preview.html`, based on the existing Three.js 0.160.0 + OrbitControls approach already used in this repository.
+- It loads the saved `generated/soldier_voxels.npz` directly in the browser, reads the voxel array, and builds an exposed-face surface mesh. It does not rerun or alter carving.
+- Removed Blender installation and rendering from the soldier Actions workflow. The carving step and its source are unchanged.
+- This remains an unapproved visual preview. No geometry changes are approved.
