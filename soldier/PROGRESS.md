@@ -24,3 +24,11 @@
 
 ## Approval log
 - 2026-12-31: User approved the branch/folder isolation rules, but has not approved any model geometry.
+
+
+## Reference sheet received
+- 2026-12-31: User supplied the new soldier reference sheet (1536 × 864 JPG) in the ChatGPT conversation.
+- Views visible: full-body front, side, rear/three-quarter side and back; a top detail panel; close-ups of the helmet, chest, limbs and backpack/crystals.
+- Added `assets/characters/voxel_soldier_fresh/REFERENCE_SHEET.md` to `asset/voxel-soldier` to record the view inventory and comparison rule.
+- The original JPG has **not** been committed as a binary file because the available GitHub write action accepts text/base64 only and the image transfer was not completed. Keep using the attached original in this conversation; do not claim the repository contains the image copy.
+- No model geometry was created or approved.
