@@ -226,3 +226,12 @@ The armour component count also rose from 277 to 282, and its largest component 
 - **Integrity re-check:** Main model SHA remains `79ae4e08a1b2820fd322b0e4727eb878b26145e5`; checkpoint model SHA remains `80584bd5d3237df8c094f6893bdc253d10329cfd`; protected GLB SHA remains `d0cf894e9848c5cf7ce09d8bdf706f3942708880`.
 - **Final limitations:** No calibrated seven-camera 3D comparison, physical-phone test or formal reference-fit score. The matched 3D screenshot comparison used the same default camera/lighting; five orthographic masks were audited separately.
 - **Publication:** Not published. Main/live, checkpoint and protected GLB unchanged.
+## Candidate 06 — upper cabin side-window gap fill (31 December 2026)
+
+- New branch: `preview/cabin-window-gap-fill-2026-12-31`, based on the accepted Candidate 05 commit. Candidate 05's branch and source remain untouched.
+- Added 8 glass cuboids to part `i`: `6q49111 6p50125 6l55111 6k56131 6j57131 6i58132 6i60121 6i61111`. Existing glass is preserved. Viewer mirroring adds the matching side; the change fills 27 side-profile cells per side.
+- Candidate 05 → 06: 1,117→1,125 stored tokens; 2,220→2,236 mirrored placements; 54 full-grid cells added, zero removed. Only glass changes (30→38 tokens; 835→889 glass cells). All other material parts unchanged.
+- Geometry integrity: zero malformed, zero out-of-bounds, cross-material overlap count unchanged at 14. Global connected components stay at 121. Glass remains 8 components; the new side cells attach to existing panels rather than creating floating parts.
+- Five-view projection audit: front/rear/top unchanged; both sides gain 27 cells; no missing baseline projection cells. Side silhouette gaps 44→17 per side, and the cabin window region's 27 gaps per side goes to zero. Remaining 17 per side are outside the cabin window and were not modified.
+- Same-view 3D browser comparisons for default, orbit, zoom and rear three-quarter were completed with no console errors or failed requests. Visual change remains in the side-window region; other parts retain matching projection/geometry.
+- Pending exact Candidate 06 deployment verification and the user review. No publication.
