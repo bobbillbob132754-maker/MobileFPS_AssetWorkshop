@@ -25,3 +25,13 @@ This folder is reserved for the new armoured voxel soldier with pink crystals.
 - It detected four full-body views and the lower-left overhead view without fixed crop rectangles.
 - It saved 240,017 voxels and 11 rough overlapping body-part masks.
 - Review is still required before using the result as a model. The automatic splits are not a rig-ready skeleton or finished armour design.
+
+
+## Latest visual review
+- Latest run: `53025501947` succeeded.
+- Pink inside the enclosed body outline is retained; outside pink is trimmed. The script does not fill background gaps in the output mask.
+- The hole gate checks for large compact body-core holes and fails with a clear warning.
+- Torso depth uses the no-arm profile; arms use the arm-visible profile.
+- Top-view constraint is limited to the upper 58% so the boot bottoms are not clipped.
+- Five PNGs are generated: front, side, back, top and front-corner voxel views.
+- Known remaining issues: the front-corner image still looks sparse/wire-like rather than like a solid voxel soldier, and a few detached flecks remain. Do not treat this draft as approved.
