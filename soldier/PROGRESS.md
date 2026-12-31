@@ -119,3 +119,15 @@
 - Actions run `53027046252` completed carving successfully. NumPy preflight passed: `BLENDER_NUMPY_IMPORT_OK 4.5.16 LTS 1.26.4`. GLB export also completed in the runner.
 - Rendering then aborted because the runner lacked the system graphics library `libEGL.so.1`; the job exited with code 134. The save step was skipped. No six-view board or saved GLB is available on the branch, and no image was visually inspected.
 - This was the one authorised test. Stop here; do not rerun or fix unless the user separately authorises another attempt. No geometry is approved and `asset/voxel-soldier` remains unchanged.
+
+
+## Three.js voxel viewer — 2026-12-31
+- User requested the existing Three.js viewer approach, with the newest saved carved voxels loaded and no carving changes.
+- Read the soldier notes and checked soldier branches. Newest carved voxel data remains on `preview/soldier-auto-pipeline`; saved report records 284,346 occupied voxels on a 96 × 180 × 72 grid. The failed Blender run did not replace those saved outputs.
+- Created isolated branch `preview/soldier-threejs-voxel-viewer` from `preview/soldier-auto-pipeline`.
+- Added `assets/characters/voxel_soldier_fresh/preview.html`, using Three.js 0.160.0 and OrbitControls like the existing repository viewer. It reads the saved `generated/soldier_voxels.npz` in the browser and builds an exposed-face surface mesh. It does not call the carving script or alter voxel data.
+- Removed Blender installation and rendering steps from the soldier workflow. Carving script and generated NPZ are unchanged. Blender source files were left untouched but are no longer called by the workflow.
+- Updated the soldier README with the viewer details.
+- Git-linked Vercel project creation failed because the GitHub login connection was missing. Used an isolated inline Vercel deployment instead, containing only the viewer HTML and saved NPZ. Deployment ID `dpl_5BQY2ZdKPqNwReJZb4yze2GpBuRb`, URL `https://mobilefps-soldier-preview-8pnqjmvvw-new-project-d9d8.vercel.app`, state READY. This is a separate project; the repository's live site and `main` were not changed.
+- The deployment was confirmed READY, but an actual browser screenshot/phone-size visual inspection was not available in this session. Do not claim visual inspection. User must check the phone preview.
+- Geometry remains unapproved. No changes were made to `asset/voxel-soldier`, `main`, car files, protected assets or checkpoints.
