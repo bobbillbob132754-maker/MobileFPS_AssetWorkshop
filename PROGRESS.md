@@ -306,3 +306,13 @@
 - **Testing:** GitHub Actions run 52958048477 is still running matched baseline/candidate seven-view, orbit/zoom and 701×444 DPR2 software-browser emulation checks. Do not mark visually verified until that run completes and its screenshots are inspected. This emulation is not a physical Android phone test.
 - **Published:** No. Main/live, checkpoint, Candidate 06 and protected GLB remain untouched.
 - **Next:** Finish and inspect matched before/after screenshots. Correct only colour/lighting if tests show a regression; do not edit geometry.
+
+
+### Colour preview verification update — 31 December 2026
+
+- **Baseline screenshot:** Exact daylight baseline front-three-quarter screenshot is available from the earlier verified daylight browser artifact 18325355716 (1280×800). It visibly shows the reported pale blue-grey body. This is the BEFORE image; it is not a new capture.
+- **After preview:** Isolated Vercel deployment dpl_8LBZ7hvTryApuj5mKNVVgYYJoJ1f is READY with target null and no aliases. Its viewer and model endpoints returned HTTP 200 with the expected Version 1.5 candidate source. Share link: https://obsidian-circuit-voxel-gt-preview-16xc56lwp-new-project-d9d8.vercel.app/?_vercel_share=Dt45zih1KhXJyrSZjYEAK2wQKSKkAB66 . The link is interactive and phone-accessible, but a fresh after screenshot was not obtained.
+- **Browser-test limitation:** Two GitHub Actions runs (52958048477 and 52958560020) passed setup and exact-source preparation, then both stalled at the WebGL rendering step without producing screenshots or results. Per the stop-after-two rule, no more runs through this test route were started. The result is unverified, not a claim that the candidate failed.
+- **What is confirmed:** Only the viewer and material/model JSON were changed from the daylight base. The voxel geometry object, grid, mirror and all counts are unchanged. The Vercel deployment is isolated and not published. MISTAKES.md now records the cause, fix and browser test limitation.
+- **Not checked:** Matched after screenshots, fresh browser orbit/zoom, actual physical Android display/GPU and touch. Do not describe phone-size testing as a physical phone test.
+- **Next:** User can inspect the live interactive preview and report whether the graphite and orange now look right. If more automated verification is needed, first find a materially different route; do not retry the stalled Actions method unchanged.
