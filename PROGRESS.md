@@ -416,3 +416,14 @@
 - **Deployment:** READY Vercel deployment `dpl_8m5FUJyR3Egb5DgS7FL2DJXFhpRg`, URL `https://obsidian-circuit-voxel-gt-preview-li3kk63ux-new-project-d9d8.vercel.app/left-side-outline-comparison.html`. Page, model and reference image endpoints returned HTTP 200.
 - **Not checked:** A live browser canvas screenshot/visual render and slider interaction were not performed. HTTP 200 and source inspection do not prove the rendered overlay is visually correct. Wheel-centre positions are still visually estimated within the correct crop.
 - **Next:** User checks the fresh page on phone. If alignment is still off, use a real browser screenshot to calibrate wheel centres before any further claim of fit.
+
+
+## Left-side wheel-centre and ground-line recalibration — 31 December 2026
+
+- User reported green hub-centre marks sat above the reference wheel hubs and asked whether the thin bottom blue line was ground/shadow.
+- Re-opened the original five-view sheet and measured hub centres from the LEFT SIDE panel at approximately front (226,725) and rear (648,725) source-image pixels. These values are mapped through the same native-dimension crop (3%–49% across, 63%–89% down); wheelbase remains 54 blocks.
+- Identified the thin line beneath the car as the printed ground/reference baseline, not car geometry. Added a filter for long horizontal runs in the lower crop so it is ignored by the difference mask.
+- New isolated page branch: `preview/left-side-wheel-centres-2026-12-31`. The model file is unchanged from Candidate 06 SHA `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`.
+- Vercel deployment READY: `dpl_GYyGy2N7Q5fi3JhJ5sJ2L1wCU7c4`; page URL: https://obsidian-circuit-voxel-gt-preview-58cavflxa-new-project-d9d8.vercel.app/left-side-outline-comparison.html. Page, model and reference image endpoints returned HTTP 200.
+- **Not checked:** Could not run a live browser screenshot of the rendered overlay or test the slider. The hub coordinates were measured from the source raster and the baseline filter was checked in code, but the actual rendered placement/removal is not visually confirmed. Do not claim full visual verification.
+- **Car protection:** No voxel model, viewer, material, main/live, checkpoint or protected GLB file changed. No approval or publication.
