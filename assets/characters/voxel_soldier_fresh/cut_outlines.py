@@ -154,27 +154,54 @@ def crop_mask(mask: np.ndarray, box: list[int]) -> np.ndarray:
     return mask[y0:y1,x0:x1].copy()
 
 
-def align_side_profiles(arm_view: np.ndarray, no_arm_view: np.ndarray, nz: int, ny: int):
+def align_side_profiles(arm_view: np.ndarray, no_arm_view: np.ndarray, nz: int, ny: int, rgb: np.ndarray, views: dict, out_dir: Path):
     """Resize both side silhouettes to a shared grid, then pixel-align them horizontally."""
     def resize(m):
         return np.asarray(Image.fromarray((m*255).astype(np.uint8)).resize((nz,ny),Image.Resampling.NEAREST))>0
     a=resize(arm_view); b=resize(no_arm_view)
-    best=( -1.0, 0, b )
-    # Search a small horizontal shift after normalising figure height/width.
-    for dx in range(-max(2,nz//18), max(2,nz//18)+1):
-        shifted=np.zeros_like(b)
-        if dx<0: shifted[:,:dx]=b[:,-dx:]
-        elif dx>0: shifted[:,dx:]=b[:,:-dx]
-        else: shifted=b
+    arm_box=views["side"]["box"]; no_box=views["rear_side"]["box"]
+    def rgb_crop(box):
+        x0,y0,x1,y1=box
+        crop=rgb[y0:y1,x0:x1]
+        return np.asarray(Image.fromarray(crop).resize((nz,ny),Image.Resampling.BILINEAR),dtype=np.uint8)
+    ar=rgb_crop(arm_box); nr=rgb_crop(no_box)
+    best=(-1.0,0,0,b,np.zeros_like(nr))
+    for dy in range(-max(2,ny//90),max(2,ny//90)+1):
+      for dx in range(-max(2,nz//18),max(2,nz//18)+1):
+        shifted=np.zeros_like(b); shifted_rgb=np.zeros_like(nr)
+        ys=slice(max(0,dy),min(ny,ny+dy)); yd=slice(max(0,-dy),min(ny,ny-dy))
+        xs=slice(max(0,dx),min(nz,nz+dx)); xd=slice(max(0,-dx),min(nz,nz-dx))
+        shifted[ys,xs]=b[yd,xd]; shifted_rgb[ys,xs]=nr[yd,xd]
         union=np.count_nonzero(a|shifted)
         score=np.count_nonzero(a&shifted)/max(1,union)
-        if score>best[0]: best=(score,dx,shifted)
-    overlap,dx,aligned_no_arm=best
-    arm_only=a & ~aligned_no_arm
-    # Keep the arm silhouette as the full side-depth limit; the difference map
-    # identifies rows/depth pixels that belong to the protruding arm.
-    return a,aligned_no_arm,arm_only,{"pixel_overlap_iou":round(float(overlap),4),"no_arm_shift_pixels":int(dx),
-        "arm_only_pixels":int(arm_only.sum())}
+        if score>best[0]: best=(score,dx,dy,shifted,shifted_rgb)
+    overlap,dx,dy,aligned_no_arm,aligned_rgb=best
+    silhouette_extra=a & ~aligned_no_arm
+    # Pixel-wise RGB comparison on the shared silhouette isolates visible
+    # differences that are invisible to binary silhouette subtraction.
+    delta=np.max(np.abs(ar.astype(np.int16)-aligned_rgb.astype(np.int16)),axis=2)
+    shared=a & aligned_no_arm
+    diff=(delta>22) & shared
+    # The side-view arm is on the forward/left half of this profile. Ignore
+    # page background and lower/upper details outside the arm height band.
+    yy,xx=np.indices(diff.shape)
+    diff &= (xx<nz*.64) & (yy>ny*.20) & (yy<ny*.76)
+    labels,n=ndi.label(diff,structure=np.ones((3,3),dtype=np.uint8))
+    sizes=np.bincount(labels.ravel()); keep=sizes>=18; keep[0]=False
+    diff=keep[labels]
+    # Keep the arm-view outer contour plus the colour-difference pixels,
+    # dilated only slightly to restore solid voxel coverage.
+    pixel_arm=ndi.binary_dilation(diff,iterations=2) & a
+    arm_depth= (silhouette_extra | pixel_arm) & a
+    if int(arm_depth.sum())<80:
+        raise RuntimeError(f"ARM PIXEL DIFFERENCE WARNING: only {int(arm_depth.sum())} arm pixels were isolated. The side views may not be aligned or labelled correctly.")
+    overlay=np.zeros((ny,nz,3),dtype=np.uint8)+235
+    overlay[a]=ar[a]
+    overlay[diff]=[255,40,40]
+    Image.fromarray(overlay).save(out_dir/"side_view_pixel_diff.png")
+    return a,aligned_no_arm,arm_depth,{"silhouette_iou":round(float(overlap),4),"no_arm_shift_pixels":[int(dx),int(dy)],
+        "silhouette_extra_pixels":int(silhouette_extra.sum()),"rgb_difference_pixels":int(diff.sum()),
+        "isolated_arm_depth_pixels":int(arm_depth.sum()),"rgb_difference_threshold":22}
 
 
 def split_arm_front_masks(front_mask: np.ndarray, nx: int, ny: int):
@@ -206,7 +233,7 @@ def split_arm_front_masks(front_mask: np.ndarray, nx: int, ny: int):
     return result
 
 
-def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray,dict]:
+def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path, rgb: np.ndarray, views: dict) -> tuple[np.ndarray,dict]:
     """Carve from front/back silhouettes; use pixel-differenced side profiles for arms."""
     front,back=masks["front"],masks["back"]
     arm_side,no_arm_side,top=masks["side"],masks["rear_side"],masks["top"]
@@ -214,7 +241,7 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray
     def resize(m,size):
         return np.asarray(Image.fromarray((m*255).astype(np.uint8)).resize(size,Image.Resampling.NEAREST))>0
     fm=resize(front,(nx,ny)) & resize(back,(nx,ny))
-    arm_profile,torso_profile,arm_only,align_info=align_side_profiles(arm_side,no_arm_side,nz,ny)
+    arm_profile,torso_profile,arm_depth,align_info=align_side_profiles(arm_side,no_arm_side,nz,ny,rgb,views,out_dir)
     tm=resize(top,(nx,nz))
     arm_front=split_arm_front_masks(front,nx,ny)
     vox=np.zeros((ny,nz,nx),dtype=bool)
@@ -224,7 +251,7 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray
         row=np.zeros((nz,nx),dtype=bool)
         for xi in range(nx):
             in_arm=any(m[yi,xi] for m in arm_front.values())
-            profile=arm_profile[yi] if in_arm else torso_profile[yi]
+            profile=arm_depth[yi] if in_arm else torso_profile[yi]
             row[:,xi]=profile & fm[yi,xi]
         if yi<int(ny*.58): row &= tm
         vox[yi]=row
@@ -260,7 +287,7 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray
     payload={"voxels":vox,"coordinates":coords,"grid":np.array([nx,ny,nz],dtype=np.int32)}
     payload.update({f"part_{k}":v for k,v in parts.items()})
     np.savez_compressed(out_dir/"soldier_voxels.npz",**payload)
-    np.save(out_dir/"arm_side_difference.npy",arm_only)
+    np.save(out_dir/"arm_side_difference.npy",arm_depth)
     return vox,{"grid":[nx,ny,nz],"occupied_voxels":int(len(coords)),
         "part_masks":{k:int(v.sum()) for k,v in parts.items()},
         "side_sources":{"torso":"pixel-aligned no-arm profile","arms":"pixel-differenced arm-visible profile"},
@@ -460,7 +487,7 @@ def main():
             raise RuntimeError(f"Detected {name} view is empty or too small.")
     overlay=out/"soldier_outline_overlay.png"
     outline_overlay(rgb,masks,views,overlay)
-    vox,carve_info=carve_voxels(masks,out)
+    vox,carve_info=carve_voxels(masks,out,rgb,views)
     voxel_images=render_voxel_views(vox,out)
     make_voxel_board(out,out/"soldier_voxel_views.png")
     comparison=out/"soldier_comparison.png"
