@@ -198,3 +198,11 @@ See `MISTAKES.md` for the detailed record. Key items:
 - **Deployment verification:** Comparison page, after model, before model, viewer root, and both registered reference-image endpoints returned HTTP 200. Deployed before/after model contents exactly match the corresponding GitHub source files. Served viewer/comparison HTML returned 200; byte-for-byte equality not established for those two responses.
 - **Not checked:** Actual WebGL render/screenshot, front/side visual comparison inside a browser, orbit/zoom behaviour on this exact deployment, physical Android display/touch. The comparison page is available for the user to inspect; do not state that visual regression has passed until it is reviewed/tested.
 - **Publication:** Preview branch only; not published. Main/live, checkpoint, selected starting branch and protected GLB were not edited.
+
+
+## Hood scoop repair handover — 31 December 2026
+
+- A user phone check found the earlier layered scoop preview was broken: the cap/neck covered only half the base, the front lights were misplaced, and the cap had no readable stepped rear edge. The exact source base was measured at coarse X17–28, Y21–25, Z72–84; high Z is the front.
+- The corrected isolated branch is `preview/hood-scoop-centred-front-rebuild-2026-12-31`. It uses fine-grid origin (33.75, 15.75, 75), mirror plane 67.5, a fully closed base, centred neck/cap, two raised rear steps and three plus lights on the Z-front face. Original coarse car geometry and materials are preserved.
+- Latest capture run 53005673191 passed and its side/front/top/whole-car images were opened. The corrected front shows all three pluses. No other visible car changes were found in the whole-car comparison. Hidden underside contact and physical Android rendering remain untested.
+- Preview: https://obsidian-circuit-hood-scoop-rebuild-43mms7lnm-new-project-d9d8.vercel.app/ . This is an isolated draft, not approved or published. See the branch `PROGRESS.md` and this branch's captures for the current evidence. The failure and prevention steps are recorded in `MISTAKES.md`.
