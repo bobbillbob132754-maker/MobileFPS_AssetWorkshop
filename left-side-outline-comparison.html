@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Left side outline comparison</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#11151b;color:#eef2f7}
+body{margin:0;padding:16px;max-width:1000px;margin-inline:auto}h1{font-size:1.25rem;margin:0 0 8px}p{color:#c5ced9;line-height:1.45;margin:8px 0 14px}
+.panel{background:#1c232c;border:1px solid #35404d;border-radius:14px;padding:12px}
+canvas{display:block;width:100%;height:auto;background:#f4f4f1;border-radius:8px;image-rendering:auto}
+label{display:flex;justify-content:space-between;gap:12px;margin:14px 2px 6px;font-weight:600}input{width:100%;accent-color:#69a8ff}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:.92rem}.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.red{background:#f04444}.blue{background:#247dff}
+small{display:block;color:#aab6c4;margin-top:10px;line-height:1.4}
+#error{color:#ffb4a9}
+</style></head><body>
+<h1>Left side — reference vs model outline</h1>
+<p>The model is drawn as a flat side projection from its voxel coordinates. Both wheel centres are aligned to the left-side reference. Red = model extends beyond the reference; blue = reference extends beyond the model.</p>
+<div class="panel"><canvas id="view" width="760" height="250" aria-label="Left side reference and red-blue outline difference"></canvas>
+<label for="fade"><span>Difference overlay</span><output id="amount">75%</output></label><input id="fade" type="range" min="0" max="100" value="75">
+<div class="legend"><span><i class="swatch red"></i>Extra on model</span><span><i class="swatch blue"></i>Missing from model</span></div>
+<small id="status">Loading the reference and voxel model…</small><small>Wheel-centre alignment: front z=75.5 and rear z=21.5 (54-block wheelbase). Reference centre positions are visually picked from the registered side panel; small pixel-level uncertainty remains.</small>
+<small id="error"></small></div>
+<script>
+(async()=>{
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const fade=document.getElementById('fade'),amount=document.getElementById('amount');
+const img=new Image();img.crossOrigin='anonymous';img.src='./reference/REFERENCE_01_FIVE_VIEW.jpg';
+try{
+ const [_,modelRes]=await Promise.all([new Promise((ok,no)=>{img.onload=ok;img.onerror=no}),fetch('./web-viewer/voxel-model.json')]);
+ if(!modelRes.ok)throw new Error('Model file request failed: '+modelRes.status);
+ const model=await modelRes.json();
+ const sx=50,sy=575,cw=760,ch=250;
+ ctx.drawImage(img,sx,sy,cw,ch,0,0,cw,ch);
+ const refData=ctx.getImageData(0,0,cw,ch),ref=refData.data;
+ const refMask=new Uint8Array(cw*ch);
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
+  const i=(y*cw+x)*4;
+  // Near-white paper is background; darker vehicle pixels form the reference silhouette.
+  if(ref[i]<224||ref[i+1]<224||ref[i+2]<224)refMask[y*cw+x]=1;
+ }
+ const modelCanvas=document.createElement('canvas');modelCanvas.width=cw;modelCanvas.height=ch;
+ const mc=modelCanvas.getContext('2d');mc.fillStyle='#000';mc.fillRect(0,0,cw,ch);
+ const frontX=223-sx,rearX=651-sx,wheelY=748-sy,scale=(651-223)/54;
+ const modelMask=new Uint8Array(cw*ch);
+ function b36(v){return parseInt(v,36)}
+ for(const list of Object.values(model.vox)){
+  for(const line of list)for(const token of line.trim().split(/\s+/)){
+   if(token.length!==7)continue;
+   const x=b36(token[0]),y=b36(token[1]),z=parseInt(token.slice(2,4),10);
+   const dx=b36(token[4]),dy=b36(token[5]),dz=b36(token[6]);
+   if(![x,y,z,dx,dy,dz].every(Number.isFinite))continue;
+   for(let yy=y;yy<y+dy;yy++)for(let zz=z;zz<z+dz;zz++){
+    const px=frontX+(75.5-(zz+0.5))*scale;
+    const py=wheelY-(yy+0.5-9)*scale;
+    const ix=Math.floor(px),iy=Math.floor(py);
+    if(ix>=0&&ix<cw&&iy>=0&&iy<ch)modelMask[iy*cw+ix]=1;
+   }
+  }
+ }
+ // Expand each projected voxel centre to a full block-sized pixel rectangle.
+ const expanded=new Uint8Array(cw*ch);
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(modelMask[y*cw+x]){
+  for(let yy=Math.max(0,y-3);yy<=Math.min(ch-1,y+3);yy++)
+   for(let xx=Math.max(0,x-3);xx<=Math.min(cw-1,x+3);xx++)expanded[yy*cw+xx]=1;
+ }
+ const diff=document.createElement('canvas');diff.width=cw;diff.height=ch;
+ const dc=diff.getContext('2d'),out=dc.createImageData(cw,ch);
+ for(let i=0;i<cw*ch;i++){
+  const j=i*4;
+  if(expanded[i]&&!refMask[i]){out.data[j]=240;out.data[j+1]=45;out.data[j+2]=55;out.data[j+3]=235}
+  else if(refMask[i]&&!expanded[i]){out.data[j]=35;out.data[j+1]=115;out.data[j+2]=255;out.data[j+3]=235}
+ }
+ dc.putImageData(out,0,0);
+ function paint(){
+  ctx.clearRect(0,0,cw,ch);ctx.drawImage(img,sx,sy,cw,ch,0,0,cw,ch);
+  ctx.globalAlpha=Number(fade.value)/100;ctx.drawImage(diff,0,0);ctx.globalAlpha=1;
+  ctx.save();ctx.strokeStyle='#18a66a';ctx.fillStyle='#18a66a';ctx.lineWidth=2;ctx.setLineDash([7,5]);
+  for(const x of [frontX,rearX]){ctx.beginPath();ctx.moveTo(x,10);ctx.lineTo(x,ch-12);ctx.stroke();ctx.beginPath();ctx.arc(x,wheelY,5,0,Math.PI*2);ctx.fill()}
+  ctx.restore();amount.value=fade.value+'%';
+ }
+ fade.addEventListener('input',paint);paint();
+ document.getElementById('status').textContent='Loaded. Flat voxel projection and pixel-mask difference are shown; green marks the two aligned wheel centres.';
+}catch(e){document.getElementById('error').textContent='Could not build comparison: '+e.message;document.getElementById('status').textContent='Comparison did not load.'}
+})();
+</script></body></html>
