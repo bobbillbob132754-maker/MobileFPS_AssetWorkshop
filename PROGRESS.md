@@ -336,3 +336,13 @@
 - Only web-viewer/index.html changed; no model/geometry changes. Commit 572e32a24ca1d3d262b42904261b3190a2f7a0a7.
 - Vercel deployment dpl_2uvfdzcbokWz1oYLy8s4BUsUaUqk was INITIALIZING when recorded. Preview link: https://obsidian-circuit-voxel-gt-preview-nbotp4np9-new-project-d9d8.vercel.app/ . Verify ready state and endpoints before handing over.
 - No publication. Browser rendering and physical phone checks remain unverified.
+
+
+### Deployment and source verification — 31 December 2026
+
+- The first Git-linked Vercel deployment attempt failed with `git_info_fail`; it was not used as the preview.
+- A separate deployment created directly from the exact GitHub viewer/model files succeeded: **READY**, deployment `dpl_6F9KNCK1rLbB6S7ZNgABxycsdMwD`.
+- Final tappable share link: https://obsidian-circuit-voxel-gt-preview-11j4vb2k0-new-project-d9d8.vercel.app/?_vercel_share=n6nS9x8PwoBRNe87N4SffQfRJFI6GBp2 (temporary share link; expires 1 Jan 2027 10:51 UTC).
+- Viewer endpoint and `voxel-model.json` both returned HTTP 200. The deployed viewer source contains bloom threshold 1.22.
+- Source comparison confirms the only viewer change from Version 1.5 is bloom threshold 1.08 → 1.22. The model JSON is byte-for-byte identical. Paint, orange material, sky and light settings, and all voxel geometry remain unchanged.
+- No fresh browser screenshot or physical phone check was completed. Treat the preview as ready to inspect, not visually verified. No publication.
