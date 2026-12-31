@@ -140,3 +140,11 @@
 - **Preview:** READY isolated Vercel deployment `dpl_FfWUR8CT5VoNURZPuzrnSC9NpFCx`; no production alias. The temporary user share link is recorded on the preview branch.
 - **Status:** Not published. Main voxel model, saved checkpoint, live viewer and protected GLB remain unchanged.
 - **Next:** User reviews Candidate 06 before any further shape correction. Wait for exact `PUBLISH` before copying any viewer files to main.
+
+
+## Active isolated preview pointer — studio lighting and material pass 01 (31 December 2026)
+
+- **Branch:** `preview/studio-lighting-material-pass-2026-12-31` (based on accepted Candidate 06).
+- **Scope:** Viewer lighting and material definitions only. Candidate 06 geometry remains identical; 1,125 stored tokens and 2,236 mirrored placements. No main/live or GLB changes.
+- **Current state:** Isolated Vercel deployment READY at `https://obsidian-circuit-voxel-gt-preview-79ysatta0-new-project-d9d8.vercel.app/`; HTTP 200 for viewer/model endpoints. Actual WebGL rendering and whole-car regression remain unverified, so do not treat it as ready for visual approval yet.
+- **Next:** Complete live 3D rendering and matched whole-car checks before presenting the candidate for review. Not published.
