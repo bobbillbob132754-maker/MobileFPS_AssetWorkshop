@@ -71,3 +71,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Shape protection:** The complete voxel geometry object is byte-for-byte identical to the source model; all part counts, grid, voxel size and mirror settings remain unchanged. Only material groups a/c and viewer light/reflection/post-processing settings were changed. No wheel, hood, glass or body shape was edited.
 - **Prevention:** For dark metallic paint, balance environment reflections and preserve dark lower-hemisphere reflections; do not judge from base colour alone. For emissive accents, verify opacity and tone mapping, and use restrained bloom only when an actual halo is required. Check matched angles and phone-sized emulation; never claim physical phone verification from desktop Chromium.
 - **Verification status at time of logging:** Exact source checks and isolated Vercel deployment HTTP checks passed. Matched seven-view/phone-sized browser job 52958048477 is still running; visual success is not yet claimed. No publication.
+
+
+## Colour preview browser-check route stalled twice — 31 December 2026
+
+- **What happened:** GitHub Actions colour before/after runs 52958048477 (fresh browser page for each view) and 52958560020 (one reused page per model) both completed runner setup and exact source preparation, then remained stuck at the render step. Neither produced its screenshot artifact or final result. Fetching the live job logs returned a GitHub BlobNotFound response while the jobs were in progress.
+- **Cause:** Not established. The stall occurs after source preparation, when Chromium starts rendering the 3D scene with the new post-processing pass under software WebGL. Do not claim the bloom pass is broken; the available evidence only shows that this test route did not complete.
+- **Action:** Stopped retrying this GitHub Actions browser route after the second stall. Do not present the candidate as browser-render verified. The source checks and isolated Vercel endpoint checks are separate and did pass.
+- **Prevention:** Do not keep launching identical long browser jobs when the render step stalls. Choose a materially different verification route before any retry. Keep the limitation visible in the progress record.
