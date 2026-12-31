@@ -27,3 +27,10 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - The reference sheet has a small top-detail panel, not a clear full-body top orthographic view. Prevention: show a model top view if requested, but label it as draft-only and do not claim it is validated against a full top reference.
 - First comparison render had an incorrect top-view framing and separated boot/ankle shapes. Fixed the top-view bounds and adjusted the boot block so the feet connect more closely to the ankles. Re-rendered and visually inspected the phone-sized board.
 - The current base shape is a first draft, not approved. Do not add colour, crystals, symbols or small details before user review.
+
+
+## Outline-carve correction — 2026-12-31
+- Cause: the first draft was built from 40 manually positioned boxes instead of traced silhouettes. This did not follow the required outline-carving method.
+- Correction: rejected the hand-block geometry as the model source; traced front and side outlines for 19 separate body parts and intersected them to carve a fine 0.075-unit voxel grid.
+- Prevention: before any future shape task, verify that the model data contains traced outline contours and a carving/grid method, not just hand-authored box positions. Compare the output against the sheet before showing it.
+- Limits: the single side view is used as the side-depth outline for matching left/right parts. There is no full-body top reference, so top-view geometry must not be described as reference-verified.
