@@ -1,6 +1,6 @@
 {
   "project": "Obsidian Circuit Voxel GT",
-  "version": "1.7-approved-nine-block-base-scoop",
+  "version": "1.8-visible-scoop-height-origin-fix",
   "gridSize": [
     45,
     29,
@@ -151,10 +151,10 @@
   "fineGrid": {
     "unitScale": 0.6666666666666666,
     "originX": 33.75,
-    "originY": 15.75,
+    "originY": -6,
     "originZ": 75,
     "mirrorPlaneX": 67.5,
-    "description": "Rebuilt around the user-approved short base exact bounds: coarse X17..28, Y21..25, Z75..84. High Z is the front. The full base is closed across both mirrored halves; the cap retains its 9-block original footprint at Z73..82, with a centred neck and raised rear steps; three separate plus lights sit on the Z-front face.",
+    "description": "User-approved nine-block hood scoop. Exact coarse base reference is X17..28, Y21..25, Z75..84; high Z is front. Fine grid maps to world with scale 2/3, origins X33.75, Y-6, Z75, mirror plane X67.5. The base bottom at fine Y25.5 maps exactly to coarse hood level Y21. Full-width closed base, centred neck and cap with stepped rear edge, and three plus lights on the Z-front face.",
     "vox": {
       "a": [
         [
