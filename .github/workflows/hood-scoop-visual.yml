@@ -1,8 +1,8 @@
-name: Hood scoop fine-grid visual check
+name: Hood scoop layered rebuild visual check
 on:
   push:
     branches:
-      - preview/hood-scoop-fine-grid-2026-12-31
+      - preview/hood-scoop-layer-rebuild-2026-12-31
     paths:
       - web-viewer/index.html
       - web-viewer/voxel-model.json
@@ -51,7 +51,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web-viewer/captures
           if ! git diff --cached --quiet; then
-            git commit -m "Add hood scoop current and fine-grid comparison views"
+            git commit -m "Add hood scoop before and layered rebuild views"
             git pull --rebase origin "$GITHUB_REF_NAME"
             git push origin HEAD
           fi
