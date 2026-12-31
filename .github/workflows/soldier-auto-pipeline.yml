@@ -1,0 +1,70 @@
+name: Soldier reference to voxel preview
+
+on:
+  push:
+    branches:
+      - preview/soldier-auto-pipeline
+    paths:
+      - "assets/characters/voxel_soldier_fresh/*.jpg"
+      - "assets/characters/voxel_soldier_fresh/*.jpeg"
+      - "assets/characters/voxel_soldier_fresh/*.png"
+      - "assets/characters/voxel_soldier_fresh/cut_outlines.py"
+      - ".github/workflows/soldier-auto-pipeline.yml"
+  workflow_dispatch:
+    inputs:
+      reference_path:
+        description: "Optional image path inside the repo (leave blank to use the newest image in the soldier folder)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soldier-auto-pipeline-preview
+  cancel-in-progress: true
+
+jobs:
+  carve:
+    name: Detect views, cut masks and carve voxels
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out this preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install free Python packages
+        run: python -m pip install --disable-pip-version-check pillow numpy scipy
+
+      - name: Detect views, remove pink and carve the voxel grid
+        env:
+          REFERENCE_PATH: ${{ inputs.reference_path }}
+        run: |
+          if [ -n "$REFERENCE_PATH" ]; then
+            python assets/characters/voxel_soldier_fresh/cut_outlines.py \
+              --input "$REFERENCE_PATH" \
+              --output-dir assets/characters/voxel_soldier_fresh/generated
+          else
+            python assets/characters/voxel_soldier_fresh/cut_outlines.py \
+              --input-dir assets/characters/voxel_soldier_fresh \
+              --output-dir assets/characters/voxel_soldier_fresh/generated
+          fi
+
+      - name: Save comparison PNG and voxel data on this preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/characters/voxel_soldier_fresh/generated/
+          if git diff --cached --quiet; then
+            echo "No generated output changes to save."
+          else
+            git commit -m "Generate soldier silhouette and voxel preview"
+            git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          fi
