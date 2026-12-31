@@ -1,6 +1,6 @@
 {
   "project": "Obsidian Circuit Voxel GT",
-  "version": "1.4-metallic-paint-orange-translucent-glow-candidate-01",
+  "version": "1.5-balanced-daylight-graphite-orange-glow-candidate-01",
   "gridSize": [
     45,
     29,
@@ -604,11 +604,11 @@
   "materials": {
     "a": {
       "color": 1909547,
-      "metalness": 0.94,
-      "roughness": 0.16,
-      "clearcoat": 0.48,
-      "clearcoatRoughness": 0.12,
-      "envMapIntensity": 1.55
+      "metalness": 0.82,
+      "roughness": 0.24,
+      "clearcoat": 0.3,
+      "clearcoatRoughness": 0.18,
+      "envMapIntensity": 0.58
     },
     "b": {
       "color": 13817564,
@@ -617,15 +617,15 @@
       "envMapIntensity": 0.95
     },
     "c": {
-      "color": 16751157,
-      "emissive": 16736768,
-      "emissiveIntensity": 2.7,
+      "color": 16742930,
+      "emissive": 16730112,
+      "emissiveIntensity": 3.4,
       "metalness": 0,
       "roughness": 0.22,
       "transparent": true,
-      "opacity": 0.48,
+      "opacity": 0.84,
       "depthWrite": false,
-      "envMapIntensity": 0.12
+      "envMapIntensity": 0.08
     },
     "d": {
       "color": 16769387,
