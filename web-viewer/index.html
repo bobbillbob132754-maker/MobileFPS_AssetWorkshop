@@ -236,10 +236,10 @@ try{
      const mirroredPlacement=[mx0,y,z,mx1-mx0,dy,dz];
      if(debugScoopLayers){
       let layer=null;
-      if(key==='a'&&boxIndex===7)layer='cap';
-      else if(key==='a'&&boxIndex===8)layer='steps';
-      else if((key==='a'&&boxIndex===6)||(key==='g'&&boxIndex===9))layer='neck';
-      else if((key==='a'&&boxIndex<=5)||(key==='g'&&boxIndex<=8))layer='base';
+      if(key==='a'&&boxIndex===6)layer='neck';
+      else if(key==='a'&&(boxIndex===7||boxIndex===8))layer='steps';
+      else if(key==='g'&&boxIndex===9)layer='neck';
+      else if((key==='a'&&boxIndex<=5)||(key==='g'&&(boxIndex<=8||boxIndex>=10)))layer='base';
       else if(key==='d')layer='lights';
       if(layer){debugLayerPlacements[layer].push(leftPlacement);if(mx1>mx0+1e-8)debugLayerPlacements[layer].push(mirroredPlacement);}
       else {placements.push(leftPlacement);if(mx1>mx0+1e-8)placements.push(mirroredPlacement);}
