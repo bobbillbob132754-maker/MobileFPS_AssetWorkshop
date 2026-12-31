@@ -154,7 +154,7 @@
     "originY": -6,
     "originZ": 75,
     "mirrorPlaneX": 67.5,
-    "description": "Contact/light/step repair draft. Exact base footprint maps to coarse X17..28, Y21..25, Z75..84; floor Y=25.5 maps to hood top Y=21 with zero vertical gap. Original three plus-light source boxes retained unchanged. Narrow neck and side ribs restored from verified height-origin branch. Two wider raised rear steps; six separated front ribs (three per half) sit below the lights and flush on the front fascia.",
+    "description": "Cap/front-join repair draft. Preserves the existing hood-contact base and purple rear steps. Adds a blue top cap above the green neck and a green bridge joining the neck to the tall yellow front wall.",
     "vox": {
       "a": [
         [
@@ -227,6 +227,22 @@
           108,
           7.5,
           1.5,
+          1.5
+        ],
+        [
+          25.5,
+          38.25,
+          109.5,
+          8.25,
+          1.5,
+          13.5
+        ],
+        [
+          27,
+          36,
+          123,
+          6.75,
+          2.25,
           1.5
         ]
       ],
