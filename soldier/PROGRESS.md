@@ -32,3 +32,16 @@
 - Added `assets/characters/voxel_soldier_fresh/REFERENCE_SHEET.md` to `asset/voxel-soldier` to record the view inventory and comparison rule.
 - The original JPG has **not** been committed as a binary file because the available GitHub write action accepts text/base64 only and the image transfer was not completed. Keep using the attached original in this conversation; do not claim the repository contains the image copy.
 - No model geometry was created or approved.
+
+
+## Base shape draft — 2026-12-31
+- User uploaded the authoritative reference sheet to `assets/characters/voxel_soldier_fresh/1798397085495.jpg` on `asset/voxel-soldier`.
+- Confirmed the image file exists and retrieved its image data from GitHub; visually opened it and confirmed it matches the sheet supplied in chat.
+- Latest soldier baseline at start of work: `asset/voxel-soldier` commit `9d18f31b32afdd85fe16217e31619f9d2cfc895a`.
+- Created `preview/soldier-base-shape` from that latest baseline.
+- Built a first untextured base shape from 40 separate box blocks: helmet, neck, torso, chest plate, pelvis, backpack, shoulders, upper/lower arms, hands, hips, thighs, knees, shins, ankles and boots.
+- Added `base-shape.json` as the editable model source and `preview.html` as an interactive Three.js viewer with front/side/back/top camera controls.
+- Generated and visually inspected a phone-sized comparison image with the user's sheet beside front, side, back and top views.
+- No colours, lighting, crystals, glowing symbols, pouches, weapon, or small details were added.
+- The reference sheet contains no clear full-body top view. The top model view is therefore a view of the draft geometry only; full-body top proportions cannot yet be checked against the sheet.
+- Draft is not approved. Stop here for user review; do not update `asset/voxel-soldier`.
