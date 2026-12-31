@@ -25,6 +25,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Sky} from 'three/addons/objects/Sky.js';
 
 const status=document.querySelector('#status');
 const host=document.querySelector('#view');
@@ -32,8 +33,18 @@ const MODEL_URL='https://raw.githubusercontent.com/bobbillbob132754-maker/Mobile
 
 try{
  const scene=new THREE.Scene();
- scene.background=new THREE.Color(0x090d13);
- scene.fog=new THREE.Fog(0x090d13,40,150);
+ // Blue outdoor sky; keep the studio PMREM for the car's chrome reflections.
+ const sky=new Sky();
+ sky.scale.setScalar(450);
+ sky.material.uniforms.turbidity.value=7;
+ sky.material.uniforms.rayleigh.value=2.1;
+ sky.material.uniforms.mieCoefficient.value=0.004;
+ sky.material.uniforms.mieDirectionalG.value=0.82;
+ const sunDirection=new THREE.Vector3();
+ sunDirection.setFromSphericalCoords(1,THREE.MathUtils.degToRad(72),THREE.MathUtils.degToRad(215));
+ sky.material.uniforms.sunPosition.value.copy(sunDirection);
+ scene.add(sky);
+ scene.fog=new THREE.Fog(0xb9d9ed,40,150);
  const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.01,2000);
  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
@@ -91,6 +102,34 @@ try{
  const grid=new THREE.GridHelper(200,100,0x29415b,0x1a2a3b);
  grid.position.y=0;
  scene.add(grid);
+
+ // Soft procedural clouds, generated locally in the browser.
+ const cloudCanvas=document.createElement('canvas');
+ cloudCanvas.width=512; cloudCanvas.height=256;
+ const cloudCtx=cloudCanvas.getContext('2d');
+ for(let puff=0;puff<34;puff++){
+  const px=55+(puff%9)*48+Math.sin(puff*7.1)*12;
+  const py=118+Math.sin(puff*2.37)*38;
+  const radius=24+(puff%5)*8;
+  const gradient=cloudCtx.createRadialGradient(px,py,2,px,py,radius);
+  gradient.addColorStop(0,'rgba(255,255,255,0.72)');
+  gradient.addColorStop(.58,'rgba(255,255,255,0.40)');
+  gradient.addColorStop(1,'rgba(255,255,255,0)');
+  cloudCtx.fillStyle=gradient;
+  cloudCtx.beginPath(); cloudCtx.arc(px,py,radius,0,Math.PI*2); cloudCtx.fill();
+ }
+ const cloudTexture=new THREE.CanvasTexture(cloudCanvas);
+ cloudTexture.colorSpace=THREE.SRGBColorSpace;
+ const cloudMaterial=new THREE.SpriteMaterial({map:cloudTexture,transparent:true,depthWrite:false,opacity:.82});
+ for(let i=0;i<26;i++){
+  const cloud=new THREE.Sprite(cloudMaterial);
+  const angle=i*2.399;
+  const radius=65+(i%4)*19;
+  cloud.position.set(Math.cos(angle)*radius,18+(i%5)*5,Math.sin(angle)*radius);
+  const width=18+(i%4)*8;
+  cloud.scale.set(width,width*.48,1);
+  scene.add(cloud);
+ }
 
  const controls=new OrbitControls(camera,renderer.domElement);
  controls.enableDamping=true;
