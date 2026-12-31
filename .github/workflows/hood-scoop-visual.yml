@@ -27,7 +27,7 @@ jobs:
           python3 -m pip install --user Pillow
       - name: Prepare current and experiment viewers
         env:
-          BASE_SHA: d277e95493e9c4db5ef268fb377aad2b557914f8
+          BASE_SHA: c1e1bdc5aa59225a36d1208cd93ae84ad1736352
         run: |
           set -euo pipefail
           mkdir -p /tmp/hood-scoop-run/current /tmp/hood-scoop-run/experiment web-viewer/captures
