@@ -29,10 +29,12 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 const status=document.querySelector('#status'),host=document.querySelector('#view');
+const viewParams=new URLSearchParams(location.search);
+const cleanView=viewParams.get('clean')==='1';
 try{
  const scene=new THREE.Scene();
- scene.background=new THREE.Color(0xa9c6df);
- scene.fog=new THREE.Fog(0xb7c9d8,65,185);
+ scene.background=new THREE.Color(cleanView?0x111820:0xa9c6df);
+ scene.fog=cleanView?null:new THREE.Fog(0xb7c9d8,65,185);
 
  // Clear outdoor daytime sky with a visible high sun.
  const sky=new Sky();
@@ -88,7 +90,7 @@ try{
  environmentSky.geometry.dispose();
  environmentSky.material.dispose();
  pmremGenerator.dispose();
- const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);
+ const camera=cleanView?new THREE.OrthographicCamera(-1.25,1.25,0.833,-0.833,.1,500):new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);
  // Natural daylight: a single warm sun, broad sky fill and softer reflected skylight.
  scene.add(new THREE.HemisphereLight(0xdcecff,0x756b5b,0.72));
  const key=new THREE.DirectionalLight(0xfff3df,2.4);
@@ -110,6 +112,7 @@ try{
  floor.rotation.x=-Math.PI/2;
  floor.position.y=-.025;
  floor.receiveShadow=true;
+ floor.visible=!cleanView;
  scene.add(floor);
  const controls=new OrbitControls(camera,renderer.domElement);
  // Restrained bloom lifts the existing emissive orange circuits without changing geometry.
@@ -218,13 +221,12 @@ try{
  const bounds=new THREE.Box3().setFromObject(root);
  const size=bounds.getSize(new THREE.Vector3());
  const targetY=size.y*.5;
- const viewParams=new URLSearchParams(location.search);
  const requestedView=viewParams.get('view');
  if(viewParams.get('focus')==='scoop'&&['side','front','top'].includes(requestedView)){
   const scoopTarget=new THREE.Vector3(0,1.45,1.70);
   controls.target.copy(scoopTarget);
   controls.minDistance=.2;
-  if(requestedView==='side')camera.position.set(2.2,scoopTarget.y+.12,scoopTarget.z);
+  if(requestedView==='side')camera.position.set(cleanView?2.2:2.2,scoopTarget.y+.12,scoopTarget.z);
   if(requestedView==='front')camera.position.set(0,scoopTarget.y+.22,scoopTarget.z+1.8);
   if(requestedView==='top'){
    camera.up.set(-1,0,0);
@@ -240,7 +242,7 @@ try{
  initial.target=controls.target.clone();
  status.textContent='Updated voxel source loaded · '+totalBoxes.toLocaleString()+' car placements + '+fineBoxCount.toLocaleString()+' fine scoop blocks · Drag to orbit · Pinch to zoom';
  function resize(){
-  camera.aspect=innerWidth/innerHeight;
+  if(cleanView){const h=1.67,w=h*innerWidth/innerHeight;camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;}else camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
   composer.setSize(innerWidth,innerHeight);
