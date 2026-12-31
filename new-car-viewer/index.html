@@ -55,19 +55,26 @@ try{
    if(!pos||!norm)return;
    const colours=new Float32Array(pos.count*3);
    const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+   const seg=(px,py,ax,ay,bx,by)=>{
+    const dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy;
+    const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(den||1)));
+    const ex=px-(ax+t*dx),ey=py-(ay+t*dy);
+    return Math.sqrt(ex*ex+ey*ey);
+   };
+   const topLines=[[-.34,-.19,-.34,.02],[-.34,.02,-.12,.02],[-.12,.02,-.12,.17],[.12,-.18,.12,-.02],[.12,-.02,.34,-.02],[.34,-.02,.34,.16],[-.28,.13,-.05,.13]];
+   const sideLines=[[-.16,.07,.02,.07],[.02,.07,.02,.17],[.02,.17,.20,.17],[.12,.05,.22,.05],[-.20,.13,-.08,.13]];
    for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ny=norm.getY(i);
     const top=smooth(.105,.205,y)*smooth(.15,.62,ny);
     const side=(1-smooth(.08,.17,y))*smooth(.10,.34,1-Math.abs(ny));
-    const mask=Math.max(top,side*.62);
-    const u=x*20+(Math.abs(ny)<.35?y*4:0),v=(Math.abs(ny)<.35?z:y)*24;
-    const fu=Math.abs((u-Math.floor(u))-.5),fv=Math.abs((v-Math.floor(v))-.5);
-    const grid=1-smooth(.018,.038,Math.min(fu,fv));
-    const route=1-smooth(.012,.026,Math.abs(((u+Math.floor(v)*.17)*.5)-Math.round((u+Math.floor(v)*.17)*.5)));
-    const circuit=Math.max(grid*.10,route*.48)*mask;
-    const strength=Math.min(1,circuit);
+    let topD=1,sideD=1;
+    for(const l of topLines)topD=Math.min(topD,seg(x,z,l[0],l[1],l[2],l[3]));
+    for(const l of sideLines)sideD=Math.min(sideD,seg(y,z,l[0],l[1],l[2],l[3]));
+    const topCircuit=(1-smooth(.003,.009,topD))*top;
+    const sideCircuit=(1-smooth(.003,.008,sideD))*side;
+    const strength=Math.max(topCircuit,sideCircuit*.78);
     const k=i*3;
-    colours[k]=.035+(0.13*strength);
+    colours[k]=.035+(0.12*strength);
     colours[k+1]=.045+(0.88*strength);
     colours[k+2]=.045+(0.48*strength);
    }
