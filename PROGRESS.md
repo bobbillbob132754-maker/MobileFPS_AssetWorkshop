@@ -324,3 +324,16 @@
 - **Next:** Replace the weak procedural cloud sprites with a proper 360-degree outdoor sky environment, and derive chrome reflections from that same environment. Do not start this larger visual change until the user approves the recommended approach and its phone-load risk.
 
 - Cleanup: removed the temporary one-run browser-test workflow after the inconclusive result; the diagnostic outcome remains recorded here. No automatic test workflow was left behind.
+
+## 31 December 2026 — AAA-style hybrid graphics pass (draft)
+
+- **User approval:** User approved the hybrid approach: outdoor sky, matching reflections, daylight, shadows, ground and restrained glow.
+- **Starting point:** `preview/new-car-outdoor-sky-2026-12-31` (80-cell voxel draft). New isolated branch: `preview/new-car-aaa-hybrid-graphics-2026-12-31`.
+- **Change:** Replaced the separate indoor RoomEnvironment reflection with a PMREM generated from a matching outdoor sky/cloud scene, plus broad reflection cards to give the emerald chrome readable highlights. Added warm directional sunlight aligned to the sky sun, cool hemisphere/fill light, a larger tuned soft-shadow camera, a subtle procedural ground-grain texture, and low-strength bloom with a separate emissive overlay for mint circuit blocks. Removed the debug grid. Updated the viewer label to identify this as a hybrid graphics draft.
+- **Kept unchanged:** Original uploaded GLB URL and file, 80-cell voxel sampling, block size, emerald body colours, mint circuit layout and orbit/reset controls. No model geometry or vertex data was edited.
+- **Static review:** Confirmed the Three.js addon imports, sky-derived PMREM, bloom pass, shadow receiver, glow overlay, original GLB URL and `span/80` resolution are present. During review, caught and fixed a ground-plane placement error so the plane aligns with the bottom of the voxel blocks.
+- **Browser test diagnosis:** The prior GitHub Actions test waited 120 seconds without reaching `Block car built`, then found no canvas; its attempt to read the canvas timed out before it printed status/error arrays or saved a screenshot. This is inconclusive. Headless Chromium may not have supplied WebGL, but that cause is not proven. The test did not verify the car, reflections, shadows, orbit/zoom or phone rendering. Per the two-failure stop rule, do not retry the same Actions browser-test route.
+- **Not checked:** Actual WebGL runtime, module loading, PMREM output, cloud appearance, reflections, shadow quality, bloom, block build completion, orbit/zoom and Android phone performance. Vercel READY must not be described as a visual pass.
+- **Preservation:** Changes are isolated to this branch's viewer and progress notes. The outdoor-sky branch, earlier voxel/chrome branches, original GLB, main/live site, checkpoints and protected GLB remain unchanged. Soldier files and branches were not changed.
+- **Publication:** Not published.
+- **Next:** Deploy an isolated preview. User phone screenshot is needed for visual review because the available headless browser route did not produce a usable render.
