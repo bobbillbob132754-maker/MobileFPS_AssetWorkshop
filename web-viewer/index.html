@@ -239,7 +239,7 @@ try{
       if(key==='a'&&boxIndex===7)layer='cap';
       else if(key==='a'&&boxIndex===8)layer='steps';
       else if((key==='a'&&boxIndex===6)||(key==='g'&&boxIndex===9))layer='neck';
-      else if((key==='a'&&boxIndex<=5)||(key==='g'&&boxIndex<=8))layer='base';
+      else if((key==='a'&&boxIndex<=5)||(key==='a'&&boxIndex>=9)||(key==='g'&&boxIndex<=8))layer='base';
       else if(key==='d')layer='lights';
       if(layer){debugLayerPlacements[layer].push(leftPlacement);if(mx1>mx0+1e-8)debugLayerPlacements[layer].push(mirroredPlacement);}
       else {placements.push(leftPlacement);if(mx1>mx0+1e-8)placements.push(mirroredPlacement);}
