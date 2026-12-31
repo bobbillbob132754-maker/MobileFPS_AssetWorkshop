@@ -251,7 +251,7 @@ def render_voxel_views(vox: np.ndarray, out_dir: Path) -> list[str]:
         path=out_dir/(name+".png"); im.save(path); names.append(path.name)
     # Isometric view: draw exposed cube faces in back-to-front order.
     scale=3
-    canvas=Image.new("RGB",(900,1450),(238,240,242))
+    canvas=Image.new("RGB",(900,900),(238,240,242))
     draw=ImageDraw.Draw(canvas)
     occupied=np.argwhere(vox)
     occupied=sorted(occupied,key=lambda q:int(q[0]+q[1]+q[2]))
