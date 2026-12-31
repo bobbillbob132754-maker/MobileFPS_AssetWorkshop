@@ -224,11 +224,11 @@ try{
   const scoopTarget=new THREE.Vector3(0,1.45,1.70);
   controls.target.copy(scoopTarget);
   controls.minDistance=.2;
-  if(requestedView==='side')camera.position.set(1.35,scoopTarget.y+.12,scoopTarget.z);
-  if(requestedView==='front')camera.position.set(0,scoopTarget.y+.12,scoopTarget.z+1.25);
+  if(requestedView==='side')camera.position.set(2.2,scoopTarget.y+.12,scoopTarget.z);
+  if(requestedView==='front')camera.position.set(0,scoopTarget.y+.22,scoopTarget.z+1.8);
   if(requestedView==='top'){
    camera.up.set(-1,0,0);
-   camera.position.set(0,scoopTarget.y+1.25,scoopTarget.z);
+   camera.position.set(0,scoopTarget.y+1.75,scoopTarget.z);
   }
  }else{
   controls.target.set(0,targetY,0);
