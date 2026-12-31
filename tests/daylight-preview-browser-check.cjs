@@ -8,7 +8,7 @@ fs.mkdirSync(outputDir, { recursive: true });
 
 function findPreviewUrl() {
   const progress = fs.readFileSync('PROGRESS.md', 'utf8');
-  const matches = progress.match(/https:\/\/obsidian-circuit-voxel-gt-preview-5iijmfndk-new-project-d9d8\.vercel\.app\/\?_vercel_share=[A-Za-z0-9_-]+/g);
+  const matches = progress.match(/https:\/\/[A-Za-z0-9.-]+\.vercel\.app\/\?_vercel_share=[A-Za-z0-9_-]+/g);
   if (!matches || matches.length === 0) {
     throw new Error('Could not find the corrected daylight preview share URL in PROGRESS.md.');
   }
@@ -96,6 +96,17 @@ async function main() {
     }
 
     if (ready) {
+      await resetCamera();
+      const beforeOrbit = await page.screenshot();
+      await drag(165, 25);
+      const afterOrbit = await page.screenshot({ path: path.join(outputDir, 'orbit-check.png') });
+      captures.orbit = {
+        file: 'orbit-check.png',
+        changedPixelsExpected: hash(beforeOrbit) !== hash(afterOrbit),
+        beforeSha256: hash(beforeOrbit),
+        afterSha256: hash(afterOrbit)
+      };
+
       const views = [
         ['front-three-quarter', 0, 0],
         ['front', 79, 0],
@@ -134,7 +145,8 @@ async function main() {
       webglViewerReady: ready,
       captures,
       orbitAndZoom: ready ? {
-        sevenViewsCaptured: Object.keys(captures).filter(key => key !== 'default' && key !== 'zoom').length === 7,
+        sevenViewsCaptured: Object.keys(captures).filter(key => !['default', 'zoom', 'orbit'].includes(key)).length === 7,
+        orbitChangedScreenshot: captures.orbit?.changedPixelsExpected === true,
         zoomChangedScreenshot: captures.zoom?.changedPixelsExpected === true
       } : { skipped: 'The page did not report a loaded 3D viewer.' },
       browserErrors,
@@ -149,6 +161,7 @@ async function main() {
       browserErrors.length === 0 &&
       failedRequests.length === 0 &&
       httpFailures.length === 0 &&
+      captures.orbit?.changedPixelsExpected === true &&
       captures.zoom?.changedPixelsExpected === true;
 
     if (!pass) process.exitCode = 1;
