@@ -385,11 +385,11 @@ try{
   const cubeGeometry=new THREE.BoxGeometry(pitch*.94,pitch*.94,pitch*.94);
   const cubeMaterial=new THREE.MeshPhysicalMaterial({
    color:0xffffff,
-   metalness:.82,
-   roughness:.16,
-   clearcoat:.38,
-   clearcoatRoughness:.12,
-   envMapIntensity:1.35,
+   metalness:.92,
+   roughness:.085,
+   clearcoat:.62,
+   clearcoatRoughness:.065,
+   envMapIntensity:1.9,
    vertexColors:true
   });
   const blocks=new THREE.InstancedMesh(cubeGeometry,cubeMaterial,keys.length);
@@ -397,7 +397,11 @@ try{
   blocks.castShadow=true;
   blocks.receiveShadow=true;
   const helper=new THREE.Object3D();
+  const bodyBase=new THREE.Color(0x087647);
+  const bodyUpper=new THREE.Color(0x10a86d);
+  const bodyUnder=new THREE.Color(0x062a23);
   const circuit=new THREE.Color(0x82ffd0);
+  const wheelCentres=[[-.26,.085],[.30,.085]];
   const accentPositions=[];
 
   for(let n=0;n<keys.length;n++){
@@ -412,12 +416,18 @@ try{
    helper.updateMatrix();
    blocks.setMatrixAt(n,helper.matrix);
 
-   const count=colourCounts[key];
-   const colour=count?new THREE.Color(
-    colourSums[key*3]/count,
-    colourSums[key*3+1]/count,
-    colourSums[key*3+2]/count
-   ):new THREE.Color(0x777777);
+   const heightRatio=(y-bounds.min.y)/(size.y||1);
+   const colour=bodyBase.clone().lerp(bodyUpper,Math.max(0,Math.min(.34,heightRatio*.34)));
+   if(heightRatio<.13)colour.lerp(bodyUnder,.32);
+
+   // The source GLB is one fused mesh with one material and no part names.
+   // Its wheel rings were identified from the actual side-surface geometry:
+   // two circular bands centred at x=-0.26 and x=0.30, y=0.085,
+   // radius about 0.07, on both outer sides of the car.
+   const isWheel=Math.abs(z)>.18&&wheelCentres.some(([wheelX,wheelY])=>
+    Math.hypot(x-wheelX,y-wheelY)<.084
+   );
+   if(isWheel)colour.set(0x171c22);
 
    const topFace=iy===ny-1||!occupied[key+nz];
    const plusX=ix===nx-1||!occupied[key+ny*nz];
@@ -426,7 +436,7 @@ try{
    const topLine=distanceToLines(x,z,topLines);
    const sideLine=distanceToLines(y,z,sideLines);
    const isCircuit=(topFace&&topLine<pitch*.48)||(sideFace&&sideLine<pitch*.42);
-   if(isCircuit&&colour.g>colour.r*.9){
+   if(!isWheel&&isCircuit){
     colour.copy(circuit);
     accentPositions.push(new THREE.Vector3(x,y,z));
    }
