@@ -251,3 +251,10 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix attempted:** On isolated branch `preview/hood-scoop-cap-front-join-2026-12-31`, added a blue cap slab above the neck and a green bridge from the neck to the front wall. The existing hood-contact base and purple rear-step boxes were left unchanged. Updated the debug classifier so the new cap and bridge show as blue and green respectively.
 - **Verification:** Screenshot run 53015786276 was queued; at the time of this note it had not yet completed its browser capture step. Do not claim the rendered result is fixed until side/front/angled screenshots are opened and inspected.
 - **Prevention:** Keep a separate source box and explicit debug-layer rule for each visible layer. Check adjoining Z bounds for front-wall/neck continuity and verify the blue cap is actually visible in the side and angled images.
+
+
+### Latest outlined scoop preview did not produce fresh local screenshots — 31 December 2026
+- **What happened:** The new outline branch has a READY isolated Vercel deployment, but the attempt to capture its side image directly with local headless Chromium timed out. No updated side/front/angled PNGs were produced from that branch in this session.
+- **Why:** The local headless browser did not complete the external Vercel page load/render before the command timeout. The reason is not confirmed; do not label this a model or viewer error.
+- **Workaround/status:** A previous GitHub Actions run (53015786276) successfully produced and saved side/front/angled images for the earlier cap-only draft. Those were opened and showed the blue cap, three plus lights, and a remaining lower front-wall gap. They predate the full-height bridge and outlines, so they are diagnostic only.
+- **Prevention:** Do not reuse old captures as proof of a newer branch. Verify each requested screenshot's branch/commit matches the deployed source. If capture cannot complete, share only the verified READY preview link and state that new screenshots are not checked.
