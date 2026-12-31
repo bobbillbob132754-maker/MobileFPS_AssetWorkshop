@@ -155,3 +155,11 @@
 - Hosted 3D page now confirmed rendering with WebGL; no page/console errors or failed requests. Orbit drag and wheel zoom changed the rendered view in automated browser testing.
 - Candidate 01's complete voxel geometry is exactly identical to accepted Candidate 06 (1,125 stored boxes / 2,236 mirrored placements). Front, rear, top, left and right orthographic occupancy masks match exactly; zero silhouette pixels changed.
 - Preview deployment is READY and has no aliases. Actual physical Android rendering and touch remain untested. This remains an isolated experimental preview and is not published.
+
+
+## Active isolated preview pointer — material realism / satin finish pass 01 (31 December 2026)
+
+- **Branch:** `preview/material-realism-satin-pass-2026-12-31`, based on the verified studio lighting/material pass 01.
+- **Scope:** Material properties only. Candidate 06 geometry and viewer lighting are unchanged; viewer source is byte-for-byte identical to pass 01. Stored counts remain 1,125 and 2,236 mirrored placements.
+- **Preview:** READY isolated deployment `dpl_GE11igbxTcA3vxYH6r6RZRQGXBLs` at `https://obsidian-circuit-voxel-gt-preview-6oeebzkz2-new-project-d9d8.vercel.app/`; page/model endpoints HTTP 200; no deployment aliases. Exact 1.2 material appearance has not had a fresh WebGL screenshot or seven-camera comparison, so record that limitation when reviewing. Not published.
+- **Next:** User reviews satin body paint and reduced metallic sheen; preserve this branch as the material experiment and keep main/live untouched.
