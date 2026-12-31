@@ -211,3 +211,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Re-read the exact old base tokens and established full mirrored bounds X17–28, Y21–25, Z72–84, with high Z as front. Rebuilt a closed, centred base, centred neck, cap with two raised rear steps and three front-face plus lights; corrected fine-grid origin and mirror logic. Strengthened the centre light stroke after opening the first corrected front capture.
 - **Verification:** GitHub Actions run 53005673191 passed. The latest side/front/top and whole-car captures were opened; front shows three plus lights, whole-car comparison shows no visible collateral changes, and no open half is visible. Coarse geometry/material definitions remained unchanged.
 - **Prevention:** Before any fine-grid edit, calculate fine-grid origins and mirrored centre from the viewer transform and exact source tokens. Confirm front direction from the model prompt and face coordinates. Check centre seam, front face and full width in screenshots before claiming a shape is correct. Never treat JSON validity or a successful browser run as proof of geometry correctness.
+
+
+### Hood scoop source-branch measurement correction — 31 December 2026
+- **What happened:** A later repair pass initially rebuilt the scoop using the older 12-block base from the refit branch. This was inconsistent with the user's earlier explicit approval to shorten the base to 9 blocks.
+- **Why:** The measurement read the older refit branch instead of the approved `preview/hood-scoop-short-base-2026-12-31` source.
+- **Exact correct source:** Short-base commit `c1e1bdc5aa59225a36d1208cd93ae84ad1736352`; base bounds X17–28, Y21–25, Z75–84 (11×4×9). High Z is the front; front face Z83–84. Original cap footprint remains 9 blocks at Z73–82.
+- **Fix:** Changed the rebuilt base and ribs to the exact 9-block footprint, kept the original 9-block cap position, centred the neck under it, kept the three plus lights on the front face, and reran the full screenshot workflow.
+- **Verification:** Run 53006518252 passed. Latest side/front/top and whole-car screenshots were opened. Three plus lights are clear; the ribbed base is complete; the rear steps are visible; no other visible car changes or obvious gaps/floating blocks were seen.
+- **Prevention:** Before measuring any part, check all later approved preview branches and follow the most recent user-approved geometry, not merely the earliest refit. Record the chosen source branch and its exact coordinates before rebuilding.
