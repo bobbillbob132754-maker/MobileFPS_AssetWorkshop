@@ -1,6 +1,6 @@
 {
   "project": "Obsidian Circuit Voxel GT",
-  "version": "1.2-material-realism-satin-candidate-01",
+  "version": "1.3-metallic-paint-shadow-candidate-01",
   "gridSize": [
     45,
     29,
@@ -604,11 +604,11 @@
   "materials": {
     "a": {
       "color": 1909547,
-      "metalness": 0.34,
-      "roughness": 0.46,
-      "clearcoat": 0.16,
-      "clearcoatRoughness": 0.38,
-      "envMapIntensity": 0.62
+      "metalness": 0.78,
+      "roughness": 0.31,
+      "clearcoat": 0.18,
+      "clearcoatRoughness": 0.32,
+      "envMapIntensity": 1.05
     },
     "b": {
       "color": 13817564,
