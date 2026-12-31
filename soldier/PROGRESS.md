@@ -49,3 +49,17 @@
 - Preview branch final saved commit: `ec74116da5cc5596c9ff047416abcbc8a6fae29f` (four commits ahead of baseline; all changed paths are inside `assets/characters/voxel_soldier_fresh/`).
 - Phone-sized comparison board was rendered and visually checked in this session. It shows the original sheet with front, side, back and top draft views.
 - No live hosted preview was created. The branch contains the viewer source, and the comparison board is attached in the ChatGPT response.
+
+
+## Outline-carve redo — 2026-12-31
+- User explicitly rejected the previous draft and asked whether it was truly outline-carved. Honest answer: it was 40 hand-placed blocks, not traced outlines.
+- Re-read `soldier/MISTAKES.md` and `SHAPE_CHECK_SKILL.md`. Applied the relevant method: trace real edges in matching views, do not guess missing views, and keep separate parts.
+- Redid the geometry on the same `preview/soldier-base-shape` branch as requested. No other branch was changed.
+- Traced front and side pixel polygons separately for 19 body parts: helmet, neck, torso, backpack, pelvis, left/right shoulders, upper arms, forearms, hands, thighs, shins and boots.
+- `outline-carve.json` stores those traced contours and the pixel-to-model mapping.
+- Updated `preview.html` to intersect each part's front and side silhouette and carve a 0.075-unit voxel grid. Each part is rendered as its own instanced mesh.
+- Replaced `base-shape.json` with method metadata and marked the old 40-block draft as superseded.
+- Created and visually inspected a phone-sized comparison image showing the reference sheet above front, side, back and top orthographic voxel projections.
+- Back view is the rear camera projection of the carved geometry. The reference does not contain a full-body top orthographic view, so the top view is not reference-verified.
+- This is still a draft. No approval is recorded. Do not update `asset/voxel-soldier`.
+- The interactive viewer source is saved, but no live hosted preview has been created or tested.
