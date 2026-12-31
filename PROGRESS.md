@@ -400,3 +400,14 @@
 - **Preview:** READY isolated Vercel deployment `dpl_9ZnQHYd6btw24Knuxjr1WZKiE1uK`: https://obsidian-circuit-hood-scoop-rebuild-m7acllflg-new-project-d9d8.vercel.app/?view=front&focus=scoop&clean=1&debug=layers&_vercel_share=TRmHaHaJ15ztjWswaiG9trwnrYytzcCb . Page and model endpoints HTTP 200. Share expires 1 January 2027 at 16:49:33 UTC.
 - **Not changed:** No voxel geometry, real car colours, main/live, checkpoint or protected GLB were changed. This is a debug-only viewer branch and remains unapproved.
 - **Next:** Use the visible findings to decide the next one-kind-of-change scoop repair; do not edit geometry without the user's go-ahead.
+
+
+## 31 December 2026 — Hood scoop contact, lights and rear-step repair draft
+
+- User reported that the prior shape-fix preview still had a floating/shifted base and hollow gap, invisible front plus lights, a stray black bar, and only a flat rear tab. The earlier screenshot workflow was still running and had not been visually checked; that preview should not have been described as ready.
+- New isolated branch: `preview/hood-scoop-contact-light-step-repair-2026-12-31`, based on the colour-debug branch but with scoop geometry restored from the last visually verified height-origin repair.
+- Exact contact calculation: fine-grid base floor Y=25.5; originY=-6; unitScale=2/3. Mapped coarse Y is `(25.5 - (-6)) × 2/3 = 21.0`, exactly the hood top Y=21. Base footprint maps to coarse X17..28 and Z75..84. No vertical offset is applied.
+- Kept the original four light source boxes unchanged. Removed the two extra front boxes that caused the stray bar. Widened the two rear steps. Kept the nine existing side ribs and added three separated front-fascia ribs on the left half for mirroring, below the lights.
+- Debug viewer classification now labels the two rear boxes purple and all front/side ribs yellow. Normal materials remain unchanged.
+- **Verification pending:** New full-context side/front/angled debug captures and whole-car regression images have not yet been opened. Do not claim zero-gap visual contact or visible lights until those pictures are inspected.
+- Not approved or published. Main/live, checkpoint and protected GLB untouched.
