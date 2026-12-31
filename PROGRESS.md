@@ -316,3 +316,15 @@
 - **Exact source served:** After model endpoint and before model endpoint both returned HTTP 200 and byte-for-byte match their corresponding GitHub files. Viewer root, comparison page and both reference image endpoints returned HTTP 200.
 - **Still pending:** Actual WebGL screenshot review and orbit/zoom check of this exact deployment; whole-car rendered visual comparison; physical Android display/touch. Do not treat HTTP 200 or the source geometry audit as visual approval.
 - **Status:** Available for user review, preview only, not published.
+
+
+## 31 December 2026 — Fine-grid hood scoop experiment
+
+- Started from exact commit `d277e95493e9c4db5ef268fb377aad2b557914f8`, on new branch `preview/hood-scoop-fine-grid-2026-12-31`. This is the refit source, not the short-base branch.
+- Saved refit model dimensions: base 11 wide ×12 long ×4 high; lid 9×9. The earlier 13-wide figure was from an older/broader measurement and is not correct for this base.
+- Moved only 3 group-a and 7 group-g scoop cuboids into a separate 2/3-size grid. Model SHA `bb8212d970b32d970cf0d865e77b715879c5c2e6`. Materials, existing lights and other coarse voxel groups were preserved.
+- Added separate fine-grid rendering and side/front/top focus options to `web-viewer/index.html` (SHA `3654efa11398dd33951eb7b8bb46a1cf4cc237bf`). Added current/experiment/reference comparison page and free screenshot workflow.
+- GitHub Actions screenshot run `52983999997` succeeded. Side, front, top and whole-car images were saved at 720×480; opened and compared with the registered reference crops. The whole-car before/after screenshots show no obvious unrelated change; browser check recorded no console/network errors.
+- Direct-source Vercel preview `dpl_8iBb4bVahstQTy7xddv8iEpBmXLF` reached READY. The page, model and image endpoints returned HTTP 200. Share link (temporary): `https://obsidian-circuit-voxel-gt-preview-tj1fhy91t-new-project-d9d8.vercel.app/hood-scoop-comparison.html?_vercel_share=EZnSCSUUhJSrHHrOXqaxoKY3fzqhIAjH`.
+- Remaining visual issues: side face still looks flatter/boxier than the reference; faint fine-grid seams appear in top view. This pass is a fine-grid conversion, not a complete contour redesign. User review/approval is pending.
+- Physical Android display, GPU, pinch and touch were not tested. Preview only; not published. Main/live, checkpoint and protected GLB remain unchanged.
