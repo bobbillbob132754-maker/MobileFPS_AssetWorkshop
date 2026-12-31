@@ -24,6 +24,7 @@ button{pointer-events:auto;border:1px solid #52657d;background:#172434ef;color:#
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const status=document.querySelector('#status'),host=document.querySelector('#view');
 const MODEL_URL='https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/preview/new-car-threejs-viewer-2026-12-31/f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb';
 try{
@@ -34,6 +35,13 @@ try{
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+ // Create a bright studio reflection map so the metallic paint has something to mirror.
+ const pmremGenerator=new THREE.PMREMGenerator(renderer);
+ const studioEnvironment=new RoomEnvironment();
+ const studioTarget=pmremGenerator.fromScene(studioEnvironment,0.04);
+ scene.environment=studioTarget.texture;
+ studioEnvironment.dispose();
+ pmremGenerator.dispose();
  scene.add(new THREE.HemisphereLight(0xc8ddff,0x202633,2.1));
  const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(8,12,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
  const rim=new THREE.DirectionalLight(0x398dff,1.8);rim.position.set(-8,5,-7);scene.add(rim);
@@ -48,7 +56,7 @@ try{
   // This source model has one mesh and one material, so use a local-space
   // procedural finish rather than pretending it has separate body-part materials.
   // Build the finish as CPU vertex colours. This avoids custom GLSL and needs no UV map.
-  const mintMat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.72,roughness:.24,side:THREE.DoubleSide});
+  const mintMat=new THREE.MeshPhysicalMaterial({vertexColors:true,metalness:.96,roughness:.11,clearcoat:.32,clearcoatRoughness:.14,envMapIntensity:1.9,side:THREE.DoubleSide});
   model.traverse(o=>{
    if(!o.isMesh)return;
    const g=o.geometry, pos=g.attributes.position, norm=g.attributes.normal;
@@ -86,8 +94,8 @@ try{
     const strength=Math.max(topCircuit*.62,sideCircuit*.48);
     const k=i*3;
     colours[k]=.012+(0.12*strength);
-    colours[k+1]=.105+(0.72*strength);
-    colours[k+2]=.028+(0.30*strength);
+    colours[k+1]=.245+(0.56*strength);
+    colours[k+2]=.045+(0.25*strength);
    }
    g.setAttribute('color',new THREE.BufferAttribute(colours,3));
    o.castShadow=true;o.receiveShadow=true;o.material=mintMat;
