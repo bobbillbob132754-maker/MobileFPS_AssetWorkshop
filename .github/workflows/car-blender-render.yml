@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "preview/car-blender-numpy-fix-*"
+      - "preview/car-blender-engine-fix-*"
     paths:
       - "tools/car_blender_render.py"
       - "f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb"
