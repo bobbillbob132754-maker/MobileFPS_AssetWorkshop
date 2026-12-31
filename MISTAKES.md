@@ -89,3 +89,13 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Option B status:** Cancelled. Option B was only a written recommendation; no Option B car preview or new hood-fix branch was created. No model, viewer, live site, checkpoint, or protected GLB was changed.
 - **Prevention:** Before any future hood-box measurement, first confirm the correct crop and trace every visible outer edge against the original reference pixels. Use a validated per-panel calibration (not the example values alone) and at least two independent landmarks in the same panel. If any boundary merges into the hood or the crop does not line up cleanly, stop and report it as unmeasurable; do not convert a visual estimate into grid steps. Never reuse the withdrawn overlay for a shape edit.
 - **Checks not done:** No car edit, no model preview, no wheel-arch or other-part inspection, and no physical-device test. The new SVG's saved content was fetched back and checked for the embedded reference image, two matching crop panels and its uncertainty note; its rendering in an external browser was not independently tested.
+
+
+## Hood scoop refit draft checks and deployment input correction — 31 December 2026
+
+- **Draft geometry issue found before saving:** The first proposed shorter side-rail position began one block too far forward to touch the rear base cross-member. A six-neighbour cell check identified newly added support cells not joined to the main scoop assembly.
+- **Cause:** The rail was shortened and moved inward without keeping its rear end connected to the rear lower support.
+- **Fix:** Start the narrowed side rail at z=72 and keep its 12-block span; this reconnects the rear support. Re-running the voxel audit found no isolated newly added cells, no new overlap cells and no out-of-bounds/malformed tokens. The draft with the loose support was not saved to the preview branch.
+- **Prevention:** After changing the scoop footprint, run a local 3D connected-cell check over the complete lid/base/neck/support assembly before saving; do not rely only on token bounds or part counts.
+- **Deployment input error:** The first Vercel create request used `target: "preview"`, which that API rejects because the accepted explicit target values are production, staging or a custom environment. No deployment was created by that request. Retried with target omitted; Vercel then created the intended default preview deployment, READY and with target null/no alias.
+- **Prevention:** For Vercel API deployments, leave target omitted for a normal isolated preview; verify returned target and aliases before sharing.
