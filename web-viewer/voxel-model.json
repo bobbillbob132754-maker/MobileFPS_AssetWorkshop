@@ -1,6 +1,6 @@
 {
   "project": "Obsidian Circuit Voxel GT",
-  "version": "1.6-centred-front-face-scoop-rebuild",
+  "version": "1.7-approved-nine-block-base-scoop",
   "gridSize": [
     45,
     29,
@@ -154,37 +154,37 @@
     "originY": 15.75,
     "originZ": 75,
     "mirrorPlaneX": 67.5,
-    "description": "Rebuilt around the exact old base bounds: X 17–28, Y 21–25, Z 72–84. High Z is the front. The full base is closed across both mirrored halves; a centred narrow neck supports a wider cap with two rear steps; three uniform amber plus lights sit on the high-Z front face.",
+    "description": "Rebuilt around the user-approved short base exact bounds: coarse X17..28, Y21..25, Z75..84. High Z is the front. The full base is closed across both mirrored halves; the cap retains its 9-block original footprint at Z73..82, with a centred neck and raised rear steps; three separate plus lights sit on the Z-front face.",
     "vox": {
       "a": [
         [
           25.5,
           25.5,
-          108,
+          112.5,
           8.25,
           0.75,
-          18
+          13.5
         ],
         [
           26.25,
           26.25,
-          108,
+          112.5,
           0.75,
           4.5,
-          18
+          13.5
         ],
         [
           25.5,
           30.75,
-          108,
+          112.5,
           8.25,
           0.75,
-          18
+          13.5
         ],
         [
           25.5,
           26.25,
-          108,
+          112.5,
           8.25,
           4.5,
           1.5
@@ -208,7 +208,7 @@
         [
           27,
           36,
-          111,
+          109.5,
           6.75,
           2.25,
           13.5
@@ -216,7 +216,7 @@
         [
           26.25,
           38.25,
-          108,
+          109.5,
           7.5,
           1.5,
           4.5
@@ -224,7 +224,7 @@
         [
           26.25,
           39.75,
-          108,
+          109.5,
           7.5,
           1.5,
           1.5
@@ -234,7 +234,7 @@
         [
           25.5,
           26.25,
-          108.75,
+          112.875,
           0.75,
           4.5,
           0.75
@@ -242,7 +242,7 @@
         [
           25.5,
           26.25,
-          110.25,
+          114.375,
           0.75,
           4.5,
           0.75
@@ -250,7 +250,7 @@
         [
           25.5,
           26.25,
-          111.75,
+          115.875,
           0.75,
           4.5,
           0.75
@@ -258,7 +258,7 @@
         [
           25.5,
           26.25,
-          113.25,
+          117.375,
           0.75,
           4.5,
           0.75
@@ -266,7 +266,7 @@
         [
           25.5,
           26.25,
-          114.75,
+          118.875,
           0.75,
           4.5,
           0.75
@@ -274,7 +274,7 @@
         [
           25.5,
           26.25,
-          116.25,
+          120.375,
           0.75,
           4.5,
           0.75
@@ -282,7 +282,7 @@
         [
           25.5,
           26.25,
-          117.75,
+          121.875,
           0.75,
           4.5,
           0.75
@@ -290,7 +290,7 @@
         [
           25.5,
           26.25,
-          119.25,
+          123.375,
           0.75,
           4.5,
           0.75
@@ -298,23 +298,7 @@
         [
           25.5,
           26.25,
-          120.75,
-          0.75,
-          4.5,
-          0.75
-        ],
-        [
-          25.5,
-          26.25,
-          122.25,
-          0.75,
-          4.5,
-          0.75
-        ],
-        [
-          25.5,
-          26.25,
-          123.75,
+          124.875,
           0.75,
           4.5,
           0.75
@@ -322,7 +306,7 @@
         [
           29.25,
           31.5,
-          112.5,
+          111,
           4.5,
           4.5,
           10.5
