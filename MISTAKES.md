@@ -131,3 +131,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix made:** Started again from preview/left-side-outline-crop-fix-2026-12-31 (the li3kk63ux version). Kept its original model projection anchors unchanged. Converted the full-sheet hub pixels into crop coordinates for the green marks only. Retained the ground-baseline exclusion. Saved on preview/left-side-wheel-marks-only-2026-12-31; only left-side-outline-comparison.html changed. Model JSON was not edited.
 - **Prevention:** Keep reference marker coordinates and model projection anchors as separate variables. Do not use a corrected marker position to re-anchor an otherwise working model projection.
 - **Verification limit:** Source was fetched back and the separate anchors/ground-line filter were confirmed. A browser-rendered screenshot could not be produced in this session, so the final overlay is not visually verified and no preview link should be presented as checked.
+
+
+### Wheel comparison preview redeployed with model hub dots — 31 December 2026
+- **User request:** Deploy the corrected comparison branch and add white dots for the model's own wheel centres, without changing anything else.
+- **Change:** Added two white dots at the existing model projection wheel-centre anchors (frontX/rearX and modelWheelY). Green reference markers remain separate. Added legend labels only. The reference crop, red/blue overlay, model projection, and ground-baseline filter were otherwise kept unchanged.
+- **Branch/commit:** preview/left-side-wheel-marks-only-2026-12-31, commit 65f2fead2dac25342b062c7d1689c24bdd0e0460.
+- **Deployment:** Vercel preview dpl_FTVGERnQjqkC3YPdzGN11VJzh6n6, READY. Page, model JSON, and reference image returned HTTP 200.
+- **Visual check:** No browser screenshot was available. User will inspect on phone and send a screenshot. Do not claim visual verification.
+- **Car protection:** No car/model data changed.
