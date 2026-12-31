@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Left side outline comparison</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#11151b;color:#eef2f7}
+body{margin:0;padding:16px;max-width:1000px;margin-inline:auto}h1{font-size:1.25rem;margin:0 0 8px}p{color:#c5ced9;line-height:1.45;margin:8px 0 14px}
+.panel{background:#1c232c;border:1px solid #35404d;border-radius:14px;padding:12px}
+canvas{display:block;width:100%;height:auto;background:#f4f4f1;border-radius:8px}
+label{display:flex;justify-content:space-between;gap:12px;margin:14px 2px 6px;font-weight:600}input{width:100%;accent-color:#69a8ff}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:.92rem}.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.red{background:#f04444}.blue{background:#247dff}
+small{display:block;color:#aab6c4;margin-top:10px;line-height:1.4}#error{color:#ffb4a9}
+</style></head><body>
+<h1>Left side — reference vs model outline</h1>
+<p>Both cars face left. The full bottom-left LEFT SIDE panel is used. Red = extra on the model; blue = missing from the model. Green marks the aligned wheel centres.</p>
+<div class="panel"><canvas id="view" width="900" height="286" aria-label="Full left-side reference with red and blue model outline differences"></canvas>
+<label for="fade"><span>Difference overlay</span><output id="amount">75%</output></label><input id="fade" type="range" min="0" max="100" value="75">
+<div class="legend"><span><i class="swatch red"></i>Extra on model</span><span><i class="swatch blue"></i>Missing from model</span></div>
+<small id="status">Loading the left-side panel and voxel model…</small>
+<small>Crop: 3%–49% across and 63%–89% down the original five-view sheet. Wheelbase: 54 blocks. The two reference wheel-centre marks are visually placed, so a small pixel-level uncertainty remains.</small>
+<small id="error"></small></div>
+<script>
+(async()=>{
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const fade=document.getElementById('fade'),amount=document.getElementById('amount');
+const img=new Image();img.src='./reference/REFERENCE_01_FIVE_VIEW.jpg';
+try{
+ const [_,modelRes]=await Promise.all([new Promise((ok,no)=>{img.onload=ok;img.onerror=no}),fetch('./web-viewer/voxel-model.json')]);
+ if(!modelRes.ok)throw new Error('Model file request failed: '+modelRes.status);
+ const model=await modelRes.json();
+ // Crop in percentages of the image's real pixel size, not fixed canvas pixels.
+ const sx=img.naturalWidth*.03,sy=img.naturalHeight*.63;
+ const sw=img.naturalWidth*.46,sh=img.naturalHeight*.26;
+ const W=canvas.width,H=canvas.height;
+ const refCanvas=document.createElement('canvas');refCanvas.width=W;refCanvas.height=H;
+ const rc=refCanvas.getContext('2d');rc.drawImage(img,sx,sy,sw,sh,0,0,W,H);
+ const refData=rc.getImageData(0,0,W,H),ref=refData.data,refMask=new Uint8Array(W*H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=(y*W+x)*4;
+  if(ref[i]<224||ref[i+1]<224||ref[i+2]<224)refMask[y*W+x]=1;
+ }
+ // Wheel centres measured as positions within the requested left-side crop.
+ const frontX=W*.234,rearX=W*.792,wheelY=H*.673;
+ const scale=(rearX-frontX)/54;
+ const modelMask=new Uint8Array(W*H);
+ function b36(v){return parseInt(v,36)}
+ for(const list of Object.values(model.vox)){
+  for(const line of list)for(const token of line.trim().split(/\s+/)){
+   if(token.length!==7)continue;
+   const y=b36(token[1]),z=parseInt(token.slice(2,4),10);
+   const dy=b36(token[5]),dz=b36(token[6]);
+   if(![y,z,dy,dz].every(Number.isFinite))continue;
+   const x0=frontX+(75.5-(z+dz))*scale;
+   const x1=frontX+(75.5-z)*scale;
+   const y0=wheelY-((y+dy)-9)*scale;
+   const y1=wheelY-(y-9)*scale;
+   const left=Math.max(0,Math.floor(Math.min(x0,x1))),right=Math.min(W-1,Math.ceil(Math.max(x0,x1)));
+   const top=Math.max(0,Math.floor(Math.min(y0,y1))),bottom=Math.min(H-1,Math.ceil(Math.max(y0,y1)));
+   for(let py=top;py<=bottom;py++)for(let px=left;px<=right;px++)modelMask[py*W+px]=1;
+  }
+ }
+ const diff=document.createElement('canvas');diff.width=W;diff.height=H;
+ const dc=diff.getContext('2d'),out=dc.createImageData(W,H);
+ for(let i=0;i<W*H;i++){
+  const j=i*4;
+  if(modelMask[i]&&!refMask[i]){out.data[j]=240;out.data[j+1]=45;out.data[j+2]=55;out.data[j+3]=225}
+  else if(refMask[i]&&!modelMask[i]){out.data[j]=35;out.data[j+1]=115;out.data[j+2]=255;out.data[j+3]=225}
+ }
+ dc.putImageData(out,0,0);
+ function paint(){
+  ctx.clearRect(0,0,W,H);ctx.drawImage(refCanvas,0,0);
+  ctx.globalAlpha=Number(fade.value)/100;ctx.drawImage(diff,0,0);ctx.globalAlpha=1;
+  ctx.save();ctx.strokeStyle='#18a66a';ctx.fillStyle='#18a66a';ctx.lineWidth=2;ctx.setLineDash([7,5]);
+  for(const x of [frontX,rearX]){ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,H-8);ctx.stroke();ctx.beginPath();ctx.arc(x,wheelY,5,0,Math.PI*2);ctx.fill()}
+  ctx.restore();amount.value=fade.value+'%';
+ }
+ fade.addEventListener('input',paint);paint();
+ document.getElementById('status').textContent='Loaded: full LEFT SIDE crop, left-facing model projection, and aligned wheel-centre guides.';
+}catch(e){document.getElementById('error').textContent='Could not build comparison: '+e.message;document.getElementById('status').textContent='Comparison did not load.'}
+})();
+</script></body></html>
