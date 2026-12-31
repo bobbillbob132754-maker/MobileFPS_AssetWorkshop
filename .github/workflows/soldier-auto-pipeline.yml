@@ -66,16 +66,20 @@ jobs:
 
       - name: Build solid surface mesh, export GLB and render six camera views
         run: |
-          blender --background --python assets/characters/voxel_soldier_fresh/render_soldier_blender.py -- \\
-            assets/characters/voxel_soldier_fresh/generated/soldier_voxels.npz \\
+          blender --background --python assets/characters/voxel_soldier_fresh/render_soldier_blender.py -- \
+            assets/characters/voxel_soldier_fresh/generated/soldier_voxels.npz \
             assets/characters/voxel_soldier_fresh/generated
-          python assets/characters/voxel_soldier_fresh/make_render_board.py \\
+          python assets/characters/voxel_soldier_fresh/make_render_board.py \
             assets/characters/voxel_soldier_fresh/generated
 
       - name: Save Blender GLB and phone comparison
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # A direct source-file update can land while this job is running.
+          # Rebase first so generated outputs never race or overwrite newer work.
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME"
           git add assets/characters/voxel_soldier_fresh/generated/
           if git diff --cached --quiet; then
             echo "No generated output changes to save."
