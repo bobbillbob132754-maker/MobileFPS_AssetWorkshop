@@ -10,10 +10,10 @@ label{display:flex;justify-content:space-between;gap:12px;margin:14px 2px 6px;fo
 small{display:block;color:#aab6c4;margin-top:10px;line-height:1.4}#error{color:#ffb4a9}
 </style></head><body>
 <h1>Left side — reference vs model outline</h1>
-<p>Both cars face left. The full bottom-left LEFT SIDE panel is used. Red = extra on the model; blue = missing from the model. Green marks the measured reference wheel centres.</p>
+<p>Both cars face left. The full bottom-left LEFT SIDE panel is used. Red = extra on the model; blue = missing from the model. Green marks = reference wheel centres; white dots = model wheel centres.</p>
 <div class="panel"><canvas id="view" width="900" height="286" aria-label="Full left-side reference with red and blue model outline differences"></canvas>
 <label for="fade"><span>Difference overlay</span><output id="amount">75%</output></label><input id="fade" type="range" min="0" max="100" value="75">
-<div class="legend"><span><i class="swatch red"></i>Extra on model</span><span><i class="swatch blue"></i>Missing from model</span></div>
+<div class="legend"><span><i class="swatch red"></i>Extra on model</span><span><i class="swatch blue"></i>Missing from model</span><span><i class="swatch" style="background:#18a66a"></i>Reference hubs</span><span><i class="swatch" style="background:#fff;border:1px solid #667"></i>Model hubs</span></div>
 <small id="status">Loading the left-side panel and voxel model…</small>
 <small>Crop: 3%–49% across and 63%–89% down the original five-view sheet. Wheelbase: 54 blocks. Green marks are converted from full-sheet pixels into the cropped panel; the model projection anchors remain unchanged.</small>
 <small id="error"></small></div>
@@ -79,6 +79,10 @@ try{
   ctx.globalAlpha=Number(fade.value)/100;ctx.drawImage(diff,0,0);ctx.globalAlpha=1;
   ctx.save();ctx.strokeStyle='#18a66a';ctx.fillStyle='#18a66a';ctx.lineWidth=2;ctx.setLineDash([7,5]);
   for(const x of [markerFrontX,markerRearX]){ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,H-8);ctx.stroke();ctx.beginPath();ctx.arc(x,markerY,5,0,Math.PI*2);ctx.fill()}
+  ctx.restore();
+  // White dots show the model's own wheel centres, using its unchanged projection anchors.
+  ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle='#17202a';ctx.lineWidth=2;
+  for(const x of [frontX,rearX]){ctx.beginPath();ctx.arc(x,modelWheelY,5,0,Math.PI*2);ctx.fill();ctx.stroke()}
   ctx.restore();amount.value=fade.value+'%';
  }
  fade.addEventListener('input',paint);paint();
