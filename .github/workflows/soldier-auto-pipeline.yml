@@ -43,7 +43,7 @@ jobs:
       - name: Install free Python packages
         run: python -m pip install --disable-pip-version-check pillow numpy scipy
 
-      - name: Detect views, remove pink and carve the voxel grid
+      - name: Detect views, validate holes, carve voxels and render five 3D views
         env:
           REFERENCE_PATH: ${{ inputs.reference_path }}
         run: |
