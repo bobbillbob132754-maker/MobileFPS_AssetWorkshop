@@ -60,20 +60,7 @@ jobs:
               --output-dir assets/characters/voxel_soldier_fresh/generated
           fi
 
-      - name: Install free Blender package
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
-
-      - name: Build solid surface mesh, export GLB and render six camera views
-        run: |
-          blender --background --python assets/characters/voxel_soldier_fresh/render_soldier_blender.py -- \
-            assets/characters/voxel_soldier_fresh/generated/soldier_voxels.npz \
-            assets/characters/voxel_soldier_fresh/generated
-          python assets/characters/voxel_soldier_fresh/make_render_board.py \
-            assets/characters/voxel_soldier_fresh/generated
-
-      - name: Save Blender GLB and phone comparison
+      # Soldier previews use the Three.js browser viewer; no Blender install or render step.\n\n      - name: Save Blender GLB and phone comparison
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
