@@ -9,7 +9,7 @@ fs.mkdirSync(out,{recursive:true});
  const results=[];
  for(const state of ['current','experiment']){
   for(const view of ['side','front','top','whole-car']){
-   const page=await browser.newPage({viewport:{width:720,height:480},deviceScaleFactor:1});
+   const page=await browser.newPage({viewport:{width:720,height:405},deviceScaleFactor:1});
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
