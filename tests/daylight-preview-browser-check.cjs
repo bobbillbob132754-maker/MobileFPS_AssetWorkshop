@@ -7,6 +7,7 @@ const outputDir = path.resolve('artifacts/daylight-browser-check');
 fs.mkdirSync(outputDir, { recursive: true });
 
 function findPreviewUrl() {
+  // Progress history is append-only: the newest URL at the end is the active protected deployment.
   const progress = fs.readFileSync('PROGRESS.md', 'utf8');
   const matches = progress.match(/https:\/\/[A-Za-z0-9.-]+\.vercel\.app\/\?_vercel_share=[A-Za-z0-9_-]+/g);
   if (!matches || matches.length === 0) {
