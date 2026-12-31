@@ -227,7 +227,7 @@ try{
   if(requestedView==='side')camera.position.set(1.35,scoopTarget.y+.12,scoopTarget.z);
   if(requestedView==='front')camera.position.set(0,scoopTarget.y+.12,scoopTarget.z+1.25);
   if(requestedView==='top'){
-   camera.up.set(0,0,-1);
+   camera.up.set(-1,0,0);
    camera.position.set(0,scoopTarget.y+1.25,scoopTarget.z);
   }
  }else{
