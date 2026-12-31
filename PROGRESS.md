@@ -492,3 +492,11 @@
 - First test run 53008771882 failed because the screenshot script waited for the old text "blocks"; updated the wait text and run 53009262468 passed. Opened side/front/top/whole-car/orbit/zoom screenshots. The front shows three plus lights; side shows the base, neck, cap and rear steps; whole car shows no visible change outside the scoop.
 - Preview: https://obsidian-circuit-hood-scoop-rebuild-khextvbvs-new-project-d9d8.vercel.app/?_vercel_share=WhrbHAo39VtVr09VQ7kXwhbY69WH6zA0 (temporary share expiry 1 Jan 2027 16:32:57 UTC). Viewer and model HTTP 200.
 - Unchecked: physical Android rendering/touch and hidden underside contact. Not approved/published.
+
+
+## Hood scoop colour-layer debug — 31 December 2026
+
+- Temporary viewer-only debug mode on `preview/hood-scoop-colour-debug-2026-12-31`; no car geometry or normal material colours changed. Cap blue, rear steps purple, neck green, base yellow, lights red; local hood voxels light grey. Model remains Version 1.8 with originY=-6.
+- Screenshots: [side](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/preview/hood-scoop-colour-debug-2026-12-31/web-viewer/captures/debug-side.png), [front](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/preview/hood-scoop-colour-debug-2026-12-31/web-viewer/captures/debug-front.png), [angled 3D](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/preview/hood-scoop-colour-debug-2026-12-31/web-viewer/captures/debug-angled.png). Actions run 53010746807 passed; all three images opened, no browser errors.
+- Findings: three plus lights are crisp and evenly spaced; front alignment is centred and cap overhangs neck slightly across width. Side view shows base much longer than cap; neck remains broad/long; purple rear step is only a small tab. Base ribs are not distinct enough in the all-yellow view. No obvious floating join seen. Grey hood override is incomplete because dark nearby hood/body details remain visible.
+- Debug preview: https://obsidian-circuit-hood-scoop-rebuild-m7acllflg-new-project-d9d8.vercel.app/?view=front&focus=scoop&clean=1&debug=layers&_vercel_share=TRmHaHaJ15ztjWswaiG9trwnrYytzcCb (temporary share expiry 1 Jan 2027 16:49:33 UTC). Not approved/published.
