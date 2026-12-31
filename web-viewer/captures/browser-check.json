@@ -27,7 +27,7 @@
     "state": "current",
     "view": "orbit/zoom",
     "orbitBytes": 85747,
-    "zoomBytes": 121399
+    "zoomBytes": 120790
   },
   {
     "state": "experiment",
@@ -57,6 +57,6 @@
     "state": "experiment",
     "view": "orbit/zoom",
     "orbitBytes": 84267,
-    "zoomBytes": 118101
+    "zoomBytes": 118074
   }
 ]
