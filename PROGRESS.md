@@ -304,3 +304,11 @@
 - **Preservation:** Smooth mirror branch, 64-cell voxel draft, original GLB, main/live site, other vehicle branches, checkpoints and protected GLB remain unchanged.
 - **Publication:** Not published.
 - **Next:** Deploy and verify the isolated 80-cell preview before asking the user to compare it.
+
+## 31 December 2026 — Browser check script correction
+
+- Added an isolated GitHub Actions Playwright test for the outdoor-sky preview, using a 390 × 844 phone-sized Chromium window. It checks voxel build completion, canvas size, orbit/zoom input, console errors, failed requests and HTTP errors, and saves a screenshot artifact.
+- First test attempt failed because the Playwright `waitForFunction` options object was passed as the second argument (the optional callback argument), leaving the default 30-second timeout instead of the intended 120 seconds. This is a test-script mistake; it does not establish whether the viewer itself is broken.
+- Correction: pass `null` as the optional argument and the timeout settings as the third argument. Also save a screenshot and status logs even if the car build does not finish.
+- No model geometry, material, sky scene or live deployment source was changed during this test-script correction. The test will be rerun once after this fix.
+- The sky and actual 3D render remain unverified until the corrected browser test completes and its screenshot is visually inspected.
