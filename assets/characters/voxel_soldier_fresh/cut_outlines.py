@@ -40,15 +40,57 @@ def background_mask(rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return ~page_bg, bg
 
 
-def remove_pink_crystals(rgb: np.ndarray, foreground: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Remove saturated pink/magenta regions and a small halo around crystal facets."""
-    a = rgb.astype(np.int16)
-    r,g,b = a[:,:,0],a[:,:,1],a[:,:,2]
-    # Broad pink range catches bright and darker magenta facets, not just neon cores.
-    pink = foreground & (r > 105) & (b > 105) & ((r-g) > 24) & ((b-g) > 18) & (np.maximum(r,b)-g > 48)
-    pink = ndi.binary_closing(pink, structure=np.ones((3,3)))
-    pink = ndi.binary_dilation(pink, iterations=max(2, min(rgb.shape[:2])//300))
-    return foreground & ~pink, pink
+def remove_pink_crystals(rgb: np.ndarray, foreground: np.ndarray) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Keep pink pixels inside the enclosed body outline; trim only outside crystals."""
+    a=rgb.astype(np.int16)
+    r,g,b=a[:,:,0],a[:,:,1],a[:,:,2]
+    pink=foreground & (r>105) & (b>105) & ((r-g)>24) & ((b-g)>18) & (np.maximum(r,b)-g>48)
+    # Build a conservative non-pink body outline. Only tiny enclosed holes are
+    # filled; open spaces between limbs remain connected to the outside.
+    seed=foreground & ~pink
+    outline=ndi.binary_closing(seed,structure=np.ones((3,3)),iterations=2)
+    holes=ndi.binary_fill_holes(outline) & ~outline
+    labels,n=ndi.label(holes)
+    sizes=np.bincount(labels.ravel())
+    max_hole=max(24,int(foreground.size*0.000015))
+    small_holes=(sizes<=max_hole)
+    small_holes[0]=False
+    fill=small_holes[labels]
+    body_outline=outline | fill
+    # Keep the pink portion that lies inside the body outline. Outside portions
+    # are crystal protrusions and are removed from the carving silhouette.
+    pink_inside=pink & body_outline
+    pink_outside=pink & ~body_outline
+    cleaned=(seed | pink_inside)
+    return cleaned,pink_outside,{"pink_total":int(pink.sum()),
+        "pink_kept_inside":int(pink_inside.sum()),"pink_removed_outside":int(pink_outside.sum()),
+        "small_holes_filled":int(fill.sum()),"max_hole_pixels_filled":max_hole}
+
+
+def remove_floating_specks(mask: np.ndarray) -> tuple[np.ndarray,int]:
+    """Remove tiny disconnected components without eroding connected soldier parts."""
+    labels,n=ndi.label(mask,structure=np.ones((3,3),dtype=np.uint8))
+    sizes=np.bincount(labels.ravel())
+    threshold=max(80,int(mask.size*0.000025))
+    keep=sizes>=threshold
+    keep[0]=False
+    cleaned=keep[labels]
+    removed=int(np.count_nonzero(mask & ~cleaned))
+    return cleaned,removed
+
+
+def hole_report(mask: np.ndarray) -> dict:
+    """Count enclosed holes and fail-worthy large holes in an extracted view."""
+    filled=ndi.binary_fill_holes(mask)
+    holes=filled & ~mask
+    labels,n=ndi.label(holes)
+    sizes=np.bincount(labels.ravel())[1:]
+    area=int(mask.size)
+    large_limit=max(250,int(area*0.004))
+    large=[int(v) for v in sizes if v>=large_limit]
+    return {"hole_count":int(len(sizes)),"hole_pixels":int(holes.sum()),
+            "largest_hole_pixels":int(sizes.max()) if len(sizes) else 0,
+            "large_hole_limit_pixels":large_limit,"large_holes":large}
 
 
 def component_boxes(mask: np.ndarray) -> list[dict]:
@@ -96,57 +138,137 @@ def crop_mask(mask: np.ndarray, box: list[int]) -> np.ndarray:
     return mask[y0:y1,x0:x1].copy()
 
 
-def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> dict:
-    """Intersect front/side silhouettes; use overhead view as an upper-body depth gate."""
-    front=masks["front"]
-    side=masks["side"]
-    top=masks["top"]
-    # Normalised orthographic projections. The voxel array is deliberately modest
-    # so Actions can process it quickly on the free standard runner.
+def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray,dict]:
+    """Use the no-arm profile for torso depth and arm profile for arm depth."""
+    front,back=masks["front"],masks["back"]
+    arm_side,torso_side,top=masks["side"],masks["rear_side"],masks["top"]
     nx,ny,nz=96,180,72
-    back=masks["back"]
-    f=Image.fromarray((front*255).astype(np.uint8)).resize((nx,ny),Image.Resampling.NEAREST)
-    b=Image.fromarray((back*255).astype(np.uint8)).resize((nx,ny),Image.Resampling.NEAREST)
-    s=Image.fromarray((side*255).astype(np.uint8)).resize((nz,ny),Image.Resampling.NEAREST)
-    t=Image.fromarray((top*255).astype(np.uint8)).resize((nx,nz),Image.Resampling.NEAREST)
-    fm=(np.asarray(f)>0) & (np.asarray(b)>0)
-    sm=np.asarray(s)>0
-    tm=np.asarray(t)>0
+    def resize_mask(m,size):
+        return np.asarray(Image.fromarray((m*255).astype(np.uint8)).resize(size,Image.Resampling.NEAREST))>0
+    fm=resize_mask(front,(nx,ny)) & resize_mask(back,(nx,ny))
+    arm=resize_mask(arm_side,(nz,ny))
+    torso=resize_mask(torso_side,(nz,ny))
+    tm=resize_mask(top,(nx,nz))
     vox=np.zeros((ny,nz,nx),dtype=bool)
     for yi in range(ny):
-        # Front and side constrain every height. The top-down panel constrains
-        # the helmet/shoulder/upper torso zone only; lower body uses side depth.
-        slab=fm[yi][None,:] & sm[yi,:][:,None]
-        if yi >= int(ny*0.56):
-            slab &= tm
-        vox[yi]=slab
-    # Create rough, overlapping part volumes using straight normalized cut
-    # bands. Overlap at the neck, shoulders, elbows, hips and knees preserves joints.
+        # The torso's central columns use the no-arm profile; outer columns
+        # use the profile where the arm is visible.
+        row=np.zeros((nz,nx),dtype=bool)
+        for xi in range(nx):
+            profile=arm[yi] if (xi < int(nx*.34) or xi > int(nx*.66)) else torso[yi]
+            row[:,xi]=profile & fm[yi,xi]
+        # Top-down depth/width gate is applied to the whole silhouette.
+        row &= tm
+        vox[yi]=row
+    # Keep boot bottoms intact: the final height rows are never clipped by
+    # any crop or part split. The original silhouettes must reach the last
+    # non-background row in their detected panel.
     yy=np.arange(ny)[:,None,None]/ny
     xx=np.broadcast_to(np.arange(nx)[None,None,:]/nx,(ny,nz,nx))
     parts={
-      "head": vox & (yy < 0.205),
-      "neck": vox & (yy >= 0.16) & (yy < 0.255) & (xx >= 0.34) & (xx <= 0.66),
-      "torso": vox & (yy >= 0.22) & (yy < 0.57) & (xx >= 0.25) & (xx <= 0.75),
-      "arm_left": vox & (yy >= 0.22) & (yy < 0.64) & (xx < 0.34),
-      "arm_right": vox & (yy >= 0.22) & (yy < 0.64) & (xx > 0.66),
-      "pelvis": vox & (yy >= 0.53) & (yy < 0.68) & (xx >= 0.28) & (xx <= 0.72),
-      "thigh_left": vox & (yy >= 0.64) & (yy < 0.83) & (xx < 0.51),
-      "thigh_right": vox & (yy >= 0.64) & (yy < 0.83) & (xx >= 0.49),
-      "shin_left": vox & (yy >= 0.80) & (yy < 0.96) & (xx < 0.51),
-      "shin_right": vox & (yy >= 0.80) & (yy < 0.96) & (xx >= 0.49),
-      "boots": vox & (yy >= 0.92),
+      "head":vox & (yy<.205),
+      "neck":vox & (yy>=.16)&(yy<.255)&(xx>=.34)&(xx<=.66),
+      "torso":vox & (yy>=.22)&(yy<.57)&(xx>=.25)&(xx<=.75),
+      "arm_left":vox & (yy>=.22)&(yy<.64)&(xx<.34),
+      "arm_right":vox & (yy>=.22)&(yy<.64)&(xx>.66),
+      "pelvis":vox & (yy>=.53)&(yy<.68)&(xx>=.28)&(xx<=.72),
+      "thigh_left":vox & (yy>=.64)&(yy<.83)&(xx<.51),
+      "thigh_right":vox & (yy>=.64)&(yy<.83)&(xx>=.49),
+      "shin_left":vox & (yy>=.80)&(yy<.96)&(xx<.51),
+      "shin_right":vox & (yy>=.80)&(yy<.96)&(xx>=.49),
+      "boots":vox & (yy>=.90),
     }
-    # Keep a single master volume plus separately named, intentionally overlapping
-    # part masks for later rigging work. This is a first automatic split, not rig-ready.
     coords=np.argwhere(vox)
     payload={"voxels":vox,"coordinates":coords,"grid":np.array([nx,ny,nz],dtype=np.int32)}
-    payload.update({f"part_{name}":mask for name,mask in parts.items()})
-    np.savez_compressed(out_dir/"soldier_voxels.npz", **payload)
-    return {"grid":[nx,ny,nz],"occupied_voxels":int(len(coords)),
-            "part_masks":{name:int(mask.sum()) for name,mask in parts.items()},
-            "joint_overlap":"intentional; normalized straight-cut bands",
-            "top_view_applied_to_upper_fraction":0.44}
+    payload.update({f"part_{k}":v for k,v in parts.items()})
+    np.savez_compressed(out_dir/"soldier_voxels.npz",**payload)
+    return vox,{"grid":[nx,ny,nz],"occupied_voxels":int(len(coords)),
+        "part_masks":{k:int(v.sum()) for k,v in parts.items()},
+        "side_sources":{"torso":"rear_side (no-arm profile)","arms":"side (arm-visible profile)"},
+        "top_view_applied":"all heights","boots_bottom_rows_occupied":int(vox[-8:].sum())}
+
+
+def render_voxel_views(vox: np.ndarray, out_dir: Path) -> list[str]:
+    """Render shaded voxel projections and an isometric front-corner view."""
+    ny,nz,nx=vox.shape
+    names=[]
+    def ortho(name,axis,reverse=False):
+        if axis=="front":
+            arr=vox[:, :, ::-1] if reverse else vox
+            # projection rows=height, cols=width; shade by visible depth
+            img=np.zeros((ny,nx,3),dtype=np.uint8)+238
+            for y in range(ny):
+                for x in range(nx):
+                    zs=np.flatnonzero(arr[y,:,x])
+                    if len(zs):
+                        depth=int(zs[-1] if not reverse else zs[0])
+                        shade=105+int(105*depth/max(1,nz-1))
+                        img[y,x]=[shade,shade,shade+4]
+            return img
+        if axis=="side":
+            img=np.zeros((ny,nz,3),dtype=np.uint8)+238
+            for y in range(ny):
+                for z in range(nz):
+                    xs=np.flatnonzero(vox[y,z,:])
+                    if len(xs):
+                        depth=int(xs[-1] if not reverse else xs[0])
+                        shade=110+int(95*depth/max(1,nx-1))
+                        img[y,z]=[shade,shade,shade+5]
+            return img
+        img=np.zeros((nz,nx,3),dtype=np.uint8)+238
+        for z in range(nz):
+            for x in range(nx):
+                ys=np.flatnonzero(vox[:,z,x])
+                if len(ys):
+                    depth=int(ys[-1] if not reverse else ys[0])
+                    shade=110+int(95*depth/max(1,ny-1))
+                    img[z,x]=[shade,shade,shade+5]
+        return img
+    for name,axis,rev in [("voxel_front","front",False),("voxel_side","side",False),
+                          ("voxel_back","front",True),("voxel_top","top",False)]:
+        arr=ortho(name,axis,rev)
+        im=Image.fromarray(arr).resize((720,720),Image.Resampling.NEAREST)
+        path=out_dir/(name+".png"); im.save(path); names.append(path.name)
+    # Isometric view: draw exposed cube faces from front, right and top.
+    scale=7
+    canvas=Image.new("RGB",(900,900),(238,240,242))
+    draw=ImageDraw.Draw(canvas)
+    occupied=np.argwhere(vox)
+    occupied=sorted(occupied,key=lambda q:int(q[0]+q[1]+q[2]))
+    ox,oy=450,110
+    for y,z,x in occupied:
+        sx=ox+(int(x)-int(z))*scale
+        sy=oy+(int(x)+int(z))*scale//2+(ny-1-int(y))*scale
+        base=55+int(100*y/max(1,ny-1))
+        topc=(min(255,base+48),min(255,base+48),min(255,base+52))
+        left=(max(0,base-12),max(0,base-12),max(0,base-8))
+        right=(max(0,base-35),max(0,base-35),max(0,base-30))
+        # Visible faces only; draw order is back-to-front.
+        if z==0 or not vox[y,z-1,x]:
+            draw.polygon([(sx,sy),(sx+scale,sy+scale//2),(sx+scale,sy+scale+scale//2),(sx,sy+scale)],fill=left)
+        if x==nx-1 or not vox[y,z,x+1]:
+            draw.polygon([(sx+scale,sy+scale//2),(sx+2*scale,sy),(sx+2*scale,sy+scale),(sx+scale,sy+scale+scale//2)],fill=right)
+        if y==ny-1 or not vox[y+1,z,x]:
+            draw.polygon([(sx,sy),(sx+scale,sy-scale//2),(sx+2*scale,sy),(sx+scale,sy+scale//2)],fill=topc)
+    path=out_dir/"voxel_front_corner.png"; canvas.save(path); names.append(path.name)
+    return names
+
+
+def make_voxel_board(out_dir: Path, out: Path):
+    names=["voxel_front.png","voxel_side.png","voxel_back.png","voxel_top.png","voxel_front_corner.png"]
+    board=Image.new("RGB",(1500,1500),(239,241,243))
+    d=ImageDraw.Draw(board)
+    try: font=ImageFont.truetype("DejaVuSans-Bold.ttf",30)
+    except OSError: font=ImageFont.load_default()
+    d.text((35,25),"CARVED 3D VOXEL VIEWS",fill=(25,32,40),font=font)
+    positions=[(25,80),(765,80),(25,790),(765,790),(400,1140)]
+    sizes=[(700,650),(700,650),(700,330),(700,330),(700,330)]
+    for name,(x,y),(w,h) in zip(names,positions,sizes):
+        im=Image.open(out_dir/name).convert("RGB"); im.thumbnail((w,h),Image.Resampling.NEAREST)
+        board.paste(im,(x+(w-im.width)//2,y+(h-im.height)//2))
+        d.text((x+8,y+8),name.replace("voxel_","").replace(".png","").upper(),
+               fill=(25,32,40),font=font)
+    board.save(out,optimize=True)
 
 
 def outline_overlay(rgb: np.ndarray, masks: dict[str,np.ndarray], views: dict, out: Path):
@@ -226,7 +348,8 @@ def main():
     out=Path(args.output_dir); out.mkdir(parents=True,exist_ok=True)
     rgb=load_rgb(src)
     fg,bg=background_mask(rgb)
-    body,pink=remove_pink_crystals(rgb,fg)
+    fg,specks_removed=remove_floating_specks(fg)
+    body,pink,pink_info=remove_pink_crystals(rgb,fg)
     # View detection uses foreground before pink removal so crystal fragments do
     # not split or hide the overall figure panel. Final masks remove pink.
     try:
@@ -235,6 +358,11 @@ def main():
         # Use a lightly closed foreground mask to reconnect tiny antialias gaps.
         views,_=find_views(ndi.binary_closing(fg,iterations=2))
     masks={name:crop_mask(body,comp["box"]) for name,comp in views.items()}
+    hole_checks={name:hole_report(mask) for name,mask in masks.items()}
+    bad={name:info for name,info in hole_checks.items() if info["large_holes"]}
+    if bad:
+        details="; ".join(f"{name}: largest {info['largest_hole_pixels']} px (limit {info['large_hole_limit_pixels']} px)" for name,info in bad.items())
+        raise RuntimeError("MASK HOLE WARNING: large enclosed holes detected — "+details+". Check the input or segmentation; refusing to carve.")
     # Back uses the fourth full-body view. Top is the lower-left overhead panel.
     required=("front","side","back","top")
     for name in required:
@@ -242,7 +370,9 @@ def main():
             raise RuntimeError(f"Detected {name} view is empty or too small.")
     overlay=out/"soldier_outline_overlay.png"
     outline_overlay(rgb,masks,views,overlay)
-    carve_info=carve_voxels(masks,out)
+    vox,carve_info=carve_voxels(masks,out)
+    voxel_images=render_voxel_views(vox,out)
+    make_voxel_board(out,out/"soldier_voxel_views.png")
     comparison=out/"soldier_comparison.png"
     make_comparison(rgb,masks,views,carve_info,comparison)
     # Store individual masks for later review or regeneration.
@@ -250,12 +380,15 @@ def main():
         Image.fromarray((mask*255).astype(np.uint8)).save(out/f"mask_{name}.png")
     report={"input":src.name,"image_size":list(rgb.shape[1::-1]),
             "views":{k:{"box":v["box"],"area":v["area"]} for k,v in views.items()},
-            "pink_pixels_removed":int(pink.sum()),"background_rgb_estimate":bg.tolist(),
+            "pink_pixels_removed_outside_body":int(pink.sum()),"pink_handling":pink_info,
+            "floating_speck_pixels_removed":specks_removed,"hole_checks":hole_checks,
+            "background_rgb_estimate":bg.tolist(),"voxel_images":voxel_images,
             "voxel_result":carve_info,
             "outputs":[p.name for p in sorted(out.iterdir())]}
     (out/"report.json").write_text(json.dumps(report,indent=2))
     print("REFERENCE_SELECTED:",src)
     print("OUTPUT_COMPARISON:",comparison)
+    print("OUTPUT_VOXEL_VIEWS:",out/"soldier_voxel_views.png")
     print(json.dumps(report,indent=2))
 
 
