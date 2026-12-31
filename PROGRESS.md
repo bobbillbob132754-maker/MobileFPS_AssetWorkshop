@@ -1,3 +1,13 @@
+## 31 December 2026 — Outdoor sky and soft clouds
+
+- **Starting point:** `preview/new-car-roblox-voxel-80-2026-12-31`; the 80-cell voxel car is unchanged.
+- **New isolated branch:** `preview/new-car-outdoor-sky-2026-12-31`.
+- **Change:** Replaced the dark studio background with a blue atmospheric sky and added soft procedural white cloud sprites around the distant sky. The car's voxel grid, emerald chrome material, mint details, original GLB and controls are unchanged. The studio reflection map remains in place so the chrome keeps its existing reflections.
+- **Not checked:** Actual browser render, cloud placement from all orbit angles, horizon/floor blend, phone-size appearance and Android GPU performance.
+- **Preservation:** Prior voxel branches, smooth car source, main/live site, checkpoints and protected GLB remain unchanged.
+- **Publication:** Not published.
+- **Next:** Deploy an isolated preview and visually inspect the sky before asking the user to review it.
+
 # Obsidian Circuit Voxel GT — Progress
 
 ## 30 December 2026 — Shape Pass 01: canopy / upper windscreen
