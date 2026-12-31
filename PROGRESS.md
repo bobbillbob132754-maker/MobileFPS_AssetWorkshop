@@ -455,3 +455,14 @@
 - Commit: `3bf198bd1e696521ffa93cd1d8353480fdddc85c`. The model JSON remained byte-for-byte unchanged (SHA `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`).
 - Vercel deployment READY: `dpl_ERW9AS7MJVU5WzCEwBJEY4MG7zvY`. Share URL: https://obsidian-circuit-voxel-gt-preview-q4ahilu5u-new-project-d9d8.vercel.app/left-side-outline-comparison.html?_vercel_share=6YRYkp8e2j0eL2huMgclRzVtZdzf3A8T
 - Page, model and reference endpoints returned HTTP 200. No browser-rendered screenshot or physical phone check was completed. User review is still needed. No car edit or publication.
+
+
+## 31 December 2026 — Left-side hub alignment r2 (comparison page only)
+- **Starting branch:** `preview/left-side-wheel-marks-only-2026-12-31`.
+- **New preview branch:** `preview/left-side-hub-alignment-r2-2026-12-31`.
+- **Change:** Shifted the complete model drawing down by one model block (one projection scale step). The white model hub dots use the same shifted vertical anchor, so they stay attached to the model. Removed the two green vertical guide lines; kept the green reference hub dots. Updated page wording only.
+- **Saved page commit:** `88afe4c04bd9062781baf0c1419f6b3e418bbfa5`. Only `left-side-outline-comparison.html` changed.
+- **Model preservation:** Model JSON SHA unchanged: `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`. No car geometry, viewer, main/live, checkpoint or protected GLB change.
+- **Checks:** Fetched saved HTML back; confirmed scale is defined before the shifted anchor, the white dots use the model anchor, and green guide strokes are absent. Vercel deployment `dpl_3v8HDJAaFBKCW7MSChNU4TGZ6d2C` is READY. Page, model JSON and reference JPG endpoints each returned HTTP 200.
+- **Not checked:** Browser-rendered comparison, visual before/after difference, slider behaviour in a real browser, and physical phone view. No visual score is claimed. User review is still needed.
+- **Published:** Preview only; not published to the live site.
