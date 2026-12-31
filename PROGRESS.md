@@ -359,3 +359,14 @@
 
 
 - **404 follow-up from user screenshot:** The first fixed deployment was uploaded as src/index.html, so Vercel's root URL returned 404 NOT_FOUND. Corrected the deployment file path to root-level index.html and confirmed Vercel READY for `dpl_9fXHAiwq4iFoch2eJqBXUDuWeSRX` at `https://new-car-model-preview-985agf4ya-new-project-d9d8.vercel.app`. No viewer source or model changed in this path correction. Root URL has not yet been opened in a browser; the user must confirm it loads on phone.
+
+
+## 31 December 2026 — Source colours and wheel visibility pass (draft)
+
+- **User approval:** User approved restoring the source car colours, making the wheels visible as separate dark parts where the source model identifies them, and reducing the over-bright reflections.
+- **Starting point:** `preview/new-car-colour-wheels-fix-2026-12-31` is based on `preview/new-car-sky-uniform-fix-2026-12-31`, the newest saved car preview branch.
+- **Changes:** Voxel sampling now carries source material base colours and samples available base-colour textures at triangle UV centres. Material groups are respected rather than ignored. Meshes named wheel/tire/tyre/rim are given a dark charcoal colour. The block material now uses per-instance source colours, with lower reflection strength and rougher highlights. Bloom strength is reduced so highlights should no longer wash out the body colours.
+- **Kept:** Original GLB URL, 80-cell voxel resolution, block dimensions, circuit overlay design, sky, lighting, shadows, ground, camera controls and isolated preview-only workflow.
+- **Risk/limit:** If the source GLB has wheels merged into an unnamed mesh and uses the same material as the body, the name-based wheel rule cannot identify them. The source material colour and texture sampling should still restore visible colour variation where the source actually contains it. This has not yet been verified against a rendered model.
+- **Not checked:** Actual 3D render, wheel geometry, front/side/back/top views, texture sampling appearance, Android phone performance and browser console. The prior automated browser route failed twice and remains stopped under the project rule.
+- **Publication:** Not published. This is a draft preview only.
