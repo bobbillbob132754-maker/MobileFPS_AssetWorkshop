@@ -32,3 +32,7 @@ The reference target contains exactly three images. Use all three as complementa
 
 ## Hood-box comparison output — 31 December 2026
 - `HOOD_BOX_V1_5_OVERLAY.svg` — one self-contained marked overlay for the front/top hood-box regions only. It embeds the five-view JPG and marks the Version 1.5 model footprint in red and the approximate reference edge in green dashed lines. See the dated result in `AI_NOTES.md` and `PROGRESS.md` for scales, grid-step estimates and limitations. No geometry was changed.
+
+
+## Corrected hood-box reference crop — 31 December 2026
+- `HOOD_BOX_REFERENCE_CROP_RECHECK.svg` — same enlarged top-view crop shown clean and with a visual edge guide. The guide is approximate only and is not a grid-calibrated contour. The earlier `HOOD_BOX_V1_5_OVERLAY.svg` is now a SUPERSEDED warning page; do not use its green rectangle or old grid-step estimates.
