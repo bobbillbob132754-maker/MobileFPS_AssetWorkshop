@@ -47,7 +47,7 @@ try{
   const model=gltf.scene;scene.add(model);
   // This source model has one mesh and one material, so use a local-space
   // procedural finish rather than pretending it has separate body-part materials.
-  const mintMat=new THREE.MeshStandardMaterial({color:0x10191b,metalness:.72,roughness:.31});
+  const mintMat=new THREE.MeshStandardMaterial({color:0x465457,metalness:.48,roughness:.38});
   mintMat.onBeforeCompile=shader=>{
    shader.vertexShader=shader.vertexShader.replace(
     '#include <common>',
@@ -75,7 +75,7 @@ try{
      float breaks=step(0.16,fract(sin(floor(uv.x)*17.13+floor(uv.y)*31.7)*43758.5));
      circuit*=breaks;
      vec3 mint=vec3(0.10,0.98,0.76);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.012,0.025,0.027),0.72);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.035,0.055,0.058),0.22);
      diffuseColor.rgb=mix(diffuseColor.rgb,mint,circuit*0.78);
      `
    ).replace(
