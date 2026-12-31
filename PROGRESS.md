@@ -256,3 +256,16 @@
 - **Checks:** Vercel deployment state confirmed READY; source checked for exact studio panels and mirror material settings. Visual browser render, reflection quality, orbit/zoom and Android rendering are not checked by the assistant. The user's phone screenshot is still required to judge whether the effect meets the mirror target.
 - **Status:** Not published. Main/live site, source GLB and previous chrome branches unchanged.
 - **Next:** User reviews the latest preview; adjust only if the mirror highlights obscure the emerald colour or circuit accents.
+
+
+## 31 December 2026 — New uploaded car: Roblox-style voxel draft
+
+- **Starting point:** `preview/new-car-mirror-chrome-green-2026-12-31`, commit `47d2f1366b3802ceec377e9abe00c6362d3f929f`. The user asked to convert the newly uploaded car into medium-sized blocks with plenty of detail, in the current Claude/Roblox-inspired chunky 3D game style.
+- **New isolated branch:** `preview/new-car-roblox-voxel-2026-12-31`. The smooth mirror-emerald branch remains unchanged.
+- **Method chosen:** Surface voxelization of the original uploaded GLB. The preview samples the source triangles onto a 64-cell grid along the longest model axis, then renders real cube instances with small gaps, emerald reflective material and mint circuit accents. This is a separate block mesh; it does not replace or edit the smooth GLB.
+- **Main risk:** Fine curves, narrow trim and tiny details may be simplified or lost at this block size. The first result is a draft for review.
+- **Source model:** `f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb` remains unchanged.
+- **New viewer:** `new-car-voxel-viewer/index.html` builds the block mesh in the browser from the original GLB. The existing smooth viewer folder and mirror-chrome viewer are unchanged.
+- **Visual checks:** Not yet performed at this log entry. Browser rendering, block count, orbit/zoom, phone-size screenshot and side-by-side comparison against the smooth version remain to be checked.
+- **Publication:** Not published. Main, live site, the other vehicle branches, the approved checkpoints and protected GLB remain untouched.
+- **Next:** Deploy this viewer as an isolated preview, check the build and interaction, then ask the user to review it on their phone. Do not publish without the exact command `PUBLISH`.
