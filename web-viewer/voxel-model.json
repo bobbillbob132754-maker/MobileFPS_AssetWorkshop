@@ -154,7 +154,7 @@
     "originY": -6,
     "originZ": 75,
     "mirrorPlaneX": 67.5,
-    "description": "User-approved nine-block hood scoop. Exact coarse base reference is X17..28, Y21..25, Z75..84; high Z is front. Fine grid maps to world with scale 2/3, origins X33.75, Y-6, Z75, mirror plane X67.5. The base bottom at fine Y25.5 maps exactly to coarse hood level Y21. Full-width closed base, centred neck and cap with stepped rear edge, and three plus lights on the Z-front face.",
+    "description": "Contact/light/step repair draft. Exact base footprint maps to coarse X17..28, Y21..25, Z75..84; floor Y=25.5 maps to hood top Y=21 with zero vertical gap. Original three plus-light source boxes retained unchanged. Narrow neck and side ribs restored from verified height-origin branch. Two wider raised rear steps; six separated front ribs (three per half) sit below the lights and flush on the front fascia.",
     "vox": {
       "a": [
         [
@@ -216,7 +216,7 @@
         [
           26.25,
           38.25,
-          109.5,
+          108,
           7.5,
           1.5,
           4.5
@@ -224,7 +224,7 @@
         [
           26.25,
           39.75,
-          109.5,
+          108,
           7.5,
           1.5,
           1.5
@@ -310,6 +310,30 @@
           4.5,
           4.5,
           10.5
+        ],
+        [
+          26.25,
+          26.5,
+          126,
+          0.75,
+          4.25,
+          0.75
+        ],
+        [
+          28.5,
+          26.5,
+          126,
+          0.75,
+          4.25,
+          0.75
+        ],
+        [
+          31.5,
+          26.5,
+          126,
+          0.75,
+          4.25,
+          0.75
         ]
       ],
       "c": [],
