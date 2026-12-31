@@ -74,9 +74,9 @@ jobs:
           scale = 22
           bg = (247,245,239)
           grid = (216,213,205)
-          x0,x1 = 14,30
-          y0,y1 = 18,28
-          z0,z1 = 68,88
+          x0,x1 = 17,28
+          y0,y1 = 21,26
+          z0,z1 = 72,84
 
           def make_view(title, width, height):
               im = Image.new("RGB", (width*scale+40, height*scale+86), bg)
@@ -93,7 +93,7 @@ jobs:
           im,d,ox,oy = make_view("HOOD SCOOP — LEFT SIDE (front is left)", z1-z0, y1-y0)
           for y in range(y0,y1):
               for z in range(z0,z1):
-                  part = next((volume[x][y][z] for x in range(W) if volume[x][y][z] is not None), None)
+                  part = next((volume[x][y][z] for x in range(x0,x1) if volume[x][y][z] is not None), None)
                   if part:
                       px = ox+(z1-1-z)*scale
                       py = oy+(y1-1-y)*scale
@@ -122,7 +122,7 @@ jobs:
                       d.rectangle((px,py,px+scale-1,py+scale-1), fill=colours[part])
           im.save("scoop-check/hood-scoop-top.png")
           print("Rendered side, front and top from the exact branch voxel JSON.")
-          print("Scoop crop envelope: x=14..29, y=18..27, z=68..87.")
+          print("Tight scoop crop envelope: x=17..27, y=21..25, z=72..83.")
           PY
 
       - name: Upload scoop views and references
