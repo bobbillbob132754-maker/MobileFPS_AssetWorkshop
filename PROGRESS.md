@@ -356,3 +356,6 @@
 
 - **Fix preview deployment:** READY `dpl_FK2c8M4dLQVr65yE1JuUFX1LdC9W` at `https://new-car-model-preview-pgyek8nzy-new-project-d9d8.vercel.app`. This is an isolated preview deployment, not production.
 - **Deployment check:** Vercel reports READY. This confirms deployment availability only; no visual/browser test was performed and the car load still needs the user's phone check.
+
+
+- **404 follow-up from user screenshot:** The first fixed deployment was uploaded as src/index.html, so Vercel's root URL returned 404 NOT_FOUND. Corrected the deployment file path to root-level index.html and confirmed Vercel READY for `dpl_9fXHAiwq4iFoch2eJqBXUDuWeSRX` at `https://new-car-model-preview-985agf4ya-new-project-d9d8.vercel.app`. No viewer source or model changed in this path correction. Root URL has not yet been opened in a browser; the user must confirm it loads on phone.
