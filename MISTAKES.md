@@ -166,3 +166,10 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix attempt / status:** A different, self-contained projection script was committed to the screenshot branch so it no longer calls the faulty renderer. That replacement has **not been run or verified**. Per the two-failure stop rule, do not launch another attempt in this session.
 - **Prevention:** Add a small top-view indexing test before running the full orthographic job. Keep any renderer repair or screenshot experiment on a separate tools-only preview branch; never change the car model as part of screenshot setup.
 - **Impact:** No screenshot was produced. No model JSON, viewer, materials, main/live branch, checkpoint or protected GLB was changed.
+
+
+### Hood scoop flat-projection check — 31 December 2026
+- **What happened:** The first two screenshot runs using the shared orthographic renderer failed. A separate Pillow script was then used to draw directly from the Version 1.5 voxel blocks. It completed successfully and produced side, front and top PNGs plus both registered reference images. The artifacts were downloaded and opened for visual inspection.
+- **Finding:** The separate script avoids the renderer's NumPy top-view indexing fault. Its output is a flat voxel projection, not a lit 3D/browser render. The tight top projection shows the cap and base rim, but cannot show the hidden ribbed surfaces under the cap; the side projection is a silhouette and does not reproduce the reference's perspective depth. Do not treat flat projections as a full visual match.
+- **Prevention:** Use these views to confirm block envelopes and face placement only. Use the reference perspective for depth/visual judgement; do not claim rendered appearance from flat colour projections.
+- **Car impact:** None. Only the screenshot workflow on the isolated check branch changed; Version 1.5 voxel JSON stayed unchanged.
