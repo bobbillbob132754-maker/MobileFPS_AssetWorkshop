@@ -140,3 +140,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Deployment:** Vercel preview dpl_FTVGERnQjqkC3YPdzGN11VJzh6n6, READY. Page, model JSON, and reference image returned HTTP 200.
 - **Visual check:** No browser screenshot was available. User will inspect on phone and send a screenshot. Do not claim visual verification.
 - **Car protection:** No car/model data changed.
+
+
+### Left-side comparison hub alignment — 31 December 2026
+- **What happened:** User reported the white model wheel-centre dots were about one block above the reference wheel middles and asked to remove the green guide lines.
+- **Cause:** The model projection's vertical anchor was one model block too high relative to the requested hub alignment.
+- **Fix:** On a new isolated branch, shifted the complete model projection down by one block, so the white dots remain attached to the model. Removed the vertical green guides while keeping the green reference hub dots.
+- **Prevention:** Move the model projection and its model markers together; keep reference markers independent. Remove guide strokes without deleting the reference centre dots.
+- **Verification:** Saved page fetched back; only the comparison HTML changed. Model JSON SHA stayed identical to the source branch. New Vercel deployment is READY; page, model and reference endpoints returned HTTP 200. Browser-rendered overlay and physical phone view were not independently checked.
+- **Car protection:** No car/model/viewer, main/live, checkpoint or protected GLB changes.
