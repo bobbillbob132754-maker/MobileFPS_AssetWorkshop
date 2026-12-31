@@ -370,3 +370,6 @@
 - **Risk/limit:** If the source GLB has wheels merged into an unnamed mesh and uses the same material as the body, the name-based wheel rule cannot identify them. The source material colour and texture sampling should still restore visible colour variation where the source actually contains it. This has not yet been verified against a rendered model.
 - **Not checked:** Actual 3D render, wheel geometry, front/side/back/top views, texture sampling appearance, Android phone performance and browser console. The prior automated browser route failed twice and remains stopped under the project rule.
 - **Publication:** Not published. This is a draft preview only.
+
+- **Preview deployment:** Vercel reports READY for `dpl_2ZTbBEoc9TTR8HdEkS2gabtj7sAL` at `https://new-car-model-preview-psc7qgf5t-new-project-d9d8.vercel.app`. A first deployment request was rejected because the API does not accept the literal preview target; the corrected request omitted the target and succeeded. No paid browser testing was used.
+- **Verification boundary:** Source edits and Vercel READY were confirmed. The new render has not been seen yet. The phone screenshot is still required to confirm wheels and colour recovery.
