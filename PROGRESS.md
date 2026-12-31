@@ -163,3 +163,11 @@
 - **Scope:** Material properties only. Candidate 06 geometry and viewer lighting are unchanged; viewer source is byte-for-byte identical to pass 01. Stored counts remain 1,125 and 2,236 mirrored placements.
 - **Preview:** READY isolated deployment `dpl_GE11igbxTcA3vxYH6r6RZRQGXBLs` at `https://obsidian-circuit-voxel-gt-preview-6oeebzkz2-new-project-d9d8.vercel.app/`; page/model endpoints HTTP 200; no deployment aliases. Exact 1.2 material appearance has not had a fresh WebGL screenshot or seven-camera comparison, so record that limitation when reviewing. Not published.
 - **Next:** User reviews satin body paint and reduced metallic sheen; preserve this branch as the material experiment and keep main/live untouched.
+
+
+## Active isolated preview pointer — metallic graphite paint and shadow pass 01 (31 December 2026)
+
+- **Branch:** `preview/metallic-paint-shadow-pass-2026-12-31`, based on the satin material realism pass.
+- **Scope:** Armour material `a`, directional shadow quality and lighting balance only. Exact Candidate 06 voxel geometry preserved (1,125 stored boxes / 2,236 mirrored placements); no main/live or protected GLB changes.
+- **Preview:** READY isolated Vercel deployment `dpl_CtGwEXd9g3QDkQeE7qsqGZUh8U4N` at `https://obsidian-circuit-voxel-gt-preview-7j8vdtczd-new-project-d9d8.vercel.app/`; seven matched browser camera captures, orbit/zoom, no page/console/request errors; no aliases. Physical Android shadow appearance remains untested. Not published.
+- **Next:** User reviews the metallic paint and shadow visibility before any further tuning.
