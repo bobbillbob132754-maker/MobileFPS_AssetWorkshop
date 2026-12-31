@@ -1,0 +1,56 @@
+name: Hood scoop fine-grid visual check
+on:
+  push:
+    branches:
+      - preview/hood-scoop-fine-grid-2026-12-31
+    paths:
+      - web-viewer/index.html
+      - web-viewer/voxel-model.json
+      - web-viewer/hood-scoop-comparison.html
+      - scripts/capture_hood_scoop.cjs
+      - scripts/crop_hood_reference.py
+      - .github/workflows/hood-scoop-visual.yml
+permissions:
+  contents: write
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Install browser tools
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+          python3 -m pip install --user Pillow
+      - name: Prepare current and experiment viewers
+        env:
+          BASE_SHA: d277e95493e9c4db5ef268fb377aad2b557914f8
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/hood-scoop-run/current /tmp/hood-scoop-run/experiment web-viewer/captures
+          git show "$BASE_SHA:web-viewer/voxel-model.json" > /tmp/hood-scoop-run/current/voxel-model.json
+          cp web-viewer/index.html /tmp/hood-scoop-run/current/index.html
+          cp web-viewer/index.html /tmp/hood-scoop-run/experiment/index.html
+          cp web-viewer/voxel-model.json /tmp/hood-scoop-run/experiment/voxel-model.json
+      - name: Capture phone-size 3D views
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8000 --directory /tmp/hood-scoop-run >/tmp/hood-scoop-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          sleep 2
+          node scripts/capture_hood_scoop.cjs
+      - name: Crop registered reference views
+        run: python3 scripts/crop_hood_reference.py
+      - name: Save screenshots to this preview branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-viewer/captures
+          if ! git diff --cached --quiet; then
+            git commit -m "Add hood scoop current and fine-grid comparison views"
+            git push origin HEAD
+          fi
