@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hood scoop fine-grid comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b111a;color:#eaf1f8;font:14px system-ui,sans-serif;padding:14px}
+header{max-width:1100px;margin:0 auto 14px}h1{font-size:19px;margin:0 0 6px}p{line-height:1.45;color:#bbc9d8;margin:5px 0 12px}
+a{color:#9bd2ff} .open{display:inline-block;padding:10px 13px;border:1px solid #49637b;border-radius:10px;background:#17283a;text-decoration:none;margin:4px 0 12px}
+main{max-width:1100px;margin:auto;display:grid;gap:14px}
+section{border:1px solid #32465b;border-radius:12px;padding:12px;background:#111b27}
+h2{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+figure{margin:0;min-width:0}figcaption{font-size:12px;color:#b9c8d7;margin:0 0 5px}
+img{display:block;width:100%;height:auto;aspect-ratio:1.25;object-fit:contain;background:#080d13;border-radius:7px;border:1px solid #2a3b4d}
+.note{font-size:12px;color:#9fb0c2}
+@media(max-width:640px){body{padding:10px}.grid{grid-template-columns:1fr}.grid figure{display:grid;grid-template-columns:92px 1fr;align-items:start;gap:8px}.grid figcaption{margin-top:5px}img{max-height:220px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Hood scoop · fine-grid experiment</h1>
+<p>Current model from commit d277e954, the fine-grid experiment, and the registered reference. Side, front and top crops focus on the scoop. The two model columns are browser screenshots; the reference column is cropped from the original five-view sheet.</p>
+<a class="open" href="./">Open the interactive 3D car preview</a>
+<p class="note">The experiment changes only the scoop's selected armour/metal pieces. The base remains 11 wide × 12 long × 4 high in the original physical scale; the lid remains 9 × 9. The three existing lights and the rest of the car are retained.</p>
+</header>
+<main>
+<section><h2>Side view</h2><div class="grid">
+<figure><figcaption>Current · d277e954</figcaption><img src="./captures/current-side.png" alt="Current model side view"></figure>
+<figure><figcaption>Experiment · fine grid</figcaption><img src="./captures/experiment-side.png" alt="Fine-grid experiment side view"></figure>
+<figure><figcaption>Reference · left side</figcaption><img src="./captures/reference-side.png" alt="Reference side view crop"></figure>
+</div></section>
+<section><h2>Front view</h2><div class="grid">
+<figure><figcaption>Current · d277e954</figcaption><img src="./captures/current-front.png" alt="Current model front view"></figure>
+<figure><figcaption>Experiment · fine grid</figcaption><img src="./captures/experiment-front.png" alt="Fine-grid experiment front view"></figure>
+<figure><figcaption>Reference · front</figcaption><img src="./captures/reference-front.png" alt="Reference front view crop"></figure>
+</div></section>
+<section><h2>Top view</h2><div class="grid">
+<figure><figcaption>Current · d277e954</figcaption><img src="./captures/current-top.png" alt="Current model top view"></figure>
+<figure><figcaption>Experiment · fine grid</figcaption><img src="./captures/experiment-top.png" alt="Fine-grid experiment top view"></figure>
+<figure><figcaption>Reference · top</figcaption><img src="./captures/reference-top.png" alt="Reference top view crop"></figure>
+</div></section>
+<section><h2>Whole-car regression</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<figure><figcaption>Current car</figcaption><img src="./captures/current-whole-car.png" alt="Current whole car"></figure>
+<figure><figcaption>Experiment car</figcaption><img src="./captures/experiment-whole-car.png" alt="Experiment whole car"></figure>
+</div></section>
+</main>
+</body></html>
