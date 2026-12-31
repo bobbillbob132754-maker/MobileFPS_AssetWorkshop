@@ -15,7 +15,7 @@ button{pointer-events:auto;border:1px solid #52657d;background:#172434ef;color:#
 </head>
 <body>
 <div id="view"></div>
-<div id="bar"><h1>OBSIDIAN CIRCUIT GT · SHAPE PASS 01</h1><button id="reset">Reset view</button></div>
+<div id="bar"><h1>OBSIDIAN CIRCUIT GT · METALLIC PAINT + SHADOW PASS</h1><button id="reset">Reset view</button></div>
 <div id="status">Building updated voxel model…</div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -48,25 +48,29 @@ try{
  pmremGenerator.dispose();
 
  // A controlled studio rig: warm key, neutral fill and a cool rear edge.
- scene.add(new THREE.HemisphereLight(0xcbd8e8,0x292d35,0.9));
- const key=new THREE.DirectionalLight(0xffe8d3,3.0);
+ scene.add(new THREE.HemisphereLight(0xcbd8e8,0x292d35,0.48));
+ const key=new THREE.DirectionalLight(0xffe8d3,3.1);
  key.position.set(7,10,8);
  key.castShadow=true;
  key.shadow.mapSize.set(2048,2048);
- key.shadow.camera.left=-8;key.shadow.camera.right=8;
- key.shadow.camera.top=8;key.shadow.camera.bottom=-8;
- key.shadow.bias=-0.00015;
+ key.shadow.camera.left=-5.5;key.shadow.camera.right=5.5;
+ key.shadow.camera.top=5.5;key.shadow.camera.bottom=-5.5;
+ key.shadow.camera.near=0.5;key.shadow.camera.far=30;
+ key.shadow.bias=-0.0001;
+ key.shadow.normalBias=0.025;
+ key.shadow.radius=2;
+ key.shadow.camera.updateProjectionMatrix();
  scene.add(key);
- const fill=new THREE.DirectionalLight(0xd2dff0,1.25);
+ const fill=new THREE.DirectionalLight(0xd2dff0,0.75);
  fill.position.set(-8,4,5);
  scene.add(fill);
- const frontFill=new THREE.DirectionalLight(0xffe3c8,1.05);
+ const frontFill=new THREE.DirectionalLight(0xffe3c8,0.55);
  frontFill.position.set(0,3,10);
  scene.add(frontFill);
- const rim=new THREE.DirectionalLight(0x9bbbdc,1.6);
+ const rim=new THREE.DirectionalLight(0x9bbbdc,1.0);
  rim.position.set(-7,5,-7);
  scene.add(rim);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x111820,roughness:.78,metalness:.18}));
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x0d131b,roughness:.94,metalness:.02}));
  floor.rotation.x=-Math.PI/2;
  floor.position.y=-.025;
  floor.receiveShadow=true;
@@ -87,7 +91,7 @@ try{
  if(!dataResponse.ok)throw new Error('Could not load updated voxel source ('+dataResponse.status+')');
  const data=await dataResponse.json();
  const root=new THREE.Group();
- root.name='ObsidianCircuitVoxelGT_ShapePass01';
+ root.name='ObsidianCircuitVoxelGT_MetallicPaintShadowPass01';
  scene.add(root);
  const unit=Number(data.voxelSize);
  const boxGeo=new THREE.BoxGeometry(1,1,1);
