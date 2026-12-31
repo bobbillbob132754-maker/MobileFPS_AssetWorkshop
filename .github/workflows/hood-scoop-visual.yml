@@ -1,4 +1,5 @@
 name: Hood scoop layered rebuild visual check
+
 on:
   push:
     branches:
@@ -9,7 +10,6 @@ on:
       - preview/hood-scoop-contact-light-step-repair-2026-12-31
       - preview/hood-scoop-cap-front-join-2026-12-31
       - preview/hood-scoop-cap-outline-debug-2026-12-31
-      - preview/hood-scoop-cap-front-join-2026-12-31
     paths:
       - web-viewer/index.html
       - web-viewer/voxel-model.json
@@ -18,8 +18,11 @@ on:
       - scripts/capture_hood_scoop_debug.cjs
       - scripts/crop_hood_reference.py
       - .github/workflows/hood-scoop-visual.yml
+  workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
   screenshots:
     runs-on: ubuntu-24.04
@@ -27,11 +30,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
+
       - name: Install browser tools
         run: |
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
           python3 -m pip install --user Pillow
+
       - name: Prepare current and experiment viewers
         env:
           BASE_SHA: c1e1bdc5aa59225a36d1208cd93ae84ad1736352
@@ -42,6 +47,7 @@ jobs:
           cp web-viewer/index.html /tmp/hood-scoop-run/current/index.html
           cp web-viewer/index.html /tmp/hood-scoop-run/experiment/index.html
           cp web-viewer/voxel-model.json /tmp/hood-scoop-run/experiment/voxel-model.json
+
       - name: Capture phone-size 3D views
         run: |
           set -euo pipefail
@@ -51,16 +57,18 @@ jobs:
           sleep 2
           node scripts/capture_hood_scoop.cjs
           node scripts/capture_hood_scoop_debug.cjs
+
       - name: Crop registered reference views
         run: python3 scripts/crop_hood_reference.py
-      - name: Save screenshots to this preview branch
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web-viewer/captures
-          if ! git diff --cached --quiet; then
-            git commit -m "Add hood scoop before and layered rebuild views"
-            git pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin HEAD
-          fi
+
+      - name: Upload debug-layer screenshot artifact
+        uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18b
+        with:
+          name: hood-scoop-debug-views-${{ github.run_number }}
+          path: |
+            web-viewer/captures/debug-side.png
+            web-viewer/captures/debug-front.png
+            web-viewer/captures/debug-angled.png
+            web-viewer/captures/debug-check.json
+          if-no-files-found: error
+          retention-days: 7
