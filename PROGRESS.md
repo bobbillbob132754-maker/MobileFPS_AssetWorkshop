@@ -269,3 +269,16 @@
 - **Visual checks:** Not yet performed at this log entry. Browser rendering, block count, orbit/zoom, phone-size screenshot and side-by-side comparison against the smooth version remain to be checked.
 - **Publication:** Not published. Main, live site, the other vehicle branches, the approved checkpoints and protected GLB remain untouched.
 - **Next:** Deploy this viewer as an isolated preview, check the build and interaction, then ask the user to review it on their phone. Do not publish without the exact command `PUBLISH`.
+
+
+## 31 December 2026 — Roblox-style voxel preview deployment
+
+- **Deployment:** READY preview `dpl_EKnY2uhdgdDWCKjnATHD1HbzB7Bi` at https://new-car-model-preview-mqjs6zegm-new-project-d9d8.vercel.app. No production target or alias.
+- **Source:** Branch `preview/new-car-roblox-voxel-2026-12-31`, commit `36208be2038bed6a3d7828818cededca9399e5ef`. Viewer file: `new-car-voxel-viewer/index.html`.
+- **Viewer implementation:** Loads the original GLB from the accepted mirror-green branch and samples its triangles onto a 64-cell-longest-axis grid. It renders cube instances with small seams, reflective emerald material and mint circuit accents.
+- **Deployment check:** Vercel reports the deployment state as READY. This confirms the static preview deployment completed; it does not prove the browser-side voxel generation worked.
+- **Not checked:** The viewer was not opened in a real browser session. Runtime GLB loading, generated block count, visual quality, orbit/zoom, phone-size screenshot, and physical Android rendering remain unverified. A web page fetch could not inspect the running 3D scene.
+- **Local test limitation:** The container could not retrieve the raw GLB for an offline render, so no local screenshot or export was made. Do not repeat the same failed container download route; use a browser-based test or a user-provided screenshot for the next check.
+- **Preservation:** Smooth mirror branch, original uploaded GLB, main/live viewer, old Obsidian voxel car, other vehicle branches, checkpoints and protected GLB remain unchanged.
+- **Publication:** Not published.
+- **Next:** User opens the isolated preview and sends a screenshot or reports what appears. Check any runtime issue before refining the block shape.
