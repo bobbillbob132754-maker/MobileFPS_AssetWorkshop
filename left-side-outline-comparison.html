@@ -10,12 +10,12 @@ label{display:flex;justify-content:space-between;gap:12px;margin:14px 2px 6px;fo
 small{display:block;color:#aab6c4;margin-top:10px;line-height:1.4}#error{color:#ffb4a9}
 </style></head><body>
 <h1>Left side — reference vs model outline</h1>
-<p>Both cars face left. The full bottom-left LEFT SIDE panel is used. Red = extra on the model; blue = missing from the model. Green marks the aligned wheel centres.</p>
+<p>Both cars face left. The full bottom-left LEFT SIDE panel is used. Red = extra on the model; blue = missing from the model. Green marks the measured reference wheel centres.</p>
 <div class="panel"><canvas id="view" width="900" height="286" aria-label="Full left-side reference with red and blue model outline differences"></canvas>
 <label for="fade"><span>Difference overlay</span><output id="amount">75%</output></label><input id="fade" type="range" min="0" max="100" value="75">
 <div class="legend"><span><i class="swatch red"></i>Extra on model</span><span><i class="swatch blue"></i>Missing from model</span></div>
 <small id="status">Loading the left-side panel and voxel model…</small>
-<small>Crop: 3%–49% across and 63%–89% down the original five-view sheet. Wheelbase: 54 blocks. The two reference wheel-centre marks are visually placed, so a small pixel-level uncertainty remains.</small>
+<small>Crop: 3%–49% across and 63%–89% down the original five-view sheet. Wheelbase: 54 blocks. Green marks are converted from full-sheet pixels into the cropped panel; the model projection anchors remain unchanged.</small>
 <small id="error"></small></div>
 <script>
 (async()=>{
@@ -37,8 +37,17 @@ try{
   const i=(y*W+x)*4;
   if(ref[i]<224||ref[i+1]<224||ref[i+2]<224)refMask[y*W+x]=1;
  }
- // Wheel centres measured as positions within the requested left-side crop.
- const frontX=W*.234,rearX=W*.792,wheelY=H*.673;
+ // Ignore the long printed ground baseline below the car, not the vehicle silhouette.
+ for(let y=Math.floor(H*.88);y<H;y++){
+  let run=0;for(let x=0;x<W;x++)if(refMask[y*W+x])run++;
+  if(run>W*.30)for(let x=0;x<W;x++)refMask[y*W+x]=0;
+ }
+ // Keep the original model projection anchors unchanged: these are what made the model line up.
+ const frontX=W*.234,rearX=W*.792,modelWheelY=H*.673;
+ // Convert full-sheet hub pixels into coordinates inside the cropped left-side canvas.
+ const markerFrontX=((226-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;
+ const markerRearX=((648-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;
+ const markerY=((725-img.naturalHeight*.63)/(img.naturalHeight*.26))*H;
  const scale=(rearX-frontX)/54;
  const modelMask=new Uint8Array(W*H);
  function b36(v){return parseInt(v,36)}
@@ -50,8 +59,8 @@ try{
    if(![y,z,dy,dz].every(Number.isFinite))continue;
    const x0=frontX+(75.5-(z+dz))*scale;
    const x1=frontX+(75.5-z)*scale;
-   const y0=wheelY-((y+dy)-9)*scale;
-   const y1=wheelY-(y-9)*scale;
+   const y0=modelWheelY-((y+dy)-9)*scale;
+   const y1=modelWheelY-(y-9)*scale;
    const left=Math.max(0,Math.floor(Math.min(x0,x1))),right=Math.min(W-1,Math.ceil(Math.max(x0,x1)));
    const top=Math.max(0,Math.floor(Math.min(y0,y1))),bottom=Math.min(H-1,Math.ceil(Math.max(y0,y1)));
    for(let py=top;py<=bottom;py++)for(let px=left;px<=right;px++)modelMask[py*W+px]=1;
@@ -69,7 +78,7 @@ try{
   ctx.clearRect(0,0,W,H);ctx.drawImage(refCanvas,0,0);
   ctx.globalAlpha=Number(fade.value)/100;ctx.drawImage(diff,0,0);ctx.globalAlpha=1;
   ctx.save();ctx.strokeStyle='#18a66a';ctx.fillStyle='#18a66a';ctx.lineWidth=2;ctx.setLineDash([7,5]);
-  for(const x of [frontX,rearX]){ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,H-8);ctx.stroke();ctx.beginPath();ctx.arc(x,wheelY,5,0,Math.PI*2);ctx.fill()}
+  for(const x of [markerFrontX,markerRearX]){ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,H-8);ctx.stroke();ctx.beginPath();ctx.arc(x,markerY,5,0,Math.PI*2);ctx.fill()}
   ctx.restore();amount.value=fade.value+'%';
  }
  fade.addEventListener('input',paint);paint();
