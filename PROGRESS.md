@@ -405,3 +405,14 @@
 - Verified the page, model JSON and reference image endpoints each returned HTTP 200. The Git-linked deployment route failed with `git_info_fail`; a direct source-file deployment was used instead and succeeded. The failure and workaround are recorded in MISTAKES.md.
 - **Not verified:** Actual browser execution/rendering of the canvas overlay and slider; no physical Android test. Reference wheel-centre pixel positions are visually selected, so alignment has small pixel uncertainty. HTTP 200 only confirms files are served.
 - **Car protection:** No voxel model, viewer, materials, checkpoint, main/live site or protected GLB was changed. No approval or publication.
+
+
+## Left-side comparison crop correction — 31 December 2026
+
+- **User-reported issue:** The previous comparison showed the wrong panel (reported as FRONT) instead of the full bottom-left LEFT SIDE panel.
+- **Cause found:** The old page used fixed source-image crop pixels (50,575,760,250), without using the image's native dimensions. Those values did not match the actual reference sheet dimensions, so the selected source region was wrong.
+- **Correction:** Created isolated branch `preview/left-side-outline-crop-fix-2026-12-31` from the newer Candidate 06 branch `preview/cabin-window-gap-fill-2026-12-31`. The page now crops using native image percentages: x=3%, y=63%, width=46%, height=26%. The whole left-side panel is retained; the model projection is left-facing, and both wheel centres are aligned using the 54-block wheelbase. Voxel rectangles are projected as full rectangles rather than single points expanded by a fixed radius.
+- **Model integrity:** The page uses Candidate 06 model blob `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`; it is read-only. No car/model/viewer, main/live, checkpoint or protected GLB file was edited.
+- **Deployment:** READY Vercel deployment `dpl_8m5FUJyR3Egb5DgS7FL2DJXFhpRg`, URL `https://obsidian-circuit-voxel-gt-preview-li3kk63ux-new-project-d9d8.vercel.app/left-side-outline-comparison.html`. Page, model and reference image endpoints returned HTTP 200.
+- **Not checked:** A live browser canvas screenshot/visual render and slider interaction were not performed. HTTP 200 and source inspection do not prove the rendered overlay is visually correct. Wheel-centre positions are still visually estimated within the correct crop.
+- **Next:** User checks the fresh page on phone. If alignment is still off, use a real browser screenshot to calibrate wheel centres before any further claim of fit.
