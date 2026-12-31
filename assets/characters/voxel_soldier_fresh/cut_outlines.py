@@ -44,7 +44,7 @@ def remove_pink_crystals(rgb: np.ndarray, foreground: np.ndarray) -> tuple[np.nd
     """Keep every pink pixel enclosed by the body outline; trim only outside crystals."""
     a=rgb.astype(np.int16)
     r,g,b=a[:,:,0],a[:,:,1],a[:,:,2]
-    pink=foreground & (r>105) & (b>105) & ((r-g)>24) & ((b-g)>18) & (np.maximum(r,b)-g>48)
+    pink=foreground & (r>115) & (b>110) & ((r-g)>10) & ((b-g)>8) & ((np.minimum(r,b)-g)>18)
     # Fill holes only in a temporary copy used to classify pink pixels. Do not
     # add those filled background pixels to the actual mask: real limb gaps stay open.
     seed=foreground & ~pink
@@ -173,8 +173,10 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray
         for xi in range(nx):
             profile=arm[yi] if (xi < int(nx*.34) or xi > int(nx*.66)) else torso[yi]
             row[:,xi]=profile & fm[yi,xi]
-        # Top-down depth/width gate is applied to the whole silhouette.
-        row &= tm
+        # The overhead panel shows the upper body. Do not let its cropped
+        # lower edge cut away hips, shins or boots.
+        if yi < int(ny*0.58):
+            row &= tm
         vox[yi]=row
     # Keep boot bottoms intact: the final height rows are never clipped by
     # any crop or part split. The original silhouettes must reach the last
@@ -201,7 +203,7 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> tuple[np.ndarray
     return vox,{"grid":[nx,ny,nz],"occupied_voxels":int(len(coords)),
         "part_masks":{k:int(v.sum()) for k,v in parts.items()},
         "side_sources":{"torso":"rear_side (no-arm profile)","arms":"side (arm-visible profile)"},
-        "top_view_applied":"all heights","boots_bottom_rows_occupied":int(vox[-8:].sum())}
+        "top_view_applied":"upper 58 percent only","boots_bottom_rows_occupied":int(vox[-8:].sum())}
 
 
 def render_voxel_views(vox: np.ndarray, out_dir: Path) -> list[str]:
@@ -243,29 +245,33 @@ def render_voxel_views(vox: np.ndarray, out_dir: Path) -> list[str]:
     for name,axis,rev in [("voxel_front","front",False),("voxel_side","side",False),
                           ("voxel_back","front",True),("voxel_top","top",False)]:
         arr=ortho(name,axis,rev)
-        im=Image.fromarray(arr).resize((720,720),Image.Resampling.NEAREST)
+        im=Image.fromarray(arr)
+        # Enlarge without changing the true front/side/top proportions.
+        im=im.resize((im.width*5,im.height*5),Image.Resampling.NEAREST)
         path=out_dir/(name+".png"); im.save(path); names.append(path.name)
-    # Isometric view: draw exposed cube faces from front, right and top.
-    scale=7
-    canvas=Image.new("RGB",(900,900),(238,240,242))
+    # Isometric view: draw exposed cube faces in back-to-front order.
+    scale=5
+    canvas=Image.new("RGB",(900,1100),(238,240,242))
     draw=ImageDraw.Draw(canvas)
     occupied=np.argwhere(vox)
     occupied=sorted(occupied,key=lambda q:int(q[0]+q[1]+q[2]))
-    ox,oy=450,110
+    ox,oy=450,40
     for y,z,x in occupied:
         sx=ox+(int(x)-int(z))*scale
-        sy=oy+(int(x)+int(z))*scale//2+(ny-1-int(y))*scale
-        base=55+int(100*y/max(1,ny-1))
-        topc=(min(255,base+48),min(255,base+48),min(255,base+52))
-        left=(max(0,base-12),max(0,base-12),max(0,base-8))
-        right=(max(0,base-35),max(0,base-35),max(0,base-30))
-        # Visible faces only; draw order is back-to-front.
+        sy=oy+int(y)*scale+(int(x)+int(z))*scale//2
+        base=65+int(95*y/max(1,ny-1))
+        topc=(min(255,base+55),min(255,base+55),min(255,base+60))
+        left=(max(0,base-5),max(0,base-5),max(0,base))
+        right=(max(0,base-28),max(0,base-28),max(0,base-22))
         if z==0 or not vox[y,z-1,x]:
-            draw.polygon([(sx,sy),(sx+scale,sy+scale//2),(sx+scale,sy+scale+scale//2),(sx,sy+scale)],fill=left)
+            draw.polygon([(sx,sy),(sx+scale,sy+scale//2),
+                          (sx+scale,sy+scale+scale//2),(sx,sy+scale)],fill=left)
         if x==nx-1 or not vox[y,z,x+1]:
-            draw.polygon([(sx+scale,sy+scale//2),(sx+2*scale,sy),(sx+2*scale,sy+scale),(sx+scale,sy+scale+scale//2)],fill=right)
-        if y==ny-1 or not vox[y+1,z,x]:
-            draw.polygon([(sx,sy),(sx+scale,sy-scale//2),(sx+2*scale,sy),(sx+scale,sy+scale//2)],fill=topc)
+            draw.polygon([(sx+scale,sy+scale//2),(sx+2*scale,sy),
+                          (sx+2*scale,sy+scale),(sx+scale,sy+scale+scale//2)],fill=right)
+        if y==0 or not vox[y-1,z,x]:
+            draw.polygon([(sx,sy),(sx+scale,sy-scale//2),
+                          (sx+2*scale,sy),(sx+scale,sy+scale//2)],fill=topc)
     path=out_dir/"voxel_front_corner.png"; canvas.save(path); names.append(path.name)
     return names
 
@@ -373,7 +379,11 @@ def main():
     except RuntimeError:
         # Use a lightly closed foreground mask to reconnect tiny antialias gaps.
         views,_=find_views(ndi.binary_closing(fg,iterations=2))
-    masks={name:crop_mask(body,comp["box"]) for name,comp in views.items()}
+    masks={}
+    view_specks={}
+    for name,comp in views.items():
+        cropped=crop_mask(body,comp["box"])
+        masks[name],view_specks[name]=remove_floating_specks(cropped)
     hole_checks={name:hole_report(mask) for name,mask in masks.items()}
     bad={name:info for name,info in hole_checks.items() if info["large_body_core_holes"]}
     if bad:
@@ -397,7 +407,7 @@ def main():
     report={"input":src.name,"image_size":list(rgb.shape[1::-1]),
             "views":{k:{"box":v["box"],"area":v["area"]} for k,v in views.items()},
             "pink_pixels_removed_outside_body":int(pink.sum()),"pink_handling":pink_info,
-            "floating_speck_pixels_removed":specks_removed,"hole_checks":hole_checks,
+            "floating_speck_pixels_removed":specks_removed,"view_speck_pixels_removed":view_specks,"hole_checks":hole_checks,
             "background_rgb_estimate":bg.tolist(),"voxel_images":voxel_images,
             "voxel_result":carve_info,
             "outputs":[p.name for p in sorted(out.iterdir())]}
