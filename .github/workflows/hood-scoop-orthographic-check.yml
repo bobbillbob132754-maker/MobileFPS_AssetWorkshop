@@ -1,6 +1,7 @@
 name: Hood scoop orthographic check
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - preview/hood-scoop-check-2026-12-31
