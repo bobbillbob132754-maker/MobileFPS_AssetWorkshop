@@ -236,7 +236,8 @@ try{
      const mirroredPlacement=[mx0,y,z,mx1-mx0,dy,dz];
      if(debugScoopLayers){
       let layer=null;
-      if(key==='a'&&boxIndex===6)layer='neck';
+      if(key==='a'&&boxIndex===9)layer='cap';
+      else if(key==='a'&&(boxIndex===6||boxIndex===10))layer='neck';
       else if(key==='a'&&(boxIndex===7||boxIndex===8))layer='steps';
       else if(key==='g'&&boxIndex===9)layer='neck';
       else if((key==='a'&&boxIndex<=5)||(key==='g'&&(boxIndex<=8||boxIndex>=10)))layer='base';
