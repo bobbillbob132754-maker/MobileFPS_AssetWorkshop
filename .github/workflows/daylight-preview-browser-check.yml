@@ -1,12 +1,14 @@
 name: Daylight preview browser check
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - test/daylight-browser-check-2026-12-31
     paths:
       - .github/workflows/daylight-preview-browser-check.yml
       - tests/daylight-preview-browser-check.cjs
+      - PROGRESS.md
 
 permissions:
   contents: read
