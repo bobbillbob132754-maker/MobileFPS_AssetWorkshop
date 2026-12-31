@@ -83,3 +83,11 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - Fix attempted: add a fetch/rebase step before saving outputs. This has not been verified and may need care if tracked generated files are already modified in the runner.
 - Prevention: avoid concurrent branch writes while an output job is saving; use a safe queue/commit strategy and confirm the job pushes its outputs before treating them as saved.
 - Stop rule: Actions has failed twice in this task (push race, then Blender NumPy import). Per project rules, stop using Actions for further retries in this task. Do not claim the Blender renders or GLB exist until a later, separately authorised test succeeds.
+
+
+## Official Blender build render failure — 2026-12-31
+- Cause: the official Blender 4.5.16 Linux archive includes a working bundled Python/NumPy (preflight passed with NumPy 1.26.4), and GLB export completed, but the GitHub runner did not have the system graphics library `libEGL.so.1` needed by the render step.
+- Exact failure: `Couldn't open libEGL.so.1: libEGL.so.1: cannot open shared object file: No such file or directory`; Blender then aborted with exit code 134.
+- Outcome: no six-view render board was made; the workflow save step was skipped, so no GLB or images were saved to the preview branch. Do not claim a visual inspection.
+- Prevention for a future separately authorised attempt: check the official Blender build's runtime graphics-library requirements on the runner and verify required system libraries before rendering. Do not rerun this workflow without fresh user approval.
+- The user authorised one test only. Stop after this failure.
