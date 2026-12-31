@@ -179,3 +179,12 @@
 - **Scope:** Material entries `a` (body) and `c` (orange circuit) only. Candidate 06 voxel geometry is exactly preserved (1,125 stored boxes / 2,236 mirrored placements); viewer/shadow source is unchanged.
 - **Preview:** READY isolated deployment `dpl_AmU7in5qv1YK4hEyPQc3cJmHcXF2` at `https://obsidian-circuit-voxel-gt-preview-3yxsp3j39-new-project-d9d8.vercel.app/`; served model v1.4, seven camera positions captured, zoom works, no browser errors or failed requests, no deployment aliases. Physical Android display/touch and external bloom halo not checked. Not published.
 - **Next:** User checks the shinier body paint and translucent orange emissive circuit blocks before any further tuning.
+
+
+## Active isolated environment experiment pointer — outdoor daylight sky test 01 (31 December 2026)
+
+- **Branch:** `preview/daylight-sky-environment-2026-12-31`, based on accepted material version 1.4.
+- **Scope:** Viewer sky/environment, daylight lighting and ground presentation only. Model/material JSON unchanged; 1,125 stored blocks and 2,236 mirrored placements remain.
+- **Deployment:** READY isolated Vercel deployment `dpl_3rrTUmw2kQykbBbPiJtfUFEXekDr` at `https://obsidian-circuit-voxel-gt-preview-fuw0milep-new-project-d9d8.vercel.app/`; page/model endpoints HTTP 200; no deployment aliases.
+- **Verification status:** Not ready for visual review. WebGL render, orbit/zoom, console/network and seven-view checks could not be completed because the Vercel Hobby sandbox usage limit was reached. Do not interpret HTTP 200 as visual verification. No publication.
+- **Next:** Complete actual 3D browser checks after the usage limit resets; keep the accepted version 1.4 material preview and live site untouched.
