@@ -243,3 +243,16 @@
 - **Visual verification:** Deployment state checked as READY. The new browser render, reflection quality, orbit/zoom and Android rendering have not yet been visually checked by the assistant or user. User review is pending; do not describe the chrome effect as verified.
 - **Status:** Not published. Main, live site, original GLB and previous chrome branch are unchanged.
 - **Next:** User opens the high-shine preview and sends a phone screenshot. Adjust green/reflection balance only after review.
+
+
+## New uploaded GLB car — near-mirror emerald chrome pass (31 December 2026)
+
+- **Starting point:** `preview/new-car-chrome-green-high-shine-2026-12-31`, viewer blob SHA `5e2159cac13ca695337fe812293090e3960d8bbf`. User asked for a finish that is almost mirror-like after reviewing the first high-shine preview.
+- **New preview branch:** `preview/new-car-mirror-chrome-green-2026-12-31`.
+- **Diagnosis:** The first reflection setup used a general room environment, which supplied broad ambient reflections but few clear, high-contrast shapes. It did not create the strong strip reflections expected from mirror chrome.
+- **Change:** Added bright white studio softboxes, a ceiling panel and green edge panels to the PMREM environment. Changed body material to `MeshPhysicalMaterial`: metalness 1.0, roughness 0.035, clearcoat 0.72, clearcoat roughness 0.045 and environment intensity 3.1. Kept the emerald vertex colours, mint circuit paths, dark trim and original GLB. No geometry or vertex positions changed; zero model vertices edited.
+- **Viewer blob SHA:** `439959fdc3f78dd2056890bc35509b5101e5e569`; commit `6f1f4b5dea16aae419905d1749c048d06cb06955`.
+- **Preview deployment:** READY `dpl_AdX9YTWBoxXou7axmwkVTuK6Lesm` at `https://new-car-model-preview-f6htla5qi-new-project-d9d8.vercel.app`. Preview only.
+- **Checks:** Vercel deployment state confirmed READY; source checked for exact studio panels and mirror material settings. Visual browser render, reflection quality, orbit/zoom and Android rendering are not checked by the assistant. The user's phone screenshot is still required to judge whether the effect meets the mirror target.
+- **Status:** Not published. Main/live site, source GLB and previous chrome branches unchanged.
+- **Next:** User reviews the latest preview; adjust only if the mirror highlights obscure the emerald colour or circuit accents.
