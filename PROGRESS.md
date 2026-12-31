@@ -327,3 +327,13 @@
 - **Current saved scoop dimensions (exact source coordinates):** lid x=18–26, z=73–81 at y=25 (9×9×1); base envelope x=17–27, z=72–83, y=21–24 (11×12 footprint, four levels); three-light front face remains at z=83. These are the existing Version 1.5 refit dimensions, not new Option B measurements.
 - **Decision:** Option B remains a reasonable direction based on the user's observation that the cap is about right and the ribbed/light section is too long and chunky, but its exact shorter dimensions are **not established**. Do not invent dimensions or edit the car until the reference views can be visually checked and the user approves.
 - **Protection:** Main/live, checkpoint, selected Version 1.5 branch, protected GLB and car model remain unchanged. No publication.
+
+
+## 31 December 2026 — Hood scoop separate block-projection check
+
+- **Method:** Added a separate Pillow script in the screenshot-only workflow on `preview/hood-scoop-check-2026-12-31`. It reads the Version 1.5 voxel JSON directly and draws side, front and top projections; it does not call the faulty shared NumPy renderer.
+- **Run:** GitHub Actions run 52979812158 completed successfully. Artifact 18336086231 contains the three current scoop projections and both registered reference images. All three PNGs and the five-view reference were downloaded and opened.
+- **Comparison:** The front projection confirms the three-light arrangement. The tight top projection shows the 9×9 cap sitting within the 11×12 base envelope. The side projection confirms the base is four blocks tall beneath a one-block cap. Against the reference, the ribbed base/light housing is still too deep and heavy; Option B remains the recommended direction. Limitation: these are flat voxel projections, not lit 3D renders. The top view hides rib details beneath the cap, and the side view loses perspective depth. Do not claim a complete perspective match.
+- **Exact current dimensions:** Cap 9×9×1; base 11×12×4; front light panel about 7×1×2 with three light positions. Current source coordinates: cap x=18–26, z=73–81, y=25; base x=17–27, z=72–83, y=21–24.
+- **Proposed Option B (estimated plan only, not applied):** Keep cap 9×9×1. Reduce base footprint to 11×9 and height to 3 blocks. Keep the three lights, in a neater 7×1×2 front panel with each light 1×2 and the existing spacing. Reposition supports to meet the shortened base cleanly. Final exact coordinates and rib pattern still need a shape pass against the reference.
+- **Protection:** No voxel JSON, viewer, car part, main/live branch, checkpoint or protected GLB changed. Only the workflow on this check branch and the two notes files changed. No car edit or publication.
