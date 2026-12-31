@@ -1,0 +1,79 @@
+name: Fast daylight graphite colour before-after check
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/daylight-graphite-colour-fast-check-2026-12-31
+    paths:
+      - .github/workflows/graphite-colour-preview-fast.yml
+      - tests/graphite-colour-preview-check.cjs
+      - web-viewer/index.html
+      - web-viewer/voxel-model.json
+
+permissions:
+  contents: read
+
+jobs:
+  browser-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out isolated colour test branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.55.0 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+
+      - name: Prepare exact before and after sources
+        run: |
+          set -euo pipefail
+          BASE_REF=preview/daylight-sky-environment-2026-12-31
+          git fetch --no-tags origin "$BASE_REF:refs/remotes/origin/$BASE_REF"
+          BASE=refs/remotes/origin/$BASE_REF
+          test "$(git rev-parse "$BASE:web-viewer/index.html")" = "dd46f799b4d5d91dc22bd9bc096329daa93b4528"
+          test "$(git rev-parse "$BASE:web-viewer/voxel-model.json")" = "31a75393c22e039c35994d78b3ade991512c3399"
+          test "$(git rev-parse HEAD:web-viewer/index.html)" = "f5a4c72e3c69dc313d1ef08be66df3a6d41a2941"
+          test "$(git rev-parse HEAD:web-viewer/voxel-model.json)" = "fdb592f7313634e0f0a853d9b8ab6dc3df9e45e8"
+          mkdir -p /tmp/colour-before /tmp/colour-after
+          git show "$BASE:web-viewer/index.html" > /tmp/colour-before/index.html
+          git show "$BASE:web-viewer/voxel-model.json" > /tmp/colour-before/voxel-model.json
+          cp web-viewer/index.html web-viewer/voxel-model.json /tmp/colour-after/
+          python3 -m http.server 4173 --directory /tmp/colour-before > /tmp/colour-before.log 2>&1 &
+          echo $! > /tmp/colour-before.pid
+          python3 -m http.server 4174 --directory /tmp/colour-after > /tmp/colour-after.log 2>&1 &
+          echo $! > /tmp/colour-after.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/voxel-model.json >/dev/null && curl --fail --silent http://127.0.0.1:4174/voxel-model.json >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/voxel-model.json >/dev/null
+          curl --fail --silent http://127.0.0.1:4174/voxel-model.json >/dev/null
+
+      - name: Render matched before and after views
+        env:
+          BASELINE_URL: http://127.0.0.1:4173/
+          CANDIDATE_URL: http://127.0.0.1:4174/
+        run: node tests/graphite-colour-preview-check.cjs
+
+      - name: Stop local preview servers
+        if: always()
+        run: |
+          if [ -f /tmp/colour-before.pid ]; then kill "$(cat /tmp/colour-before.pid)" 2>/dev/null || true; fi
+          if [ -f /tmp/colour-after.pid ]; then kill "$(cat /tmp/colour-after.pid)" 2>/dev/null || true; fi
+
+      - name: Save before-after screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daylight-graphite-colour-before-after-fast
+          path: artifacts/graphite-colour-check/
+          if-no-files-found: warn
+          retention-days: 3
