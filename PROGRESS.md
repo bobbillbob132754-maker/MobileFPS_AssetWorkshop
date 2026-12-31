@@ -414,3 +414,13 @@
 
 - Isolated Vercel preview deployment `dpl_EcVYqVofRvNGn5LpSs1GLHE9yZaC` is READY. Viewer and model endpoints returned HTTP 200; exact model version 1.8 and fine-grid data were served. Share URL: https://obsidian-circuit-hood-scoop-rebuild-74eh8c75i-new-project-d9d8.vercel.app/?view=front&focus=scoop&clean=1&debug=layers&_vercel_share=15mQknR12XFdJwH6lbukxtZDLPG1t3W1 (expires 1 January 2027 17:07:04 UTC). No production alias.
 - GitHub Actions visual run [53014063169](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53014063169) was started. At last check it was still in checkout; no screenshots had been saved or opened. Treat all rendered geometry claims as unverified until the workflow completes and images are inspected.
+
+
+## 31 December 2026 — Hood scoop cap/front-wall bridge and debug outlines
+
+- **User request:** Keep the hood join and purple rear steps; make the blue cap visible; close the gap behind the tall yellow front wall; add thin black block outlines in debug mode only.
+- **Starting point:** `preview/hood-scoop-cap-front-join-2026-12-31`. Its first full phone-size screenshot run 53015786276 completed successfully. Side/front/angled captures were opened. Blue cap was visible in all three; front showed the three plus lights. The side view showed the lower portion of the front-wall gap remained open because the bridge only covered Y=36–38.25.
+- **Geometry correction:** On `preview/hood-scoop-cap-outline-debug-2026-12-31`, extended only the new green bridge from `[27,36,123,6.75,2.25,1.5]` to `[27,26.25,123,6.75,12,1.5]`, covering the full 12-unit height behind the yellow wall. The blue cap, hood-contact base and purple rear-step boxes were left unchanged. Model source edit is one existing box replacement; all original vehicle voxels/material definitions remain unchanged.
+- **Viewer-only outline change:** Added an EdgesGeometry/LineSegments overlay with thin near-black lines for all voxel placements. Creation is guarded by `debugScoopLayers`; normal mode creates no edge geometry or line materials. No normal-view appearance or material data was changed.
+- **Branch:** `preview/hood-scoop-cap-outline-debug-2026-12-31`. No production/main/checkpoint/protected GLB writes. Not approved or published.
+- **Verification pending:** No new screenshot run was started for this last branch update. The successful 53015786276 screenshots predate the full-height bridge and black outlines, so they are diagnostic only and must not be treated as proof of the final branch. New side/front/angled captures and normal-view regression still need to be made and opened. Physical Android display/touch remains untested.
