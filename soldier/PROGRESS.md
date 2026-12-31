@@ -63,3 +63,14 @@
 - Back view is the rear camera projection of the carved geometry. The reference does not contain a full-body top orthographic view, so the top view is not reference-verified.
 - This is still a draft. No approval is recorded. Do not update `asset/voxel-soldier`.
 - The interactive viewer source is saved, but no live hosted preview has been created or tested.
+
+
+## Automatic reference pipeline — 2026-12-31
+- Created `preview/soldier-auto-pipeline` from the latest `asset/voxel-soldier` commit (`982f2833019191e536855786777f300ab8d5feb6`).
+- Re-read soldier mistakes and shape-check notes. The shape skill file contains car-only steps; applied only the relevant rules: use actual sheet edges, do not guess missing views, and stop when a view cannot be aligned.
+- Inspected the existing root `cut_outlines.py`; it used hard-coded crop rectangles. Added a soldier-folder copy that estimates the page-grey background, flood-fills border-connected background, removes pink/magenta pixels, detects full-body panels from connected-component geometry, and identifies the compact overhead panel from the lower detail row.
+- Added voxel carving using front, side and back silhouette masks, with the top-down mask constraining upper-body depth/width.
+- Added a GitHub Actions workflow on the preview branch. It runs on new image/script pushes or manual dispatch, installs Pillow/NumPy/SciPy, generates the comparison PNG, outline overlay, masks, voxel NPZ and report, then commits outputs to the same preview branch.
+- The workflow uses a public repository and a standard GitHub-hosted runner. No external AI or paid service is used. No paid service was enabled.
+- First workflow test was triggered against the committed soldier reference sheet. At the time of this note, the run is still being checked; do not claim success until the job and generated files are verified.
+- This is an automation draft, not an approved soldier model. Manual review is still needed for view identification, mask quality, top-view alignment, and voxel shape quality.
