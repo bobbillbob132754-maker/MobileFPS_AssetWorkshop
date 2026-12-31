@@ -171,3 +171,11 @@
 - **Scope:** Armour material `a`, directional shadow quality and lighting balance only. Exact Candidate 06 voxel geometry preserved (1,125 stored boxes / 2,236 mirrored placements); no main/live or protected GLB changes.
 - **Preview:** READY isolated Vercel deployment `dpl_CtGwEXd9g3QDkQeE7qsqGZUh8U4N` at `https://obsidian-circuit-voxel-gt-preview-7j8vdtczd-new-project-d9d8.vercel.app/`; seven matched browser camera captures, orbit/zoom, no page/console/request errors; no aliases. Physical Android shadow appearance remains untested. Not published.
 - **Next:** User reviews the metallic paint and shadow visibility before any further tuning.
+
+
+## Active isolated preview pointer — shinier metallic graphite and translucent orange glow pass 01 (31 December 2026)
+
+- **Branch:** `preview/metallic-paint-orange-translucent-glow-2026-12-31`, based on the metallic paint and shadow pass.
+- **Scope:** Material entries `a` (body) and `c` (orange circuit) only. Candidate 06 voxel geometry is exactly preserved (1,125 stored boxes / 2,236 mirrored placements); viewer/shadow source is unchanged.
+- **Preview:** READY isolated deployment `dpl_AmU7in5qv1YK4hEyPQc3cJmHcXF2` at `https://obsidian-circuit-voxel-gt-preview-3yxsp3j39-new-project-d9d8.vercel.app/`; served model v1.4, seven camera positions captured, zoom works, no browser errors or failed requests, no deployment aliases. Physical Android display/touch and external bloom halo not checked. Not published.
+- **Next:** User checks the shinier body paint and translucent orange emissive circuit blocks before any further tuning.
