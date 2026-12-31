@@ -15,7 +15,7 @@ button{pointer-events:auto;border:1px solid #52657d;background:#172434ef;color:#
 </head>
 <body>
 <div id="view"></div>
-<div id="bar"><h1>OBSIDIAN CIRCUIT GT · METALLIC PAINT + SHADOW PASS</h1><button id="reset">Reset view</button></div>
+<div id="bar"><h1>OBSIDIAN CIRCUIT GT · DAYLIGHT ENVIRONMENT</h1><button id="reset">Reset view</button></div>
 <div id="status">Building updated voxel model…</div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
@@ -23,12 +23,47 @@ button{pointer-events:auto;border:1px solid #52657d;background:#172434ef;color:#
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {Sky} from 'three/addons/objects/Sky.js';
 const status=document.querySelector('#status'),host=document.querySelector('#view');
 try{
  const scene=new THREE.Scene();
- scene.background=new THREE.Color(0x090d13);
- scene.fog=new THREE.Fog(0x090d13,18,55);
+ scene.background=new THREE.Color(0xa9c6df);
+ scene.fog=new THREE.Fog(0xb7c9d8,65,185);
+
+ // Clear outdoor daytime sky with a visible high sun.
+ const sky=new Sky();
+ sky.scale.setScalar(450000);
+ scene.add(sky);
+ const skyUniforms=sky.material.uniforms;
+ skyUniforms['turbidity'].value=3.6;
+ skyUniforms['rayleigh'].value=1.85;
+ skyUniforms['mieCoefficient'].value=0.004;
+ skyUniforms['mieDirectionalG'].value=0.82;
+ const sunPosition=new THREE.Vector3();
+ sunPosition.setFromSphericalCoords(
+  1,
+  THREE.MathUtils.degToRad(90-38),
+  THREE.MathUtils.degToRad(145)
+ );
+ skyUniforms['sunPosition'].value.copy(sunPosition);
+
+ // Use the same daylight sky to light reflections on the metallic paint.
+ const pmremGenerator=new THREE.PMREMGenerator(renderer);
+ const environmentSky=new Sky();
+ environmentSky.scale.setScalar(10);
+ const environmentUniforms=environmentSky.material.uniforms;
+ environmentUniforms['turbidity'].value=3.6;
+ environmentUniforms['rayleigh'].value=1.85;
+ environmentUniforms['mieCoefficient'].value=0.004;
+ environmentUniforms['mieDirectionalG'].value=0.82;
+ environmentUniforms['sunPosition'].value.copy(sunPosition);
+ const environmentScene=new THREE.Scene();
+ environmentScene.add(environmentSky);
+ const environmentTarget=pmremGenerator.fromScene(environmentScene,0.04,0.1,100);
+ scene.environment=environmentTarget.texture;
+ environmentSky.geometry.dispose();
+ environmentSky.material.dispose();
+ pmremGenerator.dispose();
  const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);
  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -39,45 +74,28 @@ try{
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  host.appendChild(renderer.domElement);
- // Build a neutral studio reflection environment so metallic surfaces have something real to reflect.
- const pmremGenerator=new THREE.PMREMGenerator(renderer);
- const roomEnvironment=new RoomEnvironment(renderer);
- const environmentTarget=pmremGenerator.fromScene(roomEnvironment,0.04);
- scene.environment=environmentTarget.texture;
- roomEnvironment.dispose();
- pmremGenerator.dispose();
-
- // A controlled studio rig: warm key, neutral fill and a cool rear edge.
- scene.add(new THREE.HemisphereLight(0xcbd8e8,0x292d35,0.48));
- const key=new THREE.DirectionalLight(0xffe8d3,3.1);
- key.position.set(7,10,8);
+ // Natural daylight: a single warm sun, broad sky fill and softer reflected skylight.
+ scene.add(new THREE.HemisphereLight(0xdcecff,0x756b5b,1.15));
+ const key=new THREE.DirectionalLight(0xfff3df,3.2);
+ key.position.copy(sunPosition.clone().multiplyScalar(24));
  key.castShadow=true;
  key.shadow.mapSize.set(2048,2048);
  key.shadow.camera.left=-5.5;key.shadow.camera.right=5.5;
  key.shadow.camera.top=5.5;key.shadow.camera.bottom=-5.5;
- key.shadow.camera.near=0.5;key.shadow.camera.far=30;
+ key.shadow.camera.near=0.5;key.shadow.camera.far=45;
  key.shadow.bias=-0.0001;
  key.shadow.normalBias=0.025;
  key.shadow.radius=2;
  key.shadow.camera.updateProjectionMatrix();
  scene.add(key);
- const fill=new THREE.DirectionalLight(0xd2dff0,0.75);
- fill.position.set(-8,4,5);
- scene.add(fill);
- const frontFill=new THREE.DirectionalLight(0xffe3c8,0.55);
- frontFill.position.set(0,3,10);
- scene.add(frontFill);
- const rim=new THREE.DirectionalLight(0x9bbbdc,1.0);
- rim.position.set(-7,5,-7);
- scene.add(rim);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x0d131b,roughness:.94,metalness:.02}));
+ const skyFill=new THREE.DirectionalLight(0xb9d8f4,0.62);
+ skyFill.position.set(-12,8,-9);
+ scene.add(skyFill);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x55595b,roughness:0.96,metalness:0.0}));
  floor.rotation.x=-Math.PI/2;
  floor.position.y=-.025;
  floor.receiveShadow=true;
  scene.add(floor);
- const grid=new THREE.GridHelper(100,100,0x29415b,0x1a2a3b);
- grid.position.y=0;
- scene.add(grid);
  const controls=new OrbitControls(camera,renderer.domElement);
  controls.enableDamping=true;
  controls.target.set(0,.85,0);
@@ -91,7 +109,7 @@ try{
  if(!dataResponse.ok)throw new Error('Could not load updated voxel source ('+dataResponse.status+')');
  const data=await dataResponse.json();
  const root=new THREE.Group();
- root.name='ObsidianCircuitVoxelGT_MetallicPaintShadowPass01';
+ root.name='ObsidianCircuitVoxelGT_DaylightEnvironment01';
  scene.add(root);
  const unit=Number(data.voxelSize);
  const boxGeo=new THREE.BoxGeometry(1,1,1);
