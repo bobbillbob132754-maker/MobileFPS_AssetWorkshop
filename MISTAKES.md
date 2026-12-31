@@ -115,3 +115,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Replaced the crop with native-dimension percentages matching the user's requested 3%–49% across and 63%–89% down. Rebuilt the model projection with full voxel rectangles and left-facing orientation. Created a new preview branch from the newer Candidate 06 branch; no car data was changed.
 - **Prevention:** Always read the reference image's native width/height and express panel crops as proportions of those dimensions. Visually inspect the selected panel before mapping model coordinates.
 - **Verification limit:** Deployment and all three asset endpoints returned HTTP 200. The browser canvas output and fade slider were not visually tested in a live browser; do not call the overlay fully verified.
+
+
+### Left-side wheel-centre marks and baseline cleanup — 31 December 2026
+- **What happened:** User reported both green wheel-centre dots were above the visual centres of the reference hubs and asked to check a thin blue line along the bottom.
+- **Measurement:** Re-opened the original five-view sheet and measured the two LEFT SIDE hub centres in source-image pixels at approximately front (226,725) and rear (648,725). Converted those coordinates through the exact crop (x 3%–49%, y 63%–89%) into canvas coordinates. These are pixel readings from the raster image, not grid estimates.
+- **Baseline:** The thin horizontal line below the car is the printed ground/reference baseline, not vehicle geometry. Added a bottom-row long-horizontal-run filter to exclude it from the difference mask while retaining the wheel/tyre pixels.
+- **Prevention:** Calibrate marks against the visible hub centres in the source image, not a fixed percentage of the cropped canvas. Exclude long printed baselines from silhouette masks.
+- **Verification limit:** New Vercel deployment is READY and page/model/reference endpoints returned HTTP 200. The browser-rendered overlay and slider were not run in a live browser, so actual dot placement and baseline removal are source-measured but not visually confirmed in the rendered page. No car model was changed.
