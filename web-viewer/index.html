@@ -148,18 +148,16 @@ try{
    const x=parseInt(t[0],36),y=parseInt(t[1],36),z=parseInt(t.slice(2,4),10);
    const dx=parseInt(t[4],36),dy=parseInt(t[5],36),dz=parseInt(t[6],36);
    if([x,y,z,dx,dy,dz].some(Number.isNaN))continue;
+   // Keep the full car present during scoop close-ups. Earlier captures
+   // culled nearby hood geometry, hiding the fact that low scoop boxes were
+   // buried inside the body. The camera may focus, but geometry is not culled.
    const primary=[x,y,z,dx,dy,dz];
-   const inScoopContext=p=>{
-    if(!focusScoopView)return true;
-    const [px,py,pz,pdx,pdy,pdz]=p;
-    return px<31&&px+pdx>14&&py<32&&py+pdy>16&&pz<93&&pz+pdz>66;
-   };
-   if(inScoopContext(primary))placements.push(primary);
+   placements.push(primary);
    const mx0=Math.max(23,44-(x+dx-1));
    const mx1=45-x;
    if(mx1>mx0){
     const mirrored=[mx0,y,z,mx1-mx0,dy,dz];
-    if(inScoopContext(mirrored))placements.push(mirrored);
+    placements.push(mirrored);
    }
   }
   const d=data.materials[key];
@@ -188,6 +186,7 @@ try{
  // Render the scoop-only fine grid as a separate voxel set. The rest of the car
  // continues to use the original 0.062-unit grid and is left untouched.
  let fineBoxCount=0;
+ let fineSourceBoxCount=0;
  if(data.fineGrid&&data.fineGrid.vox){
   const fineUnit=unit*Number(data.fineGrid.unitScale||1);
   const fineOriginX=Number(data.fineGrid.originX||0);
@@ -199,6 +198,7 @@ try{
    for(const box of boxes){
     const [x,y,z,dx,dy,dz]=box;
     if([x,y,z,dx,dy,dz].some(n=>!Number.isFinite(n))||dx<=0||dy<=0||dz<=0)continue;
+    fineSourceBoxCount++;
     // Fine-grid source boxes are stored on the left half and mirrored at
     // the exact centre plane. Clip boxes that cross the plane before mirroring.
     const midX=mirrorPlaneX*0.5;
@@ -241,7 +241,7 @@ try{
  const targetY=size.y*.5;
  const requestedView=viewParams.get('view');
  if(viewParams.get('focus')==='scoop'&&['side','front','top'].includes(requestedView)){
-  const scoopTarget=new THREE.Vector3(0,0.72,1.74);
+  const scoopTarget=new THREE.Vector3(0,1.63,1.83);
   controls.target.copy(scoopTarget);
   controls.minDistance=.2;
   if(requestedView==='side')camera.position.set(cleanView?2.2:2.2,scoopTarget.y+.12,scoopTarget.z);
@@ -261,7 +261,7 @@ try{
  controls.update();
  initial.position=camera.position.clone();
  initial.target=controls.target.clone();
- status.textContent='Updated voxel source loaded · '+totalBoxes.toLocaleString()+' car placements + '+fineBoxCount.toLocaleString()+' fine scoop blocks · Drag to orbit · Pinch to zoom';
+ status.textContent='Updated voxel source loaded · '+totalBoxes.toLocaleString()+' car placements + '+fineBoxCount.toLocaleString()+' mirrored scoop instances from '+fineSourceBoxCount.toLocaleString()+' source boxes · Drag to orbit · Pinch to zoom';
  function resize(){
   if(cleanView){const h=1.15,w=h*innerWidth/innerHeight;camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;}else camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
