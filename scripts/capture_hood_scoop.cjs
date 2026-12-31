@@ -17,7 +17,7 @@ fs.mkdirSync(out,{recursive:true});
    const suffix=view==='whole-car'?'':('&view='+view+'&focus=scoop&clean=1');
    const url='http://127.0.0.1:8000/'+state+'/index.html'+(suffix?'?'+suffix.slice(1):'');
    await page.goto(url,{waitUntil:'networkidle',timeout:90000});
-   await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('blocks'),null,{timeout:90000});
+   await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('scoop instances'),null,{timeout:90000});
    await page.waitForTimeout(1800);
    await page.addStyleTag({content:'#bar,#status{display:none!important}'});
    const file=path.join(out,state+'-'+(view==='whole-car'?'whole-car':view)+'.png');
