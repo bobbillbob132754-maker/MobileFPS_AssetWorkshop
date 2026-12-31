@@ -52,3 +52,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - Record exactly what was tested, what was not tested, the tool/browser used, and the relevant commit/blob SHAs.
 - Do not repeat a rejected approach unless the approach is materially different and that difference is explained first.
 - No car changes unless the user explicitly requests them. No publication without the exact user command `PUBLISH`.
+
+
+## Daylight paint washout and weak orange emission — 31 December 2026
+
+- **What happened:** User reviewed daylight Version 1.4 and reported that the dark graphite paint appears flat and pale grey, while the orange circuit appears brown and has little visible glow. The appearance is not approved.
+- **Likely cause (not yet proven):** The daylight scene uses strong direct light and broad sky fill with bright sky reflections. The body has high environment reflection strength, which may be lifting the graphite into pale grey. The orange emissive material is partly transparent (opacity 0.48); this may dilute its saturated orange appearance against the bright background. These remain hypotheses until controlled screenshots isolate the causes.
+- **Planned fix:** On a new preview branch only, make colour and lighting adjustments while keeping the voxel model JSON byte-for-byte unchanged. Compare matched seven-view screenshots and verify the paint remains dark metallic graphite while orange circuits read as saturated orange with visible restrained glow. No shape changes in this pass.
+- **Prevention:** Evaluate colour under the actual daylight environment, not only from material values. Check body panels in sun and shadow, top/side/front/rear views, and orange details against the registered reference images. Do not treat successful WebGL loading as proof of visual quality. Record any remaining limitations.
