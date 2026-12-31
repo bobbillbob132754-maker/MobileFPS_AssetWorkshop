@@ -234,7 +234,7 @@ try{
 
   // 80 cells across the longest axis gives smaller blocks and finer shape detail.
   const pitch=span/80;
-  floor.position.y=bounds.min.y-pitch*.45;
+  floor.position.y=bounds.min.y+pitch*.03;
   const nx=Math.max(1,Math.ceil(size.x/pitch)+1);
   const ny=Math.max(1,Math.ceil(size.y/pitch)+1);
   const nz=Math.max(1,Math.ceil(size.z/pitch)+1);
