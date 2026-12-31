@@ -51,14 +51,14 @@ try{
   mintMat.onBeforeCompile=shader=>{
    shader.vertexShader=shader.vertexShader.replace(
     '#include <common>',
-    '#include <common>\\nvarying vec3 vCarLocalPosition;'
+    '#include <common>\nvarying vec3 vCarLocalPosition;'
    ).replace(
     '#include <begin_vertex>',
-    '#include <begin_vertex>\\nvCarLocalPosition=position;'
+    '#include <begin_vertex>\nvCarLocalPosition=position;'
    );
    shader.fragmentShader=shader.fragmentShader.replace(
     '#include <common>',
-    '#include <common>\\nvarying vec3 vCarLocalPosition;'
+    '#include <common>\nvarying vec3 vCarLocalPosition;'
    ).replace(
     '#include <color_fragment>',
     `#include <color_fragment>
