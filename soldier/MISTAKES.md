@@ -42,3 +42,9 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - Prevention: do not assume one fixed sheet layout. Detect candidate panels by geometry and fail with a clear message when the expected full-body or top view cannot be identified.
 - Remaining known risk: a different sheet layout, non-grey background, touching panels, strong grey shadows, or fragmented subject silhouettes may confuse automatic segmentation. Human review is still required before model approval.
 - First Actions test is in progress; record the final result and any failure cause/fix after the run completes.
+
+
+## First Actions test failure — 2026-12-31
+- Cause: the side mask is stored as image rows (height) by columns (depth), but the voxel loop indexed it as depth by height. The carve step tried to place a 180 × 96 slice into a 72 × 96 voxel slice.
+- Fix: changed side-mask indexing to read the current height row, producing a 72 × 96 depth/width slice.
+- Prevention: assert and log all projection array dimensions before assigning voxel slices; run the complete GitHub Actions test after any indexing change.
