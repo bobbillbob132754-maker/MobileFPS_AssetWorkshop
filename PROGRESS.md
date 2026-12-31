@@ -372,3 +372,14 @@
 - Overlay saved as `reference/HOOD_BOX_V1_5_OVERLAY.svg` (blob SHA `dc5704d51a8f3ac3d8c0685d7d7379c6368958ba`), self-contained with reference image embedded. Fetched back and checked for embedded image and overlay annotations; not browser-render tested.
 - Options offered: A move box forward ~5 steps (quick, leaves excess depth); B shorten by ~3 steps and adjust forward, retaining width/height/lamp row (recommended); C rebuild layered base/band/cap (most work/risk). No option selected or applied.
 - No car/model/viewer changes, no new preview branch or deployment, no other-part checks, no publishing.
+
+
+## 31 December 2026 — Hood-box overlay correction; Option B stopped
+
+- User noticed the green outline cuts through the visible reference hood box and cancelled Option B. No car edit requested; do not build on Option B.
+- The Option B recommendation was text only. No hood-fix preview branch or candidate was created (branch search for hood returned none).
+- Found the cause: the earlier green rectangle was guessed, not pixel-traced. Main's example panel layout labels its calibration approximate and requiring validation. Retract the earlier 13×13 reference estimate and the claimed 3-step length / 4–5-step position offsets; they are not trustworthy.
+- Replaced `reference/HOOD_BOX_V1_5_OVERLAY.svg` with a SUPERSEDED warning. Added `reference/HOOD_BOX_REFERENCE_CROP_RECHECK.svg`, a side-by-side identical top-view crop: clean source and a visual guide on the same crop. The guide is marked approximate and not a grid-calibrated contour.
+- **Result:** A trustworthy reference boundary and grid-step size/position difference are still unavailable. The existing calibration has not been independently validated. Do not change geometry based on the former overlay. A later measurement must first validate crop alignment from visible landmarks; if the perimeter merges into hood detail, record it as uncertain and stop.
+- Fetched back the new crop and old-file warning; checked that the crop embeds the source image, has both panels and states the limit. External SVG rendering not independently tested.
+- No model, viewer, preview branch, checkpoint, main/live or protected GLB changes. No other parts inspected. Not published.
