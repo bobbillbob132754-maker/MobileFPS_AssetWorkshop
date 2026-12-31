@@ -411,3 +411,6 @@
 - Debug viewer classification now labels the two rear boxes purple and all front/side ribs yellow. Normal materials remain unchanged.
 - **Verification pending:** New full-context side/front/angled debug captures and whole-car regression images have not yet been opened. Do not claim zero-gap visual contact or visible lights until those pictures are inspected.
 - Not approved or published. Main/live, checkpoint and protected GLB untouched.
+
+- Isolated Vercel preview deployment `dpl_EcVYqVofRvNGn5LpSs1GLHE9yZaC` is READY. Viewer and model endpoints returned HTTP 200; exact model version 1.8 and fine-grid data were served. Share URL: https://obsidian-circuit-hood-scoop-rebuild-74eh8c75i-new-project-d9d8.vercel.app/?view=front&focus=scoop&clean=1&debug=layers&_vercel_share=15mQknR12XFdJwH6lbukxtZDLPG1t3W1 (expires 1 January 2027 17:07:04 UTC). No production alias.
+- GitHub Actions visual run [53014063169](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53014063169) was started. At last check it was still in checkout; no screenshots had been saved or opened. Treat all rendered geometry claims as unverified until the workflow completes and images are inspected.
