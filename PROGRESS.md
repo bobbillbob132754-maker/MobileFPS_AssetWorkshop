@@ -340,3 +340,15 @@
 
 - **Preview deployment:** READY `dpl_F7w52xj2DjQYYQrmMc3dfNaW76q2` at `https://new-car-model-preview-4mpmlp11w-new-project-d9d8.vercel.app`. Preview only; no production target or alias.
 - **Final verification status:** GitHub source commits and Vercel READY state were confirmed. No actual browser render or screenshot was obtained; all graphics and phone performance remain unverified until opened on a WebGL-capable browser and visually reviewed.
+
+
+## 31 December 2026 — Fix: preview stopped during sky setup
+
+- **User report:** The AAA hybrid preview was not loading.
+- **Cause found:** The viewer imports Three.js 0.160.0, but its Sky addon in that exact version does not define the showSunDisc uniform. The two attempts to set environmentSky.material.uniforms.showSunDisc.value therefore throw a JavaScript error during setup, before the GLTF loader starts. This explains why the page can remain at “Loading original car…”. The original GLB itself was confirmed present on its source branch.
+- **Fix:** Removed only those two unsupported uniform assignments. The sky and outdoor PMREM remain; the environment reflection may include the sky's sun disc because this older addon version has no matching switch.
+- **Isolation:** New branch preview/new-car-sky-uniform-fix-2026-12-31, based on preview/new-car-aaa-hybrid-graphics-2026-12-31. Only new-car-voxel-viewer/index.html and this progress log are changed. No geometry, GLB, colour layout, main/live site, checkpoint or protected asset changed.
+- **Static check:** Confirmed both unsupported references are gone. The source GLB path and 80-cell voxel setting remain unchanged.
+- **Not checked:** Actual browser/WebGL load, completed voxel build, visual sky/reflections/shadows, orbit/zoom and Android performance. The previous automated browser route failed twice and remains stopped under the project rule.
+- **Publication:** Not published. A new isolated preview is required for the user to check.
+- **Next:** Deploy this fix as a preview only, then ask the user to open it on the phone and report whether the car appears.
