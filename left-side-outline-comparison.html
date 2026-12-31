@@ -81,13 +81,13 @@ try{
   ctx.save();ctx.fillStyle='#18a66a';
   for(const x of [markerFrontX,markerRearX]){ctx.beginPath();ctx.arc(x,markerY,5,0,Math.PI*2);ctx.fill()}
   ctx.restore();
-  // White dots show the model's own wheel centres, using its unchanged projection anchors.
+  // White dots show the model's own wheel centres, using the shifted model projection anchor.
   ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle='#17202a';ctx.lineWidth=2;
   for(const x of [frontX,rearX]){ctx.beginPath();ctx.arc(x,modelWheelY,5,0,Math.PI*2);ctx.fill();ctx.stroke()}
   ctx.restore();amount.value=fade.value+'%';
  }
  fade.addEventListener('input',paint);paint();
- document.getElementById('status').textContent='Loaded: full LEFT SIDE crop, left-facing model projection, and aligned wheel-centre guides.';
+ document.getElementById('status').textContent='Loaded: full LEFT SIDE crop, left-facing model projection, and separate reference/model wheel-centre dots.';
 }catch(e){document.getElementById('error').textContent='Could not build comparison: '+e.message;document.getElementById('status').textContent='Comparison did not load.'}
 })();
 </script></body></html>
