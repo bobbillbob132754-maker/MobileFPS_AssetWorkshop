@@ -1,4 +1,5 @@
 name: Soldier reference to voxel preview
+# One approved validation run after removing Blender's NumPy dependency.
 
 on:
   push:
