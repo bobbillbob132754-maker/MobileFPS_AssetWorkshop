@@ -23,6 +23,7 @@ button{pointer-events:auto;border:1px solid #52657d;background:#172434ef;color:#
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const status=document.querySelector('#status'),host=document.querySelector('#view');
 try{
  const scene=new THREE.Scene();
@@ -34,27 +35,36 @@ try{
  renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.15;
+ renderer.toneMappingExposure=1.0;
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  host.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xe7edf4,0x4b443e,2.85));
- const key=new THREE.DirectionalLight(0xffead8,2.75);
- key.position.set(5,9,7);
+ // Build a neutral studio reflection environment so metallic surfaces have something real to reflect.
+ const pmremGenerator=new THREE.PMREMGenerator(renderer);
+ const roomEnvironment=new RoomEnvironment(renderer);
+ const environmentTarget=pmremGenerator.fromScene(roomEnvironment,0.04);
+ scene.environment=environmentTarget.texture;
+ roomEnvironment.dispose();
+ pmremGenerator.dispose();
+
+ // A controlled studio rig: warm key, neutral fill and a cool rear edge.
+ scene.add(new THREE.HemisphereLight(0xcbd8e8,0x292d35,0.9));
+ const key=new THREE.DirectionalLight(0xffe8d3,3.0);
+ key.position.set(7,10,8);
  key.castShadow=true;
  key.shadow.mapSize.set(2048,2048);
  key.shadow.camera.left=-8;key.shadow.camera.right=8;
  key.shadow.camera.top=8;key.shadow.camera.bottom=-8;
  key.shadow.bias=-0.00015;
  scene.add(key);
- const fill=new THREE.DirectionalLight(0xdce6f2,1.85);
- fill.position.set(-7,5,6);
+ const fill=new THREE.DirectionalLight(0xd2dff0,1.25);
+ fill.position.set(-8,4,5);
  scene.add(fill);
- const frontFill=new THREE.DirectionalLight(0xfff0df,1.25);
- frontFill.position.set(0,4,10);
+ const frontFill=new THREE.DirectionalLight(0xffe3c8,1.05);
+ frontFill.position.set(0,3,10);
  scene.add(frontFill);
- const rim=new THREE.DirectionalLight(0x91b7d8,0.95);
- rim.position.set(-7,4,-5);
+ const rim=new THREE.DirectionalLight(0x9bbbdc,1.6);
+ rim.position.set(-7,5,-7);
  scene.add(rim);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x111820,roughness:.78,metalness:.18}));
  floor.rotation.x=-Math.PI/2;
@@ -99,6 +109,7 @@ try{
   const mat=new THREE.MeshPhysicalMaterial({
    color:d.color,metalness:d.metalness??0,roughness:d.roughness??1,
    clearcoat:d.clearcoat??0,clearcoatRoughness:d.clearcoatRoughness??.2,
+   envMapIntensity:d.envMapIntensity??0.8,
    emissive:d.emissive??0,emissiveIntensity:d.emissiveIntensity??0,
    transparent:Boolean(d.transparent),opacity:d.opacity??1,
    depthWrite:!d.transparent
