@@ -43,12 +43,12 @@
     },
     "top": {
       "box": [
-        928,
-        1073,
-        1319,
-        1464
+        50,
+        1134,
+        443,
+        1415
       ],
-      "area": 134609
+      "area": 73804
     }
   },
   "pink_pixels_removed": 287744,
@@ -63,7 +63,21 @@
       180,
       72
     ],
-    "occupied_voxels": 219694,
+    "occupied_voxels": 240017,
+    "part_masks": {
+      "head": 20235,
+      "neck": 6769,
+      "torso": 103918,
+      "arm_left": 51025,
+      "arm_right": 47244,
+      "pelvis": 29365,
+      "thigh_left": 10759,
+      "thigh_right": 10993,
+      "shin_left": 7374,
+      "shin_right": 7459,
+      "boots": 11874
+    },
+    "joint_overlap": "intentional; normalized straight-cut bands",
     "top_view_applied_to_upper_fraction": 0.44
   },
   "outputs": [
@@ -72,6 +86,7 @@
     "mask_rear_side.png",
     "mask_side.png",
     "mask_top.png",
+    "report.json",
     "soldier_comparison.png",
     "soldier_outline_overlay.png",
     "soldier_voxels.npz"
