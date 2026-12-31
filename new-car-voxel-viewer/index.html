@@ -222,7 +222,6 @@ try{
   const size=bounds.getSize(new THREE.Vector3());
   const span=Math.max(size.x,size.y,size.z);
   if(!Number.isFinite(span)||span<=0)throw new Error('The source car has no usable size.');
-  floor.position.y=bounds.min.y-pitch*.45;
   key.target.position.copy(bounds.getCenter(new THREE.Vector3()));
   scene.add(key.target);
   key.shadow.camera.left=-span*3;
@@ -235,6 +234,7 @@ try{
 
   // 80 cells across the longest axis gives smaller blocks and finer shape detail.
   const pitch=span/80;
+  floor.position.y=bounds.min.y-pitch*.45;
   const nx=Math.max(1,Math.ceil(size.x/pitch)+1);
   const ny=Math.max(1,Math.ceil(size.y/pitch)+1);
   const nz=Math.max(1,Math.ceil(size.z/pitch)+1);
