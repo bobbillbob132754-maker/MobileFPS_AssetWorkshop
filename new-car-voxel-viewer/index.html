@@ -101,8 +101,7 @@ try{
  // Build a matching outdoor reflection map, with broad soft reflection cards for chrome highlights.
  const environmentScene=new THREE.Scene();
  const environmentSky=makeSky();
- environmentSky.material.uniforms.showSunDisc.value=false;
- environmentScene.add(environmentSky);
+  environmentScene.add(environmentSky);
  addCloudLayer(environmentScene);
  const envGround=new THREE.Mesh(
   new THREE.PlaneGeometry(1200,1200),
@@ -127,8 +126,7 @@ try{
  const reflectionTargetMap=pmremGenerator.fromScene(environmentScene,.04,.1,900);
  scene.environment=reflectionTargetMap.texture;
  pmremGenerator.dispose();
- environmentSky.material.uniforms.showSunDisc.value=true;
-
+ 
  // Outdoor daylight: warm direct sun and cool sky fill.
  scene.add(new THREE.HemisphereLight(0xd8eaff,0x56615a,1.45));
  const key=new THREE.DirectionalLight(0xfff2d8,3.7);
