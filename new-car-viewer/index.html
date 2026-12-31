@@ -47,45 +47,8 @@ try{
   const model=gltf.scene;scene.add(model);
   // This source model has one mesh and one material, so use a local-space
   // procedural finish rather than pretending it has separate body-part materials.
-  const mintMat=new THREE.MeshStandardMaterial({color:0x465457,metalness:.48,roughness:.38});
-  mintMat.onBeforeCompile=shader=>{
-   shader.vertexShader=shader.vertexShader.replace(
-    '#include <common>',
-    '#include <common>\nvarying vec3 vCarLocalPosition;'
-   ).replace(
-    '#include <begin_vertex>',
-    '#include <begin_vertex>\nvCarLocalPosition=position;'
-   );
-   shader.fragmentShader=shader.fragmentShader.replace(
-    '#include <common>',
-    '#include <common>\nvarying vec3 vCarLocalPosition;'
-   ).replace(
-    '#include <color_fragment>',
-    `#include <color_fragment>
-     vec3 p=vCarLocalPosition;
-     float topMask=smoothstep(0.075,0.145,p.y);
-     float sideMask=(1.0-smoothstep(0.115,0.205,p.y))*smoothstep(0.012,0.075,abs(normal.y));
-     float mask=max(topMask,sideMask*0.72);
-     vec2 uv=vec2(p.x*34.0,p.z*48.0);
-     vec2 cell=abs(fract(uv)-0.5);
-     float gridLine=1.0-smoothstep(0.025,0.065,min(cell.x,cell.y));
-     float routeA=1.0-smoothstep(0.018,0.045,abs(fract((uv.x+floor(uv.y*0.5)*0.19)*0.5)-0.5));
-     float routeB=1.0-smoothstep(0.018,0.045,abs(fract((uv.y+floor(uv.x*0.5)*0.23)*0.5)-0.5));
-     float circuit=max(gridLine*0.34,max(routeA,routeB)*0.72)*mask;
-     float breaks=step(0.16,fract(sin(floor(uv.x)*17.13+floor(uv.y)*31.7)*43758.5));
-     circuit*=breaks;
-     vec3 mint=vec3(0.10,0.98,0.76);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.035,0.055,0.058),0.22);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mint,circuit*0.78);
-     `
-   ).replace(
-    '#include <emissivemap_fragment>',
-    `#include <emissivemap_fragment>
-     totalEmissiveRadiance += vec3(0.015,0.95,0.68)*circuit*1.35;
-     `
-   );
-  };
-  mintMat.customProgramCacheKey=()=> 'mint-circuit-finish-v1';
+  // Diagnostic material: prove the model surface renders before adding circuits.
+  const mintMat=new THREE.MeshStandardMaterial({color:0x9aa5a8,metalness:.22,roughness:.48,side:THREE.DoubleSide});
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.material=mintMat;}});
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const span=Math.max(size.x,size.y,size.z)||1;controls.target.copy(center);
