@@ -15,7 +15,7 @@ small{display:block;color:#aab6c4;margin-top:10px;line-height:1.4}#error{color:#
 <label for="fade"><span>Difference overlay</span><output id="amount">75%</output></label><input id="fade" type="range" min="0" max="100" value="75">
 <div class="legend"><span><i class="swatch red"></i>Extra on model</span><span><i class="swatch blue"></i>Missing from model</span></div>
 <small id="status">Loading the left-side panel and voxel model…</small>
-<small>Crop: 3%–49% across and 63%–89% down the original five-view sheet. Wheelbase: 54 blocks. The two reference wheel-centre marks are visually placed, so a small pixel-level uncertainty remains.</small>
+<small>Crop: 3%–49% across and 63%–89% down the original five-view sheet. Wheelbase: 54 blocks. Hub centres remeasured from the left-side panel at about (226,725) and (648,725) source-image pixels; the thin horizontal ground baseline is excluded from the difference mask.</small>
 <small id="error"></small></div>
 <script>
 (async()=>{
@@ -37,8 +37,13 @@ try{
   const i=(y*W+x)*4;
   if(ref[i]<224||ref[i+1]<224||ref[i+2]<224)refMask[y*W+x]=1;
  }
+ // Remove the thin printed ground baseline, not the car: it is a long horizontal run near the crop bottom.
+ for(let y=Math.floor(H*.88);y<H;y++){
+  let run=0;for(let x=0;x<W;x++)if(refMask[y*W+x])run++;
+  if(run>W*.30)for(let x=0;x<W;x++)refMask[y*W+x]=0;
+ }
  // Wheel centres measured as positions within the requested left-side crop.
- const frontX=W*.234,rearX=W*.792,wheelY=H*.673;
+ const frontX=((226-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;\n const rearX=((648-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;\n const wheelY=((725-img.naturalHeight*.63)/(img.naturalHeight*.26))*H;
  const scale=(rearX-frontX)/54;
  const modelMask=new Uint8Array(W*H);
  function b36(v){return parseInt(v,36)}
