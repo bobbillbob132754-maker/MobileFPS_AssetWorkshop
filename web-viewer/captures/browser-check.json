@@ -26,37 +26,37 @@
   {
     "state": "current",
     "view": "orbit/zoom",
-    "orbitBytes": 85747,
-    "zoomBytes": 121399
+    "orbitBytes": 88810,
+    "zoomBytes": 123264
   },
   {
     "state": "experiment",
     "view": "side",
-    "hash": "4cda1b8da98ab6f2e5b7f9a26bafcbc5d2b52dfa539e020a2fe13e0bc97848ec",
+    "hash": "99b48bc8f73dc464735e2b80852b656f9f80bf2b7763b69fe8339192e85c0c13",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "front",
-    "hash": "4f651aaa742cf879dc5c005f3585b90052c36d73617fa06df1485a2045d5c6b1",
+    "hash": "3c5245bed8a8f69f3fad1e8d0ecc0d65bdebb07ea9fbe6a1ae835f2c37e8d22c",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "top",
-    "hash": "fcf36261f8633113bc62a4fc0de6fa65191523b07859d24bef881d7564e4e184",
+    "hash": "95f88c948e0a25c345f2bf2c3027e097e21c1c763ac57d535b021e423000b601",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "whole-car",
-    "hash": "1f59a3ecac8a9e1d36946eb091ac3e3794189cb3d42e3ba81fe7ede3c2b6c653",
+    "hash": "f7552a88a8e087ec7773b3efeb506ea7faae534a314cc1de0a2f8010164aaf2a",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "orbit/zoom",
-    "orbitBytes": 84576,
-    "zoomBytes": 118760
+    "orbitBytes": 87409,
+    "zoomBytes": 119706
   }
 ]
