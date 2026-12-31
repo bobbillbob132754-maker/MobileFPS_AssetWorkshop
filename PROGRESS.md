@@ -373,3 +373,15 @@
 
 - **Preview deployment:** Vercel reports READY for `dpl_2ZTbBEoc9TTR8HdEkS2gabtj7sAL` at `https://new-car-model-preview-psc7qgf5t-new-project-d9d8.vercel.app`. A first deployment request was rejected because the API does not accept the literal preview target; the corrected request omitted the target and succeeded. No paid browser testing was used.
 - **Verification boundary:** Source edits and Vercel READY were confirmed. The new render has not been seen yet. The phone screenshot is still required to confirm wheels and colour recovery.
+
+
+## 31 December 2026 — Geometry-based wheels and emerald chrome pass (draft)
+
+- **User request/approval:** Identify wheel parts from actual geometry; restore emerald chrome body; keep dark wheels and mint details visible.
+- **Source inspection:** Read the original GLB JSON and binary geometry. It contains one fused mesh, one material, 250,751 position vertices and 1,505,238 triangle indices. The wheel parts have no separate mesh names or material groups, so name-based identification cannot work.
+- **Geometry evidence:** The side-surface vertex cloud has strong circular ring concentrations around local positions `(-0.26, 0.085)` and `(0.30, 0.085)`, with an approximate radius of `0.07`. Each ring appears on both outer sides, at `z` values roughly between `0.18` and `0.25`. This gives four wheel locations. The voxel pass now uses those measured centres and radial bounds rather than mesh names.
+- **Changes:** Reapplied the emerald body gradient; darkened geometry inside the four measured wheel regions; prevented mint circuit overlays from recolouring those wheel regions; restored stronger chrome-like metalness/reflections while keeping the lower bloom from the prior pass.
+- **Kept:** Original GLB URL and file, 80-cell voxel grid, block sizing, sky, lighting, shadow setup, ground and viewer controls.
+- **Risk:** The source has a single fused material and connected geometry, so the wheel classification is spatial/geometric rather than a separate source part. The edge of a wheel arch could be darkened slightly with the tyre.
+- **Not checked:** Actual rendered output, front/side/back/top phone views, wheel separation quality, reflection balance and Android performance. Previous automated browser test route failed twice and remains stopped.
+- **Publication:** Not published; isolated preview branch only.
