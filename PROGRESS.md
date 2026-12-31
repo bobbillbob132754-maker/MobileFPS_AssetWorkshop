@@ -316,3 +316,16 @@
 - **Exact source served:** After model endpoint and before model endpoint both returned HTTP 200 and byte-for-byte match their corresponding GitHub files. Viewer root, comparison page and both reference image endpoints returned HTTP 200.
 - **Still pending:** Actual WebGL screenshot review and orbit/zoom check of this exact deployment; whole-car rendered visual comparison; physical Android display/touch. Do not treat HTTP 200 or the source geometry audit as visual approval.
 - **Status:** Available for user review, preview only, not published.
+
+## 31 December 2026 — Hood scoop base shortened (preview draft)
+
+- **User instruction:** Try Option B on a new preview branch. Keep the cap, base width, base height (4 blocks), light panel, three lights, colour and lighting unchanged. Shorten the base length from 12 to 9 blocks. Do not mark approved.
+- **Starting point:** `preview/hood-scoop-refit-2026-12-31`, the selected Version 1.5 hood-scoop preview. New branch: `preview/hood-scoop-short-base-2026-12-31`.
+- **Model change:** Only three tokens in material group `g` changed. The long side rail moved from z=72..82 to z=75..82 (length 8); the two lower/ribbed base plates moved from z=72/73 to z=75. The existing front end/support at z=83 remains, giving a 9-block total base envelope z=75..83. The width remains x=17..27 (11 blocks), and the vertical envelope remains y=21..24 (4 blocks).
+- **Preserved:** Cap token/position (9×9 at y=25, z=73..81), front light panel, all three light positions/material tokens, viewer, materials, colours and lighting. No other model tokens changed.
+- **Exact token diff:** Removed `g:hl7214b`, `g:il72521`, `g:in73521`; added `g:hl75148`, `g:il75521`, `g:in75521`.
+- **Integrity:** Stored token counts unchanged at 1,125; per-part counts unchanged (a464,b17,c86,d82,e5,f97,g70,h243,i38,j23). Material definitions byte-identical. Grid remains 45×29×100; voxel size 0.062. No malformed tokens found in the changed records. The exact before/after source comparison found no other token changes.
+- **Deployment attempt:** Git-linked Vercel deployment was created but ended in ERROR. No preview link is claimed from that attempt. A separate safe preview deployment is still required.
+- **Visual checks pending:** Before/after side, front and top pictures have not yet been produced/opened for this candidate. No full-car rendered regression, perspective inspection, browser console/network test, orbit/zoom check or physical Android test has been completed. Do not claim there are no gaps or floating blocks until these are visually checked.
+- **Approval/publication:** Draft only; not approved and not published. Main/live, checkpoint, selected starting branch and protected GLB remain untouched.
+- **Next:** Complete orthographic before/after/reference images and a working isolated interactive 3D preview, then inspect contact/gaps and whole-car regression before asking the user to review.
