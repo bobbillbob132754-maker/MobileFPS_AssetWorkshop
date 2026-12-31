@@ -55,3 +55,12 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - Fix: select the leftmost qualifying compact component in the lower detail row, which is the overhead/top panel on this reference sheet. Re-ran the full workflow and verified its bounding box is the bottom-left panel.
 - Prevention: treat automatic view labels as provisional. Keep panel boxes in `report.json` and make the comparison show the original sheet alongside the extracted silhouettes so a person can catch a wrong classification.
 - Current risk: the lower-left heuristic is not layout-independent; future sheets with a different arrangement may need a better panel classifier or a person to label the top panel.
+
+
+## Mask cleanup and 3D render correction — 2026-12-31
+- First revised run failed because the old hole checker remained below the new checker and overrode it. It treated enclosed limb gaps as mask holes.
+- Fix: removed the obsolete duplicate function. The active check now flags only large, compact holes in the central body region; tall/open gaps between limbs are reported but not filled.
+- Pink handling now fills holes only in a temporary outline used to decide whether pink is inside the body. It does not add background pixels to the mask, so open limb gaps remain open.
+- A first successful render showed that applying the overhead mask to all heights cut the lower body and that square resizing distorted the front/side/top projections. It also showed the isometric vertical axis was reversed.
+- Fix: limit the overhead mask to the upper 58% of the height, preserve projection aspect ratios, and correct the isometric vertical axis. Broadened the pink colour range and remove small components again after each panel crop.
+- Prevention: inspect the actual 3D view PNGs, not only the masks or successful job status. Verify foot-bottom occupancy and all five views before reporting success.
