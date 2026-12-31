@@ -204,7 +204,7 @@ See `MISTAKES.md` for the detailed record. Key items:
 
 - A user phone check found the earlier layered scoop preview was broken: the cap/neck covered only half the base, the front lights were misplaced, and the cap had no readable stepped rear edge. The final correct source is the previously approved short-base branch, not the older 12-block refit.
 - The corrected isolated branch is `preview/hood-scoop-centred-front-rebuild-2026-12-31`. It uses fine-grid origin (33.75, 15.75, 75), mirror plane 67.5, the exact 9-block base bounds X17–28, Y21–25, Z75–84, a fully closed base, centred neck/cap, two raised rear steps and three plus lights on the Z-front face. Original coarse car geometry and materials are preserved.
-- Latest capture run 53005673191 passed and its side/front/top/whole-car images were opened. The corrected front shows all three pluses. No other visible car changes were found in the whole-car comparison. Hidden underside contact and physical Android rendering remain untested.
+- Final matched capture run 53006985266 passed using the approved 9-block source as the before image. Side/front/top/whole-car images were opened: all three front pluses are clear, the base is closed, the rear steps are visible, and the whole-car comparison shows no visible collateral changes. Hidden underside contact and physical Android rendering remain untested.
 - Preview: https://obsidian-circuit-hood-scoop-rebuild-43mms7lnm-new-project-d9d8.vercel.app/ . This is an isolated draft, not approved or published. See the branch `PROGRESS.md` and this branch's captures for the current evidence. The failure and prevention steps are recorded in `MISTAKES.md`.
 
 
@@ -213,3 +213,9 @@ See `MISTAKES.md` for the detailed record. Key items:
 - Correct dimensions are X17–28, Y21–25, Z75–84: 11 wide, 4 high and 9 long. High Z is front. The original cap footprint is 9 blocks at Z73–82.
 - Current repair branch uses the 9-block base and final capture run 53006518252. Treat the earlier 12-block repair attempt as superseded.
 - Preview: https://obsidian-circuit-hood-scoop-rebuild-qalxdv591-new-project-d9d8.vercel.app/ . READY deployment; access through external browser check was not confirmed.
+
+
+### Final matched hood-scoop comparison — 31 December 2026
+- Screenshot workflow baseline was updated to the approved 9-block base commit `c1e1bdc5aa59225a36d1208cd93ae84ad1736352`. Final run 53006985266 passed; matched side/front/top/whole-car captures were opened.
+- Shareable preview URL: https://obsidian-circuit-hood-scoop-rebuild-qalxdv591-new-project-d9d8.vercel.app/?_vercel_share=rVIawu2ywnW208bZgbU9dgBM9uDR0Q4L . Vercel returned HTTP 200 for the viewer and model. Temporary link expires 1 January 2027 at 16:19 UTC.
+- Still a draft; not approved or published. Physical phone GPU/touch and hidden underside contacts remain untested.
