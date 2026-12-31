@@ -1,0 +1,99 @@
+name: Hood scoop after orthographic check
+
+on:
+  push:
+    branches:
+      - preview/hood-scoop-short-base-2026-12-31
+
+permissions:
+  contents: read
+
+jobs:
+  render-scoop-views:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install image tools
+        run: python -m pip install --disable-pip-version-check pillow
+
+      - name: Render after views from exact preview model
+        run: |
+          mkdir -p scoop-after
+          cp reference/REFERENCE_01_FIVE_VIEW.jpg scoop-after/reference-five-view.jpg
+          cp reference/REFERENCE_02_FRONT_THREE_QUARTER.jpg scoop-after/reference-front-three-quarter.jpg
+          python - <<'PY'
+          import json
+          from PIL import Image, ImageDraw
+          data = json.load(open("web-viewer/voxel-model.json", encoding="utf-8"))
+          W,H,L=data["gridSize"]
+          volume=[[[None for _ in range(L)] for _ in range(H)] for _ in range(W)]
+          colours={}
+          for part,mat in data["materials"].items():
+              v=int(mat["color"]); colours[part]=((v>>16)&255,(v>>8)&255,v&255)
+          colours.update({"c":(255,116,8),"d":(255,190,28),"e":(255,63,25)})
+          def b36(c): return int(c,36)
+          malformed=0
+          for part,chunks in data["vox"].items():
+              for token in " ".join(chunks).split():
+                  if len(token)!=7: malformed+=1; continue
+                  x,y,z=b36(token[0]),b36(token[1]),int(token[2:4])
+                  dx,dy,dz=b36(token[4]),b36(token[5]),b36(token[6])
+                  if x+dx>23 or y+dy>H or z+dz>L: raise ValueError("Out-of-range token "+token)
+                  for xx in range(x,x+dx):
+                    for yy in range(y,y+dy):
+                      for zz in range(z,z+dz): volume[xx][yy][zz]=part
+                  mx0=max(23,44-(x+dx-1)); mx1=45-x
+                  for xx in range(mx0,mx1):
+                    for yy in range(y,y+dy):
+                      for zz in range(z,z+dz): volume[xx][yy][zz]=part
+          if malformed: raise ValueError(f"Malformed tokens: {malformed}")
+          scale=22; bg=(247,245,239); grid=(216,213,205)
+          x0,x1,y0,y1,z0,z1=17,28,21,26,72,84
+          def canvas(title,w,h):
+              im=Image.new("RGB",(w*scale+40,h*scale+86),bg); dr=ImageDraw.Draw(im)
+              dr.text((20,12),title,fill=(35,39,45)); ox,oy=20,52
+              for xx in range(w+1): dr.line((ox+xx*scale,oy,ox+xx*scale,oy+h*scale),fill=grid,width=1)
+              for yy in range(h+1): dr.line((ox,oy+yy*scale,ox+w*scale,oy+yy*scale),fill=grid,width=1)
+              return im,dr,ox,oy
+          im,dr,ox,oy=canvas("AFTER — LEFT SIDE (front is left)",z1-z0,y1-y0)
+          for y in range(y0,y1):
+            for z in range(z0,z1):
+              part=next((volume[x][y][z] for x in range(x0,x1) if volume[x][y][z] is not None),None)
+              if part:
+                px=ox+(z1-1-z)*scale; py=oy+(y1-1-y)*scale
+                dr.rectangle((px,py,px+scale-1,py+scale-1),fill=colours[part])
+          im.save("scoop-after/hood-scoop-side-after.png")
+          im,dr,ox,oy=canvas("AFTER — FRONT",x1-x0,y1-y0)
+          for x in range(x0,x1):
+            for y in range(y0,y1):
+              part=next((volume[x][y][z] for z in range(L-1,-1,-1) if volume[x][y][z] is not None),None)
+              if part:
+                px=ox+(x-x0)*scale; py=oy+(y1-1-y)*scale
+                dr.rectangle((px,py,px+scale-1,py+scale-1),fill=colours[part])
+          im.save("scoop-after/hood-scoop-front-after.png")
+          im,dr,ox,oy=canvas("AFTER — TOP (front is left)",z1-z0,x1-x0)
+          for x in range(x0,x1):
+            for z in range(z0,z1):
+              part=next((volume[x][y][z] for y in range(H-1,-1,-1) if volume[x][y][z] is not None),None)
+              if part:
+                px=ox+(z1-1-z)*scale; py=oy+(x-x0)*scale
+                dr.rectangle((px,py,px+scale-1,py+scale-1),fill=colours[part])
+          im.save("scoop-after/hood-scoop-top-after.png")
+          print("Rendered after side/front/top from exact preview model.")
+          PY
+
+      - name: Upload after views and references
+        uses: actions/upload-artifact@v4
+        with:
+          name: hood-scoop-short-base-after
+          path: scoop-after/
+          if-no-files-found: error
+          retention-days: 7
