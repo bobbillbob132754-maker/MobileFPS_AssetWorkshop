@@ -1,6 +1,6 @@
 {
   "project": "Obsidian Circuit Voxel GT",
-  "version": "1.0-cabin-window-gap-fill-candidate-06",
+  "version": "1.1-studio-lighting-material-candidate-01",
   "gridSize": [
     45,
     29,
@@ -603,64 +603,76 @@
   },
   "materials": {
     "a": {
-      "color": 1382432,
-      "metalness": 0.42,
-      "roughness": 0.34,
-      "clearcoat": 0.25,
-      "clearcoatRoughness": 0.18
+      "color": 1909805,
+      "metalness": 0.28,
+      "roughness": 0.3,
+      "clearcoat": 0.85,
+      "clearcoatRoughness": 0.14,
+      "envMapIntensity": 1
     },
     "b": {
-      "color": 13094102,
-      "metalness": 0.96,
-      "roughness": 0.14
+      "color": 14146789,
+      "metalness": 1,
+      "roughness": 0.16,
+      "envMapIntensity": 1.25
     },
     "c": {
       "color": 16745736,
       "emissive": 16740352,
       "emissiveIntensity": 2.2,
-      "metalness": 0.1,
-      "roughness": 0.25
+      "metalness": 0.05,
+      "roughness": 0.28,
+      "envMapIntensity": 0.35
     },
     "d": {
-      "color": 16777049,
-      "emissive": 16768307,
-      "emissiveIntensity": 2.8,
-      "metalness": 0.1,
-      "roughness": 0.25
+      "color": 16769387,
+      "emissive": 16765002,
+      "emissiveIntensity": 2.5,
+      "metalness": 0.05,
+      "roughness": 0.28,
+      "envMapIntensity": 0.35
     },
     "e": {
-      "color": 16726026,
-      "emissive": 16720384,
-      "emissiveIntensity": 2.8,
-      "metalness": 0.1,
-      "roughness": 0.25
+      "color": 16729130,
+      "emissive": 16720914,
+      "emissiveIntensity": 2.4,
+      "metalness": 0.05,
+      "roughness": 0.28,
+      "envMapIntensity": 0.35
     },
     "f": {
-      "color": 10243615,
-      "metalness": 0.86,
-      "roughness": 0.26
+      "color": 10902832,
+      "metalness": 0.88,
+      "roughness": 0.3,
+      "clearcoat": 0.12,
+      "clearcoatRoughness": 0.3,
+      "envMapIntensity": 1.15
     },
     "g": {
-      "color": 5199200,
-      "metalness": 0.82,
-      "roughness": 0.28
+      "color": 6845570,
+      "metalness": 0.8,
+      "roughness": 0.31,
+      "envMapIntensity": 1
     },
     "h": {
-      "color": 1118742,
-      "metalness": 0.04,
-      "roughness": 0.92
+      "color": 1382171,
+      "metalness": 0.02,
+      "roughness": 0.88,
+      "envMapIntensity": 0.25
     },
     "i": {
-      "color": 1516338,
-      "metalness": 0.35,
-      "roughness": 0.06,
+      "color": 1714749,
+      "metalness": 0.02,
+      "roughness": 0.08,
       "transparent": true,
-      "opacity": 0.56
+      "opacity": 0.56,
+      "envMapIntensity": 1
     },
     "j": {
-      "color": 7554600,
-      "metalness": 0.05,
-      "roughness": 0.78
+      "color": 7950904,
+      "metalness": 0,
+      "roughness": 0.82,
+      "envMapIntensity": 0.35
     }
   },
   "partNames": {
