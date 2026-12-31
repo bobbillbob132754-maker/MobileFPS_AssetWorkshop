@@ -195,3 +195,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Prevention:** Check saved coordinates from the exact selected commit before quoting dimensions. Scale crops using native image size. Pin the tested runner version. Rebase screenshot output before pushing. Inspect the actual images, not just successful render status. Distinguish grid conversion from a real contour redesign.
 - **Verification limit:** Screenshots were captured at 720×480 in GitHub Actions Chromium with no recorded console/network errors. They are software-rendered desktop captures, not a physical Android display/touch test. Whole-car before/after screenshots show no obvious collateral changes, but the scoop shape still needs user review.
 - **Car protection:** The experiment branch is `preview/hood-scoop-fine-grid-2026-12-31`, created from exact commit d277e954. No main/live, checkpoint or protected GLB changes. Not approved or published.
+
+
+### Hood scoop comparison framing — 31 December 2026
+- **What happened:** The first automated side/front captures were orthographic but framed too wide, and the visible sky made the background look washed out. They were not a fair scale-matched reference comparison.
+- **Why:** Clean mode hid the floor and fog but still rendered the Sky object; the orthographic frustum was too tall for the small scoop target.
+- **Fix:** Hide the Sky object in clean mode, disable bloom for clean captures, use a 16:9 720×405 viewport, and tighten the side/front orthographic zoom. Re-captured on the isolated hood-scoop preview branch.
+- **Verification:** GitHub Actions run 53002132874 passed; saved side/front/top and whole-car images were opened and inspected. No capture browser errors were recorded.
+- **Prevention:** Inspect the first capture before judging the model. Match aspect ratio and subject scale to the reference crop, and keep sky/fog/bloom out of shape-comparison images.
