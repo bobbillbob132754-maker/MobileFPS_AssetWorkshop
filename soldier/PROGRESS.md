@@ -111,3 +111,11 @@
 - Rewrote the Blender script to read the boolean NPY data inside the NPZ using Python's standard library, removing the NumPy dependency. Commit: `e95e0b1cbbbf5544824430363df871d0cf81fa2e`. This correction has not been run.
 - Project rule says to stop using a tool after two failures. Therefore no more Actions runs were started. No new GLB, six-view render board, or visually inspected image from this revision is available.
 - No geometry is approved. Keep the branch as an unapproved experiment; do not update `asset/voxel-soldier`.
+
+
+## Official Blender build test — 2026-12-31
+- User authorised exactly one test of a new method. Created `preview/soldier-official-blender-4-5-16` from the newest `preview/soldier-auto-pipeline` work; no saved baseline or car files changed.
+- Changed only the Actions workflow's Blender install/render step and its branch filter. It downloads the official Blender 4.5.16 Linux x64 archive from download.blender.org, checks `import bpy; import numpy` inside Blender, then runs the existing renderer. The carving script and renderer source were not changed.
+- Actions run `53027046252` completed carving successfully. NumPy preflight passed: `BLENDER_NUMPY_IMPORT_OK 4.5.16 LTS 1.26.4`. GLB export also completed in the runner.
+- Rendering then aborted because the runner lacked the system graphics library `libEGL.so.1`; the job exited with code 134. The save step was skipped. No six-view board or saved GLB is available on the branch, and no image was visually inspected.
+- This was the one authorised test. Stop here; do not rerun or fix unless the user separately authorises another attempt. No geometry is approved and `asset/voxel-soldier` remains unchanged.
