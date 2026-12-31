@@ -32,7 +32,7 @@ try{
 
  // Clear outdoor daytime sky with a visible high sun.
  const sky=new Sky();
- sky.scale.setScalar(450000);
+ sky.scale.setScalar(400);
  scene.add(sky);
  const skyUniforms=sky.material.uniforms;
  skyUniforms['turbidity'].value=3.6;
