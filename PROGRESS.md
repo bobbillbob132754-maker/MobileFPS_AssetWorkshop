@@ -322,3 +322,5 @@
 - **Result:** Vercel deployment was READY, but the car build, sky appearance, mobile rendering, orbit/zoom and clean browser console remain unverified. Do not say the preview has passed or that it has no errors.
 - **Preservation:** No car geometry or material files, original GLB, earlier branches, main/live site, checkpoints or protected GLB were changed by these checks. The changes remain isolated to this preview branch.
 - **Next:** Replace the weak procedural cloud sprites with a proper 360-degree outdoor sky environment, and derive chrome reflections from that same environment. Do not start this larger visual change until the user approves the recommended approach and its phone-load risk.
+
+- Cleanup: removed the temporary one-run browser-test workflow after the inconclusive result; the diagnostic outcome remains recorded here. No automatic test workflow was left behind.
