@@ -1,0 +1,62 @@
+[
+  {
+    "state": "current",
+    "view": "side",
+    "hash": "04d4b4e955018e2ba8ca15d2897e09756de83ecb98d9c801d648fd926737fb98",
+    "errors": []
+  },
+  {
+    "state": "current",
+    "view": "front",
+    "hash": "0e17cc5976e37ce11f573e4ea315cf2dc4ad83a1f061d8edea9fa1740b50cb71",
+    "errors": []
+  },
+  {
+    "state": "current",
+    "view": "top",
+    "hash": "d41b3fe90ddbcf278f1948731d421f5bb079ab9fb360e1ffcbd890e0517137ee",
+    "errors": []
+  },
+  {
+    "state": "current",
+    "view": "whole-car",
+    "hash": "323b16e3b6bc4849f751eec436dbcbf3246e29f062e442773d3ea93b539bdbab",
+    "errors": []
+  },
+  {
+    "state": "current",
+    "view": "orbit/zoom",
+    "orbitBytes": 93027,
+    "zoomBytes": 124833
+  },
+  {
+    "state": "experiment",
+    "view": "side",
+    "hash": "a7b5021e121af2c538ce1ead9db8fb1ac4945e86ec7572aaed5606b8ff65fc65",
+    "errors": []
+  },
+  {
+    "state": "experiment",
+    "view": "front",
+    "hash": "c6f56d57813c8851b1484c1335636d76f43f733677fa4c6aacf3d4e1568b6e13",
+    "errors": []
+  },
+  {
+    "state": "experiment",
+    "view": "top",
+    "hash": "364ba332bd292d3442e40529fe39c4ac348114d9cb955845eecb2f6f6544636e",
+    "errors": []
+  },
+  {
+    "state": "experiment",
+    "view": "whole-car",
+    "hash": "924130ebcc7d814bfcc2ad21c410dca8df104be620001b1e9bedab8ad6280620",
+    "errors": []
+  },
+  {
+    "state": "experiment",
+    "view": "orbit/zoom",
+    "orbitBytes": 91704,
+    "zoomBytes": 123193
+  }
+]
