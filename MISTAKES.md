@@ -220,3 +220,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Changed the rebuilt base and ribs to the exact 9-block footprint, kept the original 9-block cap position, centred the neck under it, kept the three plus lights on the front face, and reran the full screenshot workflow.
 - **Verification:** Run 53006518252 passed. Latest side/front/top and whole-car screenshots were opened. Three plus lights are clear; the ribbed base is complete; the rear steps are visible; no other visible car changes or obvious gaps/floating blocks were seen.
 - **Prevention:** Before measuring any part, check all later approved preview branches and follow the most recent user-approved geometry, not merely the earliest refit. Record the chosen source branch and its exact coordinates before rebuilding.
+
+
+### Hood scoop comparison baseline corrected — 31 December 2026
+- **What happened:** The first successful after-captures compared against the older 12-block refit base, even after the model itself had been corrected to the approved 9-block base.
+- **Why:** The visual workflow still had `BASE_SHA` set to the refit commit rather than the short-base commit.
+- **Fix:** Changed the workflow baseline to `c1e1bdc5aa59225a36d1208cd93ae84ad1736352`, then reran the full capture job.
+- **Verification:** GitHub Actions run 53006985266 passed. Matched before/after side, front, top and whole-car images were saved and opened. No browser errors were recorded. The comparison now uses the correct approved base.
+- **Prevention:** Keep the screenshot workflow's base SHA tied to the exact user-approved source branch. A correct after model with the wrong before model is not a valid comparison.
