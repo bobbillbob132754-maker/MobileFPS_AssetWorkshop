@@ -104,3 +104,13 @@ See `MISTAKES.md` for the detailed record. Key items:
 - Exact old daylight baseline screenshot reviewed; it visibly shows pale blue-grey body panels. Current after source is deployed as an isolated READY Vercel preview and both endpoints return HTTP 200.
 - Two different GitHub Actions browser workflows stalled at the 3D render step after exact source checks. No after screenshot or console/network result was generated. We stopped this test route after two stalls.
 - The candidate remains a draft, not visually verified or user-approved. Physical Android GPU/display/touch are untested. The interactive preview link remains available in this file above. MISTAKES.md records both the material/reflection cause and the test-route stall.
+
+
+## Version 1.5 wheel and front-bumper glow refinement — 31 December 2026
+
+- **User feedback:** User loves Version 1.5 and requested one small refinement on a fresh preview branch: reduce glow around the wheels and front bumper so details read more sharply. Keep paint, orange colour, daylight lighting and all shape unchanged.
+- **Chosen minimal method:** Increase the UnrealBloomPass luminance threshold from 1.08 to 1.22. This lets fewer mid-bright pixels create a halo while retaining the same bloom strength (0.38) and radius (0.22). It does not alter the orange material colour/emission, graphite paint, scene lights, or geometry.
+- **Branch:** preview/daylight-graphite-wheel-bumper-bloom-2026-12-31, created from Version 1.5 commit 4c6e2ffdf1d288a77909cf31bd94cefb425b6c47. Only web-viewer/index.html was changed. Commit 572e32a24ca1d3d262b42904261b3190a2f7a0a7; viewer blob caf6be99b45c2a2a419a7f9cd037f4e1490b40eb.
+- **Deployment:** Vercel deployment dpl_2uvfdzcbokWz1oYLy8s4BUsUaUqk, URL https://obsidian-circuit-voxel-gt-preview-nbotp4np9-new-project-d9d8.vercel.app/ . Build was INITIALIZING when this note was written; do not call it ready until verified.
+- **Protection:** No model JSON or voxel geometry changes. Paint, orange material, sky, PMREM, directional/hemisphere lighting, shadows and shape remain byte-for-byte inherited from Version 1.5. Not published; this is a review-only preview.
+- **Verification pending:** Confirm Vercel READY and check viewer/model endpoints. No browser screenshot or physical phone check is claimed. The earlier GitHub Actions WebGL render route stalled twice; do not repeat it unchanged.
