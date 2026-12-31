@@ -48,3 +48,10 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - Cause: the side mask is stored as image rows (height) by columns (depth), but the voxel loop indexed it as depth by height. The carve step tried to place a 180 × 96 slice into a 72 × 96 voxel slice.
 - Fix: changed side-mask indexing to read the current height row, producing a 72 × 96 depth/width slice.
 - Prevention: assert and log all projection array dimensions before assigning voxel slices; run the complete GitHub Actions test after any indexing change.
+
+
+## Automatic pipeline follow-up — 2026-12-31
+- A first successful run still chose a lower close-up as the top view because it was the largest lower-page component. This was a wrong panel classification.
+- Fix: select the leftmost qualifying compact component in the lower detail row, which is the overhead/top panel on this reference sheet. Re-ran the full workflow and verified its bounding box is the bottom-left panel.
+- Prevention: treat automatic view labels as provisional. Keep panel boxes in `report.json` and make the comparison show the original sheet alongside the extracted silhouettes so a person can catch a wrong classification.
+- Current risk: the lower-left heuristic is not layout-independent; future sheets with a different arrangement may need a better panel classifier or a person to label the top panel.
