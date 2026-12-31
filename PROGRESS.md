@@ -207,3 +207,11 @@
 - **Preview:** READY isolated deployment `dpl_ABJNudfzkyryw3nGzMBPWZ8MFC1n`; root and model endpoints HTTP 200. Browser regression run 52951611472 is in progress; do not consider it review-ready until the 3D render, orbit/zoom and seven-view checks pass.
 - **Status:** Not published; live viewer, accepted model branch, Candidate 06, checkpoint and protected GLB remain unchanged.
 - **Next:** Review the browser run and its captured views, then record the actual result.
+
+## Active isolated daylight preview — verified 31 December 2026
+
+- **Review branch:** [preview/daylight-sky-environment-2026-12-31](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/tree/preview/daylight-sky-environment-2026-12-31). Renderer initialisation corrected; original model and all Version 1.4 materials remain unchanged.
+- **Browser verification:** [GitHub Actions run 52952346139](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/52952346139) passed with Chromium/WebGL. One canvas rendered 2,236 mirrored blocks; orbit, zoom and seven camera-view captures passed. No browser errors or failed requests. The screenshots were inspected; see the daylight branch log for details.
+- **Interactive preview:** [Open the isolated daylight car preview](https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c). Temporary protected share; no production alias. Not published.
+- **Integrity:** Main viewer/model and protected GLB remain unchanged. Physical Android GPU and touch controls were not tested.
+- **Next:** User review. Do not publish until the exact command `PUBLISH`.
