@@ -1,0 +1,79 @@
+{
+  "input": "1798397085495.jpg",
+  "image_size": [
+    2688,
+    1512
+  ],
+  "views": {
+    "front": {
+      "box": [
+        85,
+        97,
+        738,
+        1042
+      ],
+      "area": 307780
+    },
+    "side": {
+      "box": [
+        936,
+        95,
+        1267,
+        1042
+      ],
+      "area": 183074
+    },
+    "rear_side": {
+      "box": [
+        1487,
+        96,
+        1818,
+        1042
+      ],
+      "area": 183003
+    },
+    "back": {
+      "box": [
+        1953,
+        96,
+        2603,
+        1042
+      ],
+      "area": 306046
+    },
+    "top": {
+      "box": [
+        928,
+        1073,
+        1319,
+        1464
+      ],
+      "area": 134609
+    }
+  },
+  "pink_pixels_removed": 287744,
+  "background_rgb_estimate": [
+    213.0,
+    218.0,
+    221.0
+  ],
+  "voxel_result": {
+    "grid": [
+      96,
+      180,
+      72
+    ],
+    "occupied_voxels": 219694,
+    "top_view_applied_to_upper_fraction": 0.44
+  },
+  "outputs": [
+    "mask_back.png",
+    "mask_front.png",
+    "mask_rear_side.png",
+    "mask_side.png",
+    "mask_top.png",
+    "soldier_comparison.png",
+    "soldier_outline_overlay.png",
+    "soldier_voxels.npz"
+  ]
+}
