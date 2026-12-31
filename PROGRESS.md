@@ -400,3 +400,14 @@
 - **Preview:** READY isolated Vercel deployment `dpl_9ZnQHYd6btw24Knuxjr1WZKiE1uK`: https://obsidian-circuit-hood-scoop-rebuild-m7acllflg-new-project-d9d8.vercel.app/?view=front&focus=scoop&clean=1&debug=layers&_vercel_share=TRmHaHaJ15ztjWswaiG9trwnrYytzcCb . Page and model endpoints HTTP 200. Share expires 1 January 2027 at 16:49:33 UTC.
 - **Not changed:** No voxel geometry, real car colours, main/live, checkpoint or protected GLB were changed. This is a debug-only viewer branch and remains unapproved.
 - **Next:** Use the visible findings to decide the next one-kind-of-change scoop repair; do not edit geometry without the user's go-ahead.
+
+
+## 31 December 2026 — Hood scoop shape-fix draft
+
+- **User-authorised scope:** Adjust only the hood scoop cap, neck, rear step and ribs. Preserve all three red plus lights, the rest of the car, main/live, checkpoint and protected GLB.
+- **Branch:** `preview/hood-scoop-shape-fix-2026-12-31`, created from the colour-layer debug preview. Model fine-grid transform and originY=-6 are unchanged.
+- **Geometry draft:** Extended the blue-debug cap forward to leave a short base lip; narrowed and shortened the neck; replaced the tiny raised tab with a wider two-level rear step; moved and thickened the nine side ribs and added separated front-face ribs below the lights. The four original light boxes were retained byte-for-byte.
+- **Viewer:** Updated the debug layer classifier so added base ribs remain yellow. Normal view uses the original car materials.
+- **Preview:** Isolated Vercel deployment `dpl_2GTJG2fSQgUPt8zouxssW6KR25Si` is READY. Share link: https://obsidian-circuit-hood-scoop-rebuild-cu91n8u2p-new-project-d9d8.vercel.app/?_vercel_share=SyWgK9VnbDVqX2jwRxYeU5GTIjn1zOPq . Viewer and model endpoints returned HTTP 200. Preview only; no production alias.
+- **Verification in progress:** GitHub Actions run [53013015118](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53013015118) was still in the phone-size capture step at the time of this note. The new side/front/angled debug and normal screenshots have not yet been produced/opened. Do not claim the visual fix is checked until they are inspected.
+- **Not checked:** Physical Android display/touch, underside contact, and final screenshot review. No approval or publication.
