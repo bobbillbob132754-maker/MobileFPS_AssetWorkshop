@@ -64,3 +64,9 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - A first successful render showed that applying the overhead mask to all heights cut the lower body and that square resizing distorted the front/side/top projections. It also showed the isometric vertical axis was reversed.
 - Fix: limit the overhead mask to the upper 58% of the height, preserve projection aspect ratios, and correct the isometric vertical axis. Broadened the pink colour range and remove small components again after each panel crop.
 - Prevention: inspect the actual 3D view PNGs, not only the masks or successful job status. Verify foot-bottom occupancy and all five views before reporting success.
+
+
+## Final visual review of mask/voxel fixes — 2026-12-31
+- The first front-corner renderer used a portrait canvas that made the figure too small in the comparison board. Changed the canvas to square and reran. The figure is larger, but the front-corner render remains sparse and wire-like because the current voxel volume/projection is not rendering as a solid-looking model.
+- Remaining issue: detached flecks are still visible around the upper silhouette even after component filtering. The filter threshold alone is not enough to separate every floating crystal fragment from body detail.
+- Prevention: do not call a successful workflow a successful 3D model. Inspect the actual corner image and treat it as failed until a solid, recognisable volume is visible. A more reliable depth reconstruction or surface renderer is still needed.
