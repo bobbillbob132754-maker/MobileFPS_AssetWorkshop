@@ -40,6 +40,7 @@ try{
  const sky=new Sky();
  sky.scale.setScalar(400);
  scene.add(sky);
+ sky.visible=!cleanView;
  const skyUniforms=sky.material.uniforms;
  skyUniforms['turbidity'].value=3.6;
  skyUniforms['rayleigh'].value=1.85;
@@ -118,7 +119,7 @@ try{
  // Restrained bloom lifts the existing emissive orange circuits without changing geometry.
  const composer=new EffectComposer(renderer);
  composer.addPass(new RenderPass(scene,camera));
- const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.38,0.22,1.22);
+ const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),cleanView?0:0.38,0.22,1.22);
  composer.addPass(bloomPass);
  composer.addPass(new OutputPass());
  controls.enableDamping=true;
@@ -232,6 +233,9 @@ try{
    camera.up.set(-1,0,0);
    camera.position.set(0,scoopTarget.y+1.75,scoopTarget.z);
   }
+  if(cleanView&&requestedView==='side')camera.zoom=1.65;
+  if(cleanView&&requestedView==='front')camera.zoom=1.30;
+  if(cleanView&&requestedView==='top')camera.zoom=1.30;
  }else{
   controls.target.set(0,targetY,0);
   const span=Math.max(size.z,size.x*2.2);
@@ -242,7 +246,7 @@ try{
  initial.target=controls.target.clone();
  status.textContent='Updated voxel source loaded · '+totalBoxes.toLocaleString()+' car placements + '+fineBoxCount.toLocaleString()+' fine scoop blocks · Drag to orbit · Pinch to zoom';
  function resize(){
-  if(cleanView){const h=1.67,w=h*innerWidth/innerHeight;camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;}else camera.aspect=innerWidth/innerHeight;
+  if(cleanView){const h=1.15,w=h*innerWidth/innerHeight;camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;}else camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
   composer.setSize(innerWidth,innerHeight);
