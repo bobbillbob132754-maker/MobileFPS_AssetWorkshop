@@ -1,0 +1,73 @@
+# AI Notes — Obsidian Circuit Voxel GT
+
+## Current authority and saved state — 31 December 2026
+
+- **Newest saved version:** daylight environment experiment based on model Version 1.4, on `preview/daylight-sky-environment-2026-12-31`.
+- **User decision in this chat:** Treat daylight Version 1.4 as the newest saved version. The user has **not approved its appearance**. Keep it as the current saved experiment, not as a visually accepted/final look.
+- **No car changes authorised in this task.** The `ai-notes` branch is documentation-only; do not modify the viewer/model, checkpoint, main/live site or protected GLB.
+- **Latest daylight preview:** [Interactive daylight preview](https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c)
+- **Latest successful browser test:** [GitHub Actions run 52952346139](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/52952346139). Screenshot/result artifact: [daylight-preview-browser-check](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/52952346139/artifacts/18325355716) (recorded expiry 3 January 2027).
+- **Daylight viewer blob:** `dd46f799b4d5d91dc22bd9bc096329daa93b4528`.
+- **Model Version 1.4 blob:** `31a75393c22e039c35994d78b3ade991512c3399`.
+- **Integrity recorded:** 1,125 stored blocks / 2,236 mirrored placements; part counts a464,b17,c86,d82,e5,f97,g70,h243,i38,j23. Geometry/material data remained unchanged during the daylight pass.
+- **Main/live integrity recorded in progress log:** main viewer SHA `ff45660e77f7bf1782d1145230f761f71e6b16a7`; main model SHA `79ae4e08a1b2820fd322b0e4727eb878b26145e5`; protected GLB SHA `d0cf894e9848c5cf7ce09d8bdf706f3942708880`. These were recorded unchanged by the daylight test.
+
+## What the daylight pass contains
+
+- Outdoor daytime Sky dome and atmospheric scattering; 38-degree sun elevation.
+- Sky-derived PMREM reflections for the existing metallic body paint.
+- Warm-white directional sunlight, daylight hemisphere fill and softer cool-sky fill.
+- Neutral matte ground; existing shadow casting/receiving retained.
+- Model/materials preserved from Version 1.4, including graphite metallic paint and translucent orange emissive circuit material.
+- The successful GitHub-hosted Chromium check recorded one WebGL canvas at 1280×800, 2,236 mirrored blocks, no console/page errors or failed requests, orbit and wheel zoom changes, and default/orbit/zoom plus seven camera views (front, rear, top, left, right, front three-quarter, rear three-quarter). Screenshot montage and representative images were inspected.
+- The recorded look is a soft blue-grey sky and neutral ground with body reflections, shadows and orange accents—not a detailed cloudscape.
+- **Not checked:** physical Android GPU/browser or touch controls; no calibrated matched before/after pixel score. Technical verification does not equal user approval.
+
+## User decisions and review history
+
+- User approved Candidate 06 as the working geometry baseline after roof/glass revisions; the user reported the result looked good, then asked for a whole-model gap/holes check. Candidate 06 is the preserved geometry baseline.
+- User approved saving the 30 December current look as a working checkpoint, not as a claim that the whole car was finished. Checkpoint: `checkpoint/current-look-2026-12-30`, commit `ebef26ef1b3b4c47d88c4bd5478829656545a627`. Keep it unchanged.
+- User rejected `preview/orange-side-circuit-detail-2026-12-30` after identifying protruding pieces, incomplete front bumper/grille and missing/inadequate spoiler.
+- User rejected `preview/front-lower-grille-2026-12-30` because the grille change was too subtle and did not reproduce the reference structure.
+- Tyre-only compression tests were rejected internally in the progress log due to visible material arcs/gaps; no model source changes were kept.
+- Satin material pass, metallic paint/shadow pass, orange translucent glow pass and daylight pass are experiments/candidates. Do not infer user approval of their appearance.
+- **Current open decision:** user must review the daylight Version 1.4 appearance. Do not publish or alter the car unless explicitly asked. Exact `PUBLISH` is required before production changes.
+
+## Preview branches and known links
+
+- `preview/daylight-sky-environment-2026-12-31` — newest saved experiment; current review link above.
+- `preview/metallic-paint-orange-translucent-glow-2026-12-31` — Version 1.4 material candidate; recorded preview: https://obsidian-circuit-voxel-gt-preview-3yxsp3j39-new-project-d9d8.vercel.app/?_vercel_share=QX? (The exact historical share token is not established in this note; use the daylight preview instead.)
+- `preview/metallic-paint-shadow-pass-2026-12-31` — metallic paint and shadow experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-7j8vdtczd-new-project-d9d8.vercel.app/?_vercel_share=zVSZgJesyRa6Chxml8O6SBUXKWZtLWWL
+- `preview/material-realism-satin-pass-2026-12-31` — satin material experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-6oeebzkz2-new-project-d9d8.vercel.app/?_vercel_share=cDMQLOWNWK22IfGY0b0C55exBAzQlMc0
+- `preview/studio-lighting-material-pass-2026-12-31` — studio reflection/material experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-79ysatta0-new-project-d9d8.vercel.app/?_vercel_share=WDvx9zbb7njLp1VePKx2ZCJVzsevz21K
+- `preview/cabin-window-gap-fill-2026-12-31` — Candidate 06 roof/glass work baseline branch; exact historical preview link not re-established here.
+- `preview/windscreen-transition-2026-12-30` — earlier roof/windscreen transition; recorded preview: https://obsidian-circuit-voxel-gt-preview-8brhoksjv-new-project-d9d8.vercel.app/?_vercel_share=xqKPjxPhVtlRNUSUTUCKa7FZLr1N7spd
+- Other branches recorded in the previous branch inspection: `preview/comparison-only-2026-12-30`, `preview/environment-lighting-2026-12-30`, `preview/front-bumper-grille-depth-2026-12-30`, `preview/front-lower-grille-2026-12-30`, `preview/orange-side-circuit-detail-2026-12-30`, `experiment/body-shape-mask-carve-2026-12-30`, `experiment/full-body-overhaul-2026-12-30`, and `checkpoint/current-look-2026-12-30`.
+- Do not treat temporary/expired share URLs as guaranteed to remain accessible. The full branch-specific progress history is in `PROGRESS.md`.
+
+## Errors, fixes and tool limits
+
+See `MISTAKES.md` for the detailed record. Key items:
+- Tyre-only compression exposed material arcs and was rejected.
+- Earlier orange circuit preview had protrusions and missing/inadequate body details; rejected.
+- Lower grille change was too subtle; rejected.
+- Reset view did not restore the initial camera in both baseline and candidate; unresolved.
+- Daylight Sky dome scale was reduced from 450,000 to 400 to fit the camera far range.
+- PMREM generator referenced renderer before initialization; renderer creation moved earlier. GitHub Actions Chromium later passed.
+- Vercel browser sandbox hit Hobby usage limits; GitHub-hosted Playwright/Chromium was the successful alternative. Physical phone GPU/touch remains untested.
+
+## Remaining work
+
+1. User visually reviews the daylight Version 1.4 preview and states what they approve or want changed.
+2. Until then, keep all car files unchanged.
+3. If the user requests further visual work, create a fresh isolated preview branch; do not overwrite main, checkpoint, Candidate 06 or protected GLB.
+4. For any future candidate, check the full car against the three registered references and before/after views; test render, console/network, orbit/zoom and seven angles. State limitations plainly.
+5. Physical Android appearance/touch checks remain outstanding.
+6. Resolve reset-view only if requested, as a separate viewer task.
+7. Keep this log and `PROGRESS.md` updated after each task with actual changes, approvals/rejections, checks and links.
+
+## Source and copying record
+
+- This branch was created from `preview/daylight-sky-environment-2026-12-31`, so the existing `AI_PROMPT.md` and full `PROGRESS.md` are carried over unchanged as the old project notes. They are the source of the detailed historical record.
+- This file adds a concise cross-chat handover. It does not replace the original prompt or progress log.
+- This `ai-notes` branch is for notes only; the car remains unchanged.
