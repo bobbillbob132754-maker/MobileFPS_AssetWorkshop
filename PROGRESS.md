@@ -148,3 +148,10 @@
 - **Scope:** Viewer lighting and material definitions only. Candidate 06 geometry remains identical; 1,125 stored tokens and 2,236 mirrored placements. No main/live or GLB changes.
 - **Current state:** Isolated Vercel deployment READY at `https://obsidian-circuit-voxel-gt-preview-79ysatta0-new-project-d9d8.vercel.app/`; HTTP 200 for viewer/model endpoints. Actual WebGL rendering and whole-car regression remain unverified, so do not treat it as ready for visual approval yet.
 - **Next:** Complete live 3D rendering and matched whole-car checks before presenting the candidate for review. Not published.
+
+
+### Studio lighting/material pass 01 — verification update (31 December 2026)
+
+- Hosted 3D page now confirmed rendering with WebGL; no page/console errors or failed requests. Orbit drag and wheel zoom changed the rendered view in automated browser testing.
+- Candidate 01's complete voxel geometry is exactly identical to accepted Candidate 06 (1,125 stored boxes / 2,236 mirrored placements). Front, rear, top, left and right orthographic occupancy masks match exactly; zero silhouette pixels changed.
+- Preview deployment is READY and has no aliases. Actual physical Android rendering and touch remain untested. This remains an isolated experimental preview and is not published.
