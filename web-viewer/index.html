@@ -115,7 +115,7 @@ try{
  // Restrained bloom lifts the existing emissive orange circuits without changing geometry.
  const composer=new EffectComposer(renderer);
  composer.addPass(new RenderPass(scene,camera));
- const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.38,0.22,1.08);
+ const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.38,0.22,1.22);
  composer.addPass(bloomPass);
  composer.addPass(new OutputPass());
  controls.enableDamping=true;
