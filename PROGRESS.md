@@ -329,3 +329,13 @@
 - **Visual checks pending:** Before/after side, front and top pictures have not yet been produced/opened for this candidate. No full-car rendered regression, perspective inspection, browser console/network test, orbit/zoom check or physical Android test has been completed. Do not claim there are no gaps or floating blocks until these are visually checked.
 - **Approval/publication:** Draft only; not approved and not published. Main/live, checkpoint, selected starting branch and protected GLB remain untouched.
 - **Next:** Complete orthographic before/after/reference images and a working isolated interactive 3D preview, then inspect contact/gaps and whole-car regression before asking the user to review.
+
+
+### Direct-source preview deployment — 31 December 2026
+- **Deployment:** A direct-source Vercel deployment reached READY: `dpl_6ZvcuNZeaQjTcs3ypP6xqZmYJLMb`. The deployment is isolated (target null; no aliases). A temporary share link was created, expiring after 24 hours.
+- **Preview URL:** `https://obsidian-circuit-voxel-gt-preview-9en24ppvm-new-project-d9d8.vercel.app/hood-scoop-comparison.html?_vercel_share=A3rkycY87iKo14CP4cVyq5gP1gJMsFS0`.
+- **Deployment contents:** Includes before and after viewer folders, their respective model JSON files, the comparison page and the two reference images. The comparison page text/table was corrected to 11×9×4 for the new base.
+- **Source checks:** Exact token diff remains limited to the three authorised material-g tokens. Per-part counts and material definitions match the baseline. A local 6-neighbour check of material-g scoop cells found one connected component (135 occupied cells).
+- **Not checked:** The deployment was not opened successfully in a browser in this session. Model visibility, orbit/zoom, comparison-page rendering, and mobile behaviour are therefore not verified. The after side/front/top orthographic images were not generated; the existing before images are not a matched before/after set. No whole-car rendered screenshot regression or physical Android check.
+- **Approval/publication:** Still a draft; not approved and not published. Main/live, checkpoint, source branch and protected GLB remain untouched.
+- **Next:** Need a successful browser check and matched after orthographic views before this is ready for visual review.
