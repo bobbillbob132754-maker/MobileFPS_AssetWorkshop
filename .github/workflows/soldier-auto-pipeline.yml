@@ -9,6 +9,8 @@ on:
       - "assets/characters/voxel_soldier_fresh/*.jpeg"
       - "assets/characters/voxel_soldier_fresh/*.png"
       - "assets/characters/voxel_soldier_fresh/cut_outlines.py"
+      - "assets/characters/voxel_soldier_fresh/render_soldier_blender.py"
+      - "assets/characters/voxel_soldier_fresh/make_render_board.py"
       - ".github/workflows/soldier-auto-pipeline.yml"
   workflow_dispatch:
     inputs:
@@ -28,7 +30,7 @@ jobs:
   carve:
     name: Detect views, cut masks and carve voxels
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Check out this preview branch
         uses: actions/checkout@v4
@@ -57,7 +59,20 @@ jobs:
               --output-dir assets/characters/voxel_soldier_fresh/generated
           fi
 
-      - name: Save final enlarged front-corner voxel comparison
+      - name: Install free Blender package
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Build solid surface mesh, export GLB and render six camera views
+        run: |
+          blender --background --python assets/characters/voxel_soldier_fresh/render_soldier_blender.py -- \\
+            assets/characters/voxel_soldier_fresh/generated/soldier_voxels.npz \\
+            assets/characters/voxel_soldier_fresh/generated
+          python assets/characters/voxel_soldier_fresh/make_render_board.py \\
+            assets/characters/voxel_soldier_fresh/generated
+
+      - name: Save Blender GLB and phone comparison
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
