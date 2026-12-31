@@ -230,3 +230,16 @@
 - **Preservation:** Main/live viewer and model remain unchanged; protected detailed GLB remains unchanged. Physical Android GPU and touch testing were not performed.
 - **Publication:** Not published. Main branch is only updated with this progress pointer. A production change still requires the exact user command `PUBLISH`.
 - **Next:** Use the saved checkpoint as the starting point for future experiments. Keep every new change on a separate preview branch unless and until the user explicitly says `PUBLISH`.
+
+
+## New uploaded GLB car — stronger emerald chrome experiment (31 December 2026)
+
+- **Starting branch:** `preview/new-car-chrome-green-2026-12-31`; starting viewer blob SHA `d4b03732e91e1aba1baf8ecbbee6070de03959bd`. The user said the first emerald finish was not reflective enough and approved a stronger chrome pass.
+- **Preview branch:** `preview/new-car-chrome-green-high-shine-2026-12-31`.
+- **Cause found:** The car used a high-metalness material but the viewer had no `scene.environment`; without reflected surroundings, metallic paint appeared dark and flat. The existing viewer used Three.js 0.160.0.
+- **Change:** Added Three.js `RoomEnvironment` and a PMREM reflection map. Changed the body to `MeshPhysicalMaterial` with metalness 0.96, roughness 0.11, clearcoat 0.32, clearcoat roughness 0.14 and environment intensity 1.9. Deepened the emerald green vertex colour while retaining the existing mint circuit paths. Viewer blob SHA `5e2159cac13ca695337fe812293090e3960d8bbf`; commit `1995b1f034117f82a164966e2de11b6dfc657948`.
+- **Model integrity:** Original GLB unchanged. The source remains one mesh with 250,751 vertices and 1,505,238 triangle indices; voxel part counts do not apply to this uploaded GLB. No geometry, UVs or vertex positions were changed.
+- **Preview deployment:** READY `dpl_7bGnLC5cPKorqSMxNrcfRMTNWJAC` at `https://new-car-model-preview-7y4dnod3x-new-project-d9d8.vercel.app`. Preview only; no production target or alias.
+- **Visual verification:** Deployment state checked as READY. The new browser render, reflection quality, orbit/zoom and Android rendering have not yet been visually checked by the assistant or user. User review is pending; do not describe the chrome effect as verified.
+- **Status:** Not published. Main, live site, original GLB and previous chrome branch are unchanged.
+- **Next:** User opens the high-shine preview and sends a phone screenshot. Adjust green/reflection balance only after review.
