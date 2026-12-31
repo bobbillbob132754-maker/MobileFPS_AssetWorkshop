@@ -1,0 +1,45 @@
+name: Daylight preview browser check
+
+on:
+  push:
+    branches:
+      - test/daylight-browser-check-2026-12-31
+    paths:
+      - .github/workflows/daylight-preview-browser-check.yml
+      - tests/daylight-preview-browser-check.cjs
+
+permissions:
+  contents: read
+
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out isolated test branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.55.0
+
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Open daylight preview and run visual interaction checks
+        run: node tests/daylight-preview-browser-check.cjs
+
+      - name: Save screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daylight-preview-browser-check
+          path: artifacts/daylight-browser-check/
+          if-no-files-found: warn
+          retention-days: 3
