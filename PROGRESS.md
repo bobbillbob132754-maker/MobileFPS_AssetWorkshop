@@ -340,3 +340,13 @@
 - **Preview deployment:** Not yet created; no tappable preview URL is available yet.
 - **Protected items:** No main/live/checkpoint/GLB files were changed.
 - **Next:** Generate and inspect fresh straight-on before/after side, front and top images, then verify a separate interactive preview deployment before sharing it.
+
+
+## 31 December 2026 — Hood scoop straight-on comparison capture
+
+- **Starting model:** commit `12243eda4cb04162eb11e6342f9623ee390c9918`. The current preview branch model JSON blob remains exactly `98fa78522e7e901638416d07ef4005c6c8b746ff`, identical to the starting commit; this task did not change car geometry.
+- **Capture fix:** The first comparison images had an overly wide crop and a bright sky behind the model. Clean capture mode now hides the sky and bloom, uses a 720×405 viewport, and applies closer orthographic framing for side/front views.
+- **Verification:** GitHub Actions run [53002132874](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53002132874) passed. Side/front/top and whole-car images were saved; browser-check.json records no page/console/request errors for the captures. The side/front and whole-car pictures were opened and visually inspected.
+- **Visual findings:** Cap length is 13.5 fine-grid units; ribbed base length is 12. Their front edges align, so the base does not protrude in front; the cap extends farther at the rear. The cap overhangs a narrower neck. The rear step is present but shallow. Three plus-shaped lights are visible in the front view. No obvious gap or floating block is visible at the hood join in these two projections; hidden contact surfaces are not proven gap-free. Whole-car comparison shows no visible change outside the scoop.
+- **Limits:** Orthographic pictures are software-rendered Chromium/SwiftShader captures, not a physical Android screen test. The two projections cannot prove hidden underside contact. User has not approved the scoop.
+- **Preview:** Existing interactive preview from commit 12243 remains the geometry review link; screenshot-only viewer adjustments are saved on this branch. Not published.
