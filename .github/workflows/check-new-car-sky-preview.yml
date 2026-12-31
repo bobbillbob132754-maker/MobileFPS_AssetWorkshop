@@ -1,0 +1,112 @@
+name: Check new car outdoor sky preview
+
+on:
+  push:
+    branches:
+      - 'preview/new-car-outdoor-sky-2026-12-31'
+    paths:
+      - '.github/workflows/check-new-car-sky-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Test mobile 3D preview
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({
+              viewport: { width: 390, height: 844 },
+              deviceScaleFactor: 1,
+              isMobile: true,
+              hasTouch: true
+            });
+            const errors = [];
+            const badResponses = [];
+            const failedRequests = [];
+
+            page.on('console', msg => {
+              if (msg.type() === 'error') errors.push('console: ' + msg.text());
+            });
+            page.on('pageerror', error => errors.push('page: ' + error.message));
+            page.on('requestfailed', request => {
+              failedRequests.push(request.url() + ' — ' + (request.failure()?.errorText || 'failed'));
+            });
+            page.on('response', response => {
+              if (response.status() >= 400) {
+                badResponses.push(response.status() + ' ' + response.url());
+              }
+            });
+
+            const url = 'https://new-car-model-preview-jsrwa2iyx-new-project-d9d8.vercel.app/';
+            await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+            await page.waitForFunction(
+              () => document.querySelector('#status')?.textContent?.includes('Block car built'),
+              { timeout: 120000 }
+            );
+            await page.waitForTimeout(3000);
+
+            const status = await page.locator('#status').innerText();
+            const canvasCount = await page.locator('canvas').count();
+            if (canvasCount !== 1) throw new Error('Expected one 3D canvas; found ' + canvasCount);
+
+            const box = await page.locator('canvas').boundingBox();
+            if (!box || box.width < 300 || box.height < 500) {
+              throw new Error('3D canvas is missing or too small on the phone-sized screen.');
+            }
+
+            // Test orbit and zoom input without changing the saved scene.
+            await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55);
+            await page.mouse.down();
+            await page.mouse.move(box.x + box.width * 0.68, box.y + box.height * 0.48, { steps: 8 });
+            await page.mouse.up();
+            await page.mouse.wheel(0, -180);
+            await page.waitForTimeout(1000);
+
+            await page.screenshot({ path: 'new-car-sky-mobile.png' });
+            console.log('VIEWER_STATUS:', status);
+            console.log('CANVAS_COUNT:', canvasCount);
+            console.log('MOBILE_VIEWPORT:', '390x844');
+            console.log('ORBIT_AND_ZOOM:', 'input sent');
+            console.log('CONSOLE_ERRORS:', JSON.stringify(errors));
+            console.log('BAD_HTTP_RESPONSES:', JSON.stringify(badResponses));
+            console.log('FAILED_REQUESTS:', JSON.stringify(failedRequests));
+
+            await browser.close();
+
+            if (errors.length || badResponses.length || failedRequests.length) {
+              throw new Error('Browser check found console, HTTP or request failures.');
+            }
+          })().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          NODE
+
+      - name: Upload phone-size screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-car-sky-mobile-check
+          path: new-car-sky-mobile.png
+          if-no-files-found: warn
+          retention-days: 7
