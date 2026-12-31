@@ -1,5 +1,9 @@
+import os
 import bpy
 from mathutils import Vector
+
+output_dir = os.path.join(os.getcwd(), 'render-output')
+os.makedirs(output_dir, exist_ok=True)
 
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
@@ -77,6 +81,6 @@ for name, offset in views:
     cam.location = center + offset
     up = Vector((0,0,-1)) if name == 'top' else Vector((0,1,0))
     cam.rotation_euler = (Vector(center) - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    scene.render.filepath = f'render-{name}.png'
+    scene.render.filepath = os.path.join(output_dir, f'render-{name}.png')
     bpy.ops.render.render(write_still=True)
 print('CAR_BLENDER_RENDER_COMPLETE')
