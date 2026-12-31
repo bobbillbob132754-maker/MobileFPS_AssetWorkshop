@@ -97,3 +97,17 @@
 - Latest Actions run `53025501947` succeeded. Report shows 284,346 occupied voxels, no large body-core holes, and 9,868 occupied voxels in the final eight height rows (boots reach the bottom).
 - Visually opened the final comparison and voxel-view board. The flat orthographic projections are present and the boots reach the bottom. The front-corner view is still too sparse/wire-like to count as a good solid 3D view, and a few detached flecks remain near the upper silhouette. These are not resolved.
 - No changes were made to `asset/voxel-soldier`, `main`, car files or old soldier versions. No approval is recorded.
+
+
+## Angled arm isolation and Blender surface export — 2026-12-31
+- User confirmed `preview/soldier-auto-pipeline` is the newest working branch and that no model version is approved. Continued on that same branch; did not change `asset/voxel-soldier`, `main`, car files, old soldier files, or checkpoints.
+- Re-read this file, `soldier/MISTAKES.md`, and `SHAPE_CHECK_SKILL.md`. The shape skill is car-only; only general safeguards about using real views and not guessing were relevant.
+- Updated `cut_outlines.py` to align the arm-visible side panel with the no-arm side panel, compare their original RGB pixels, save a side-view difference overlay, and use that difference to constrain arm depth. The no-arm profile is used for torso depth.
+- Split each front-view arm along its own principal angle into upper arm, forearm and hand masks, with one-voxel overlap at joints.
+- Added an arm-depth guard. On Actions run `53026232677`, the Python carving stage completed: side silhouette IoU 0.9439, RGB-difference pixels 1,353, isolated arm-depth pixels 1,954, maximum arm depth 32 voxels versus a 72-voxel full side-profile span. The guard passed. This is a numeric check only; the new arm-difference overlay was not committed or visually reviewed.
+- Added `render_soldier_blender.py` to create an exposed-face cube surface, export `soldier_surface.glb`, and render front, side, back, top, front-corner and back-corner views. Added a phone-sized six-view board script and wired Blender into the free GitHub Actions job.
+- First Actions failure: run `53026067206` completed Python carving but failed when generated files were pushed during a concurrent source update. Added a fetch/rebase step to the workflow; this race fix has not been verified.
+- Second Actions failure: run `53026232677` completed Python carving and installed Blender 5.0.1, but Blender's bundled Python did not include NumPy. The render step failed before GLB export or image rendering.
+- Rewrote the Blender script to read the boolean NPY data inside the NPZ using Python's standard library, removing the NumPy dependency. Commit: `e95e0b1cbbbf5544824430363df871d0cf81fa2e`. This correction has not been run.
+- Project rule says to stop using a tool after two failures. Therefore no more Actions runs were started. No new GLB, six-view render board, or visually inspected image from this revision is available.
+- No geometry is approved. Keep the branch as an unapproved experiment; do not update `asset/voxel-soldier`.
