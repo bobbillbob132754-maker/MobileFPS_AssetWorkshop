@@ -268,3 +268,14 @@
 - **Actual rendering remains blocked:** The previous Vercel browser sandbox stopped; reopening/creating sandboxes returned the account Hobby usage-limit error (reset 1 January 2027 at 00:00 UTC). Its mapped session command also returned sandbox_stopped. An available local Chromium binary cannot resolve the Vercel host from the execution container; the web browser tool also cannot access the protected preview. No actual sky/WebGL render, console/network, orbit/zoom or seven-view checks were completed for this corrected daylight version.
 - **Status:** Keep as an isolated experiment, not review-ready and not approved. No publication; main/live, accepted material branch, Candidate 06, checkpoint and protected GLB unchanged.
 - **Next:** Once a browser test route is available, verify the exact corrected deployment renders the sky, metallic paint reflections, orange translucent glow, sunlit ground/shadows, orbit/zoom and full seven-view regression before sharing the preview link for visual review.
+
+
+### Renderer initialization correction — 31 December 2026
+
+- **Issue found by:** GitHub-hosted Chromium check, run 52950308509. The browser reported `Cannot access 'renderer' before initialization` because the PMREM generator referenced the renderer before it was declared.
+- **Fix:** Moved the single WebGL renderer creation/configuration block before PMREMGenerator creation in `web-viewer/index.html`. No lighting values, sky parameters, camera settings, controls, material data or model geometry changed.
+- **Viewer blob:** `dd46f799b4d5d91dc22bd9bc096329daa93b4528`. The source order and single renderer declaration were checked.
+- **Model:** `web-viewer/voxel-model.json` remains byte-for-byte unchanged at SHA `31a75393c22e039c35994d78b3ade991512c3399`; version 1.4; 1,125 stored boxes / 2,236 mirrored placements.
+- **New isolated deployment:** READY `dpl_ABJNudfzkyryw3nGzMBPWZ8MFC1n`; root page and `/voxel-model.json` both returned HTTP 200 and the expected updated viewer/model source. Protected preview: https://obsidian-circuit-voxel-gt-preview-fbptdg28l-new-project-d9d8.vercel.app/?_vercel_share=nr5mDUCiGvkt3Ksb3eleI3XlPdNJhH8c
+- **Browser check:** A new GitHub Actions Chromium run has been triggered against the corrected deployment. Its rendering/interaction result is pending; no visual approval is claimed yet.
+- **Status:** Isolated fix only, not published. Main/live, accepted Version 1.4 branch, Candidate 06, checkpoint and protected GLB unchanged.
