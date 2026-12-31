@@ -71,3 +71,17 @@ See `MISTAKES.md` for the detailed record. Key items:
 - This branch was created from `preview/daylight-sky-environment-2026-12-31`, so the existing `AI_PROMPT.md` and full `PROGRESS.md` are carried over unchanged as the old project notes. They are the source of the detailed historical record.
 - This file adds a concise cross-chat handover. It does not replace the original prompt or progress log.
 - This `ai-notes` branch is for notes only; the car remains unchanged.
+
+
+## User review and next authorised work — 31 December 2026
+
+- The user has **not approved** the daylight Version 1.4 appearance. They reported that the graphite paint reads as flat, pale grey and the orange circuit reads as brown with too little glow.
+- The user authorised a **new isolated preview changing colour and lighting only**. Do not change voxel geometry, part counts, openings, hood box, windows/glass, wheels or shape in that pass. Do not publish.
+- Starting point remains `preview/daylight-sky-environment-2026-12-31` (head commit `4779cd540ae4a9d91c2f2980f8d016edbed8e4ce`), viewer SHA `dd46f799b4d5d91dc22bd9bc096329daa93b4528`, model SHA `31a75393c22e039c35994d78b3ade991512c3399`. The last verified screenshot artifact is run `52952346139`, artifact `18325355716`.
+- Initial source diagnosis (not yet experimentally proven): daylight key light 3.2, hemisphere 1.15, sky fill 0.62 and body environment intensity 1.55 may be washing out the dark graphite; orange material `c` has opacity 0.48 and emissive intensity 2.7, which may be contributing to the muted/brown appearance. Verify by matched renders; do not assume these values alone explain the look.
+- Reference-led visual review of the exact three registered images and current run screenshots:
+  - **Openings beside/above the front wheels:** visible large dark open cavities beside the hood-mounted box are not apparent in the reference hood surfaces, which read as more continuous dark bodywork with circuit details. Flag as a likely shape mismatch for a later separate fix. No blocks or dimensions were measured.
+  - **Hood box:** current preview's raised box reads as a broad plain grey block with pale front lights. The references show a more layered dark base, bright orange/amber banding and a compact three-light upper face. Flag as a clear visual mismatch. Exact block dimensions still need orthographic alignment before a shape edit.
+  - **Striped rear glass:** a slatted dark panel is present in the expected sloping rear-window area and looks broadly similar in the current perspective screenshots. Exact stripe spacing and side-frame alignment are **not confirmed**; do not change it unless a calibrated orthographic overlay proves it wrong.
+- This was a visual review only, not the full calibrated five-view overlay/difference-map procedure. Treat the two shape findings as qualitative, not measured block offsets. The rear-glass geometry remains uncertain.
+- No car source file or preview branch was changed in this review. Main/live, checkpoint and protected GLB remain untouched. The user must choose a colour/lighting approach before the next pass.
