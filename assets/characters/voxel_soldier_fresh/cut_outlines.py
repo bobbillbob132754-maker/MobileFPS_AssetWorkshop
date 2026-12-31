@@ -62,7 +62,7 @@ def remove_floating_specks(mask: np.ndarray) -> tuple[np.ndarray,int]:
     """Remove tiny disconnected components without eroding connected soldier parts."""
     labels,n=ndi.label(mask,structure=np.ones((3,3),dtype=np.uint8))
     sizes=np.bincount(labels.ravel())
-    threshold=max(80,int(mask.size*0.000025))
+    threshold=max(320,int(mask.size*0.00008))
     keep=sizes>=threshold
     keep[0]=False
     cleaned=keep[labels]
@@ -250,12 +250,12 @@ def render_voxel_views(vox: np.ndarray, out_dir: Path) -> list[str]:
         im=im.resize((im.width*5,im.height*5),Image.Resampling.NEAREST)
         path=out_dir/(name+".png"); im.save(path); names.append(path.name)
     # Isometric view: draw exposed cube faces in back-to-front order.
-    scale=5
-    canvas=Image.new("RGB",(900,1100),(238,240,242))
+    scale=3
+    canvas=Image.new("RGB",(900,1450),(238,240,242))
     draw=ImageDraw.Draw(canvas)
     occupied=np.argwhere(vox)
     occupied=sorted(occupied,key=lambda q:int(q[0]+q[1]+q[2]))
-    ox,oy=450,40
+    ox,oy=450,30
     for y,z,x in occupied:
         sx=ox+(int(x)-int(z))*scale
         sy=oy+int(y)*scale+(int(x)+int(z))*scale//2
