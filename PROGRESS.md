@@ -394,3 +394,14 @@
 - Reference differences (rough): base appears about 9–11W×10–12L×3–4H and centre z≈77.5; current roughly 2–4 wider, 4–6 longer, 0–1 taller, and 2 blocks too far back. Lid about 8W×9L×1; current about 3 wider/longer and 2 blocks too far back; height is within the 5–6 estimate. Recess and neck cannot be compared as separate layers because reference boundaries blend and model has no independent components.
 - Confidence: model coordinates high; side/top/front reference estimates medium-low (soft raster edges; about ±1–2 steps); semantic layer split limited by JSON data groups. Do not treat earlier withdrawn 13×13 reference outline or 3/4–5-step offsets as valid; this layer-based analysis supersedes them.
 - No overlays or preview sheets created. No car source, viewer, preview branch, checkpoint, main/live or protected GLB changed. Other parts not inspected. No publication.
+
+
+## 31 December 2026 — Left-side outline comparison page (no car edit)
+
+- User requested a phone-friendly page that overlays the model's flat left-side voxel projection on the registered left-side reference, aligns both wheel centres, colours model-only pixels red and reference-only pixels blue, and has an opacity slider.
+- New isolated page branch: `preview/left-side-outline-overlay-latest-2026-12-31`, based on the latest hood-scoop preview branch `preview/hood-scoop-refit-2026-12-31`.
+- Added only `left-side-outline-comparison.html`. It loads the registered five-view reference image and the branch's `web-viewer/voxel-model.json`; the comparison uses a pixel mask and flat (z,y) voxel projection. Wheelbase is 54 blocks; model wheel centres z=21.5 and z=75.5 are aligned to visually selected reference centres.
+- Isolated Vercel deployment: READY, `dpl_CQauyz3adRCdnda7EHj86oFXXvdk`. Preview URL: https://obsidian-circuit-voxel-gt-preview-dq9m92qr0-new-project-d9d8.vercel.app/left-side-outline-comparison.html?_vercel_share=nbhb2KzHSA08i1jaqrG75AqTnWbGgi1p (share link expiry 1 January 2027 12:42 UTC).
+- Verified the page, model JSON and reference image endpoints each returned HTTP 200. The Git-linked deployment route failed with `git_info_fail`; a direct source-file deployment was used instead and succeeded. The failure and workaround are recorded in MISTAKES.md.
+- **Not verified:** Actual browser execution/rendering of the canvas overlay and slider; no physical Android test. Reference wheel-centre pixel positions are visually selected, so alignment has small pixel uncertainty. HTTP 200 only confirms files are served.
+- **Car protection:** No voxel model, viewer, materials, checkpoint, main/live site or protected GLB was changed. No approval or publication.
