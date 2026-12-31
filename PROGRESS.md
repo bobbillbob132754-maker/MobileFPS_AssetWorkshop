@@ -437,3 +437,12 @@
 - **Checks:** Fetched the saved page back and checked the model anchor is still H * 0.673, while marker Y is independently crop-converted. Confirmed the ground-line filter remains present.
 - **Not checked:** Could not create a browser screenshot of the finished canvas overlay in this session. The actual rendered blue/red difference and green marker positions therefore remain visually unverified. Do not share a new preview link until a rendered picture is available and checked.
 - **User approval:** Not yet reviewed or approved.
+
+
+## Comparison with separate model wheel-centre dots — 31 December 2026
+- **Branch:** preview/left-side-wheel-marks-only-2026-12-31.
+- **Commit:** 65f2fead2dac25342b062c7d1689c24bdd0e0460.
+- **Page-only change:** Added white dots at the unchanged model wheel-centre projection anchors; green dots/lines continue to show measured reference hubs. Added legend labels. No changes to crop, model projection, red/blue comparison, or ground-line exclusion.
+- **Deployment:** Vercel preview dpl_FTVGERnQjqkC3YPdzGN11VJzh6n6, READY. Page, model JSON and reference image returned HTTP 200.
+- **Not checked:** Browser-rendered picture not available. User to check on phone and provide screenshot.
+- **Car/model:** Unchanged.
