@@ -48,7 +48,7 @@ try{
   // This source model has one mesh and one material, so use a local-space
   // procedural finish rather than pretending it has separate body-part materials.
   // Build the finish as CPU vertex colours. This avoids custom GLSL and needs no UV map.
-  const mintMat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.18,roughness:.52,side:THREE.DoubleSide});
+  const mintMat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.72,roughness:.24,side:THREE.DoubleSide});
   model.traverse(o=>{
    if(!o.isMesh)return;
    const g=o.geometry, pos=g.attributes.position, norm=g.attributes.normal;
@@ -85,9 +85,9 @@ try{
     const sideCircuit=(1-smooth(.0015,.0035,sideD))*side;
     const strength=Math.max(topCircuit*.62,sideCircuit*.48);
     const k=i*3;
-    colours[k]=.035+(0.12*strength);
-    colours[k+1]=.045+(0.62*strength);
-    colours[k+2]=.045+(0.36*strength);
+    colours[k]=.012+(0.12*strength);
+    colours[k+1]=.105+(0.72*strength);
+    colours[k+2]=.028+(0.30*strength);
    }
    g.setAttribute('color',new THREE.BufferAttribute(colours,3));
    o.castShadow=true;o.receiveShadow=true;o.material=mintMat;
