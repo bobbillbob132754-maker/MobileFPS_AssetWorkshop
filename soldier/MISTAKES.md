@@ -91,3 +91,10 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - Outcome: no six-view render board was made; the workflow save step was skipped, so no GLB or images were saved to the preview branch. Do not claim a visual inspection.
 - Prevention for a future separately authorised attempt: check the official Blender build's runtime graphics-library requirements on the runner and verify required system libraries before rendering. Do not rerun this workflow without fresh user approval.
 - The user authorised one test only. Stop after this failure.
+
+
+## Three.js preview deployment fallback — 2026-12-31
+- Cause: Vercel Git-linked project creation was rejected because the GitHub login connection was not present for the connected Vercel account.
+- Fix: did not retry the same Git-link method. Created a separate Vercel project using an inline deployment containing only the viewer HTML and the already-saved voxel NPZ. Deployment reached READY. This did not change the existing live site or repository main branch.
+- Prevention: before relying on Git-linked Vercel previews, confirm the GitHub login connection is set up. If it is not, use an explicitly isolated inline preview deployment only when the user has requested a tappable preview.
+- Viewer check limit: Vercel reported READY, but no browser screenshot was available, so do not claim the Three.js page was visually inspected. User phone review is still needed.
