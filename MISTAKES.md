@@ -158,3 +158,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Prevention:** Keep model drawing and model hub dots on the same projection anchor. Draw reference hub dots independently; do not add guide lines unless requested.
 - **Verification limit:** Fetched the saved page back and checked the one-block offset, attached white dots, and absence of green guide strokes. Deployed preview is READY; comparison page, model JSON and reference JPG returned HTTP 200. No browser-rendered screenshot or physical phone check was available, so visual hub centring is not independently confirmed.
 - **Car protection:** Only `left-side-outline-comparison.html` changed. Model JSON stayed at SHA `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`; no car, viewer, main/live, checkpoint or protected GLB changes.
+
+
+### Hood scoop screenshot job — orthographic renderer failure — 31 December 2026
+- **What happened:** The free GitHub Actions screenshot job was added on isolated branch `preview/hood-scoop-check-2026-12-31`. Two runs (52979180337 and 52979225205) failed before producing screenshots or an artifact.
+- **Cause:** The existing `tools/render_orthographic.py` top projection contains a NumPy indexing error at line 105: `volume[x, ys[-1]]` returns a row/slice rather than the single cell at `volume[x, ys[-1], z]`. Assigning that slice to `top[x, z]` fails. The workflow's first two commits both called this existing renderer, so the second run repeated the same underlying failure.
+- **Fix attempt / status:** A different, self-contained projection script was committed to the screenshot branch so it no longer calls the faulty renderer. That replacement has **not been run or verified**. Per the two-failure stop rule, do not launch another attempt in this session.
+- **Prevention:** Add a small top-view indexing test before running the full orthographic job. Keep any renderer repair or screenshot experiment on a separate tools-only preview branch; never change the car model as part of screenshot setup.
+- **Impact:** No screenshot was produced. No model JSON, viewer, materials, main/live branch, checkpoint or protected GLB was changed.
