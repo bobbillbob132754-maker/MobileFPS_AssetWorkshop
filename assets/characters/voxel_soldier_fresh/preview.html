@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxel Soldier — Base Shape Preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eceef0;color:#20242a;font:14px system-ui,sans-serif}
+header{padding:12px 14px;background:#202833;color:white}h1{font-size:17px;margin:0 0 4px}header p{margin:0;color:#c9d2dc}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px}
+section{background:white;border:1px solid #cbd1d8;border-radius:10px;overflow:hidden;min-width:0}
+h2{font-size:13px;margin:0;padding:10px 12px;border-bottom:1px solid #e2e5e9}
+#reference{width:100%;height:auto;display:block}
+#viewer{height:min(72vh,680px);min-height:380px;position:relative;background:#dfe3e7}
+#viewer canvas{width:100%;height:100%;display:block;touch-action:none}
+.controls{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+button{border:1px solid #9aa6b3;background:#f4f6f8;border-radius:8px;padding:8px 11px;font-weight:650;color:#27313c}
+#status{padding:0 12px 12px;color:#53606e;font-size:12px}
+@media(max-width:720px){main{grid-template-columns:1fr}#viewer{height:58vh;min-height:340px}}
+</style></head><body>
+<header><h1>Fresh Voxel Soldier · Base Shape Draft</h1><p>Shape only · separate parts · no colour, crystals or small details</p></header>
+<main>
+<section><h2>USER REFERENCE SHEET</h2><img id="reference" src="./1798397085495.jpg" alt="User's soldier reference sheet"></section>
+<section><h2>3D BASE SHAPE — DRAG TO ORBIT · PINCH TO ZOOM</h2><div id="viewer"></div>
+<div class="controls"><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="back">Back</button><button data-view="top">Top</button><button id="reset">Reset</button></div><div id="status">Loading model…</div></section>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#viewer'),status=document.querySelector('#status');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe3e7);
+const camera=new THREE.PerspectiveCamera(35,1,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x69717b,2));
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(5,9,7);scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,1.1);fill.position.set(-5,4,-6);scene.add(fill);
+const mat=new THREE.MeshStandardMaterial({color:0x777b82,roughness:.9,metalness:.05});
+const root=new THREE.Group();scene.add(root);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,4.45,0);
+const views={
+ front:{p:[0,4.5,-18],up:[0,1,0]},
+ side:{p:[18,4.5,0],up:[0,1,0]},
+ back:{p:[0,4.5,18],up:[0,1,0]},
+ top:{p:[0,22,0],up:[0,0,-1]}
+};
+function setView(name){const v=views[name];camera.position.set(...v.p);camera.up.set(...v.up);camera.lookAt(0,4.45,0);controls.target.set(0,4.45,0);controls.update();}
+async function start(){
+ const res=await fetch('./base-shape.json');if(!res.ok)throw new Error('Model source could not be loaded');
+ const data=await res.json();
+ for(const b of data.boxes){const m=new THREE.Mesh(new THREE.BoxGeometry(...b.size),mat);m.position.set(...b.center);m.rotation.z=b.rz||0;m.name=b.part;m.castShadow=true;m.receiveShadow=true;root.add(m);}
+ setView('front');status.textContent=data.boxes.length+' separate shape blocks loaded. This is an untextured first draft.';
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelector('#reset').addEventListener('click',()=>setView('front'));
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+new ResizeObserver(resize).observe(host);resize();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
+start().catch(e=>status.textContent='Preview error: '+e.message);
+</script></body></html>
