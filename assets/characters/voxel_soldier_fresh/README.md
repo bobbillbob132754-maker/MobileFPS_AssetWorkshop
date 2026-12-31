@@ -8,3 +8,13 @@ This folder is reserved for the new armoured voxel soldier with pink crystals.
 - No colour, lighting or small-detail pass until the base shape is approved.
 
 **Current status:** reference sheet received in the ChatGPT conversation. A view inventory is saved in `REFERENCE_SHEET.md`; the original JPG is not yet committed as a binary file. No model geometry has been created.
+
+
+## Automatic reference-sheet pipeline
+- Workflow: `.github/workflows/soldier-auto-pipeline.yml`.
+- Script: `cut_outlines.py` in this folder. It replaces the old fixed-crop approach with background-connected segmentation and automatic view detection.
+- On a new image push to this folder, GitHub Actions selects the most recently committed JPG/PNG, detects the four tall body views and the compact overhead panel, removes pink/magenta regions, and writes the comparison and voxel data to `generated/`.
+- Outputs: `soldier_comparison.png`, `soldier_outline_overlay.png`, four view masks, `soldier_voxels.npz`, and `report.json`.
+- The workflow commits generated outputs only to the current preview branch. It does not edit the saved soldier branch.
+- Uses a standard GitHub-hosted Ubuntu runner and free Python packages (Pillow, NumPy, SciPy). No AI API, paid model, Vercel deployment, or paid service is used.
+- This is an experimental first pass. View grouping and the top-panel match need human review on varied reference sheets.
