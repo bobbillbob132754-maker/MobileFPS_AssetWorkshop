@@ -312,3 +312,13 @@
 - Correction: pass `null` as the optional argument and the timeout settings as the third argument. Also save a screenshot and status logs even if the car build does not finish.
 - No model geometry, material, sky scene or live deployment source was changed during this test-script correction. The test will be rerun once after this fix.
 - The sky and actual 3D render remain unverified until the corrected browser test completes and its screenshot is visually inspected.
+
+## 31 December 2026 — Outdoor-sky preview verification result
+
+- The first GitHub-hosted browser check stopped after 30 seconds because its Playwright timeout settings were passed in the wrong argument position. The workflow test script was corrected to use the third argument for options and to save a screenshot on a build timeout.
+- The corrected second run waited 120 seconds for the page status to reach `Block car built`, but it never did. It then waited 30 seconds for a canvas, found none, and failed before saving a screenshot. Browser console/network arrays were not printed because the canvas lookup threw first.
+- This does **not** prove the viewer has an app bug: possible causes include WebGL renderer startup failing in headless Chromium or the viewer failing before it creates its canvas. There is not enough captured evidence to choose between them.
+- A separate local Chromium check could not reach the preview URL because the local browser environment blocked the request. That route was stopped; no repeated attempt was made.
+- **Result:** Vercel deployment was READY, but the car build, sky appearance, mobile rendering, orbit/zoom and clean browser console remain unverified. Do not say the preview has passed or that it has no errors.
+- **Preservation:** No car geometry or material files, original GLB, earlier branches, main/live site, checkpoints or protected GLB were changed by these checks. The changes remain isolated to this preview branch.
+- **Next:** Replace the weak procedural cloud sprites with a proper 360-degree outdoor sky environment, and derive chrome reflections from that same environment. Do not start this larger visual change until the user approves the recommended approach and its phone-load risk.
