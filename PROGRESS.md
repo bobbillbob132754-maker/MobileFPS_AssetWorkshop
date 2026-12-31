@@ -279,3 +279,13 @@
 - **Skipped:** Orbit, zoom and the seven-view captures were correctly skipped because the viewer did not initialise. The generated screenshot and `result.json` were uploaded as artifact `daylight-preview-browser-check` (artifact ID `18322409417`).
 - **Outcome:** The GitHub Actions route successfully bypasses the Vercel browser-sandbox quota and provides reproducible browser diagnostics. The daylight preview is still not review-ready. The browser test exposed a viewer initialization bug; no viewer/model files were changed as part of this verification task. Nothing was published. Main/live, accepted Version 1.4, Candidate 06, checkpoint and protected GLB remain unchanged.
 - **Next:** Correct renderer initialization order on the isolated daylight preview, redeploy that exact branch, then rerun this GitHub-hosted Chromium check. Only after the first successful render should orbit/zoom and seven-view regression be evaluated.
+
+
+### Corrected daylight deployment for browser verification — 31 December 2026
+
+- **Preview branch:** `preview/daylight-sky-environment-2026-12-31`.
+- **Viewer fix:** Renderer initialisation moved before the PMREM reflection generator. This fixes the observed `Cannot access 'renderer' before initialization` startup failure; no scene settings or model geometry/material values were changed.
+- **Viewer blob SHA:** `dd46f799b4d5d91dc22bd9bc096329daa93b4528`.
+- **Model blob SHA:** `31a75393c22e039c35994d78b3ade991512c3399` (unchanged from accepted Version 1.4).
+- **Latest protected preview deployment:** `dpl_3zc5LC9dBhUZNDTEfrdbi9v9Aiu4`; URL: https://obsidian-circuit-voxel-gt-preview-hzj7sb9n7-new-project-d9d8.vercel.app/?_vercel_share=BNNys2ccHUnDdPQAcw39aeBI7PTI9qAL
+- **Status:** Deployment READY. Actual Chromium rendering and seven-view inspection are pending. Not published.
