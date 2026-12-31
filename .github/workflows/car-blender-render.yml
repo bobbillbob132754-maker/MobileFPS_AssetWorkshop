@@ -5,6 +5,7 @@ on:
     branches:
       - "preview/car-blender-numpy-fix-*"
       - "preview/car-blender-engine-fix-*"
+      - "preview/car-blender-egl-fix-*"
     paths:
       - "tools/car_blender_render.py"
       - "f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb"
@@ -23,7 +24,7 @@ jobs:
       - name: Install Blender, NumPy and image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy imagemagick
+          sudo apt-get install -y blender python3-numpy imagemagick libegl1
       - name: Check NumPy inside Blender
         run: |
           PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH}" blender --background --factory-startup --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
