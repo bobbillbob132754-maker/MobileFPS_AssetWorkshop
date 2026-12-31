@@ -109,20 +109,6 @@ def remove_floating_specks(mask: np.ndarray) -> tuple[np.ndarray,int]:
     return cleaned,removed
 
 
-def hole_report(mask: np.ndarray) -> dict:
-    """Count enclosed holes and fail-worthy large holes in an extracted view."""
-    filled=ndi.binary_fill_holes(mask)
-    holes=filled & ~mask
-    labels,n=ndi.label(holes)
-    sizes=np.bincount(labels.ravel())[1:]
-    area=int(mask.size)
-    large_limit=max(250,int(area*0.004))
-    large=[int(v) for v in sizes if v>=large_limit]
-    return {"hole_count":int(len(sizes)),"hole_pixels":int(holes.sum()),
-            "largest_hole_pixels":int(sizes.max()) if len(sizes) else 0,
-            "large_hole_limit_pixels":large_limit,"large_holes":large}
-
-
 def component_boxes(mask: np.ndarray) -> list[dict]:
     labels, count = ndi.label(mask, structure=np.ones((3,3), dtype=np.uint8))
     objects = ndi.find_objects(labels)
