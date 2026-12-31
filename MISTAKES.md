@@ -149,3 +149,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Prevention:** Move the model projection and its model markers together; keep reference markers independent. Remove guide strokes without deleting the reference centre dots.
 - **Verification:** Saved page fetched back; only the comparison HTML changed. Model JSON SHA stayed identical to the source branch. New Vercel deployment is READY; page, model and reference endpoints returned HTTP 200. Browser-rendered overlay and physical phone view were not independently checked.
 - **Car protection:** No car/model/viewer, main/live, checkpoint or protected GLB changes.
+
+
+### Left-side comparison: one-block model shift and green-line removal — 31 December 2026
+- **What happened:** User said the white model hub dots sat about one block above the reference wheel middles and asked to remove the green vertical guide lines.
+- **Cause:** The comparison page's model projection anchor was one block too high for the hub alignment requested. The green vertical strokes were drawn separately from the green reference hub dots.
+- **Fix:** Started from `preview/left-side-wheel-marks-only-2026-12-31` on new branch `preview/left-side-hub-alignment-r2-2026-12-31`. Shifted the full model projection down by one block by adding one model scale step to its vertical anchor; white model hub dots use that same anchor. Removed only the green vertical strokes and retained the two green reference hub dots.
+- **Prevention:** Keep model drawing and model hub dots on the same projection anchor. Draw reference hub dots independently; do not add guide lines unless requested.
+- **Verification limit:** Fetched the saved page back and checked the one-block offset, attached white dots, and absence of green guide strokes. Deployed preview is READY; comparison page, model JSON and reference JPG returned HTTP 200. No browser-rendered screenshot or physical phone check was available, so visual hub centring is not independently confirmed.
+- **Car protection:** Only `left-side-outline-comparison.html` changed. Model JSON stayed at SHA `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`; no car, viewer, main/live, checkpoint or protected GLB changes.
