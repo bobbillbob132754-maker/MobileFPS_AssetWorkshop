@@ -2,19 +2,19 @@
   {
     "view": "side",
     "file": "web-viewer/captures/debug-side.png",
-    "bytes": 13252,
+    "bytes": 13275,
     "errors": []
   },
   {
     "view": "front",
     "file": "web-viewer/captures/debug-front.png",
-    "bytes": 15486,
+    "bytes": 15506,
     "errors": []
   },
   {
     "view": "angled",
     "file": "web-viewer/captures/debug-angled.png",
-    "bytes": 26787,
+    "bytes": 26559,
     "errors": []
   }
 ]
