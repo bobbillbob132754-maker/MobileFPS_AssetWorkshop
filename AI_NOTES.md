@@ -36,7 +36,7 @@
 ## Preview branches and known links
 
 - `preview/daylight-sky-environment-2026-12-31` — newest saved experiment; current review link above.
-- `preview/metallic-paint-orange-translucent-glow-2026-12-31` — Version 1.4 material candidate; recorded preview: https://obsidian-circuit-voxel-gt-preview-3yxsp3j39-new-project-d9d8.vercel.app/?_vercel_share=QX? (The exact historical share token is not established in this note; use the daylight preview instead.)
+- `preview/metallic-paint-orange-translucent-glow-2026-12-31` — Version 1.4 material candidate; branch and deployment URL are recorded in `PROGRESS.md`. No share token is copied here because it was not independently established in the current notes.
 - `preview/metallic-paint-shadow-pass-2026-12-31` — metallic paint and shadow experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-7j8vdtczd-new-project-d9d8.vercel.app/?_vercel_share=zVSZgJesyRa6Chxml8O6SBUXKWZtLWWL
 - `preview/material-realism-satin-pass-2026-12-31` — satin material experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-6oeebzkz2-new-project-d9d8.vercel.app/?_vercel_share=cDMQLOWNWK22IfGY0b0C55exBAzQlMc0
 - `preview/studio-lighting-material-pass-2026-12-31` — studio reflection/material experiment; recorded preview: https://obsidian-circuit-voxel-gt-preview-79ysatta0-new-project-d9d8.vercel.app/?_vercel_share=WDvx9zbb7njLp1VePKx2ZCJVzsevz21K
