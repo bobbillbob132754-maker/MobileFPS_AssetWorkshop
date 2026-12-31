@@ -107,3 +107,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Did not repeat the same Git-linked request. Deployed the exact HTML, model JSON and registered reference image directly as source files instead. That deployment reached READY; the page, model JSON and reference image endpoints each returned HTTP 200.
 - **Prevention:** If Git-linked deployment reports `git_info_fail`, use a materially different source-file deployment path and verify every required endpoint before sharing.
 - **Limit:** The page's client-side canvas comparison and slider were not tested in a real browser session; HTTP 200 confirms files are served, not that the visual overlay renders correctly. No car/model/viewer source was changed.
+
+
+### Wrong panel selected in left-side comparison — 31 December 2026
+- **What happened:** The user reported that the comparison showed the FRONT view instead of the bottom-left LEFT SIDE panel.
+- **Cause:** The page used hard-coded source crop pixels that were not scaled to the reference image's native dimensions.
+- **Fix:** Replaced the crop with native-dimension percentages matching the user's requested 3%–49% across and 63%–89% down. Rebuilt the model projection with full voxel rectangles and left-facing orientation. Created a new preview branch from the newer Candidate 06 branch; no car data was changed.
+- **Prevention:** Always read the reference image's native width/height and express panel crops as proportions of those dimensions. Visually inspect the selected panel before mapping model coordinates.
+- **Verification limit:** Deployment and all three asset endpoints returned HTTP 200. The browser canvas output and fade slider were not visually tested in a live browser; do not call the overlay fully verified.
