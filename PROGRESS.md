@@ -282,3 +282,15 @@
 - **Preservation:** Smooth mirror branch, original uploaded GLB, main/live viewer, old Obsidian voxel car, other vehicle branches, checkpoints and protected GLB remain unchanged.
 - **Publication:** Not published.
 - **Next:** User opens the isolated preview and sends a screenshot or reports what appears. Check any runtime issue before refining the block shape.
+
+
+## 31 December 2026 — Smaller Roblox-style voxel blocks (80-cell draft)
+
+- **Starting point:** `preview/new-car-roblox-voxel-2026-12-31`; the prior 64-cell voxel draft is preserved unchanged.
+- **New isolated branch:** `preview/new-car-roblox-voxel-80-2026-12-31`.
+- **Change:** Changed only the voxel grid resolution from 64 to 80 cells along the longest model axis. The cube geometry, emerald mirror material, mint accents, original GLB source and viewer controls are otherwise unchanged.
+- **Expected effect:** Smaller cubes and more surface detail. The grid has up to about 1.95 times as many cells in its full 3D bounding volume, so generation and phone GPU load may increase; actual occupied block count depends on the car surface.
+- **Not checked:** Browser-side build, actual block count, visual quality, holes/gaps, orbit/zoom and phone-size rendering have not yet been tested. Do not call this visually checked until a real screenshot is inspected.
+- **Preservation:** Smooth mirror branch, 64-cell voxel draft, original GLB, main/live site, other vehicle branches, checkpoints and protected GLB remain unchanged.
+- **Publication:** Not published.
+- **Next:** Deploy and verify the isolated 80-cell preview before asking the user to compare it.
