@@ -385,3 +385,6 @@
 - **Risk:** The source has a single fused material and connected geometry, so the wheel classification is spatial/geometric rather than a separate source part. The edge of a wheel arch could be darkened slightly with the tyre.
 - **Not checked:** Actual rendered output, front/side/back/top phone views, wheel separation quality, reflection balance and Android performance. Previous automated browser test route failed twice and remains stopped.
 - **Publication:** Not published; isolated preview branch only.
+
+- **Preview deployment:** Vercel reports READY for `dpl_8YzvMhz1Dv9Um3Q8FDfbqj2nNFeg` at `https://new-car-model-preview-8l9h5vzuu-new-project-d9d8.vercel.app`.
+- **Verification boundary:** Original GLB geometry was inspected and the wheel centres/radii were measured from its side-surface vertices. Code changes were saved and the preview deployment reached READY. Actual visual appearance has not yet been checked on a phone; do not claim the wheels or finish are visually confirmed.
