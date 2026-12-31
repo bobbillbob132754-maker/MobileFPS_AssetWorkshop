@@ -116,7 +116,7 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> dict:
     for yi in range(ny):
         # Front and side constrain every height. The top-down panel constrains
         # the helmet/shoulder/upper torso zone only; lower body uses side depth.
-        slab=fm[yi][None,:] & sm[:,yi][:,None]
+        slab=fm[yi][None,:] & sm[yi,:][:,None]
         if yi >= int(ny*0.56):
             slab &= tm
         vox[yi]=slab
