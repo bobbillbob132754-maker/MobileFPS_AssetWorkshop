@@ -97,3 +97,10 @@ See `MISTAKES.md` for the detailed record. Key items:
 - **Preview link:** https://obsidian-circuit-voxel-gt-preview-16xc56lwp-new-project-d9d8.vercel.app/?_vercel_share=Dt45zih1KhXJyrSZjYEAK2wQKSKkAB66 . Deployment dpl_8LBZ7hvTryApuj5mKNVVgYYJoJ1f is READY, isolated, target null, no aliases; viewer/model endpoints HTTP 200. Share token is temporary.
 - **Test status:** Matched before/after browser workflows 52958048477 (slow run still rendering) and 52958560020 (faster single-page method queued/running). Do not mark visual verification complete until an artifact is produced and inspected. Phone-sized DPR2 emulation is not a physical-phone test.
 - **Notes:** Root cause and fix are saved in MISTAKES.md on ai-notes and the new preview branch. The preview branch PROGRESS.md includes the current verification status. Not published; appearance remains unapproved.
+
+
+## Colour preview verification limitation — 31 December 2026
+
+- Exact old daylight baseline screenshot reviewed; it visibly shows pale blue-grey body panels. Current after source is deployed as an isolated READY Vercel preview and both endpoints return HTTP 200.
+- Two different GitHub Actions browser workflows stalled at the 3D render step after exact source checks. No after screenshot or console/network result was generated. We stopped this test route after two stalls.
+- The candidate remains a draft, not visually verified or user-approved. Physical Android GPU/display/touch are untested. The interactive preview link remains available in this file above. MISTAKES.md records both the material/reflection cause and the test-route stall.
