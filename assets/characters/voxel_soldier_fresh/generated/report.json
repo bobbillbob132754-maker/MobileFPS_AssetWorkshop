@@ -51,46 +51,53 @@
       "area": 73804
     }
   },
-  "pink_pixels_removed_outside_body": 103902,
+  "pink_pixels_removed_outside_body": 131491,
   "pink_handling": {
-    "pink_total": 183167,
-    "pink_kept_inside": 79265,
-    "pink_removed_outside": 103902,
+    "pink_total": 216811,
+    "pink_kept_inside": 85320,
+    "pink_removed_outside": 131491,
     "background_pixels_filled": 0
   },
   "floating_speck_pixels_removed": 243,
+  "view_speck_pixels_removed": {
+    "front": 464,
+    "side": 226,
+    "rear_side": 121,
+    "back": 415,
+    "top": 41
+  },
   "hole_checks": {
     "front": {
-      "hole_count": 38,
-      "hole_pixels": 50,
+      "hole_count": 32,
+      "hole_pixels": 42,
       "largest_hole_pixels": 3,
       "large_body_core_holes": [],
       "large_hole_count": 0
     },
     "side": {
-      "hole_count": 10,
-      "hole_pixels": 15,
+      "hole_count": 8,
+      "hole_pixels": 12,
       "largest_hole_pixels": 5,
       "large_body_core_holes": [],
       "large_hole_count": 0
     },
     "rear_side": {
-      "hole_count": 17,
-      "hole_pixels": 18,
+      "hole_count": 16,
+      "hole_pixels": 17,
       "largest_hole_pixels": 2,
       "large_body_core_holes": [],
       "large_hole_count": 0
     },
     "back": {
-      "hole_count": 53,
-      "hole_pixels": 70,
+      "hole_count": 48,
+      "hole_pixels": 60,
       "largest_hole_pixels": 8,
       "large_body_core_holes": [],
       "large_hole_count": 0
     },
     "top": {
-      "hole_count": 17,
-      "hole_pixels": 18,
+      "hole_count": 13,
+      "hole_pixels": 14,
       "largest_hole_pixels": 2,
       "large_body_core_holes": [],
       "large_hole_count": 0
@@ -114,26 +121,26 @@
       180,
       72
     ],
-    "occupied_voxels": 296297,
+    "occupied_voxels": 284346,
     "part_masks": {
-      "head": 36525,
-      "neck": 26311,
-      "torso": 142581,
-      "arm_left": 43799,
-      "arm_right": 33789,
-      "pelvis": 35850,
-      "thigh_left": 16705,
-      "thigh_right": 16699,
-      "shin_left": 11101,
-      "shin_right": 11063,
-      "boots": 15003
+      "head": 32220,
+      "neck": 20190,
+      "torso": 141207,
+      "arm_left": 37190,
+      "arm_right": 32921,
+      "pelvis": 35987,
+      "thigh_left": 16954,
+      "thigh_right": 16918,
+      "shin_left": 11557,
+      "shin_right": 11497,
+      "boots": 17267
     },
     "side_sources": {
       "torso": "rear_side (no-arm profile)",
       "arms": "side (arm-visible profile)"
     },
-    "top_view_applied": "all heights",
-    "boots_bottom_rows_occupied": 8088
+    "top_view_applied": "upper 58 percent only",
+    "boots_bottom_rows_occupied": 9868
   },
   "outputs": [
     "mask_back.png",
