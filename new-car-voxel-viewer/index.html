@@ -239,6 +239,8 @@ try{
   const totalCells=nx*ny*nz;
   if(totalCells>2000000)throw new Error('The voxel grid is too large for this preview.');
   const occupied=new Uint8Array(totalCells);
+  const colourSums=new Float32Array(totalCells*3);
+  const colourCounts=new Uint16Array(totalCells);
 
   const meshes=[];
   root.traverse(object=>{
@@ -246,11 +248,57 @@ try{
   });
   if(!meshes.length)throw new Error('No mesh was found in the uploaded car.');
 
-  const markPoint=(x,y,z)=>{
+  const textureSamplers=new WeakMap();
+  const sampleMaterialColour=(material,uv)=>{
+   const colour=material&&material.color?material.color.clone():new THREE.Color(0xffffff);
+   const texture=material&&material.map;
+   if(texture&&texture.image&&uv){
+    try{
+     let sampler=textureSamplers.get(texture);
+     if(!sampler){
+      const image=texture.image;
+      const canvas=document.createElement('canvas');
+      canvas.width=image.width||image.videoWidth||image.naturalWidth||1;
+      canvas.height=image.height||image.videoHeight||image.naturalHeight||1;
+      const context=canvas.getContext('2d',{willReadFrequently:true});
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      sampler={width:canvas.width,height:canvas.height,pixels:context.getImageData(0,0,canvas.width,canvas.height).data};
+      textureSamplers.set(texture,sampler);
+     }
+     const wrap=(value,mode)=>{
+      if(mode===THREE.RepeatWrapping)return ((value%1)+1)%1;
+      if(mode===THREE.MirroredRepeatWrapping){const t=((value%2)+2)%2;return t<=1?t:2-t;}
+      return THREE.MathUtils.clamp(value,0,1);
+     };
+     const u=wrap(uv.x*texture.repeat.x+texture.offset.x,texture.wrapS);
+     const v=wrap(uv.y*texture.repeat.y+texture.offset.y,texture.wrapT);
+     const px=Math.min(sampler.width-1,Math.floor(u*sampler.width));
+     const py=Math.min(sampler.height-1,Math.floor((1-v)*sampler.height));
+     const at=(py*sampler.width+px)*4;
+     const texel=new THREE.Color().setRGB(
+      sampler.pixels[at]/255,sampler.pixels[at+1]/255,sampler.pixels[at+2]/255,
+      THREE.SRGBColorSpace
+     );
+     colour.multiply(texel);
+    }catch(error){
+     // Keep the material's base colour if its texture cannot be sampled safely.
+    }
+   }
+   return colour;
+  };
+  const markPoint=(x,y,z,colour)=>{
    const ix=Math.max(0,Math.min(nx-1,Math.floor((x-bounds.min.x)/pitch)));
    const iy=Math.max(0,Math.min(ny-1,Math.floor((y-bounds.min.y)/pitch)));
    const iz=Math.max(0,Math.min(nz-1,Math.floor((z-bounds.min.z)/pitch)));
-   occupied[(ix*ny+iy)*nz+iz]=1;
+   const cell=(ix*ny+iy)*nz+iz;
+   occupied[cell]=1;
+   if(colour){
+    const at=cell*3;
+    colourSums[at]+=colour.r;
+    colourSums[at+1]+=colour.g;
+    colourSums[at+2]+=colour.b;
+    if(colourCounts[cell]<65535)colourCounts[cell]++;
+   }
   };
 
   let triangleTotal=0;
@@ -289,21 +337,40 @@ try{
      const cy= cx0*matrix[1]+cy0*matrix[5]+cz0*matrix[9]+matrix[13];
      const cz= cx0*matrix[2]+cy0*matrix[6]+cz0*matrix[10]+matrix[14];
 
+     let materialIndex=0;
+     const elementOffset=tri*3;
+     for(const group of geometry.groups){
+      if(elementOffset>=group.start&&elementOffset<group.start+group.count){materialIndex=group.materialIndex||0;break;}
+     }
+     const sourceMaterial=Array.isArray(object.material)?object.material[materialIndex]:object.material;
+     const uvAttribute=geometry.attributes.uv;
+     let triangleColour=sampleMaterialColour(sourceMaterial,null);
+     if(uvAttribute&&sourceMaterial&&sourceMaterial.map){
+      const uv=new THREE.Vector2(
+       (uvAttribute.getX(i0)+uvAttribute.getX(i1)+uvAttribute.getX(i2))/3,
+       (uvAttribute.getY(i0)+uvAttribute.getY(i1)+uvAttribute.getY(i2))/3
+      );
+      triangleColour=sampleMaterialColour(sourceMaterial,uv);
+     }
+     const meshLabel=(object.name||'').toLowerCase();
+     const isNamedWheel=/wheel|tire|tyre|rim/.test(meshLabel);
+     if(isNamedWheel)triangleColour.set(0x171c22);
+
      const ab=Math.hypot(bx-ax,by-ay,bz-az);
      const bc=Math.hypot(cx-bx,cy-by,cz-bz);
      const ca=Math.hypot(ax-cx,ay-cy,az-cz);
      const steps=Math.max(2,Math.min(5,Math.ceil(Math.max(ab,bc,ca)/pitch)));
 
-     // Sample across each triangle, not just at its corners, to avoid gaps.
+     // Carry each source material colour into every sampled voxel.
      for(let uStep=0;uStep<=steps;uStep++){
       const u=uStep/steps;
       for(let vStep=0;vStep<=steps-uStep;vStep++){
        const v=vStep/steps;
        const w=1-u-v;
-       markPoint(w*ax+u*bx+v*cx,w*ay+u*by+v*cy,w*az+u*bz+v*cz);
+       markPoint(w*ax+u*bx+v*cx,w*ay+u*by+v*cy,w*az+u*bz+v*cz,triangleColour);
       }
      }
-     markPoint((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz)/3);
+     markPoint((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz)/3,triangleColour);
     }
     trianglesDone+=stop-batch;
     status.textContent='Building block car · '+Math.round(trianglesDone/triangleTotal*100)+'%';
@@ -317,21 +384,19 @@ try{
 
   const cubeGeometry=new THREE.BoxGeometry(pitch*.94,pitch*.94,pitch*.94);
   const cubeMaterial=new THREE.MeshPhysicalMaterial({
-   metalness:1,
-   roughness:.045,
-   clearcoat:.72,
-   clearcoatRoughness:.055,
-   envMapIntensity:3.1,
-   vertexColors:false
+   color:0xffffff,
+   metalness:.82,
+   roughness:.16,
+   clearcoat:.38,
+   clearcoatRoughness:.12,
+   envMapIntensity:1.35,
+   vertexColors:true
   });
   const blocks=new THREE.InstancedMesh(cubeGeometry,cubeMaterial,keys.length);
   blocks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   blocks.castShadow=true;
   blocks.receiveShadow=true;
   const helper=new THREE.Object3D();
-  const base=new THREE.Color(0x087647);
-  const upper=new THREE.Color(0x10a86d);
-  const under=new THREE.Color(0x062a23);
   const circuit=new THREE.Color(0x82ffd0);
   const accentPositions=[];
 
@@ -347,9 +412,12 @@ try{
    helper.updateMatrix();
    blocks.setMatrixAt(n,helper.matrix);
 
-   const heightRatio=(y-bounds.min.y)/(size.y||1);
-   const colour=base.clone().lerp(upper,Math.max(0,Math.min(.36,heightRatio*.36)));
-   if(heightRatio<.13)colour.lerp(under,.38);
+   const count=colourCounts[key];
+   const colour=count?new THREE.Color(
+    colourSums[key*3]/count,
+    colourSums[key*3+1]/count,
+    colourSums[key*3+2]/count
+   ):new THREE.Color(0x777777);
 
    const topFace=iy===ny-1||!occupied[key+nz];
    const plusX=ix===nx-1||!occupied[key+ny*nz];
@@ -358,7 +426,7 @@ try{
    const topLine=distanceToLines(x,z,topLines);
    const sideLine=distanceToLines(y,z,sideLines);
    const isCircuit=(topFace&&topLine<pitch*.48)||(sideFace&&sideLine<pitch*.42);
-   if(isCircuit){
+   if(isCircuit&&colour.g>colour.r*.9){
     colour.copy(circuit);
     accentPositions.push(new THREE.Vector3(x,y,z));
    }
