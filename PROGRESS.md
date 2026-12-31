@@ -328,3 +328,15 @@
 - Direct-source Vercel preview `dpl_8iBb4bVahstQTy7xddv8iEpBmXLF` reached READY. The page, model and image endpoints returned HTTP 200. Share link (temporary): `https://obsidian-circuit-voxel-gt-preview-tj1fhy91t-new-project-d9d8.vercel.app/hood-scoop-comparison.html?_vercel_share=EZnSCSUUhJSrHHrOXqaxoKY3fzqhIAjH`.
 - Remaining visual issues: side face still looks flatter/boxier than the reference; faint fine-grid seams appear in top view. This pass is a fine-grid conversion, not a complete contour redesign. User review/approval is pending.
 - Physical Android display, GPU, pinch and touch were not tested. Preview only; not published. Main/live, checkpoint and protected GLB remain unchanged.
+
+
+## 31 December 2026 — Hood scoop layered rebuild draft
+
+- **Branch:** `preview/hood-scoop-layer-rebuild-2026-12-31` (preview only).
+- **User approval:** User approved the separate-layer rebuild approach and then explicitly asked to build the scoop on this branch. This is a draft, not approved for publication.
+- **Changed:** Replaced the previous fine-grid subdivision with a new layered assembly: a four-block-high lower base, outer ribs, narrow neck, wider overhanging cap, stepped rear edge, and separate plus-shaped front lights. Removed only the old coarse light bars in the scoop area. Added a clean orthographic viewer mode for straight-on scoop captures, with fog and floor hidden.
+- **Model checks:** JSON parses. Fine-grid boxes are positive-sized. The rebuild uses 28 fine-grid boxes across armour, metal and emissive groups. The rest of the coarse model token data and material definitions were retained except for the three old scoop light-bar token locations removed from groups a/c/d.
+- **Not checked:** New screenshots have not yet been generated or opened. The GitHub Actions workflow did not return a run for the latest commit when checked. No whole-car screenshot regression, no live browser inspection, and no physical phone test have been completed. The exact silhouette, joins, floating/gaps and front-light appearance are therefore not visually verified.
+- **Preview deployment:** Not yet created; no tappable preview URL is available yet.
+- **Protected items:** No main/live/checkpoint/GLB files were changed.
+- **Next:** Generate and inspect fresh straight-on before/after side, front and top images, then verify a separate interactive preview deployment before sharing it.
