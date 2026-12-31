@@ -202,7 +202,14 @@ See `MISTAKES.md` for the detailed record. Key items:
 
 ## Hood scoop repair handover — 31 December 2026
 
-- A user phone check found the earlier layered scoop preview was broken: the cap/neck covered only half the base, the front lights were misplaced, and the cap had no readable stepped rear edge. The exact source base was measured at coarse X17–28, Y21–25, Z72–84; high Z is the front.
-- The corrected isolated branch is `preview/hood-scoop-centred-front-rebuild-2026-12-31`. It uses fine-grid origin (33.75, 15.75, 75), mirror plane 67.5, a fully closed base, centred neck/cap, two raised rear steps and three plus lights on the Z-front face. Original coarse car geometry and materials are preserved.
+- A user phone check found the earlier layered scoop preview was broken: the cap/neck covered only half the base, the front lights were misplaced, and the cap had no readable stepped rear edge. The final correct source is the previously approved short-base branch, not the older 12-block refit.
+- The corrected isolated branch is `preview/hood-scoop-centred-front-rebuild-2026-12-31`. It uses fine-grid origin (33.75, 15.75, 75), mirror plane 67.5, the exact 9-block base bounds X17–28, Y21–25, Z75–84, a fully closed base, centred neck/cap, two raised rear steps and three plus lights on the Z-front face. Original coarse car geometry and materials are preserved.
 - Latest capture run 53005673191 passed and its side/front/top/whole-car images were opened. The corrected front shows all three pluses. No other visible car changes were found in the whole-car comparison. Hidden underside contact and physical Android rendering remain untested.
 - Preview: https://obsidian-circuit-hood-scoop-rebuild-43mms7lnm-new-project-d9d8.vercel.app/ . This is an isolated draft, not approved or published. See the branch `PROGRESS.md` and this branch's captures for the current evidence. The failure and prevention steps are recorded in `MISTAKES.md`.
+
+
+### Hood scoop base measurement correction — 31 December 2026
+- The earlier repair notes incorrectly cited the 12-block refit base (Z72–84). The user's approved short-base source is `preview/hood-scoop-short-base-2026-12-31`, commit `c1e1bdc5aa59225a36d1208cd93ae84ad1736352`.
+- Correct dimensions are X17–28, Y21–25, Z75–84: 11 wide, 4 high and 9 long. High Z is front. The original cap footprint is 9 blocks at Z73–82.
+- Current repair branch uses the 9-block base and final capture run 53006518252. Treat the earlier 12-block repair attempt as superseded.
+- Preview: https://obsidian-circuit-hood-scoop-rebuild-qalxdv591-new-project-d9d8.vercel.app/ . READY deployment; access through external browser check was not confirmed.
