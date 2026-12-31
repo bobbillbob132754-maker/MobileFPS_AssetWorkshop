@@ -51,11 +51,62 @@
       "area": 73804
     }
   },
-  "pink_pixels_removed": 287744,
+  "pink_pixels_removed_outside_body": 103902,
+  "pink_handling": {
+    "pink_total": 183167,
+    "pink_kept_inside": 79265,
+    "pink_removed_outside": 103902,
+    "background_pixels_filled": 0
+  },
+  "floating_speck_pixels_removed": 243,
+  "hole_checks": {
+    "front": {
+      "hole_count": 38,
+      "hole_pixels": 50,
+      "largest_hole_pixels": 3,
+      "large_body_core_holes": [],
+      "large_hole_count": 0
+    },
+    "side": {
+      "hole_count": 10,
+      "hole_pixels": 15,
+      "largest_hole_pixels": 5,
+      "large_body_core_holes": [],
+      "large_hole_count": 0
+    },
+    "rear_side": {
+      "hole_count": 17,
+      "hole_pixels": 18,
+      "largest_hole_pixels": 2,
+      "large_body_core_holes": [],
+      "large_hole_count": 0
+    },
+    "back": {
+      "hole_count": 53,
+      "hole_pixels": 70,
+      "largest_hole_pixels": 8,
+      "large_body_core_holes": [],
+      "large_hole_count": 0
+    },
+    "top": {
+      "hole_count": 17,
+      "hole_pixels": 18,
+      "largest_hole_pixels": 2,
+      "large_body_core_holes": [],
+      "large_hole_count": 0
+    }
+  },
   "background_rgb_estimate": [
     213.0,
     218.0,
     221.0
+  ],
+  "voxel_images": [
+    "voxel_front.png",
+    "voxel_side.png",
+    "voxel_back.png",
+    "voxel_top.png",
+    "voxel_front_corner.png"
   ],
   "voxel_result": {
     "grid": [
@@ -63,22 +114,26 @@
       180,
       72
     ],
-    "occupied_voxels": 240017,
+    "occupied_voxels": 296297,
     "part_masks": {
-      "head": 20235,
-      "neck": 6769,
-      "torso": 103918,
-      "arm_left": 51025,
-      "arm_right": 47244,
-      "pelvis": 29365,
-      "thigh_left": 10759,
-      "thigh_right": 10993,
-      "shin_left": 7374,
-      "shin_right": 7459,
-      "boots": 11874
+      "head": 36525,
+      "neck": 26311,
+      "torso": 142581,
+      "arm_left": 43799,
+      "arm_right": 33789,
+      "pelvis": 35850,
+      "thigh_left": 16705,
+      "thigh_right": 16699,
+      "shin_left": 11101,
+      "shin_right": 11063,
+      "boots": 15003
     },
-    "joint_overlap": "intentional; normalized straight-cut bands",
-    "top_view_applied_to_upper_fraction": 0.44
+    "side_sources": {
+      "torso": "rear_side (no-arm profile)",
+      "arms": "side (arm-visible profile)"
+    },
+    "top_view_applied": "all heights",
+    "boots_bottom_rows_occupied": 8088
   },
   "outputs": [
     "mask_back.png",
@@ -89,6 +144,12 @@
     "report.json",
     "soldier_comparison.png",
     "soldier_outline_overlay.png",
-    "soldier_voxels.npz"
+    "soldier_voxel_views.png",
+    "soldier_voxels.npz",
+    "voxel_back.png",
+    "voxel_front.png",
+    "voxel_front_corner.png",
+    "voxel_side.png",
+    "voxel_top.png"
   ]
 }
