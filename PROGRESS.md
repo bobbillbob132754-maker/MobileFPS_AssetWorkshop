@@ -308,3 +308,11 @@
 - **Not yet checked:** Rendered before/after screenshots, front-corner perspective match, whole-car visual regression, browser console/network, orbit/zoom on the exact deployment, and physical Android display/touch. Do not describe this candidate as visually verified yet.
 - **Publication:** New preview branch only. Main/live, saved checkpoint, selected starting branch, and protected GLB remain unchanged. Not published.
 - **Next:** Build a phone-friendly reference/before/after comparison and verify the isolated preview.
+
+### Hood scoop preview deployment and comparison link — 31 December 2026
+
+- **Deployment:** READY isolated Vercel deployment `dpl_Bjub58AJkvXoR7ae6fzmYuvFYKnF` at `https://obsidian-circuit-voxel-gt-preview-73wu0pa29-new-project-d9d8.vercel.app`. Deployment target is null; no production alias was assigned.
+- **Review page:** `/hood-scoop-comparison.html` includes the registered five-view image (use its LEFT SIDE panel), registered front three-quarter image, and interactive before/after 3D viewers. Share URL: `https://obsidian-circuit-voxel-gt-preview-73wu0pa29-new-project-d9d8.vercel.app/hood-scoop-comparison.html?_vercel_share=inWE2QYPHuMRwfjYmmHsBEG0dsFj39Ov`; link expires 1 January 2027 at 12:08 UTC.
+- **Exact source served:** After model endpoint and before model endpoint both returned HTTP 200 and byte-for-byte match their corresponding GitHub files. Viewer root, comparison page and both reference image endpoints returned HTTP 200.
+- **Still pending:** Actual WebGL screenshot review and orbit/zoom check of this exact deployment; whole-car rendered visual comparison; physical Android display/touch. Do not treat HTTP 200 or the source geometry audit as visual approval.
+- **Status:** Available for user review, preview only, not published.
