@@ -43,7 +43,9 @@ try{
   if(run>W*.30)for(let x=0;x<W;x++)refMask[y*W+x]=0;
  }
  // Wheel centres measured as positions within the requested left-side crop.
- const frontX=((226-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;\n const rearX=((648-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;\n const wheelY=((725-img.naturalHeight*.63)/(img.naturalHeight*.26))*H;
+ const frontX=((226-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;
+ const rearX=((648-img.naturalWidth*.03)/(img.naturalWidth*.46))*W;
+ const wheelY=((725-img.naturalHeight*.63)/(img.naturalHeight*.26))*H;
  const scale=(rearX-frontX)/54;
  const modelMask=new Uint8Array(W*H);
  function b36(v){return parseInt(v,36)}
