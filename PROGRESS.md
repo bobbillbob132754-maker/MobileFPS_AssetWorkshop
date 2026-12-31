@@ -483,3 +483,12 @@
 - **Reference and deployment:** Native reference image is 2688×1512; screenshot crop script scales display coordinates from 1648×928 to native size. Direct-source Vercel deployment dpl_8iBb4bVahstQTy7xddv8iEpBmXLF is READY (target null/no production alias). Share link: `https://obsidian-circuit-voxel-gt-preview-tj1fhy91t-new-project-d9d8.vercel.app/hood-scoop-comparison.html?_vercel_share=EZnSCSUUhJSrHHrOXqaxoKY3fzqhIAjH`; temporary link expires 1 January 2027. Root viewer uses the same share token at `/`. Comparison page, root viewer, model JSON and sample image paths returned HTTP 200.
 - **Not checked:** Physical Android screen/GPU/touch, manual pinch/orbit on the phone, hidden underside surfaces, and whether user accepts the profile. Faint top-grid seams and flat side profile remain open.
 - **Status:** Preview only. No approval, publication, main/live, checkpoint or protected GLB changes.
+
+
+## 31 December 2026 — Hood scoop height-origin fix
+
+- User found the V1.7 preview showed only a hollow ring. Diagnosis: fine-grid originY=15.75 buried the replacement geometry. The 23 fine-grid source boxes loaded and mirrored to 46 instances; not skipped/cut, just too low. Base floor world Y0.403 vs hood surface Y1.302.
+- Fix on `preview/hood-scoop-height-origin-fix-2026-12-31`: set originY=-6, preserving the approved 9-block base and every scoop part dimension. Base floor now maps to hood top Y1.302. Kept the full car geometry in scoop close-up capture mode; clarified status counter.
+- First test run 53008771882 failed because the screenshot script waited for the old text "blocks"; updated the wait text and run 53009262468 passed. Opened side/front/top/whole-car/orbit/zoom screenshots. The front shows three plus lights; side shows the base, neck, cap and rear steps; whole car shows no visible change outside the scoop.
+- Preview: https://obsidian-circuit-hood-scoop-rebuild-khextvbvs-new-project-d9d8.vercel.app/?_vercel_share=WhrbHAo39VtVr09VQ7kXwhbY69WH6zA0 (temporary share expiry 1 Jan 2027 16:32:57 UTC). Viewer and model HTTP 200.
+- Unchecked: physical Android rendering/touch and hidden underside contact. Not approved/published.
