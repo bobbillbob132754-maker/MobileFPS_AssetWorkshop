@@ -2,19 +2,19 @@
   {
     "state": "current",
     "view": "side",
-    "hash": "43e8636d606b6651f53d80f4f403921a79c3d6a40647eee062e7d0f1cd4ad76d",
+    "hash": "e1fb43afb2f1eec77987e51b850c70183cb2935161f89b557925a15783255ea3",
     "errors": []
   },
   {
     "state": "current",
     "view": "front",
-    "hash": "04ff337c7a5bb13f2ebd8dbbebd3c794b59e9f592c9ad987c1c3e4fc7450abf8",
+    "hash": "bd9bdd209f3f419a6b3217d7128a0eaa681e1c87e91a9f61c1bd61f9bf14876d",
     "errors": []
   },
   {
     "state": "current",
     "view": "top",
-    "hash": "090bf255c850e4fa261fe9d5cab9be9ad75e41d751af23afe197a5908897815c",
+    "hash": "3cb563a73bc25c09ba20daeb9118e52723c0e8f63b44d121fc5405aff8d6956e",
     "errors": []
   },
   {
@@ -27,36 +27,36 @@
     "state": "current",
     "view": "orbit/zoom",
     "orbitBytes": 85747,
-    "zoomBytes": 120790
+    "zoomBytes": 121399
   },
   {
     "state": "experiment",
     "view": "side",
-    "hash": "a93f80eb5155995982b65e38d0fe302d18e79391a30d3203afc04159892d9654",
+    "hash": "67128873c7886f58d6c65ec543d1bde99011d627963a6cf9375fb8882a141239",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "front",
-    "hash": "1cb067a44a2f3e8255f108c6fa89d728e64151a60aab2bc7503721cf6d5e891b",
+    "hash": "75fe4611aaabc382763c016e5d74de37d30bfe6c1292bfcbac736b624c72240e",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "top",
-    "hash": "c19c3e9915dda113805756b2f95921a56e8848ea5816d8cf99233fb1bd9e4756",
+    "hash": "b946491cddae115d349665011466a1edf2d71a8a1bc81b85329e4b3bc27211ea",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "whole-car",
-    "hash": "b326bca6a6aedca284ab441915ba6394187980a000958e1584275c3d8e1c29bb",
+    "hash": "9ef4bd85dc6ebb8b56e34003b6c9d165623841a33e8df8df5e1ba9c833cbf2f9",
     "errors": []
   },
   {
     "state": "experiment",
     "view": "orbit/zoom",
-    "orbitBytes": 84904,
-    "zoomBytes": 122925
+    "orbitBytes": 84267,
+    "zoomBytes": 118101
   }
 ]
