@@ -44,6 +44,8 @@ async function main() {
       deviceScaleFactor: 1
     });
     const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    page.setDefaultNavigationTimeout(20000);
 
     page.on('console', message => {
       if (message.type() === 'error') browserErrors.push({ type: 'console', message: message.text() });
@@ -61,7 +63,11 @@ async function main() {
 
     let navigationError = null;
     try {
-      await page.goto(previewUrl, { waitUntil: 'domcontentloaded', timeout: 90000 });
+      await page.goto(previewUrl, { waitUntil: 'commit', timeout: 20000 });
+      await page.waitForFunction(() => {
+        const status = document.querySelector('#status')?.textContent || '';
+        return status.startsWith('Updated voxel source loaded') || status.startsWith('Viewer failed:');
+      }, { timeout: 30000 }).catch(error => { navigationError = error.message; });
     } catch (error) {
       navigationError = error.message;
     }
@@ -79,7 +85,7 @@ async function main() {
       };
     }).catch(error => ({ evaluationError: error.message }));
 
-    const defaultShot = await page.screenshot({ path: path.join(outputDir, '00-default.png'), fullPage: true });
+    const defaultShot = await page.screenshot({ path: path.join(outputDir, '00-default.png'), fullPage: true, timeout: 20000 });
     captures.default = { file: '00-default.png', sha256: hash(defaultShot), bytes: defaultShot.length };
 
     const ready = state.canvasCount === 1 &&
@@ -109,7 +115,7 @@ async function main() {
       await resetCamera();
       const beforeOrbit = await page.screenshot();
       await drag(165, 25);
-      const afterOrbit = await page.screenshot({ path: path.join(outputDir, 'orbit-check.png') });
+      const afterOrbit = await page.screenshot({ path: path.join(outputDir, 'orbit-check.png'), timeout: 20000 });
       captures.orbit = {
         file: 'orbit-check.png',
         changedPixelsExpected: hash(beforeOrbit) !== hash(afterOrbit),
@@ -129,7 +135,7 @@ async function main() {
       for (const [name, dx, dy] of views) {
         await resetCamera();
         if (dx !== 0 || dy !== 0) await drag(dx, dy);
-        const shot = await page.screenshot({ path: path.join(outputDir, name + '.png'), fullPage: true });
+        const shot = await page.screenshot({ path: path.join(outputDir, name + '.png'), fullPage: true, timeout: 20000 });
         captures[name] = { file: name + '.png', sha256: hash(shot), bytes: shot.length };
       }
 
@@ -138,7 +144,7 @@ async function main() {
       await page.mouse.move(640, 400);
       await page.mouse.wheel(0, -500);
       await page.waitForTimeout(1000);
-      const afterZoom = await page.screenshot({ path: path.join(outputDir, 'zoom-check.png') });
+      const afterZoom = await page.screenshot({ path: path.join(outputDir, 'zoom-check.png'), timeout: 20000 });
       captures.zoom = {
         file: 'zoom-check.png',
         changedPixelsExpected: hash(beforeZoom) !== hash(afterZoom),
