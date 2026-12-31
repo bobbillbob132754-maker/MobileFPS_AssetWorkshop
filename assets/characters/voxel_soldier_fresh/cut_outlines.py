@@ -6,7 +6,7 @@ finds foreground components, groups the four tall full-body views by geometry, a
 finds the overhead panel among the lower, compact components.
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json, sys, subprocess
 from pathlib import Path
 
 import numpy as np
@@ -104,10 +104,12 @@ def carve_voxels(masks: dict[str,np.ndarray], out_dir: Path) -> dict:
     # Normalised orthographic projections. The voxel array is deliberately modest
     # so Actions can process it quickly on the free standard runner.
     nx,ny,nz=96,180,72
+    back=masks["back"]
     f=Image.fromarray((front*255).astype(np.uint8)).resize((nx,ny),Image.Resampling.NEAREST)
+    b=Image.fromarray((back*255).astype(np.uint8)).resize((nx,ny),Image.Resampling.NEAREST)
     s=Image.fromarray((side*255).astype(np.uint8)).resize((nz,ny),Image.Resampling.NEAREST)
     t=Image.fromarray((top*255).astype(np.uint8)).resize((nx,nz),Image.Resampling.NEAREST)
-    fm=np.asarray(f)>0
+    fm=(np.asarray(f)>0) & (np.asarray(b)>0)
     sm=np.asarray(s)>0
     tm=np.asarray(t)>0
     vox=np.zeros((ny,nz,nx),dtype=bool)
@@ -179,10 +181,28 @@ def make_comparison(rgb: np.ndarray, masks: dict[str,np.ndarray], views: dict,
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--input",required=True,help="Reference sheet JPG or PNG")
+    ap.add_argument("--input",help="Optional exact reference sheet path")
+    ap.add_argument("--input-dir",default="assets/characters/voxel_soldier_fresh",
+                    help="Folder searched when --input is not supplied")
     ap.add_argument("--output-dir",default="output")
     args=ap.parse_args()
-    src=Path(args.input); out=Path(args.output_dir); out.mkdir(parents=True,exist_ok=True)
+    if args.input:
+        src=Path(args.input)
+    else:
+        folder=Path(args.input_dir)
+        candidates=[p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in {".jpg",".jpeg",".png",".webp"}
+                    and not p.name.startswith(("mask_","soldier_"))]
+        if not candidates:
+            raise RuntimeError(f"No reference JPG/PNG found in {folder}")
+        def last_commit(path):
+            try:
+                value=subprocess.check_output(["git","log","-1","--format=%ct","--",str(path)],
+                                              text=True,stderr=subprocess.DEVNULL).strip()
+                return int(value or 0)
+            except Exception:
+                return 0
+        src=max(candidates,key=lambda p:(last_commit(p),p.name))
+    out=Path(args.output_dir); out.mkdir(parents=True,exist_ok=True)
     rgb=load_rgb(src)
     fg,bg=background_mask(rgb)
     body,pink=remove_pink_crystals(rgb,fg)
@@ -213,6 +233,8 @@ def main():
             "voxel_result":carve_info,
             "outputs":[p.name for p in sorted(out.iterdir())]}
     (out/"report.json").write_text(json.dumps(report,indent=2))
+    print("REFERENCE_SELECTED:",src)
+    print("OUTPUT_COMPARISON:",comparison)
     print(json.dumps(report,indent=2))
 
 
