@@ -19,3 +19,11 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - Do not claim visual checks unless the actual screenshots were opened and inspected.
 - Log the cause, fix and prevention for every failure.
 - Do not touch the car, old soldier files, protected assets, live site or `main`.
+
+
+## Base shape draft notes — 2026-12-31
+- The uploaded reference JPG was initially only recorded in notes; the user later uploaded the actual image into the soldier folder. Prevention: check the soldier folder's recursive file tree before asking for a reference again.
+- The image data was retrievable from GitHub and visually inspected after decoding the base64 response. Its appearance matches the sheet in the conversation.
+- The reference sheet has a small top-detail panel, not a clear full-body top orthographic view. Prevention: show a model top view if requested, but label it as draft-only and do not claim it is validated against a full top reference.
+- First comparison render had an incorrect top-view framing and separated boot/ankle shapes. Fixed the top-view bounds and adjusted the boot block so the feet connect more closely to the ankles. Re-rendered and visually inspected the phone-sized board.
+- The current base shape is a first draft, not approved. Do not add colour, crystals, symbols or small details before user review.
