@@ -446,3 +446,12 @@
 - **Deployment:** Vercel preview dpl_FTVGERnQjqkC3YPdzGN11VJzh6n6, READY. Page, model JSON and reference image returned HTTP 200.
 - **Not checked:** Browser-rendered picture not available. User to check on phone and provide screenshot.
 - **Car/model:** Unchanged.
+
+
+## 31 December 2026 — Left-side comparison hub alignment
+- Checked all 20 `preview/` branches listed by GitHub. The newest preview commit before this task was `preview/left-side-wheel-marks-only-2026-12-31` at 13:52:40 UTC; no later preview branch had a newer commit. The `ai-notes` current saved-version note remains daylight environment Version 1.4; it is not an approval of the car's appearance.
+- Started from `preview/left-side-wheel-marks-only-2026-12-31` at commit `65f2fead2dac25342b062c7d1689c24bdd0e0460` and created `preview/left-side-hub-alignment-2026-12-31`.
+- Changed only `left-side-outline-comparison.html`: shifted the whole model drawing down by one model block, keeping the white model hub dots attached; removed the vertical green lines and retained the green reference hub dots.
+- Commit: `3bf198bd1e696521ffa93cd1d8353480fdddc85c`. The model JSON remained byte-for-byte unchanged (SHA `3c6712be29f2e8d3bf32b34f323adc9c0e2e2052`).
+- Vercel deployment READY: `dpl_ERW9AS7MJVU5WzCEwBJEY4MG7zvY`. Share URL: https://obsidian-circuit-voxel-gt-preview-q4ahilu5u-new-project-d9d8.vercel.app/left-side-outline-comparison.html?_vercel_share=6YRYkp8e2j0eL2huMgclRzVtZdzf3A8T
+- Page, model and reference endpoints returned HTTP 200. No browser-rendered screenshot or physical phone check was completed. User review is still needed. No car edit or publication.
