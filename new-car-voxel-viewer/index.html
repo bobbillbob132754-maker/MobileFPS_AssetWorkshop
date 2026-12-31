@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Emerald Block Car — Roblox Style Preview</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d13;color:#eaf2ff;font:14px system-ui,sans-serif}
+#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#bar{position:fixed;top:env(safe-area-inset-top,12px);left:12px;right:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}
+h1{font-size:14px;margin:0;letter-spacing:.04em;text-shadow:0 2px 8px #000}
+button{pointer-events:auto;border:1px solid #52657d;background:#172434ef;color:#fff;border-radius:10px;padding:10px 13px;font-weight:600}
+#status{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;background:#101a27dd;border:1px solid #31445a;border-radius:10px;padding:10px 12px;color:#b9cbe0}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="bar"><h1>EMERALD BLOCK CAR · ROBLOX-STYLE DRAFT</h1><button id="reset">Reset view</button></div>
+<div id="status">Loading original car…</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const status=document.querySelector('#status');
+const host=document.querySelector('#view');
+const MODEL_URL='https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/preview/new-car-threejs-viewer-2026-12-31/f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb';
+
+try{
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x090d13);
+ scene.fog=new THREE.Fog(0x090d13,40,150);
+ const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.01,2000);
+ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.1;
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ host.appendChild(renderer.domElement);
+
+ const pmremGenerator=new THREE.PMREMGenerator(renderer);
+ const studioEnvironment=new RoomEnvironment();
+ const reflectionTarget=new THREE.Vector3(0,0.13,0);
+ const addReflector=(width,height,r,g,b,x,y,z)=>{
+  const material=new THREE.MeshBasicMaterial({
+   color:new THREE.Color().setRGB(r,g,b),
+   side:THREE.DoubleSide,
+   toneMapped:false
+  });
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(width,height),material);
+  panel.position.set(x,y,z);
+  panel.lookAt(reflectionTarget);
+  studioEnvironment.add(panel);
+ };
+ addReflector(1.05,3.9,3.2,3.2,3.2,-3.25,1.95,0);
+ addReflector(1.05,3.9,3.2,3.2,3.2,3.25,1.95,0);
+ addReflector(1.15,3.6,2.6,2.9,2.8,0,1.85,-3.35);
+ addReflector(1.15,3.6,2.6,2.9,2.8,0,1.85,3.35);
+ addReflector(4.8,1.05,2.8,3.0,2.9,0,3.55,0);
+ addReflector(.42,3.2,.035,1.7,.42,-2.55,1.75,-1.25);
+ addReflector(.42,3.2,.035,1.7,.42,2.55,1.75,1.25);
+ const reflectionTargetMap=pmremGenerator.fromScene(studioEnvironment,0.04);
+ scene.environment=reflectionTargetMap.texture;
+ studioEnvironment.dispose();
+ pmremGenerator.dispose();
+
+ scene.add(new THREE.HemisphereLight(0xc8ddff,0x202633,2.1));
+ const key=new THREE.DirectionalLight(0xffffff,3.0);
+ key.position.set(8,12,7);
+ key.castShadow=true;
+ key.shadow.mapSize.set(2048,2048);
+ scene.add(key);
+ const rim=new THREE.DirectionalLight(0x398dff,1.8);
+ rim.position.set(-8,5,-7);
+ scene.add(rim);
+ const floor=new THREE.Mesh(
+  new THREE.PlaneGeometry(1000,1000),
+  new THREE.MeshStandardMaterial({color:0x111820,roughness:.82,metalness:.12})
+ );
+ floor.rotation.x=-Math.PI/2;
+ floor.position.y=-.02;
+ floor.receiveShadow=true;
+ scene.add(floor);
+ const grid=new THREE.GridHelper(200,100,0x29415b,0x1a2a3b);
+ grid.position.y=0;
+ scene.add(grid);
+
+ const controls=new OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=true;
+ controls.minDistance=.1;
+ controls.maxDistance=1000;
+ let initialPosition=null,initialTarget=null;
+ document.querySelector('#reset').onclick=()=>{
+  if(initialPosition){
+   camera.position.copy(initialPosition);
+   controls.target.copy(initialTarget);
+   controls.update();
+  }
+ };
+
+ const topLines=[
+  [-.30,-.16,-.30,.02],[-.30,.02,-.12,.02],[-.12,.02,-.12,.12],
+  [-.12,.12,-.04,.12],[-.04,.12,-.04,.18],
+  [.12,-.13,.12,.01],[.12,.01,.29,.01],[.29,.01,.29,.12],
+  [.29,.12,.20,.12],[.20,.12,.20,.18],
+  [-.25,-.08,-.18,-.08],[-.18,-.08,-.18,-.02],
+  [.17,-.07,.24,-.07],[.24,-.07,.24,-.02]
+ ];
+ const sideLines=[
+  [-.14,.08,.02,.08],[.02,.08,.02,.16],[.10,.05,.20,.05],
+  [-.10,.12,-.02,.12],[-.02,.12,-.02,.17],
+  [.04,.11,.13,.11],[.13,.11,.13,.16]
+ ];
+ const segmentDistance=(px,py,ax,ay,bx,by)=>{
+  const dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy;
+  const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(den||1)));
+  const ex=px-(ax+t*dx),ey=py-(ay+t*dy);
+  return Math.sqrt(ex*ex+ey*ey);
+ };
+ const distanceToLines=(px,py,lines)=>{
+  let d=Infinity;
+  for(const line of lines)d=Math.min(d,segmentDistance(px,py,line[0],line[1],line[2],line[3]));
+  return d;
+ };
+
+ async function buildVoxelCar(root){
+  root.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(root);
+  const size=bounds.getSize(new THREE.Vector3());
+  const span=Math.max(size.x,size.y,size.z);
+  if(!Number.isFinite(span)||span<=0)throw new Error('The source car has no usable size.');
+
+  // 64 cells across the longest axis gives medium blocks with room for detail.
+  const pitch=span/64;
+  const nx=Math.max(1,Math.ceil(size.x/pitch)+1);
+  const ny=Math.max(1,Math.ceil(size.y/pitch)+1);
+  const nz=Math.max(1,Math.ceil(size.z/pitch)+1);
+  const totalCells=nx*ny*nz;
+  if(totalCells>2000000)throw new Error('The voxel grid is too large for this preview.');
+  const occupied=new Uint8Array(totalCells);
+
+  const meshes=[];
+  root.traverse(object=>{
+   if(object.isMesh&&object.geometry&&object.geometry.attributes.position)meshes.push(object);
+  });
+  if(!meshes.length)throw new Error('No mesh was found in the uploaded car.');
+
+  const markPoint=(x,y,z)=>{
+   const ix=Math.max(0,Math.min(nx-1,Math.floor((x-bounds.min.x)/pitch)));
+   const iy=Math.max(0,Math.min(ny-1,Math.floor((y-bounds.min.y)/pitch)));
+   const iz=Math.max(0,Math.min(nz-1,Math.floor((z-bounds.min.z)/pitch)));
+   occupied[(ix*ny+iy)*nz+iz]=1;
+  };
+
+  let triangleTotal=0;
+  for(const object of meshes){
+   const geometry=object.geometry;
+   const position=geometry.attributes.position;
+   triangleTotal+=geometry.index?Math.floor(geometry.index.count/3):Math.floor(position.count/3);
+  }
+  let trianglesDone=0;
+
+  for(const object of meshes){
+   const geometry=object.geometry;
+   const position=geometry.attributes.position;
+   const index=geometry.index;
+   const triangleCount=index?Math.floor(index.count/3):Math.floor(position.count/3);
+   const matrix=object.matrixWorld.elements;
+
+   for(let batch=0;batch<triangleCount;batch+=10000){
+    const stop=Math.min(triangleCount,batch+10000);
+    for(let tri=batch;tri<stop;tri++){
+     const i0=index?index.getX(tri*3):tri*3;
+     const i1=index?index.getX(tri*3+1):tri*3+1;
+     const i2=index?index.getX(tri*3+2):tri*3+2;
+
+     const ax0=position.getX(i0),ay0=position.getY(i0),az0=position.getZ(i0);
+     const bx0=position.getX(i1),by0=position.getY(i1),bz0=position.getZ(i1);
+     const cx0=position.getX(i2),cy0=position.getY(i2),cz0=position.getZ(i2);
+
+     const ax=ax0*matrix[0]+ay0*matrix[4]+az0*matrix[8]+matrix[12];
+     const ay=ax0*matrix[1]+ay0*matrix[5]+az0*matrix[9]+matrix[13];
+     const az=ax0*matrix[2]+ay0*matrix[6]+az0*matrix[10]+matrix[14];
+     const bx=bx0*matrix[0]+by0*matrix[4]+bz0*matrix[8]+matrix[12];
+     const by=bx0*matrix[1]+by0*matrix[5]+bz0*matrix[9]+matrix[13];
+     const bz=bx0*matrix[2]+by0*matrix[6]+bz0*matrix[10]+matrix[14];
+     const cx=cx0*matrix[0]+cy0*matrix[4]+cz0*matrix[8]+matrix[12];
+     const cy= cx0*matrix[1]+cy0*matrix[5]+cz0*matrix[9]+matrix[13];
+     const cz= cx0*matrix[2]+cy0*matrix[6]+cz0*matrix[10]+matrix[14];
+
+     const ab=Math.hypot(bx-ax,by-ay,bz-az);
+     const bc=Math.hypot(cx-bx,cy-by,cz-bz);
+     const ca=Math.hypot(ax-cx,ay-cy,az-cz);
+     const steps=Math.max(2,Math.min(5,Math.ceil(Math.max(ab,bc,ca)/pitch)));
+
+     // Sample across each triangle, not just at its corners, to avoid gaps.
+     for(let uStep=0;uStep<=steps;uStep++){
+      const u=uStep/steps;
+      for(let vStep=0;vStep<=steps-uStep;vStep++){
+       const v=vStep/steps;
+       const w=1-u-v;
+       markPoint(w*ax+u*bx+v*cx,w*ay+u*by+v*cy,w*az+u*bz+v*cz);
+      }
+     }
+     markPoint((ax+bx+cx)/3,(ay+by+cy)/3,(az+bz+cz)/3);
+    }
+    trianglesDone+=stop-batch;
+    status.textContent='Building block car · '+Math.round(trianglesDone/triangleTotal*100)+'%';
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+   }
+  }
+
+  const keys=[];
+  for(let key=0;key<occupied.length;key++)if(occupied[key])keys.push(key);
+  if(!keys.length)throw new Error('No surface blocks were made from the source car.');
+
+  const cubeGeometry=new THREE.BoxGeometry(pitch*.94,pitch*.94,pitch*.94);
+  const cubeMaterial=new THREE.MeshPhysicalMaterial({
+   metalness:1,
+   roughness:.045,
+   clearcoat:.72,
+   clearcoatRoughness:.055,
+   envMapIntensity:3.1,
+   vertexColors:true
+  });
+  const blocks=new THREE.InstancedMesh(cubeGeometry,cubeMaterial,keys.length);
+  blocks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  blocks.castShadow=true;
+  blocks.receiveShadow=true;
+  const helper=new THREE.Object3D();
+  const base=new THREE.Color(0x087647);
+  const upper=new THREE.Color(0x10a86d);
+  const under=new THREE.Color(0x062a23);
+  const circuit=new THREE.Color(0x82ffd0);
+
+  for(let n=0;n<keys.length;n++){
+   const key=keys[n];
+   const iz=key%nz;
+   const iy=Math.floor(key/nz)%ny;
+   const ix=Math.floor(key/(ny*nz));
+   const x=bounds.min.x+(ix+.5)*pitch;
+   const y=bounds.min.y+(iy+.5)*pitch;
+   const z=bounds.min.z+(iz+.5)*pitch;
+   helper.position.set(x,y,z);
+   helper.updateMatrix();
+   blocks.setMatrixAt(n,helper.matrix);
+
+   const heightRatio=(y-bounds.min.y)/(size.y||1);
+   const colour=base.clone().lerp(upper,Math.max(0,Math.min(.36,heightRatio*.36)));
+   if(heightRatio<.13)colour.lerp(under,.38);
+
+   const topFace=iy===ny-1||!occupied[key+nz];
+   const plusX=ix===nx-1||!occupied[key+ny*nz];
+   const minusX=ix===0||!occupied[key-ny*nz];
+   const sideFace=plusX||minusX;
+   const topLine=distanceToLines(x,z,topLines);
+   const sideLine=distanceToLines(y,z,sideLines);
+   if((topFace&&topLine<pitch*.48)||(sideFace&&sideLine<pitch*.42)){
+    colour.copy(circuit);
+   }
+   blocks.setColorAt(n,colour);
+  }
+  blocks.instanceMatrix.needsUpdate=true;
+  if(blocks.instanceColor)blocks.instanceColor.needsUpdate=true;
+  blocks.computeBoundingSphere();
+  scene.add(blocks);
+
+  const center=bounds.getCenter(new THREE.Vector3());
+  controls.target.copy(center);
+  camera.near=Math.max(span/10000,.001);
+  camera.far=span*100;
+  camera.updateProjectionMatrix();
+  camera.position.set(center.x+span*1.25,center.y+span*.75,center.z+span*1.55);
+  controls.minDistance=span*.08;
+  controls.maxDistance=span*20;
+  controls.update();
+  initialPosition=camera.position.clone();
+  initialTarget=controls.target.clone();
+  status.textContent='Block car built · '+keys.length.toLocaleString()+' blocks · Drag to orbit · Pinch to zoom';
+ }
+
+ new GLTFLoader().load(
+  MODEL_URL,
+  gltf=>{
+   buildVoxelCar(gltf.scene).catch(error=>{
+    console.error(error);
+    status.textContent='Voxel build failed: '+error.message;
+   });
+  },
+  xhr=>{
+   if(xhr.total)status.textContent='Loading original car · '+Math.round(xhr.loaded/xhr.total*100)+'%';
+  },
+  error=>{
+   console.error(error);
+   status.textContent='Could not load the original car model.';
+  }
+ );
+
+ function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ }
+ addEventListener('resize',resize);
+ function animate(){
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+ }
+ animate();
+}catch(error){
+ console.error(error);
+ status.textContent='Viewer failed: '+error.message;
+}
+</script>
+</body>
+</html>
