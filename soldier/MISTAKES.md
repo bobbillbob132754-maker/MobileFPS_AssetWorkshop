@@ -70,3 +70,16 @@ This file is for the new soldier project only. Do not copy car-only mistakes her
 - The first front-corner renderer used a portrait canvas that made the figure too small in the comparison board. Changed the canvas to square and reran. The figure is larger, but the front-corner render remains sparse and wire-like because the current voxel volume/projection is not rendering as a solid-looking model.
 - Remaining issue: detached flecks are still visible around the upper silhouette even after component filtering. The filter threshold alone is not enough to separate every floating crystal fragment from body detail.
 - Prevention: do not call a successful workflow a successful 3D model. Inspect the actual corner image and treat it as failed until a solid, recognisable volume is visible. A more reliable depth reconstruction or surface renderer is still needed.
+
+
+## Arm isolation and Blender render failures — 2026-12-31
+- Cause 1: the first side-view comparison used binary silhouettes only. The arm-visible and no-arm profiles had IoU 0.9439 and only 32 extra silhouette pixels, so silhouette subtraction alone did not isolate the arm.
+- Fix attempted: compare aligned original RGB pixels as well as silhouettes. Latest Python run reported 1,353 RGB-difference pixels and 1,954 isolated arm-depth pixels. The arm-depth guard passed at 32 voxels maximum, within the side-profile limit. The difference overlay was created only on the runner and was not saved to the branch because a later step failed.
+- Prevention: inspect the RGB-difference overlay before trusting the isolated arm; colour changes from armour shading can be mistaken for arm pixels. The current result has not had that visual review.
+- Cause 2: Blender 5.0.1 uses its own Python and did not have NumPy, even though NumPy was installed for the separate Python carving step.
+- Fix attempted: replace NumPy use in `render_soldier_blender.py` with standard-library NPZ/NPY reading using `zipfile`, `struct` and `ast`. Commit `e95e0b1cbbbf5544824430363df871d0cf81fa2e`; not tested.
+- Prevention: keep the Blender script independent of packages installed only into the system Python, and add a small Blender preflight that verifies the NPZ shape and GLB export operator before building the full mesh.
+- Cause 3: the first Actions run's generated-output push was rejected because a direct source commit arrived while the job was running.
+- Fix attempted: add a fetch/rebase step before saving outputs. This has not been verified and may need care if tracked generated files are already modified in the runner.
+- Prevention: avoid concurrent branch writes while an output job is saving; use a safe queue/commit strategy and confirm the job pushes its outputs before treating them as saved.
+- Stop rule: Actions has failed twice in this task (push race, then Blender NumPy import). Per project rules, stop using Actions for further retries in this task. Do not claim the Blender renders or GLB exist until a later, separately authorised test succeeds.
