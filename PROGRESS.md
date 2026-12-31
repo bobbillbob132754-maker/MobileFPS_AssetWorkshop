@@ -294,3 +294,17 @@
 - **Not checked:** Physical Android GPU rendering or physical-device touch controls; no physical phone test is claimed. A calibrated matched before/after pixel score was not produced, as the purpose of this pass was to change only lighting/environment.
 - **Outcome:** Daylight experiment is now technically verified and ready for user visual review. Still isolated, not published. Accepted Version 1.4 model, Candidate 06, saved checkpoint, main/live viewer and protected GLB remain unchanged.
 - **Next:** User reviews the isolated daylight preview, especially whether the sky, metallic reflections and ground shadows give the desired outdoor look. Wait for exact `PUBLISH` before any production change.
+
+
+## 31 December 2026 — Hood scoop refit (approved dimensions; preview only)
+
+- **User approval:** Lid 9 wide × 9 long; ribbed base 11 wide × 12 long; both centred about 2 blocks ahead of the front-wheel centre. Keep the existing height, three lights, colour and lighting. Move the neck/supports to match. No holes, floating blocks or overlaps.
+- **Starting point:** `preview/hood-scoop-refit-2026-12-31`, created from `preview/daylight-graphite-wheel-bumper-bloom-2026-12-31`. Source model Version 1.5, original model SHA `fdb592f7313634e0f0a853d9b8ab6dc3df9e45e8`; viewer inherited unchanged from the user-selected branch.
+- **Changed:** Hood scoop assembly only, by replacing 7 existing voxel tokens in material groups `a` and `g`. Lid top plate is now x=18–26, y=25, z=73–81 (9×9×1). Base envelope is x=17–27, z=72–83 (11×12); base levels remain y=21–24. Side rails/neck supports were narrowed/repositioned; rear/front support rails were narrowed to sit between the outer rails. The front edge stays at z=83, preserving the three-light face position.
+- **Grid-centre note:** The 9-long lid centres at viewer z=77.5 exactly (front wheel centre z=75.5, +2). A 12-long base uses whole-block coordinates and centres at z=78, half a block forward of the exact 77.5 target; this is the nearest placement that keeps its front edge aligned. The visual target was approximate, not a fractional voxel.
+- **Preserved:** y/heights, all three front lights and their material tokens, all material definitions, viewer source/lighting/bloom, grid and mirror settings. No wheel, body, hood circuits or other car parts were intentionally changed.
+- **Source audit:** 1,125 stored voxels before → 1,125 after; per-part counts unchanged: a464,b17,c86,d82,e5,f97,g70,h243,i38,j23. 1,111 stored tokens are mirrored, giving 2,236 placements. Malformed tokens 0; out-of-bounds tokens 0. No new occupied-cell overlaps; the existing 14 armour/glass overlap cells are unchanged. A 6-neighbour hood-region check found no isolated newly added cells after extending the side rails to connect the rear lower support.
+- **Comparison method:** Exact source-coordinate and occupancy comparison against the selected Version 1.5 baseline. Geometry is a draft until the matched reference views and interactive preview are inspected.
+- **Not yet checked:** Rendered before/after screenshots, front-corner perspective match, whole-car visual regression, browser console/network, orbit/zoom on the exact deployment, and physical Android display/touch. Do not describe this candidate as visually verified yet.
+- **Publication:** New preview branch only. Main/live, saved checkpoint, selected starting branch, and protected GLB remain unchanged. Not published.
+- **Next:** Build a phone-friendly reference/before/after comparison and verify the isolated preview.
