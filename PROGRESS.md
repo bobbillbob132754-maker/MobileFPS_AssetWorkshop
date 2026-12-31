@@ -383,3 +383,14 @@
 - **Result:** A trustworthy reference boundary and grid-step size/position difference are still unavailable. The existing calibration has not been independently validated. Do not change geometry based on the former overlay. A later measurement must first validate crop alignment from visible landmarks; if the perimeter merges into hood detail, record it as uncertain and stop.
 - Fetched back the new crop and old-file warning; checked that the crop embeds the source image, has both panels and states the limit. External SVG rendering not independently tested.
 - No model, viewer, preview branch, checkpoint, main/live or protected GLB changes. No other parts inspected. Not published.
+
+
+## 31 December 2026 — Hood-box layer measurement from Version 1.5 (analysis only)
+
+- User requested four logical layers: hood recess, ribbed base, neck, and lid with three lights. LEFT SIDE reference used for length/height/location scaled to the recorded 54-block wheelbase; TOP and FRONT used for width. No overlays, no other parts, no edits.
+- Source branch `preview/daylight-graphite-colour-bloom-2026-12-31`, Version 1.5 model SHA `fdb592f7313634e0f0a853d9b8ab6dc3df9e45e8`. Model data was read directly; no bloom render used. Front wheel centre z=75.5; rear centre z=21.5; high z is front.
+- Reference side wheel-centre spacing is about 420 px, approx 7.8 px/grid step. Visual estimate: lid length ~9 steps, centre ~2 steps ahead of front wheel (z≈77.5), top ~5–6 above hood. FRONT/TOP suggest width ~8±1. Estimates, not exact measurements.
+- Current model extents: (1) hood recess is not a separate solid; sparse surrounding armour/trim envelope x15–29, y17–20,z67–84 (15×18×4 bounding span only). (2) Ribbed metal base group g: x16–28,y21–24,z68–83 =13×16×4; centre z75.5. (3) Neck not separately tagged; long support rails x16 and mirrored x28, each 1×14×4, y21–24,z69–82; they overlap the base frame. (4) Lid top plate x17–27,y25,z70–81 =11×12×1, centre z75.5; front light face x19–25,y22–23,z83 =7×2×1. Hood top around y20, current lid top y25 =5 steps above.
+- Reference differences (rough): base appears about 9–11W×10–12L×3–4H and centre z≈77.5; current roughly 2–4 wider, 4–6 longer, 0–1 taller, and 2 blocks too far back. Lid about 8W×9L×1; current about 3 wider/longer and 2 blocks too far back; height is within the 5–6 estimate. Recess and neck cannot be compared as separate layers because reference boundaries blend and model has no independent components.
+- Confidence: model coordinates high; side/top/front reference estimates medium-low (soft raster edges; about ±1–2 steps); semantic layer split limited by JSON data groups. Do not treat earlier withdrawn 13×13 reference outline or 3/4–5-step offsets as valid; this layer-based analysis supersedes them.
+- No overlays or preview sheets created. No car source, viewer, preview branch, checkpoint, main/live or protected GLB changed. Other parts not inspected. No publication.
