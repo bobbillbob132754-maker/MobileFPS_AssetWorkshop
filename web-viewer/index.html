@@ -11,6 +11,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d13;col
 h1{font-size:14px;margin:0;letter-spacing:.08em;text-shadow:0 2px 8px #000}
 button{pointer-events:auto;border:1px solid #52657d;background:#172434ef;color:#fff;border-radius:10px;padding:10px 13px;font-weight:600}
 #status{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;background:#101a27dd;border:1px solid #31445a;border-radius:10px;padding:10px 12px;color:#b9cbe0}
+#debug-legend{position:fixed;z-index:8;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:7px 12px;max-width:min(94vw,520px);padding:9px 11px;background:#101820ed;border:1px solid #617080;border-radius:9px;color:#f4f7fa;font:12px system-ui,sans-serif}
+#debug-legend b{flex-basis:100%;font-size:12px;letter-spacing:.04em}
+#debug-legend span{display:flex;align-items:center;gap:5px}
+#debug-legend i{display:inline-block;width:11px;height:11px;border-radius:2px}
+#debug-legend small{flex-basis:100%;color:#c4ced7}
 </style>
 </head>
 <body>
@@ -32,6 +37,7 @@ const status=document.querySelector('#status'),host=document.querySelector('#vie
 const viewParams=new URLSearchParams(location.search);
 const cleanView=viewParams.get('clean')==='1';
 const focusScoopView=viewParams.get('focus')==='scoop';
+const debugScoopLayers=viewParams.get('debug')==='layers';
 try{
  const scene=new THREE.Scene();
  scene.background=new THREE.Color(cleanView?0x111820:0xa9c6df);
@@ -144,6 +150,7 @@ try{
  for(const [key,lines] of Object.entries(data.vox)){
   const tokens=lines.join(' ').trim().split(/\s+/).filter(t=>t.length===7);
   const placements=[];
+  const hoodPlacements=[];
   for(const t of tokens){
    const x=parseInt(t[0],36),y=parseInt(t[1],36),z=parseInt(t.slice(2,4),10);
    const dx=parseInt(t[4],36),dy=parseInt(t[5],36),dz=parseInt(t[6],36);
@@ -152,12 +159,14 @@ try{
    // culled nearby hood geometry, hiding the fact that low scoop boxes were
    // buried inside the body. The camera may focus, but geometry is not culled.
    const primary=[x,y,z,dx,dy,dz];
-   placements.push(primary);
+   const primaryIsHood=debugScoopLayers&&x<31&&x+dx>14&&y<26&&y+dy>18&&z<95&&z+dz>65;
+   if(primaryIsHood)hoodPlacements.push(primary);else placements.push(primary);
    const mx0=Math.max(23,44-(x+dx-1));
    const mx1=45-x;
    if(mx1>mx0){
     const mirrored=[mx0,y,z,mx1-mx0,dy,dz];
-    placements.push(mirrored);
+    const mirrorIsHood=debugScoopLayers&&mx0<31&&mx1>14&&y<26&&y+dy>18&&z<95&&z+dz>65;
+    if(mirrorIsHood)hoodPlacements.push(mirrored);else placements.push(mirrored);
    }
   }
   const d=data.materials[key];
@@ -182,6 +191,20 @@ try{
   mesh.instanceMatrix.needsUpdate=true;
   root.add(mesh);
   totalBoxes+=placements.length;
+  if(hoodPlacements.length){
+   const hoodMat=new THREE.MeshBasicMaterial({color:0xd5d9de});
+   const hoodMesh=new THREE.InstancedMesh(boxGeo,hoodMat,hoodPlacements.length);
+   hoodMesh.name='debug_plain_light_grey_hood';
+   for(let i=0;i<hoodPlacements.length;i++){
+    const [x,y,z,dx,dy,dz]=hoodPlacements[i];
+    dummy.position.set((x+dx*.5-22.5)*unit,(y+dy*.5)*unit,(z+dz*.5-50)*unit);
+    dummy.scale.set(dx*unit,dy*unit,dz*unit);
+    dummy.updateMatrix();
+    hoodMesh.setMatrixAt(i,dummy.matrix);
+   }
+   hoodMesh.instanceMatrix.needsUpdate=true;
+   root.add(hoodMesh);
+  }
  }
  // Render the scoop-only fine grid as a separate voxel set. The rest of the car
  // continues to use the original 0.062-unit grid and is left untouched.
@@ -195,7 +218,9 @@ try{
   const mirrorPlaneX=Number(data.fineGrid.mirrorPlaneX||67.5);
   for(const [key,boxes] of Object.entries(data.fineGrid.vox)){
    const placements=[];
-   for(const box of boxes){
+   const debugLayerPlacements={cap:[],steps:[],neck:[],base:[],lights:[]};
+   for(let boxIndex=0;boxIndex<boxes.length;boxIndex++){
+    const box=boxes[boxIndex];
     const [x,y,z,dx,dy,dz]=box;
     if([x,y,z,dx,dy,dz].some(n=>!Number.isFinite(n))||dx<=0||dy<=0||dz<=0)continue;
     fineSourceBoxCount++;
@@ -205,13 +230,45 @@ try{
     const leftX0=x;
     const leftX1=Math.min(x+dx,midX);
     if(leftX1>leftX0+1e-8){
-     placements.push([leftX0,y,z,leftX1-leftX0,dy,dz]);
+     const leftPlacement=[leftX0,y,z,leftX1-leftX0,dy,dz];
      const mx0=mirrorPlaneX-leftX1;
      const mx1=mirrorPlaneX-leftX0;
-     if(mx1>mx0+1e-8)placements.push([mx0,y,z,mx1-mx0,dy,dz]);
+     const mirroredPlacement=[mx0,y,z,mx1-mx0,dy,dz];
+     if(debugScoopLayers){
+      let layer=null;
+      if(key==='a'&&boxIndex===7)layer='cap';
+      else if(key==='a'&&boxIndex===8)layer='steps';
+      else if((key==='a'&&boxIndex===6)||(key==='g'&&boxIndex===9))layer='neck';
+      else if((key==='a'&&boxIndex<=5)||(key==='g'&&boxIndex<=8))layer='base';
+      else if(key==='d')layer='lights';
+      if(layer){debugLayerPlacements[layer].push(leftPlacement);if(mx1>mx0+1e-8)debugLayerPlacements[layer].push(mirroredPlacement);}
+      else {placements.push(leftPlacement);if(mx1>mx0+1e-8)placements.push(mirroredPlacement);}
+     }else{
+      placements.push(leftPlacement);
+      if(mx1>mx0+1e-8)placements.push(mirroredPlacement);
+     }
     }
    }
-   const d=data.materials[key];
+   if(debugScoopLayers){
+    const debugColors={cap:0x087bff,steps:0xa000ff,neck:0x00d92f,base:0xffe500,lights:0xff2020};
+    for(const [layer,layerBoxes] of Object.entries(debugLayerPlacements)){
+     if(!layerBoxes.length)continue;
+     const layerMat=new THREE.MeshBasicMaterial({color:debugColors[layer]});
+     const layerMesh=new THREE.InstancedMesh(boxGeo,layerMat,layerBoxes.length);
+     layerMesh.name='debug_scoop_'+layer;
+     for(let i=0;i<layerBoxes.length;i++){
+      const [x,y,z,dx,dy,dz]=layerBoxes[i];
+      dummy.position.set((x+dx*.5-fineOriginX)*fineUnit,(y+dy*.5-fineOriginY)*fineUnit,(z+dz*.5-fineOriginZ)*fineUnit);
+      dummy.scale.set(dx*fineUnit,dy*fineUnit,dz*fineUnit);
+      dummy.updateMatrix();
+      layerMesh.setMatrixAt(i,dummy.matrix);
+     }
+     layerMesh.instanceMatrix.needsUpdate=true;
+     root.add(layerMesh);
+     fineBoxCount+=layerBoxes.length;
+    }
+   }else{
+    const d=data.materials[key];
    if(!d)throw new Error('Missing material for fine scoop group '+key);
    const mat=new THREE.MeshPhysicalMaterial({
     color:d.color,metalness:d.metalness??0,roughness:d.roughness??1,
@@ -231,9 +288,10 @@ try{
     dummy.updateMatrix();
     mesh.setMatrixAt(i,dummy.matrix);
    }
-   mesh.instanceMatrix.needsUpdate=true;
-   root.add(mesh);
-   fineBoxCount+=placements.length;
+    mesh.instanceMatrix.needsUpdate=true;
+    root.add(mesh);
+    fineBoxCount+=placements.length;
+   }
   }
  }
  const bounds=new THREE.Box3().setFromObject(root);
@@ -246,12 +304,16 @@ try{
   controls.minDistance=.2;
   if(requestedView==='side')camera.position.set(cleanView?2.2:2.2,scoopTarget.y+.12,scoopTarget.z);
   if(requestedView==='front')camera.position.set(0,scoopTarget.y+.22,scoopTarget.z+1.8);
+  if(requestedView==='angled'){
+   camera.position.set(.72,scoopTarget.y+.48,scoopTarget.z+2.15);
+  }
   if(requestedView==='top'){
    camera.up.set(-1,0,0);
    camera.position.set(0,scoopTarget.y+1.75,scoopTarget.z);
   }
   if(cleanView&&requestedView==='side')camera.zoom=1.65;
   if(cleanView&&requestedView==='front')camera.zoom=1.85;
+  if(cleanView&&requestedView==='angled')camera.zoom=1.60;
   if(cleanView&&requestedView==='top')camera.zoom=1.30;
  }else{
   controls.target.set(0,targetY,0);
@@ -261,7 +323,15 @@ try{
  controls.update();
  initial.position=camera.position.clone();
  initial.target=controls.target.clone();
- status.textContent='Updated voxel source loaded · '+totalBoxes.toLocaleString()+' car placements + '+fineBoxCount.toLocaleString()+' mirrored scoop instances from '+fineSourceBoxCount.toLocaleString()+' source boxes · Drag to orbit · Pinch to zoom';
+ if(debugScoopLayers){
+  const legend=document.createElement('div');
+  legend.id='debug-legend';
+  legend.innerHTML='<b>HOOD SCOOP LAYER DEBUG</b><span><i style="background:#087bff"></i>Cap</span><span><i style="background:#a000ff"></i>Rear steps</span><span><i style="background:#00d92f"></i>Narrow neck</span><span><i style="background:#ffe500"></i>Ribbed base</span><span><i style="background:#ff2020"></i>Three plus lights</span><small>Plain light-grey hood · debug colours only</small>';
+  document.body.appendChild(legend);
+  status.textContent='Layer debug loaded · real car materials unchanged';
+ }else{
+  status.textContent='Updated voxel source loaded · '+totalBoxes.toLocaleString()+' car placements + '+fineBoxCount.toLocaleString()+' mirrored scoop instances from '+fineSourceBoxCount.toLocaleString()+' source boxes · Drag to orbit · Pinch to zoom';
+ }
  function resize(){
   if(cleanView){const h=1.15,w=h*innerWidth/innerHeight;camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;}else camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
