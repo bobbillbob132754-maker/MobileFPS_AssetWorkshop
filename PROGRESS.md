@@ -188,3 +188,12 @@
 - **Deployment:** READY isolated Vercel deployment `dpl_3rrTUmw2kQykbBbPiJtfUFEXekDr` at `https://obsidian-circuit-voxel-gt-preview-fuw0milep-new-project-d9d8.vercel.app/`; page/model endpoints HTTP 200; no deployment aliases.
 - **Verification status:** Not ready for visual review. WebGL render, orbit/zoom, console/network and seven-view checks could not be completed because the Vercel Hobby sandbox usage limit was reached. Do not interpret HTTP 200 as visual verification. No publication.
 - **Next:** Complete actual 3D browser checks after the usage limit resets; keep the accepted version 1.4 material preview and live site untouched.
+
+
+### Daylight sky experiment — corrected but still awaiting WebGL verification (31 December 2026)
+
+- **Branch:** `preview/daylight-sky-environment-2026-12-31`.
+- Source review found sky dome scale 450,000 exceeded camera far plane 500; corrected scale to 400. Model/material JSON remains identical to accepted Version 1.4 (1,125 blocks / 2,236 mirrored placements).
+- **Latest isolated deployment:** READY `dpl_Ei2eVDyN2gEL1AetG9BN6UMSXG7c` at `https://obsidian-circuit-voxel-gt-preview-5iijmfndk-new-project-d9d8.vercel.app/`; page/model HTTP 200; no aliases.
+- **Not ready for review:** WebGL rendering and full-view regression not performed because Vercel Hobby browser-sandbox quota is exhausted and the existing sandbox stopped. HTTP 200 and static source inspection are not treated as visual verification. Do not provide as a review-ready preview until a working browser route verifies it. Not published.
+- **Next:** Re-run exact deployment WebGL, orbit/zoom, console/network and seven-view checks after browser testing is available; then update status.
