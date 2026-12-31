@@ -64,7 +64,7 @@ bpy.ops.export_scene.gltf(filepath=os.path.join(out,"soldier_surface.glb"),
                           export_format="GLB", use_selection=True)
 # Render setup.
 scene=bpy.context.scene
-scene.render.engine="BLENDER_EEVEE_NEXT" if hasattr(scene,"eevee") is False else "BLENDER_EEVEE"
+scene.render.engine="BLENDER_EEVEE_NEXT"
 scene.render.resolution_x=840; scene.render.resolution_y=1000; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="PNG"
 scene.render.film_transparent=False
