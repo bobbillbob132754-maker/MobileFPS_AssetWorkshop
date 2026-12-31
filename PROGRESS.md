@@ -346,3 +346,17 @@
 - Viewer endpoint and `voxel-model.json` both returned HTTP 200. The deployed viewer source contains bloom threshold 1.22.
 - Source comparison confirms the only viewer change from Version 1.5 is bloom threshold 1.08 → 1.22. The model JSON is byte-for-byte identical. Paint, orange material, sky and light settings, and all voxel geometry remain unchanged.
 - No fresh browser screenshot or physical phone check was completed. Treat the preview as ready to inspect, not visually verified. No publication.
+
+
+## 31 December 2026 — Measurement paused; hood box and wheel arches only (status)
+
+- User stopped the measuring because it was taking too long. Do not restart it or change the car unless the user later asks. This entry is documentation only.
+- Three approved reference images are already stored in `reference/`: five-view orthographic sheet (front/rear/top/left/right), front three-quarter, and rear three-quarter. See `reference/ISSUE_15_REFERENCE.md` for their roles and limits.
+- Existing geometry facts: grid step 0.062 model units; rear wheel centre z=21.5; front wheel centre z=75.5; wheelbase 54 blocks.
+- Existing rough tyre test: side-mask overlap about 80.1% before and 77.5% after 10% compression; candidate rejected due to worse score and visible material arcs/gaps. An older 63.7% score used a different method and is not comparable. These are not hood-box or arch-fit scores.
+- Old grille projection-difference counts (front 59, top 35, other orthographic views 0) compare model versions, not reference accuracy.
+- An earlier log says five model orthographic projections were generated, but no saved calibrated reference/model overlay image for the hood box or wheel arches is identified in the current notes. No per-part offsets, arch-opening dimensions or reference-fit scores are recorded. Do not claim they exist.
+- Qualitative only: hood box looks too plain/grey versus the reference's layered base, amber/orange band and compact three-light face. Openings above/beside the front wheels look too exposed. Exact block differences remain unknown. Striped rear glass stays out of scope; its exact slat/frame fit remains unverified.
+- Trust the registered references and recorded grid/wheel-centre data as source records. Trust the tyre percentages only as a rough within-test comparison. Do not use them as reference-fit proof. Treat hood/arch findings as visual flags only.
+- **Faster proposal, not started:** crop only the hood box and front wheel arches from the reference front/top/side views and matching model orthographic projections. Align with the known grid and wheel centres; create one small two-part overlay sheet and record only visible grid-step offsets. Check the hood box first, then arches separately. Use the front three-quarter reference only for depth. Skip whole-car seven-view rendering for this focused check. Mark hidden/ambiguous areas uncertain. Wait for the user to ask before resuming.
+- No measuring restarted; no car/viewer/model changes; no preview, checkpoint, main/live or protected GLB changes. No approval or publication.
