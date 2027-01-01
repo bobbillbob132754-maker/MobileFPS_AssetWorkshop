@@ -162,9 +162,8 @@ def rear_angular_fender(name, side, centre_y):
     # Closed, stepped rear arch shell matching the front arch style.
     # The inner contour clears the unchanged 0.76-radius rear tyre.
     outer = [
-        (-1.00,1.12),(-.88,1.34),(-.70,1.53),(-.52,1.67),
-        (-.40,1.73),(-.20,1.75),(0.00,1.75),(.20,1.75),
-        (.40,1.73),(.52,1.67),(.70,1.53),(.88,1.34),(1.00,1.12)
+        (-1.00,1.12),(-.80,1.38),(-.54,1.60),(-.28,1.73),
+        (.28,1.73),(.54,1.60),(.80,1.38),(1.00,1.12)
     ]
     inner = [
         (-.78,1.12),(-.68,1.28),(-.54,1.43),(-.34,1.56),
@@ -225,11 +224,11 @@ body_shell("Main tapered voxel body",[
     (3.55,1.34,1.14),(4.08,1.14,.88)],.64,blue)
 cube("Mid side shoulder",(0,-.12,1.43),(3.42,2.12,.18),blue_hi,.055)
 hood_shell("Long hood | lowered tapered panel",[
-    (1.48,1.60,1.34,1.42),(2.12,1.55,1.31,1.39),
-    (2.82,1.42,1.26,1.34),(3.42,1.27,1.15,1.23)],blue)
+    (1.48,1.50,1.34,1.42),(2.12,1.43,1.30,1.38),
+    (2.82,1.27,1.22,1.30),(3.42,1.10,1.08,1.17)],blue)
 hood_shell("Hood centre raised spine",[
-    (1.72,.26,1.42,1.47),(2.50,.22,1.34,1.39),
-    (3.25,.17,1.23,1.28)],blue_hi)
+    (1.72,.24,1.42,1.46),(2.50,.20,1.34,1.38),
+    (3.25,.14,1.20,1.24)],blue_hi)
 for x in (-1.0,1.0):
     cube("Hood dark vent",(x*.88,2.48,1.375),(.25,.82,.035),blue_dark,.012)
     for j in range(4):
@@ -245,7 +244,7 @@ front_white=mat("Front | white light core",(.72,.86,1),.08,.16,(.62,.82,1),5.5)
 front_red=mat("Front | red centre badge",(.5,.004,.018),.15,.2,(1,.005,.025),4.5)
 
 # The upper nose stays inside the existing body width and slopes down toward the grille.
-cube("Nose upper step",(0,3.58,1.17),(2.52,.58,.24),blue_dark,.045)
+cube("Nose upper step",(0,3.62,1.12),(2.28,.62,.20),blue_dark,.045)
 cube("Front fascia backing",(0,3.94,.98),(3.18,.28,.48),graphite,.035)
 # Dark inset face: same 1.35-unit grille width as the starting build.
 cube("Recessed grille well",(0,4.105,.91),(1.35,.10,.25),blue_dark,.012)
