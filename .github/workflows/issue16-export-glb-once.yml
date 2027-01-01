@@ -27,10 +27,10 @@ jobs:
       - name: Install Blender for one-time GLB export
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1
+          sudo apt-get install -y blender libegl1 python3-numpy
       - name: Export the existing model to GLB
         run: |
-          blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
           test -s src/issue16-car.glb
       - name: Save the preview model on this preview branch
         run: |
