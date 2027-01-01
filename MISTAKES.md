@@ -551,3 +551,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - Fix: keep reference 90° CCW, rotate Before and After model TOP renders 180°, label actual rotations, and visually check nose and rear wing positions.
 - Prevention: verify front/rear landmarks in the saved PNG, not labels alone.
 - This correction does not change the car, lighting, colours, main, checkpoint or protected GLB.
+
+
+## 1 January 2027 — Binary comparison image inspection route failed twice
+
+- **What happened:** Fetching the exact saved four-view PNG through the GitHub file-content function returned a transport error twice.
+- **Cause:** Not established; the image itself and the Actions comparison job were not reported as failed.
+- **Fix:** Stopped repeating that binary fetch route. Downloaded the successful comparison workflow artifact instead, unzipped it, and opened the exact PNG from the artifact. Separately verified the comparison file's branch path, blob SHA and byte size via the branch directory listing.
+- **Prevention:** For large/binary GitHub preview images, use the successful Actions artifact download for visual inspection if direct file-content retrieval errors; verify the committed branch path and SHA using the directory listing.
+- **Impact:** No car, workflow or protected asset changes resulted from the inspection-route issue.
