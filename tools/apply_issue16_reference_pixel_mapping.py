@@ -356,31 +356,40 @@ with open(orientation_path, "w", encoding="utf-8") as handle:
     json.dump(orientation, handle, separators=(",", ":"))
 
 summary_path = os.path.join(OUT, "state_summary.json")
-try:
-    with open(summary_path, "r", encoding="utf-8") as handle:
-        summary = json.load(handle)
-except (OSError, ValueError):
-    summary = {}
-summary.update({
+bbox = []
+for obj in scene.objects:
+    if obj.type != "MESH" or obj.name.startswith("Camera"):
+        continue
+    for vert in obj.data.vertices:
+        bbox.append(obj.matrix_world @ vert.co)
+if not bbox:
+    raise RuntimeError("No mesh vertices available for the experiment summary.")
+min_x = min(v.x for v in bbox)
+max_x = max(v.x for v in bbox)
+min_y = min(v.y for v in bbox)
+max_y = max(v.y for v in bbox)
+min_z = min(v.z for v in bbox)
+max_z = max(v.z for v in bbox)
+summary = {
+    "grid_edge_units": EDGE,
+    "wheel_diameter_units": 1.35,
+    "wheelbase_units": WHEEL_BASE,
+    "bounds": {
+        "length_y": round(max_y - min_y, 4),
+        "width_x": round(max_x - min_x, 4),
+        "height_z": round(max_z - min_z, 4)
+    },
     "reference_pixel_mapping": True,
     "reference_blob_sha": REF_SHA,
-    "reference_pixel_quantization_bits_per_channel": 5,
-    "voxel_objects_recoloured": len(voxel_objects),
-    "max_face_palette_slots": palette_count,
-    "sampled_voxel_faces_by_view": view_counts,
-    "depth_profile_source": "TOP reference silhouette; side profile retains Z heights",
-    "top_depth_profile_stations": len(PROFILE),
-    "wheelbase_reference_pixels": round(wheelbase_pixels, 2),
-    "pixels_per_model_unit_from_4_90_wheelbase": round(PX_PER_UNIT, 3),
+    "faces_by_view": view_counts,
+    "depth_profile_stations": len(PROFILE),
     "wheel_centres_detected": wheel_centres_detected,
-    "body_vertices_depth_adjusted": body_vertices_changed,
-    "cabin_vertices_depth_adjusted": cabin_vertices_changed,
-    "unlit_emission_materials": True,
-})
+    "unlit_emission": True
+}
 with open(summary_path, "w", encoding="utf-8") as handle:
     json.dump(summary, handle, separators=(",", ":"))
 print("REFERENCE PIXEL MAPPING:", json.dumps(summary, separators=(",", ":")))
 
 scene.camera = cameras["angled"]
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
-print("ISSUE 16 REFERENCE PIXEL COLOUR / TOP-DEPTH PASS COMPLETE")
+
