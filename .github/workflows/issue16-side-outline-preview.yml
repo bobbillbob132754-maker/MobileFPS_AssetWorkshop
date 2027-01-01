@@ -1,12 +1,6 @@
 name: Issue 16 side outline cube preview
 on:
-  push:
-    branches:
-      - "preview/issue-16-blue-purple-blender-car-side-outline-cubes-2027-01-01"
-    paths:
-      - "tools/issue16_side_outline_cubes.py"
-      - "tools/make_issue16_side_outline_comparison.py"
-      - ".github/workflows/issue16-side-outline-preview.yml"
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
