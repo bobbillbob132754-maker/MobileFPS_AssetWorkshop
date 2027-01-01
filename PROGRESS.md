@@ -230,3 +230,15 @@
 - **Preservation:** Main/live viewer and model remain unchanged; protected detailed GLB remains unchanged. Physical Android GPU and touch testing were not performed.
 - **Publication:** Not published. Main branch is only updated with this progress pointer. A production change still requires the exact user command `PUBLISH`.
 - **Next:** Use the saved checkpoint as the starting point for future experiments. Keep every new change on a separate preview branch unless and until the user explicitly says `PUBLISH`.
+
+
+## Issue 16 separate Blender car asset — 1 January 2027
+
+- **User approval:** User approved Approach A: a separate Blender-native model with a voxel-style stepped finish, based on the two exact reference sheets attached to GitHub Issue #16. This is a new asset, not a replacement for the Obsidian Circuit car.
+- **Reference review:** Both actual 2688×1512 sheets were opened. The turnaround includes front, side, rear, front three-quarter and top views; the second sheet shows exploded construction and six build stages. No underside reference is supplied.
+- **Isolated branch:** `preview/issue-16-blue-purple-blender-car-2027-01-01`, created from main. No existing car, viewer, live site, checkpoint or protected GLB files were edited.
+- **Draft source:** Added `tools/build_issue16_blender_car.py`, a procedural Blender build for a low, wide blue cyber sports car with stepped bodywork, four wheels, smoked canopy, magenta circuit lighting, rear spoiler and cyan roof holograms.
+- **Build workflow:** Added `.github/workflows/issue16-blender-car.yml`. It downloads the two exact Issue 16 attachments, builds and saves a native `.blend` file, renders front-three-quarter/front/side/rear/top views, and uploads the outputs as a 14-day Actions artifact.
+- **Current test:** GitHub Actions run [53116683976](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53116683976) was queued and then started. At this log update it was still installing Blender; no build or render result is claimed yet.
+- **Not checked:** Actual Blender execution, generated file, render images, geometry fit against the sheets, underside, phone viewing and any interactive preview.
+- **Status:** Draft only, not approved, not published. Next step is to inspect the run result and open the actual rendered pictures before sharing a review preview.
