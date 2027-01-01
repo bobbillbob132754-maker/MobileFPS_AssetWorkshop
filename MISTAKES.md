@@ -578,3 +578,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Set front and rear camera Z to the target Z (1.25) for level orthographic views. Set the comparison canvas height to include each section title: `y_after_ref + 4 * (row_h + 70) + 80`. Correct the comparison labels to say the rear bumper/diffuser/taillight forms were rebuilt while the rear badge/exhaust remain unchanged.
 - **Prevention:** Verify camera and target heights match for straight-on views, and calculate the comparison canvas from the exact per-row cursor increments. Open the entire saved PNG and inspect the bottom TOP panel before sharing.
 - **Impact:** The first comparison image was committed but is superseded by the corrected view-only output. The cube geometry, 1.35-unit wheels, rear voxel parts, and retained badge/exhaust are not changed by this correction. Main, live site, checkpoint and protected GLB remain untouched.
+
+
+## Issue 16 top-view framing and duplicate comparison run (1 January 2027)
+
+- **What happened:** After levelling the front/rear cameras and fixing the comparison canvas height, visual inspection found the TOP render still clipped the car ends. The TOP camera had orthographic scale 10.8, giving a vertical field of about 7.78 units at 1280×922, shorter than the model's 8.92-unit length. Also, two comparison workflows were triggered by separate consecutive commits; one committed the comparison PNG, while the other failed on a binary PNG rebase conflict.
+- **Cause:** The top camera scale was inherited from the side view even though the top view's long axis is vertical in the 1280×922 frame. The duplicate comparison jobs raced to commit the same binary file.
+- **Fix:** Increase only the TOP camera orthographic scale to 13.2, giving about 9.51 units of vertical view so the complete car and crop padding fit. Keep the already corrected front/rear cameras level. Future related builder/workflow updates should be committed atomically to trigger only one comparison job.
+- **Prevention:** Calculate the top-view vertical field from orthographic scale × render height/width and compare it against full model length plus crop padding. Avoid separate sequential commits that each trigger a comparison workflow.
+- **Impact:** No geometry, materials, wheels, rear parts, main, live site, checkpoint or protected GLB changed during this view QA. The first comparison workflow run succeeded and saved a 2160×5044 image; the duplicate run failed while rebasing the same PNG.
