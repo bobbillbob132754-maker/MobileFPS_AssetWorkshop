@@ -516,3 +516,10 @@
 - **Car preservation:** No Blender builder, car geometry, materials, lighting, GLB or viewer files changed. The hood remains an unapproved draft; the front fenders have not been edited. Main, live site, checkpoint and protected GLB remain unchanged.
 - **Verification:** The workflow source was updated. The automatic comparison rebuild is triggered by this workflow change; its generated PNG still needs to be opened and checked before the orientation fix is marked visually verified.
 - **Published:** No.
+
+## Issue 16 top-reference direction correction — visual verification — 1 January 2027
+
+- **Comparison build:** GitHub Actions run [53138052710](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53138052710) completed successfully. It rebuilt and saved the comparison PNG on this branch; artifact [18399959060](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53138052710/artifacts/18399959060).
+- **Visual check:** Downloaded and opened the actual generated PNG. The TOP SHAPE reference is now rotated 180 degrees; the Issue 16 reference, Before and After top views point the same way. Side and front-three-quarter rows, labels and crops remain visible and unchanged.
+- **Scope:** Workflow and comparison image only. No car source, hood, fenders, fascia, materials, colours, lighting, viewer or GLB changed.
+- **Status:** Orientation fix visually checked. Hood remains an unapproved draft. No publication.
