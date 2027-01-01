@@ -730,3 +730,11 @@
 - **Preservation:** No colour, material, lighting, small-detail, front-width, rear-detail, test-tool, main, checkpoint, live-site or protected-GLB changes. Do not run scores or validation workflows. Create a fresh preview branch from the exact requested base only after the reference is available and the scale/cube size are confirmed.
 - **Review gate:** Before showing the result, render a plain side view and place it beside the reference side view at equal scale with level ground lines; inspect the comparison and report remaining differences. Then stop and wait. No approval or publication is implied.
 - **Current blocker:** The blue/purple shape-sheet attachment was not available among the files mounted in this chat at the time this plan was recorded. Its exact side outline and the user's 2.6/1.3 estimates therefore remain unverified. No car files or branches have been changed.
+
+
+## 1 January 2027 — Uploaded blue/purple shape sheet verified
+
+- **Reference file:** The user uploaded the new shape sheet to `ai-notes/reference/car_shape_sheet_fixed (1).png`. Verified the exact file in the `reference/` directory on `ai-notes`; size 903,839 bytes; blob SHA `55b887d16dab87c883560f6910ce31bc7a8ffd31`.
+- **Reference use:** Use LEFT SIDE and RIGHT SIDE views for length and height, and FRONT view for width. Do not convert grid squares directly into model blocks. Scale from the wheel centres and the 4.9-unit wheelbase. The antenna/hologram pieces are not part of the roof-height measurement.
+- **Review scope:** The user has approved the cube-block rebuild method for the side outline only. Work stays on a new preview branch from exact base `eb4d01bdf83a2ab5af41e419be4b1c34d403bfd1`. Stop after opening and inspecting the plain side-by-side reference/model picture. No approval or publication is implied.
+- **Protection:** Do not change main, checkpoint, protected GLB, lighting, colours or test tools.
