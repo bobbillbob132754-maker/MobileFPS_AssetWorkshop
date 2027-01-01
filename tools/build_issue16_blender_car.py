@@ -225,14 +225,14 @@ def area(name,loc,power,size,color):
     d=bpy.data.lights.new(name,'AREA'); d.energy=power; d.shape='DISK'; d.size=size; d.color=color
     o=bpy.data.objects.new(name,d); scene.collection.objects.link(o); o.location=loc
     o.rotation_euler=(Vector((0,0,1.1))-o.location).to_track_quat('-Z','Y').to_euler()
-area("Large cool key", (6,5,9), 1200,7,(.58,.72,1))
-area("Long white strip",(-6,-1,7),1200,8,(1,1,1))
-area("Blue rim",(1,-7,5),1900,6,(.12,.35,1))
+area("Large neutral key +X", (6,-1,7), 1150,8,(.86,.92,1))
+area("Large neutral key -X",(-6,-1,7),1150,8,(.86,.92,1))
+area("Blue rim",(0,-7,5),1500,6,(.12,.35,1))
 area("Soft front fill",(0,8,4),1000,6,(.86,.93,1))
 area("Broad neutral side fill",(8,1,6),1150,9,(.86,.92,1))
 area("Broad neutral side fill negative-X",(-8,1,6),1150,9,(.86,.92,1))
-area("Soft lower detail fill",(-1,3,2.6),650,6,(.92,.96,1))
-area("Magenta accent",(-4,0,3),180,4,(1,.08,.4))
+area("Soft lower detail fill",(0,3,2.6),650,6,(.92,.96,1))
+area("Magenta accent",(0,0,3),160,4,(1,.08,.4))
 
 cam_data=bpy.data.cameras.new("Issue 16 preview camera"); cam=bpy.data.objects.new("Issue 16 preview camera",cam_data)
 scene.collection.objects.link(cam); scene.camera=cam; cam_data.type='ORTHO'; cam_data.ortho_scale=11.5
