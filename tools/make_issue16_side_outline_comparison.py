@@ -13,8 +13,8 @@ reference = Image.open(reference_path).convert("RGB")
 render = Image.open(render_path).convert("RGB")
 projection = json.loads(projection_path.read_text(encoding="utf-8"))
 
-if reference.size != (2576, 1401):
-    raise SystemExit(f"Unexpected reference dimensions: {reference.size}")
+if reference.size != (2576, 1449):
+    raise SystemExit(f"Unexpected reference dimensions: {reference.size}; expected the verified full sheet 2576x1449")
 if render.size != tuple(projection["resolution"]):
     raise SystemExit("Render dimensions do not match camera projection metadata.")
 
