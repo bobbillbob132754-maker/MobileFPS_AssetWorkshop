@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - preview/issue-16-blue-purple-blender-car-hood-low-slope-2027-01-01
+      - preview/issue16-top-reference-orientation-fix-2027-01-01
     paths:
       - ".github/workflows/issue16-hood-comparison.yml"
   workflow_dispatch:
@@ -72,6 +73,8 @@ jobs:
               d.text((margin+12,y+10),label,font=font,fill=(240,245,255))
               y+=titleh
               refim=Image.open(ref).convert("RGB").crop(refbox)
+              if label == "TOP SHAPE":
+                  refim=refim.rotate(180,expand=True)
               b=Image.open(before/filename).convert("RGB").crop(renderbox)
               a=Image.open(after/filename).convert("RGB").crop(renderbox)
               for ci,im in enumerate((refim,b,a)):
