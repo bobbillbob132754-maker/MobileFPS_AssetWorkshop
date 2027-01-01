@@ -71,6 +71,15 @@ def body_shell(name, sections, bottom, material):
     bevel=obj.modifiers.new("Fine voxel edge","BEVEL"); bevel.width=.035; bevel.segments=1
     return obj
 
+def glass_panel(name, side, corners, material):
+    # Flat trapezoid panel on the car's side: corners are (Y, Z) pairs.
+    x=side*1.275
+    verts=[(x,y,z) for y,z in corners]
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],[(0,1,2,3)]); mesh.materials.append(material); mesh.update()
+    obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
+    return obj
+
 # Chassis and low wide underbody.
 cube("Chassis | central tub",(0,0,0.62),(3.35,7.25,.48),graphite,.12)
 cube("Floor pan",(0,-.05,.42),(3.55,6.7,.18),blue_dark,.04)
@@ -100,8 +109,11 @@ cube("Front fascia",(0,3.94,.98),(3.18,.28,.48),blue_dark,.04)
 cube("Front grille",(0,3.99,.92),(1.35,.08,.25),graphite,.02)
 for x in (-1.25,1.25):
     cube("Front corner bumper",(x*.92,4.0,.76),(.68,.28,.24),blue,.035)
-    cube("Front magenta headlight",(x*.78,4.10,1.12),(.72,.07,.12),pink,.02)
-    cube("Headlight cyan inner",(x*.78,4.145,1.13),(.42,.025,.035),white,.008)
+    side=1 if x>0 else -1
+    for k in range(4):
+        lx=side*(1.18-k*.13); lz=1.10+k*.055
+        cube("Front magenta pixel headlight",(lx,4.105,lz),(.18,.065,.075),pink,.009)
+        cube("Headlight inner pixel",(lx,4.15,lz+.025),(.11,.025,.026),white,.005)
     cube("Front blue canard",(x*1.42,4.18,.52),(.68,.26,.10),blue_hi,.02)
 cube("Front centre badge",(0,4.18,1.22),(.26,.055,.22),pink,.025)
 
@@ -151,15 +163,17 @@ for x in (-1.43,1.43):
 # Roof and hood circuit accents.
 for x in (-.95,.95):
     cube("Roof neon rails",(x,-.28,2.72),(.1,1.5,.06),pink,.015)
-for y in (1.75,2.0,2.25):
-    cube("Hood side pulse",(1.22,y,1.72),(.055,.22,.045),pink,.008)
-    cube("Hood side pulse",(-1.22,y,1.72),(.055,.22,.045),pink,.008)
+for y in (1.78,2.02,2.26):
+    cube("Hood side pulse",(1.22,y,1.45),(.055,.20,.04),pink,.007)
+    cube("Hood side pulse",(-1.22,y,1.45),(.055,.20,.04),pink,.007)
 
 # Rear deck and broad stepped spoiler.
 cube("Rear deck",(0,-2.78,1.47),(3.02,.88,.28),blue_hi,.055)
-cube("Rear light bar",(0,-3.42,1.43),(2.65,.08,.13),red,.02)
-for x in (-1.45,1.45):
-    cube("Rear light block",(x,-3.42,1.43),(.45,.1,.2),red,.02)
+cube("Rear light bar",(0,-3.42,1.43),(2.35,.07,.10),blue_dark,.015)
+for x in (-1.18,1.18):
+    cube("Rear light block",(x,-3.44,1.47),(.62,.075,.17),red,.015)
+    cube("Rear pink pixel tail strip",(x,-3.49,1.48),(.40,.035,.06),pink,.008)
+cube("Rear centre badge",(0,-3.49,1.34),(.24,.055,.18),pink,.015)
     cube("Spoiler support",(x,-3.48,1.70),(.18,.20,.42),blue_dark,.02)
 cube("Rear spoiler blade",(0,-3.52,1.96),(3.62,.38,.14),blue,.035)
 cube("Spoiler upper step",(0,-3.52,2.06),(3.28,.28,.06),blue_hi,.018)
