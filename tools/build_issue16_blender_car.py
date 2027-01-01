@@ -52,6 +52,25 @@ def beam(name, a, b, radius, material):
     o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); o.data.materials.append(material)
     return o
 
+def body_shell(name, sections, bottom, material):
+    # Stepped low-poly hull: each section is (Y, half-width, top-height).
+    verts=[]
+    for y,half_width,top in sections:
+        verts.extend([(-half_width,y,bottom),(half_width,y,bottom),
+                      (-half_width,y,top),(half_width,y,top)])
+    faces=[]
+    for i in range(len(sections)-1):
+        a=i*4; b=(i+1)*4
+        faces.extend([(a,b,b+2,a+2),(a+1,a+3,b+3,b+1),
+                      (a+2,b+2,b+3,a+3),(a+1,b+1,b,a)])
+    last=(len(sections)-1)*4
+    faces.extend([(0,2,3,1),(last,last+1,last+3,last+2)])
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],faces); mesh.materials.append(material); mesh.update()
+    obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new("Fine voxel edge","BEVEL"); bevel.width=.035; bevel.segments=1
+    return obj
+
 # Chassis and low wide underbody.
 cube("Chassis | central tub",(0,0,0.62),(3.35,7.25,.48),graphite,.12)
 cube("Floor pan",(0,-.05,.42),(3.55,6.7,.18),blue_dark,.04)
@@ -64,23 +83,26 @@ for x in (-1.35,1.35):
     cube("Magenta sill light",(x*1.15,-.15,.83),(.035,3.35,.07),pink,.012)
 
 # Main body as stepped voxel-like blocks, tapering at nose and tail.
-cube("Lower central body",(0,-.05,1.05),(3.55,6.8,.65),blue,.16)
-cube("Upper side belt",(0,-.25,1.42),(3.85,5.4,.42),blue_hi,.09)
-cube("Long hood",(0,2.35,1.52),(3.45,2.65,.3),blue,.09)
-cube("Hood centre raised spine",(0,2.52,1.72),(.72,2.45,.12),blue_hi,.035)
+body_shell("Main tapered voxel body",[
+    (-4.05,1.38,1.08),(-3.45,1.67,1.36),(-2.55,1.74,1.40),
+    (-1.55,1.68,1.36),(1.55,1.62,1.34),(2.75,1.50,1.30),
+    (3.55,1.34,1.14),(4.08,1.14,.88)],.64,blue)
+cube("Mid side shoulder",(0,-.12,1.43),(3.42,2.12,.18),blue_hi,.055)
+cube("Long hood",(0,2.48,1.39),(3.02,2.05,.16),blue,.055)
+cube("Hood centre raised spine",(0,2.48,1.51),(.58,1.82,.09),blue_hi,.025)
 for x in (-1.0,1.0):
-    cube("Hood dark vent",(x,2.45,1.7),(.34,1.2,.08),blue_dark,.025)
+    cube("Hood dark vent",(x*.88,2.48,1.49),(.28,.98,.06),blue_dark,.02)
     for j in range(4):
-        cube("Hood vent rib",(x,2.0+j*.28,1.75),(.37,.055,.035),graphite,.008)
+        cube("Hood vent rib",(x*.88,2.05+j*.25,1.53),(.30,.045,.03),graphite,.006)
 # Nose wedge steps and front light panels.
-cube("Nose upper step",(0,3.58,1.35),(2.85,.72,.38),blue_hi,.08)
-cube("Front fascia",(0,3.92,1.0),(3.45,.34,.55),blue_dark,.05)
+cube("Nose upper step",(0,3.58,1.17),(2.52,.58,.24),blue_hi,.055)
+cube("Front fascia",(0,3.94,.98),(3.18,.28,.48),blue_dark,.04)
 cube("Front grille",(0,3.99,.92),(1.35,.08,.25),graphite,.02)
 for x in (-1.25,1.25):
-    cube("Front corner bumper",(x,4.0,.78),(.82,.34,.28),blue,.04)
-    cube("Front magenta headlight",(x*.78,4.12,1.25),(.82,.08,.16),pink,.025)
-    cube("Headlight cyan inner",(x*.78,4.17,1.27),(.48,.035,.045),white,.01)
-    cube("Front blue canard",(x*1.45,4.22,.55),(.75,.32,.12),blue_hi,.025)
+    cube("Front corner bumper",(x*.92,4.0,.76),(.68,.28,.24),blue,.035)
+    cube("Front magenta headlight",(x*.78,4.10,1.12),(.72,.07,.12),pink,.02)
+    cube("Headlight cyan inner",(x*.78,4.145,1.13),(.42,.025,.035),white,.008)
+    cube("Front blue canard",(x*1.42,4.18,.52),(.68,.26,.10),blue_hi,.02)
 cube("Front centre badge",(0,4.18,1.22),(.26,.055,.22),pink,.025)
 
 # Wheel arches: stepped fender blocks around four exposed tyres.
@@ -110,16 +132,20 @@ for x in (-1.92,1.92):
     cube("Fender neon marker",(x*1.03,y,1.78),(.08,.75,.045),pink,.01)
 
 # Cabin: angular low canopy with windshield, roof and side windows.
-cube("Cabin lower frame",(0,-.15,1.68),(2.9,3.35,.34),blue_dark,.08)
-cube("Front windscreen",(0,1.05,2.12),(2.48,1.28,.12),glass,.05)
-cube("Roof canopy",(0,-.28,2.48),(2.55,2.05,.25),blue,.08)
-cube("Roof raised centre",(0,-.25,2.63),(1.25,1.85,.1),blue_hi,.03)
-cube("Rear glass",(0,-1.45,2.1),(2.42,.78,.12),glass,.04)
+cube("Cabin lower frame",(0,-.18,1.57),(2.72,2.92,.22),blue_dark,.055)
+wind=cube("Front windscreen",(0,.95,1.98),(2.48,1.0,.10),glass,.035)
+wind.rotation_euler[0]=math.radians(-30)
+cube("Roof canopy",(0,-.28,2.28),(2.42,1.82,.20),blue,.055)
+cube("Roof raised centre",(0,-.28,2.40),(1.16,1.62,.08),blue_hi,.02)
+rear_glass=cube("Rear glass",(0,-1.24,1.99),(2.32,.78,.10),glass,.03)
+rear_glass.rotation_euler[0]=math.radians(22)
 for x in (-1.43,1.43):
-    cube("Side window front",(x,.43,2.08),(.12,1.25,.68),glass,.035)
-    cube("Side window rear",(x,-.9,2.08),(.12,.95,.68),glass,.035)
-    cube("Window blue pillar",(x,.0,2.12),(.18,.16,.92),blue_hi,.025)
-    cube("Door side armour",(x*1.02,-.45,1.48),(.2,1.85,.38),blue,.04)
+    side_front=cube("Side window front",(x,.38,2.03),(.11,1.08,.50),glass,.025)
+    side_front.rotation_euler[0]=math.radians(-28)
+    side_rear=cube("Side window rear",(x,-.91,2.02),(.11,.78,.47),glass,.025)
+    side_rear.rotation_euler[0]=math.radians(24)
+    cube("Window blue pillar",(x,-.20,2.08),(.16,.14,.68),blue_hi,.02)
+    cube("Door side armour",(x*1.02,-.47,1.43),(.18,1.55,.30),blue,.035)
     cube("Door magenta circuit strip",(x*1.13,-.55,1.58),(.055,1.28,.075),pink,.01)
     cube("Door cyan short strip",(x*1.14,.25,1.53),(.055,.42,.05),cyan,.01)
 # Roof and hood circuit accents.
@@ -130,28 +156,28 @@ for y in (1.75,2.0,2.25):
     cube("Hood side pulse",(-1.22,y,1.72),(.055,.22,.045),pink,.008)
 
 # Rear deck and broad stepped spoiler.
-cube("Rear deck",(0,-2.75,1.55),(3.25,1.05,.38),blue_hi,.08)
+cube("Rear deck",(0,-2.78,1.47),(3.02,.88,.28),blue_hi,.055)
 cube("Rear light bar",(0,-3.42,1.43),(2.65,.08,.13),red,.02)
 for x in (-1.45,1.45):
     cube("Rear light block",(x,-3.42,1.43),(.45,.1,.2),red,.02)
-    cube("Spoiler support",(x,-3.48,2.02),(.2,.22,.78),blue_dark,.025)
-cube("Rear spoiler blade",(0,-3.52,2.38),(4.15,.42,.18),blue,.045)
-cube("Spoiler upper step",(0,-3.52,2.5),(3.7,.32,.08),blue_hi,.025)
+    cube("Spoiler support",(x,-3.48,1.70),(.18,.20,.42),blue_dark,.02)
+cube("Rear spoiler blade",(0,-3.52,1.96),(3.62,.38,.14),blue,.035)
+cube("Spoiler upper step",(0,-3.52,2.06),(3.28,.28,.06),blue_hi,.018)
 cube("Rear diffuser centre",(0,-4.02,.55),(1.7,.18,.22),graphite,.025)
 
 # Roof hologram platform and cyan/magenta polygon-like floating frames.
-cube("Hologram roof plinth",(0,-.22,2.83),(1.9,1.55,.12),blue_dark,.035)
-for x in (-.62,.62):
-    cube("Hologram magenta emitter",(x,-.22,2.92),(.14,1.18,.07),pink,.02)
+cube("Hologram roof plinth",(0,-.22,2.55),(1.72,1.28,.09),blue_dark,.025)
+for x in (-.58,.58):
+    cube("Hologram magenta emitter",(x,-.22,2.63),(.12,.98,.05),pink,.015)
     # Hexagon-like open frame drawn with short beams, above roof.
     pts=[]
-    cx=x; cy=-.18; cz=3.38; rad=.42
+    cx=x; cy=-.18; cz=3.03; rad=.34
     for k in range(6):
       a=math.radians(60*k+30); pts.append((cx+rad*math.cos(a),cy+rad*math.sin(a),cz))
     for k in range(6): beam("Cyan hologram hex frame",pts[k],pts[(k+1)%6],.035,cyan)
-    beam("Hologram base stem",(x,-.18,2.92),(x,-.18,3.16),.025,cyan)
+    beam("Hologram base stem",(x,-.18,2.63),(x,-.18,2.86),.022,cyan)
 for x in (-.3,.3):
-    cube("Hologram energy bar",(x,-.2,3.02),(.07,.85,.06),cyan,.01)
+    cube("Hologram energy bar",(x,-.2,2.73),(.06,.72,.05),cyan,.008)
 
 # Rear lower exhausts and front/rear detail blocks.
 for x in (-1.05,1.05):
@@ -187,15 +213,15 @@ area("Magenta accent",(-4,0,3),450,4,(1,.08,.4))
 cam_data=bpy.data.cameras.new("Issue 16 preview camera"); cam=bpy.data.objects.new("Issue 16 preview camera",cam_data)
 scene.collection.objects.link(cam); scene.camera=cam; cam_data.type='ORTHO'; cam_data.ortho_scale=11.5
 views=[
- ("front-three-quarter",(10,11,7),(0,0,1.2)),
- ("side",(13,0,4.5),(0,0,1.2)),
+ ("front-three-quarter",(-10,11,7),(0,0,1.2)),
+ ("side",(-13,0,4.5),(0,0,1.2)),
  ("front",(0,13,4.2),(0,0,1.2)),
  ("rear",(0,-13,4.2),(0,0,1.2)),
  ("top",(0,0,16),(0,0,0)),
 ]
 for name,loc,target in views:
     cam.location=loc; cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
-    cam_data.ortho_scale=11.2 if name!="top" else 10.5
+    cam_data.ortho_scale=11.2 if name!="top" else 13.0
     scene.render.filepath=os.path.join(OUT,f"{name}.png")
     bpy.ops.render.render(write_still=True)
 
