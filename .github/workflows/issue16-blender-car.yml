@@ -1,0 +1,37 @@
+name: Issue 16 Blender car build
+on:
+  push:
+    branches:
+      - "preview/issue-16-blue-purple-blender-car-*"
+    paths:
+      - "tools/build_issue16_blender_car.py"
+      - ".github/workflows/issue16-blender-car.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Download the exact Issue 16 reference sheets
+        run: |
+          mkdir -p build-output/reference
+          curl -fL "https://github.com/user-attachments/assets/c73e2f8d-3c0e-4cc7-a3ea-37e0f6c8d0f6" -o build-output/reference/issue16-turnaround.jpg
+          curl -fL "https://github.com/user-attachments/assets/3aad31ef-1440-4063-8871-e428ef24752b" -o build-output/reference/issue16-exploded-build-steps.jpg
+          file build-output/reference/*.jpg
+      - name: Build editable Blender asset and render five views
+        run: |
+          blender --background --factory-startup --python tools/build_issue16_blender_car.py
+      - name: Upload Blender file, reference sheets and renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue-16-blue-purple-blender-draft
+          path: build-output/
+          if-no-files-found: error
+          retention-days: 14
