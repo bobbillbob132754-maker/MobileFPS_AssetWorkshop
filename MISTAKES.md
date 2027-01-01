@@ -380,3 +380,27 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Created `preview/issue-16-blue-purple-blender-car-cabin-level-side-check-2027-01-01` from the current cabin draft and verified the run appeared for the matching branch. Stopped retrying the job-log download after the second failure; checked run/job/artifact status instead.
 - **Prevention:** Read the exact workflow branch filters before naming a new preview branch. When a job-log endpoint fails twice with BlobNotFound, stop that route and use run/job/artifact status; do not keep repeating the same request.
 - **Impact:** No car geometry or materials changed. Main/live, checkpoint, protected GLB and existing cabin draft were not altered by the failed branch attempt. The valid diagnostic branch changes only render samples and side-camera positions.
+
+
+### Issue 16 GLB preview push rejected by a concurrent progress update — 1 January 2027
+
+- **What happened:** The Blender build successfully rendered all seven images and exported/validated the GLB, but its push to the preview branch was rejected as non-fast-forward.
+- **Cause:** A progress-log commit was added to the same preview branch while the build was running. The runner had checked out the earlier commit, so its GLB commit no longer followed the remote branch head.
+- **Fix:** Kept the render artifact and used a separate workflow to download the exact verified artifact and commit only `src/issue16-car.glb` from the latest branch head. Save run 53128574978 passed; resulting GLB commit: `8fe9a96695102179356e46a7af9d4606cff7632c`.
+- **Prevention:** Do not update a branch's progress file while a workflow on that branch is still building and pushing. Record progress after the build, or use an artifact-save step that checks out the latest branch before committing.
+- **Impact:** Main/live, checkpoints and protected GLB were not changed. The first build workflow ended in failure only at its GLB push step; its renders and exported GLB were valid and uploaded as artifact 18396752428.
+
+### Issue 16 artifact-save workflow used the wrong extracted folder path — 1 January 2027
+
+- **What happened:** The first separate GLB-save workflow downloaded the artifact successfully, but its validation step could not find `downloaded/issue16-car.glb`.
+- **Cause:** `actions/download-artifact` extracted the artifact into a nested folder named `issue-16-blue-purple-blender-draft`.
+- **Fix:** Changed the validation and copy path to `downloaded/issue-16-blue-purple-blender-draft/issue16-car.glb`. The second artifact-save run 53128574978 passed and saved only the preview GLB.
+- **Prevention:** Inspect the artifact-download step's reported destination before writing a validation or copy path. Validate the downloaded file before committing it.
+
+### Issue 16 side-glass colour still differs after face-normal correction — 1 January 2027
+
+- **What happened:** After reversing the negative-X side-window face winding so both outer faces point outward, the side and opposite-side renders still showed violet glass on one side and dark blue glass on the other.
+- **Cause:** The render rig is intentionally asymmetric: the negative-X side receives a white strip and magenta accent, while the positive-X side receives the cool key and neutral side fill. The smoked glass is metallic (.55) and low-roughness (.12), so it reflects those different light colours. The normal correction fixed face orientation but did not equalise the lighting.
+- **Fix:** No lighting or material values were changed in this round. The remaining issue is recorded for a separate lighting-only pass; do not alter cabin shape as part of that pass.
+- **Prevention:** Inspect the light positions and colours before diagnosing a mirrored-material colour mismatch. Compare both sides under matched neutral illumination before changing mesh geometry or materials.
+- **Impact:** The updated GLB is saved on the isolated preview branch. The cabin remains an unapproved draft; the side-glass colour and cabin silhouette still do not match the Issue 16 reference closely enough.
