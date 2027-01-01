@@ -9,6 +9,37 @@ bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 bpy.ops.import_scene.gltf(filepath='f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb')
 meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+# Diagnostic pass: inspect source parts and material assignments before any remesh/material changes.
+for obj in meshes:
+    print('SOURCE_OBJECT', obj.name, 'VERTS', len(obj.data.vertices), 'FACES', len(obj.data.polygons))
+    print('SOURCE_MATERIALS', obj.name, [slot.material.name if slot.material else None for slot in obj.material_slots])
+    counts = {}
+    for poly in obj.data.polygons:
+        counts[poly.material_index] = counts.get(poly.material_index, 0) + 1
+    print('SOURCE_MATERIAL_FACE_COUNTS', obj.name, counts)
+    adjacency = [[] for _ in obj.data.vertices]
+    for edge in obj.data.edges:
+        a, b = edge.vertices
+        adjacency[a].append(b)
+        adjacency[b].append(a)
+    unseen = set(range(len(obj.data.vertices)))
+    island_id = 0
+    while unseen:
+        seed = unseen.pop()
+        stack = [seed]
+        island = [seed]
+        while stack:
+            current = stack.pop()
+            for neighbour in adjacency[current]:
+                if neighbour in unseen:
+                    unseen.remove(neighbour)
+                    stack.append(neighbour)
+                    island.append(neighbour)
+        coords = [obj.matrix_world @ obj.data.vertices[i].co for i in island]
+        lo = Vector((min(p.x for p in coords), min(p.y for p in coords), min(p.z for p in coords)))
+        hi = Vector((max(p.x for p in coords), max(p.y for p in coords), max(p.z for p in coords)))
+        print('SOURCE_ISLAND', obj.name, island_id, 'VERTS', len(island), 'CENTER', tuple((lo + hi) * 0.5), 'SIZE', tuple(hi - lo))
+        island_id += 1
 if not meshes:
     raise RuntimeError('No mesh found in source GLB')
 
