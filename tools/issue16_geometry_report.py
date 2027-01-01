@@ -18,6 +18,11 @@ def _world_bounds(obj, depsgraph):
     }
 
 
+def _mean_world_x(obj):
+    points = [obj.matrix_world @ vertex.co for vertex in obj.data.vertices]
+    return sum(point.x for point in points) / len(points) if points else obj.matrix_world.translation.x
+
+
 def _polyline_clearance(points, centre_y, centre_z, radius):
     best = float("inf")
     for a, b in zip(points, points[1:]):
@@ -154,7 +159,7 @@ def report_scene(label, output_path=None):
             fender_z = _interp_profile(profile, hood["y"])
             if fender_z is not None:
                 fender_alignment.append({
-                    "side": "right" if fender.matrix_world.translation.x > 0 else "left",
+                    "side": "right" if _mean_world_x(fender) > 0 else "left",
                     "y": hood["y"],
                     "hood_z": hood["top_z"],
                     "fender_inner_top_z": fender_z,
@@ -177,7 +182,11 @@ def report_scene(label, output_path=None):
         ]
         if not candidates:
             continue
-        arch = min(candidates, key=lambda item: abs(item.matrix_world.translation.y - tyre["y"]))
+        arch = min(
+            candidates,
+            key=lambda item: abs(_mean_world_x(item) - tyre["x"])
+            + abs(item.matrix_world.translation.y - tyre["y"]),
+        )
         raw = [arch.matrix_world @ v.co for v in arch.data.vertices]
         layer_size = len(raw) // 2
         layer = raw[:layer_size]
