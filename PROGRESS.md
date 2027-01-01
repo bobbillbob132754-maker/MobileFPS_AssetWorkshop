@@ -547,3 +547,14 @@
 - **Preview access blocker:** Vercel Git project creation failed because a GitHub Login Connection is missing. No new deployment was made and the existing Vercel SSO/protection settings remain unchanged. The Actions artifact is a render-file preview, not an interactive viewer. No physical Android test.
 - **Status:** Draft only, not approved or published. Main/live, checkpoint and protected GLB are untouched.
 - **Next plan:** Work through one shape group at a time, starting with the front fascia/nose and stepped headlight surround. Use Issue 16 front and three-quarter references, align against the side-view wheelbase, mark measurements exact/estimated, show a table, and wait for user approval before changing geometry.
+
+
+## 1 January 2027 — Issue 16 shape reference located; front-fender plan prepared
+
+- Found exact file `1798806197771.jpg` at the repository root of `preview/issue16-top-reference-orientation-fix-2027-01-01` (branch upload commit `be863f7f961a16bba35509b19ed308b86c2de487`; blob `3042bf2b18c07c372ed838627cbb30baf1cbe5f1`). Opened the image and confirmed the front and both side views.
+- Read the Issue 16 reference roles: new sheet = overall shape (side length/height, front width; grid squares are not model blocks); turnaround = colours/lights/close-up details; exploded sheet = assembly order/part fit, ignoring its extra floating hood vent. If references disagree, stop and ask.
+- The named hood branch is `preview/issue-16-blue-purple-blender-car-hood-low-slope-2027-01-01`, latest checked saved state at commit `ec8f469569407032f2956380ff217255cb3a2de7`. Hood-only geometry remains an unapproved draft. Viewer run 53136421344 and comparison run 53136950367 passed; comparison image was opened in the prior recorded review. The TOP SHAPE reference rotation fix is saved separately on the orientation branch; run 53138052710 passed.
+- Inspected the Blender builder: each fender currently uses a flat crown box plus front/rear stair boxes. The wheel centres are at Y=2.35 and -2.55, Z=0.83; tyre radius is 0.76. These are current source coordinates, not reference measurements.
+- **Plan only; no fender edits made:** compare (A) a custom angular arch-shell mesh extruded across the wheel width, (B) layered stepped blocks, and (C) a curve-based rounded arch. Recommend A to follow the side silhouette and front three-quarter depth while retaining the voxel style. Apply only a small one-segment bevel. Main risk is tyre/body collision or visible gaps at the arch shoulders; check both sides and wheel clearance.
+- Future preview branches must copy `1798806197771.jpg` to the same repository-root path. TOP SHAPE reference crop must be rotated 180° in comparisons.
+- No car geometry, materials, lighting, protected GLB, main/live site or checkpoint changed. Nothing approved or published. Waiting for user OK before any fender edit.
