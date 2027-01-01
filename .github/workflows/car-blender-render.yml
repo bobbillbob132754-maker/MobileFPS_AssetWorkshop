@@ -36,6 +36,7 @@ jobs:
           mkdir -p "$HOME/.cache/apt/archives/partial"
           sudo apt-get update
           sudo apt-get -o Dir::Cache::archives="$HOME/.cache/apt/archives" install -y blender python3-numpy imagemagick libegl1
+          sudo chown -R "$USER":"$USER" "$HOME/.cache/apt/archives"
       - name: Check NumPy inside Blender
         run: |
           PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH}" blender --background --factory-startup --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
