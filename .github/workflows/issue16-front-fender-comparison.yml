@@ -74,17 +74,17 @@ jobs:
           note_font = ImageFont.truetype(regular_path, 17)
 
           W, cell_w, gap, margin = 1800, 570, 22, 22
-          title_h, rowhead_h, cell_h, row_gap = 68, 42, 330, 14
+          title_h, rowhead_h, cell_h, row_gap = 96, 42, 330, 14
           xstarts = [margin, margin+cell_w+gap, margin+2*(cell_w+gap)]
           H = title_h + 4*(rowhead_h+cell_h+row_gap) + margin
           canvas = Image.new("RGB", (W,H), (20,27,39))
           draw = ImageDraw.Draw(canvas)
 
           # Separate heading strip, as requested; the labels do not cover cars.
-          draw.text((margin, 16), "ISSUE 16 · FRONT FENDER COMPARISON", font=title_font, fill=(245,248,255))
+          draw.text((margin, 8), "ISSUE 16 · FRONT FENDER COMPARISON", font=title_font, fill=(245,248,255))
           headings = ["SHAPE / DETAIL REFERENCE", "BEFORE · HOOD DRAFT", "AFTER · FRONT FENDERS"]
           for i, label in enumerate(headings):
-              draw.text((xstarts[i]+4, 17), label, font=note_font, fill=(205,216,232))
+              draw.text((xstarts[i]+4, 59), label, font=note_font, fill=(205,216,232))
 
           def model_crop(folder, filename, box, rotate=0):
               im = Image.open(folder/filename).convert("RGB").crop(box)
@@ -93,7 +93,7 @@ jobs:
           rows = [
               ("SIDE PROFILE · SHAPE SHEET SETS LENGTH / HEIGHT",
                crop_scaled(ref_shape,(325,565,805,770)),
-               model_crop(before,"side.png",(140,300,1815,1060)),
+               model_crop(before,"side.png",(140,300,1815,970)),
                model_crop(after,"side.png",(140,300,1815,1060))),
               ("FRONT VIEW · SHAPE SHEET SETS WIDTH",
                crop_scaled(ref_shape,(32,560,288,770)),
@@ -129,9 +129,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add comparisons/issue16-front-fenders-reference-before-after.png
-          git commit -m "Add Issue 16 front fender reference before-after comparison"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          if git diff --cached --quiet; then
+            echo "Comparison PNG is already up to date."
+          else
+            git commit -m "Add Issue 16 front fender reference before-after comparison"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
       - name: Upload comparison PNG
         uses: actions/upload-artifact@v4
         with:
