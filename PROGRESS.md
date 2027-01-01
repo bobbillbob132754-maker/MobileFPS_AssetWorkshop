@@ -614,3 +614,13 @@
 - **Preserved:** EEVEE 32 samples; model geometry code and materials; main; checkpoint; protected GLB. Main was checked and remains `d8549a5dbb22e86b132f6946ae5c4989b361f035`. No cache changes were made.
 - **Test status:** Push-triggered GitHub Actions run `53150406544` started on the new branch. At the last check it was still in the Blender installation step; render output, selected-view count, final-mode behaviour and run completion are not yet verified. Do not claim the workflow change passed until this run completes and its artifacts are checked.
 - **Status:** Workflow change saved; not published or merged. No car geometry edit was made. Blender caching remains deferred.
+
+
+## 1 January 2027 — Draft render workflow test result (run 53150406544)
+
+- **Result:** GitHub Actions completed successfully. Started 14:15:46 UTC and finished 14:17:25 UTC: **1 minute 39 seconds** end-to-end.
+- **Comparison:** Previous full build run took about 3 minutes 7 seconds. This draft workflow run was about **1 minute 28 seconds faster** (roughly 47% shorter overall). This is an end-to-end comparison, not an isolated Blender render-time measurement.
+- **Verified artifact:** `issue-16-blue-purple-blender-draft`, artifact ID `18406675227`. It contains exactly five draft images: side, opposite-side, rear, rear-three-quarter and top. Each PNG is verified as **1280×922**. Front and front-three-quarter are intentionally omitted from this rear-fender draft.
+- **Visual inspection:** Opened a contact sheet of all five renders. At draft size the car, wheel arches, tyre edges and rear details are clear enough for draft review. The rear image is present as a render. This does not replace a rear reference view: when reviewing shape against references, do not guess any missing rear reference information.
+- **All workflow steps passed:** Blender install, reference download, selected-view render and image-size checks, GLB export/validation, branch preview-GLB save step, artifact upload.
+- **Scope:** No Blender cache added. EEVEE remains 32 samples. No car source geometry edits were made for this workflow task. No merge or publication.
