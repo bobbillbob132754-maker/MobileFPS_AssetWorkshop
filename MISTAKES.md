@@ -560,3 +560,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Stopped repeating that binary fetch route. Downloaded the successful comparison workflow artifact instead, unzipped it, and opened the exact PNG from the artifact. Separately verified the comparison file's branch path, blob SHA and byte size via the branch directory listing.
 - **Prevention:** For large/binary GitHub preview images, use the successful Actions artifact download for visual inspection if direct file-content retrieval errors; verify the committed branch path and SHA using the directory listing.
 - **Impact:** No car, workflow or protected asset changes resulted from the inspection-route issue.
+
+
+## Issue 16 rear/arches/windows cube pass — rear-part name filter mismatch (1 January 2027)
+
+- **What happened:** Blender run 53209451438 built the new side/front/rear/top renders, then failed its retained rear badge/exhaust checksum check. The check incorrectly classified the newly created cube objects `10_primary_rear_bumper_voxel_grid`, `11_detail_rear_diffuser_voxel_grid` and `12_detail_rear_taillights_voxel_grid` as retained old rear meshes.
+- **Cause:** `replaceable_rear_detail()` searched for names with spaces (for example `rear bumper`), while the new semantic object names use underscores (`rear_bumper`). The generated replacement meshes were therefore included in the old-part protection set at the final check.
+- **Fix:** Normalize underscores and hyphens to spaces before matching the rear-part names. Keep the badge and exhaust names in the retained checksum set. Rerun only after this code change; do not alter the geometry to work around a name-filter bug.
+- **Prevention:** Normalize object names consistently before matching, and test the filter against both inherited object names and all newly generated semantic object names. Verify the retained set contains only the badge/exhaust objects before rendering.
+- **Impact:** The four renders were produced and uploaded as artifact 18428519496, but the build failed before the geometry summary, preview GLB export/save and comparison PNG. No new model file was committed. Main, live site, checkpoint and protected GLB were not changed.
