@@ -251,3 +251,12 @@
 - **New source commit:** `3cca481aac1c6db24c78c0ca5031a260fc4c135a` on this same isolated preview branch. This automatically starts a second Blender build; its render images must be opened before this shape round is considered checked.
 - **Reference limits:** Turnaround has front/side/rear/three-quarter/top views. No underside view is supplied, so underside shape remains unverified.
 - **Status:** Draft, not approved and not published. Existing car, live site, main, checkpoints and protected GLB remain untouched.
+
+
+### Issue 16 reference detail pass — saved correction after patch verification — 1 January 2027
+- The first corrected silhouette build [run 53117350087](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53117350087) completed successfully. The editable Blender file and all five renders were extracted and opened.
+- The side view now faces the same direction as the reference and the top view fits within the frame. The tapered hull and lower cabin improved the overall outline. However, the side glass still reads as dark separated wedges; side lighting and front/rear pixel lamp details also need closer matching.
+- The next detail round adds a single fitted trapezoid side-glass panel on each side, a short stepped magenta side strip, segmented front headlights and separate rear pixel lamps. It does not change materials or studio lighting.
+- A first text replacement did not match the side-window block. This was caught by checking the saved file before claiming success; the exact cabin loop was then replaced and verified. Prevention was added to ai-notes/MISTAKES.md.
+- Current saved source commit: `f136a240b971928a23c617ef9356f011ab4c8d71`. A fresh Actions build is required; no image from this detail pass has been checked yet.
+- Status remains draft, not approved and not published. No existing car, main branch, live site, checkpoint or protected GLB was changed.
