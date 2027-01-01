@@ -239,3 +239,16 @@ See `MISTAKES.md` for the detailed record. Key items:
 - Current preview branch: `preview/hood-scoop-height-origin-fix-2026-12-31`. Fine-grid `originY=-6`; base floor meets hood top at Y1.302. New browser run 53009262468 passed and its side/front/top/whole-car/orbit/zoom screenshots were opened.
 - Preview: https://obsidian-circuit-hood-scoop-rebuild-khextvbvs-new-project-d9d8.vercel.app/?_vercel_share=WhrbHAo39VtVr09VQ7kXwhbY69WH6zA0 . Viewer/model endpoints HTTP 200; share expires 1 Jan 2027 16:32:57 UTC.
 - Draft only, not approved or published; phone GPU/touch and hidden underside contact remain untested.
+
+
+## Issue 16 shape reference sheet location — 1 January 2027
+
+- **Exact file:** `1798806197771.jpg`.
+- **Saved location:** repository root (no folder) on `preview/issue16-top-reference-orientation-fix-2027-01-01`.
+- **Blob:** `3042bf2b18c07c372ed838627cbb30baf1cbe5f1`; branch commit at upload: `be863f7f961a16bba35509b19ed308b86c2de487`.
+- **Role:** Primary overall-shape reference. Use its side views for length and height, and its front view for width. One grid square does not equal one model block; do not infer block counts from the printed grid.
+- **Other references remain active:** `reference/issue16/turnaround.jpg` for colours, lights and close-up details; `reference/issue16/exploded-build-steps.jpg` for how parts fit together. Ignore the extra floating hood vent in the exploded view.
+- **Conflict rule:** If any sheets disagree, stop and ask the user which to follow. Do not silently choose or blend conflicting shapes.
+- **Future branches:** When creating a new Issue 16 preview branch, copy this exact file to the same repository-root path and keep this entry as its location pointer. Do not substitute a different sheet.
+- **Comparison reminder:** Rotate only the TOP SHAPE reference crop 180° so Reference, Before and After face the same way.
+- **Discovery:** The file was found and opened on the orientation-fix preview branch. It was not present on the hood-only preview branch at the time checked. No car files were changed by this reference-location task.
