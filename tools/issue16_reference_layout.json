@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "reference_sheet": "1798806197771.jpg",
+  "reference_size": [
+    1649,
+    928
+  ],
+  "segmentation": {
+    "dark_threshold": 210,
+    "colour_delta": 38
+  },
+  "notes": "Panel crops are tight around the car silhouettes and exclude the printed view labels. Top reference points nose-left; the model top render is rotated 90 degrees counter-clockwise before comparison.",
+  "views": {
+    "top": {
+      "bbox_norm": [
+        0.3,
+        0.145,
+        0.69,
+        0.475
+      ],
+      "dark_threshold": 210,
+      "colour_delta": 38,
+      "model_rotate_ccw": 90
+    },
+    "front": {
+      "bbox_norm": [
+        0.025,
+        0.605,
+        0.17,
+        0.815
+      ],
+      "dark_threshold": 210,
+      "colour_delta": 38,
+      "model_rotate_ccw": 0
+    },
+    "side": {
+      "bbox_norm": [
+        0.195,
+        0.605,
+        0.49,
+        0.815
+      ],
+      "dark_threshold": 210,
+      "colour_delta": 38,
+      "model_rotate_ccw": 0
+    }
+  }
+}
