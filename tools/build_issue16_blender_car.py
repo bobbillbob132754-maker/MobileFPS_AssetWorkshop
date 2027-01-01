@@ -178,7 +178,7 @@ def front_angular_fender(name, side, centre_y):
                         max(0.0, (world_y - 1.34) / 0.28),
                         max(0.0, (3.56 - world_y) / 0.28),
                     )
-                    hood_target = hood_height + 0.045
+                    hood_target = hood_height + 0.020
                     adjusted_z -= max(0.0, z - hood_target) * fade
             verts.append((x, world_y, adjusted_z))
     faces = [tuple(range(count)), tuple(reversed(range(count,2*count)))]
@@ -305,7 +305,7 @@ front_white=mat("Front | white light core",(.72,.86,1),.08,.16,(.62,.82,1),5.5)
 front_red=mat("Front | red centre badge",(.5,.004,.018),.15,.2,(1,.005,.025),4.5)
 
 # The upper nose stays inside the existing body width and slopes down toward the grille.
-cube("Nose upper step",(0,3.62,1.12),(2.28,.62,.20),blue_dark,.045)
+cube("Nose upper step",(0,3.62,1.08),(2.28,.62,.18),blue_dark,.035)
 cube("Front fascia backing",(0,3.94,.98),(3.18,.28,.48),graphite,.035)
 # Dark inset face: same 1.35-unit grille width as the starting build.
 cube("Recessed grille well",(0,4.105,.91),(1.35,.10,.25),blue_dark,.012)
@@ -325,7 +325,7 @@ def joined_front_cheek(name, side):
     return obj
 joined_front_cheek("Joined V fascia cheek left",-1)
 joined_front_cheek("Joined V fascia cheek right",1)
-cube("Continuous lower bumper bridge",(0,4.12,.70),(2.95,.34,.18),blue_dark,.035)
+cube("Continuous lower bumper bridge",(0,4.12,.66),(2.95,.34,.16),blue_dark,.025)
 for side in (-1,1):
     # Angled intake recess and blue outer lip connect into the lower bumper.
     beam("Angled dark front intake",(side*.93,4.235,.78),(side*1.43,4.235,.91),.075,blue_dark)
@@ -382,13 +382,17 @@ for x in (-1.92,1.92):
 # Cabin: angular low canopy with windshield, roof and side windows.
 cube("Cabin lower frame",(0,-.18,1.57),(2.72,2.92,.22),blue_dark,.055)
 windshield_panel("Front windscreen",1.52,1.68,1.24,.42,2.15,1.02,glass)
-cube("Roof canopy",(0,-.28,2.20),(2.42,1.78,.16),blue,.055)
-cube("Roof raised centre",(0,-.28,2.30),(1.16,1.62,.08),blue_hi,.02)
-rear_glass=cube("Rear glass",(0,-1.24,1.95),(2.32,.78,.10),glass,.03)
-rear_glass.rotation_euler[0]=math.radians(22)
+hood_shell("Low tapered fastback roof",[
+    (.48,1.16,1.96,2.08),(-.48,1.20,1.98,2.10),
+    (-1.18,1.16,1.78,1.90),(-1.72,1.04,1.58,1.70)],blue)
+hood_shell("Roof raised centre",[
+    (.34,.54,2.06,2.13),(-.48,.56,2.08,2.15),
+    (-1.12,.52,1.88,1.95)],blue_hi)
+rear_glass=cube("Rear glass",(0,-1.68,1.76),(2.12,.70,.075),glass,.025)
+rear_glass.rotation_euler[0]=math.radians(35)
 for side in (-1,1):
     x=side*1.275
-    glass_panel("Side trapezoid glass",side,[(1.52,1.68),(.42,2.15),(-1.30,2.15),(-1.80,1.68)],glass)
+    glass_panel("Side fastback trapezoid glass",side,[(1.52,1.68),(.34,2.08),(-1.18,1.90),(-1.98,1.56)],glass)
     cube("Window blue centre pillar",(x,-.22,1.93),(.12,.14,.40),blue_hi,.018)
     cube("Door side armour",(side*1.66,-.47,1.43),(.18,1.55,.30),blue,.035)
     cube("Door magenta circuit strip",(side*1.76,-.55,1.58),(.065,1.28,.075),pink,.01)
@@ -398,7 +402,7 @@ for side in (-1,1):
         cube("Magenta side pixel strip",(side*1.79,yy,zz),(.065,.16,.065),pink,.008)
 # Roof and hood circuit accents.
 for x in (-.95,.95):
-    cube("Roof neon rails",(x,-.28,2.64),(.1,1.5,.06),pink,.015)
+    cube("Roof neon rails",(x,-.45,2.39),(.1,1.55,.055),pink,.015)
 for y,z in ((1.78,1.42),(2.02,1.40),(2.26,1.38)):
     cube("Hood side pulse",(1.22,y,z),(.055,.20,.04),pink,.007)
     cube("Hood side pulse",(-1.22,y,z),(.055,.20,.04),pink,.007)
@@ -417,18 +421,18 @@ cube("Spoiler upper step",(0,-3.52,2.06),(3.28,.28,.06),blue_hi,.018)
 cube("Rear diffuser centre",(0,-4.02,.55),(1.7,.18,.22),graphite,.025)
 
 # Roof hologram platform and cyan/magenta polygon-like floating frames.
-cube("Hologram roof plinth",(0,-.22,2.47),(1.72,1.28,.09),blue_dark,.025)
+cube("Hologram roof plinth",(0,-.30,2.22),(1.72,1.28,.08),blue_dark,.025)
 for x in (-.58,.58):
-    cube("Hologram magenta emitter",(x,-.22,2.55),(.12,.98,.05),pink,.015)
+    cube("Hologram magenta emitter",(x,-.30,2.30),(.12,.98,.045),pink,.015)
     # Hexagon-like open frame drawn with short beams, above roof.
     pts=[]
-    cx=x; cy=-.18; cz=2.95; rad=.34
+    cx=x; cy=-.24; cz=2.68; rad=.34
     for k in range(6):
       a=math.radians(60*k+30); pts.append((cx+rad*math.cos(a),cy+rad*math.sin(a),cz))
     for k in range(6): beam("Cyan hologram hex frame",pts[k],pts[(k+1)%6],.035,cyan)
-    beam("Hologram base stem",(x,-.18,2.55),(x,-.18,2.78),.022,cyan)
+    beam("Hologram base stem",(x,-.24,2.30),(x,-.24,2.52),.022,cyan)
 for x in (-.3,.3):
-    cube("Hologram energy bar",(x,-.2,2.65),(.06,.72,.05),cyan,.008)
+    cube("Hologram energy bar",(x,-.24,2.40),(.06,.72,.05),cyan,.008)
 
 # Rear lower exhausts and front/rear detail blocks.
 for x in (-1.05,1.05):
