@@ -258,8 +258,14 @@ for x in (-1.92,1.92):
       cube("Fender crown",(x*0.91,y,1.68),(.48,1.52,.22),blue_hi,.055)
       cube("Fender front stair",(x*.91,y+.66,1.48),(.48,.34,.34),blue,.04)
       cube("Fender rear stair",(x*.91,y-.66,1.48),(.48,.34,.34),blue,.04)
-    # Existing neon markers and their material/colour are retained unchanged.
-    cube("Fender neon marker",(x*1.03,y,1.78),(.08,.75,.045),pink,.01)
+    # Keep the existing pink material; step only the front marker to follow the arch crown.
+    if y == wheel_y[0]:
+      marker_steps=((-0.28125,1.764),(-0.09375,1.7725),(0.09375,1.7725),(0.28125,1.764))
+      for dy,zz in marker_steps:
+        cube("Fender neon marker",(x*1.03,y+dy,zz),(.08,.20,.045),pink,.005)
+    else:
+      # Rear marker remains exactly as before.
+      cube("Fender neon marker",(x*1.03,y,1.78),(.08,.75,.045),pink,.01)
 
 # Cabin: angular low canopy with windshield, roof and side windows.
 cube("Cabin lower frame",(0,-.18,1.57),(2.72,2.92,.22),blue_dark,.055)
