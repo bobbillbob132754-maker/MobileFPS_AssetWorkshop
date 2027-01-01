@@ -596,3 +596,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** No substitute validator was invented. The Blender build's geometry report and visual inspection were used; add the missing scripts or supply their correct paths before a later validation pass.
 - **Prevention:** Check that the named validation scripts exist on the selected branch before claiming a full validation.
 - **Impact:** Topology, BVH intersection/clearance and full silhouette IoU checks remain unverified beyond the wheel/arch clearances and symmetry metrics in `state_summary.json`.
+
+
+## Reference pixel/depth preview workflow token expression — 1 January 2027
+
+- **What happened:** The first workflow attempt, run 53212489535, stopped at the baseline-scene download with HTTP 401. No Blender build or image was produced.
+- **Why:** The GitHub token expression was written with an extra backslash, so Actions passed a literal invalid value to the GitHub CLI.
+- **Fix:** Removed the extra backslash and confirmed the saved YAML now contains the correct GitHub token expression. The corrected run is 53212538338; its result must be checked before claiming success.
+- **Prevention:** Fetch and inspect workflow YAML after writing it. GitHub expressions must not have a preceding backslash.
+- **Impact:** Only the new preview branch workflow was affected. No asset, main, live site, checkpoint or protected GLB was changed by the failed attempt.
