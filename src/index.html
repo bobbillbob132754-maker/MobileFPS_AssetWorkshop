@@ -76,7 +76,7 @@ function frame(which){
  const positions={
   front:new THREE.Vector3(0,lift,-distance),
   rear:new THREE.Vector3(0,lift,distance),
-  side:new THREE.Vector3(distance,lift,0),
+  side:new THREE.Vector3(-distance,lift,0),
   top:new THREE.Vector3(0,distance,0)
  };
  camera.up.set(0,1,0);
@@ -92,6 +92,8 @@ new GLTFLoader().load('./issue16-car.glb',gltf=>{
  model.position.sub(center);
  center.set(0,0,0);
  modelSize.copy(size);span=Math.max(size.x,size.y,size.z);
+ // The model is recentered at (0,0,0), so place the floor just below its actual lower bound.
+ const groundY=-size.y/2-.08;floor.position.y=groundY;grid.position.y=groundY+.02;
  controls.minDistance=span*.55;controls.maxDistance=span*5;
  frame('front');
  initialPosition=camera.position.clone();initialTarget=controls.target.clone();
