@@ -65,6 +65,14 @@ def protected_rear_detail(name):
     )
 
 
+def replaceable_rear_detail(name):
+    low = name.lower()
+    return any(token in low for token in (
+        "rear light bar", "rear light block", "rear pink pixel tail strip",
+        "rear diffuser", "rear bumper", "rear lower bumper", "rear bumper bridge"
+    ))
+
+
 def protected_signature(obj):
     matrix = [[round(float(obj.matrix_world[r][c]), 7) for c in range(4)] for r in range(4)]
     vertices = [[round(float(value), 7) for value in vertex.co] for vertex in obj.data.vertices]
@@ -79,25 +87,40 @@ def protected_signature(obj):
 
 protected_before = {
     obj.name: protected_signature(obj)
-    for obj in scene.objects if obj.type == "MESH" and protected_rear_detail(obj.name)
+    for obj in scene.objects
+    if obj.type == "MESH" and protected_rear_detail(obj.name) and not replaceable_rear_detail(obj.name)
 }
 protected_names = sorted(protected_before)
 
-# The new sheet gives a slightly narrower front view than the previous saved
-# model. Compress all unlocked mesh geometry across X only; leave the floor and
-# the protected rear lamps/diffuser/exhaust geometry untouched.
+# Remove only the rear bumper/diffuser/taillight meshes the user unlocked for
+# this preview. The rear badge and exhausts remain untouched and checksum-locked.
 for obj in list(scene.objects):
-    if obj.type != "MESH" or obj.name == "Ground" or protected_rear_detail(obj.name):
-        continue
-    source_mesh = obj.data
-    obj.data = source_mesh.copy()
-    matrix = obj.matrix_world.copy()
-    inverse = matrix.inverted()
-    for vertex in obj.data.vertices:
-        world = matrix @ vertex.co
-        world.x *= WIDTH_FACTOR
-        vertex.co = inverse @ world
-    obj.data.update()
+    if obj.type == "MESH" and replaceable_rear_detail(obj.name):
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+# Remove the voxel body parts from the previous preview before rebuilding them.
+generated_prefixes = (
+    "01_base_nose_voxel_grid", "02_primary_hood_voxel_grid",
+    "03_primary_sides_voxel_grid", "04_primary_cabin_voxel_grid",
+    "05_primary_rear_deck_voxel_grid", "06_trim_spoiler_voxel_grid",
+    "07_trim_front_wheel_arches_voxel_grid", "08_trim_rear_wheel_arches_voxel_grid",
+    "09_detail_side_windows_voxel_grid", "10_primary_rear_bumper_voxel_grid",
+    "11_detail_rear_diffuser_voxel_grid", "12_detail_rear_taillights_voxel_grid",
+)
+for obj in list(scene.objects):
+    if obj.type == "MESH" and any(obj.name.startswith(prefix) for prefix in generated_prefixes):
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+# Replace the old smooth arch shells with the cube-built arch pass below.
+for obj in scene.objects:
+    if obj.type == "MESH" and (
+        obj.name.startswith("Front fender |") or obj.name.startswith("Rear fender |")
+    ):
+        obj.hide_render = True
+        obj.hide_set(True)
+
+# The starting preview already has the reference width and 1.35-unit wheels.
+# Do not scale the inherited wheels or original detail meshes a second time.
 
 # Hide the old smooth hull, hood and cabin loft. Existing colours, lights,
 # materials and the rest of the car remain in place.
@@ -128,79 +151,8 @@ for obj in scene.objects:
         obj.hide_render = True
         obj.hide_set(True)
 
-# Reduce each tyre to the reference-sheet wheel diameter while preserving the
-# existing wheel materials and hub design.
-tyre_factor = TYRE_RADIUS / OLD_TYRE_RADIUS
-rim_factor = 0.44 / 0.48
-torus_factor = 0.36 / 0.405
-for obj in scene.objects:
-    name = obj.name
-    if obj.type != "MESH":
-        continue
-    if name.startswith("Four tread tyre"):
-        for vertex in obj.data.vertices:
-            vertex.co.x *= tyre_factor
-            vertex.co.y *= tyre_factor
-        obj.location.z += WHEEL_Z - OLD_WHEEL_Z
-        obj.data.update()
-    elif name.startswith("Alloy wheel face"):
-        for vertex in obj.data.vertices:
-            vertex.co.x *= rim_factor
-            vertex.co.y *= rim_factor
-        obj.location.z += WHEEL_Z - OLD_WHEEL_Z
-        obj.data.update()
-    elif name.startswith("Violet illuminated rim ring"):
-        for vertex in obj.data.vertices:
-            vertex.co.x *= torus_factor
-            vertex.co.y *= torus_factor
-        obj.location.z += WHEEL_Z - OLD_WHEEL_Z
-        obj.data.update()
-    elif name.startswith("Wheel hub"):
-        for vertex in obj.data.vertices:
-            vertex.co.x *= 0.90
-            vertex.co.y *= 0.90
-        obj.location.z += WHEEL_Z - OLD_WHEEL_Z
-        obj.data.update()
-    elif name.startswith("Wheel spoke"):
-        # Spokes are separate cube meshes; bring their centres and sizes inward
-        # toward the new tyre centre without changing their colour.
-        nearest = min(WHEEL_CENTRES, key=lambda y: abs(obj.location.y - y))
-        obj.location.y = nearest + (obj.location.y - nearest) * tyre_factor
-        obj.location.z = WHEEL_Z + (obj.location.z - OLD_WHEEL_Z) * tyre_factor
-        for vertex in obj.data.vertices:
-            vertex.co.y *= tyre_factor
-            vertex.co.z *= tyre_factor
-        obj.data.update()
-
-# Shrink only the inner arch contour to leave a 0.10-unit clearance over the
-# 1.35-unit tyre. Outer fender faces and coloured markers remain unchanged.
-for obj in scene.objects:
-    if obj.type != "MESH" or not (
-        obj.name.startswith("Front fender | angular wheel arch")
-        or obj.name.startswith("Rear fender | angular wheel arch")
-    ):
-        continue
-    centre_y = WHEEL_CENTRES[0] if obj.name.startswith("Front") else WHEEL_CENTRES[1]
-    outer_count = int(obj.get("report_outer_count", 0))
-    per_layer = len(obj.data.vertices) // 2
-    if outer_count <= 0 or per_layer <= outer_count:
-        continue
-    matrix = obj.matrix_world.copy()
-    inverse = matrix.inverted()
-    for index, vertex in enumerate(obj.data.vertices):
-        profile_index = index % per_layer
-        if profile_index < outer_count:
-            continue
-        world = matrix @ vertex.co
-        world.y = centre_y + (world.y - centre_y) * (ARCH_INNER_RADIUS / 0.83)
-        world.z = WHEEL_Z + (world.z - OLD_WHEEL_Z) * (ARCH_INNER_RADIUS / 0.83)
-        vertex.co = inverse @ world
-    obj.data.update()
-
-# Move the existing studio ground surface to Z=0 so the smaller tyres sit on it.
-ground = bpy.data.objects.get("Ground")
-if ground:
-    ground.location.z += 0.12
+# Wheel assemblies are inherited from the previous cube preview unchanged.
+# Wheel diameter remains 1.35 units; wheel centres and ground datum are preserved.
 
 # Use existing project materials; no colours or lighting are created or changed.
 def material_by_name(fragment):
@@ -325,20 +277,31 @@ z_indices = range(math.floor(0.25 / EDGE), math.ceil(1.55 / EDGE) + 1)
 for iy in y_indices:
     y = iy * EDGE
     half_width, top_z = interpolate_stations(body_stations, y)
-    for ix in x_indices:
-        x = ix * EDGE
-        if abs(x) > half_width * WIDTH_FACTOR:
+    for iz in z_indices:
+        z = iz * EDGE
+        if z < 0.25 or z > top_z:
             continue
-        for iz in z_indices:
-            z = iz * EDGE
-            if z < 0.25 or z > top_z:
+        height_ratio = max(0.0, min(1.0, z / max(top_z, EDGE)))
+        # Front and rear cross-sections are shaped independently from their
+        # respective reference views; the side stations still set length/height.
+        if y >= 2.65:
+            width_profile = 0.82 + 0.18 * min(1.0, height_ratio * 1.55)
+        elif y <= -3.00:
+            width_profile = 0.88 + 0.12 * min(1.0, height_ratio * 1.45)
+        else:
+            width_profile = 1.0
+        width_limit = half_width * WIDTH_FACTOR * width_profile
+        for ix in x_indices:
+            x = ix * EDGE
+            if abs(x) > width_limit:
                 continue
-            # Open the wheel wells through the outer side walls. The fender
-            # inner edge is set at radius .775 around each .675-high tyre.
-            if abs(x) > 1.40:
-                if any((y - centre_y) ** 2 + (z - WHEEL_Z) ** 2 < ARCH_INNER_RADIUS ** 2
-                       for centre_y in WHEEL_CENTRES):
-                    continue
+            # Clear the full arch ring from the outer body layers. The stepped
+            # voxel arches added below occupy this exact band around each tyre.
+            if abs(x) > 1.40 and any(
+                ARCH_INNER_RADIUS <= math.hypot(y - centre_y, z - WHEEL_Z) <= 0.975
+                for centre_y in WHEEL_CENTRES
+            ):
+                continue
             body_cells.append((ix,iy,iz))
 
 def body_face_material(cell, direction):
@@ -379,6 +342,39 @@ for y, half_width, top_z in body_stations:
             "half_width": float(half_width * WIDTH_FACTOR)
         })
 body_objects["02_primary_hood_voxel_grid"]["hood_report_rows"] = json.dumps(hood_report_rows)
+
+# Cube-built stepped wheel arches replace the old smooth front/rear fender shells.
+ARCH_OUTER_RADIUS = 0.975
+front_arch_cells, rear_arch_cells = set(), set()
+for centre_y, target in ((WHEEL_CENTRES[0], front_arch_cells), (WHEEL_CENTRES[1], rear_arch_cells)):
+    for iy in range(math.floor((centre_y - ARCH_OUTER_RADIUS) / EDGE),
+                    math.ceil((centre_y + ARCH_OUTER_RADIUS) / EDGE) + 1):
+        y = iy * EDGE
+        for iz in range(math.floor((WHEEL_Z - ARCH_OUTER_RADIUS) / EDGE),
+                        math.ceil((WHEEL_Z + ARCH_OUTER_RADIUS) / EDGE) + 1):
+            z = iz * EDGE
+            radius = math.hypot(y - centre_y, z - WHEEL_Z)
+            if ARCH_INNER_RADIUS <= radius <= ARCH_OUTER_RADIUS:
+                for sign in (-1, 1):
+                    for layer in (17, 18):
+                        target.add((sign * layer, iy, iz))
+
+def arch_face_material(cell, direction):
+    return 1 if direction == (0,0,1) else 0
+
+front_arch_obj = add_exposed_voxel_mesh(
+    "07_trim_front_wheel_arches_voxel_grid", front_arch_cells,
+    BASE_COLLECTION, [MAT_BLUE, MAT_BLUE_HI], arch_face_material
+)
+rear_arch_obj = add_exposed_voxel_mesh(
+    "08_trim_rear_wheel_arches_voxel_grid", rear_arch_cells,
+    BASE_COLLECTION, [MAT_BLUE, MAT_BLUE_HI], arch_face_material
+)
+for arch_obj in (front_arch_obj, rear_arch_obj):
+    arch_obj["part_role"] = "cube_built_wheel_arch"
+    arch_obj["grid_edge"] = EDGE
+    arch_obj["inner_radius_units"] = ARCH_INNER_RADIUS
+    arch_obj["outer_radius_units"] = ARCH_OUTER_RADIUS
 
 
 # Cabin stations define a high, broad, block-built fastback roof. Peak roof is
@@ -464,6 +460,31 @@ for y, base_z, roof_z, base_half, roof_half in cabin_stations:
     })
 cabin_obj["cabin_report_rows"] = json.dumps(cabin_report_rows)
 
+# Add distinct stepped glass panes just outside the cabin side faces so the
+# windows remain readable at straight-on orthographic scale.
+window_cells = set()
+for iy in range(math.floor(-2.36 / EDGE), math.ceil(1.40 / EDGE) + 1):
+    y = iy * EDGE
+    base_z, roof_z, base_half, roof_half = interpolate_stations(cabin_stations, y)
+    for iz in range(math.floor(1.68 / EDGE), math.ceil(2.44 / EDGE) + 1):
+        z = iz * EDGE
+        if not point_in_polygon((y, z), window_polygon):
+            continue
+        if not base_z <= z <= roof_z:
+            continue
+        t = max(0.0, min(1.0, (z - base_z) / max(0.001, roof_z - base_z)))
+        side_half = (base_half + (roof_half - base_half) * t) * WIDTH_FACTOR
+        side_ix = max(1, int(round(side_half / EDGE)))
+        window_cells.add((side_ix + 1, iy, iz))
+        window_cells.add((-(side_ix + 1), iy, iz))
+window_obj = add_exposed_voxel_mesh(
+    "09_detail_side_windows_voxel_grid", window_cells,
+    CABIN_COLLECTION, [MAT_GLASS], lambda cell, direction: 0
+)
+window_obj["part_role"] = "side_windows"
+window_obj["grid_edge"] = EDGE
+
+
 # Replace the previous smooth spoiler with a block-built wing on the same grid.
 spoiler_cells = set()
 for ix in range(-17, 18):
@@ -474,7 +495,7 @@ for sign in (-1, 1):
     support_x = range(13, 16) if sign > 0 else range(-15, -12)
     for ix in support_x:
         for iy in range(-37, -34):
-            for iz in range(14, 19):
+            for iz in range(16, 19):
                 spoiler_cells.add((ix, iy, iz))
 spoiler_obj = add_exposed_voxel_mesh(
     "06_trim_spoiler_voxel_grid",
@@ -483,6 +504,49 @@ spoiler_obj = add_exposed_voxel_mesh(
 )
 spoiler_obj["part_role"] = "spoiler"
 spoiler_obj["grid_edge"] = EDGE
+
+# Rebuild the rear bumper, diffuser and taillight housings as simple voxel parts.
+# Their final colour work and individual light pixels are intentionally deferred.
+rear_bumper_cells = set()
+for iz in range(4, 10):
+    half = 17 if iz >= 7 else 15
+    for ix in range(-half, half + 1):
+        rear_bumper_cells.add((ix, -42, iz))
+rear_bumper_obj = add_exposed_voxel_mesh(
+    "10_primary_rear_bumper_voxel_grid", rear_bumper_cells,
+    BASE_COLLECTION, [MAT_BLUE, MAT_BLUE_HI],
+    lambda cell, direction: 1 if direction == (0,0,1) else 0
+)
+rear_bumper_obj["part_role"] = "rear_bumper"
+rear_bumper_obj["grid_edge"] = EDGE
+
+rear_diffuser_cells = set()
+for ix in range(-11, 12):
+    for iz in range(1, 5):
+        rear_diffuser_cells.add((ix, -43, iz))
+for ix in (-9, -5, 0, 5, 9):
+    for iz in range(1, 6):
+        rear_diffuser_cells.add((ix, -44, iz))
+rear_diffuser_obj = add_exposed_voxel_mesh(
+    "11_detail_rear_diffuser_voxel_grid", rear_diffuser_cells,
+    BASE_COLLECTION, [MAT_GLASS, MAT_BLUE_HI],
+    lambda cell, direction: 1 if direction == (0,0,1) else 0
+)
+rear_diffuser_obj["part_role"] = "rear_diffuser"
+rear_diffuser_obj["grid_edge"] = EDGE
+
+rear_taillight_cells = set()
+for start_x in (-16, 9):
+    for ix in range(start_x, start_x + 7):
+        for iz in range(7, 10):
+            rear_taillight_cells.add((ix, -43, iz))
+rear_taillight_obj = add_exposed_voxel_mesh(
+    "12_detail_rear_taillights_voxel_grid", rear_taillight_cells,
+    BASE_COLLECTION, [MAT_GLASS, MAT_BLUE_HI],
+    lambda cell, direction: 1 if direction == (0,0,1) else 0
+)
+rear_taillight_obj["part_role"] = "rear_taillight_housings"
+rear_taillight_obj["grid_edge"] = EDGE
 
 
 # Render the four reference views with orthographic cameras and the
@@ -580,14 +644,15 @@ with open(os.path.join(OUT, "camera_orientation.json"), "w", encoding="utf-8") a
 # Confirm that all protected rear components stayed exactly as loaded.
 protected_after = {
     obj.name: protected_signature(obj)
-    for obj in scene.objects if obj.type == "MESH" and protected_rear_detail(obj.name)
+    for obj in scene.objects
+    if obj.type == "MESH" and protected_rear_detail(obj.name) and not replaceable_rear_detail(obj.name)
 }
 if protected_after != protected_before:
     changed = sorted(set(protected_before) ^ set(protected_after) |
                      {name for name in set(protected_before) & set(protected_after)
                       if protected_before[name] != protected_after[name]})
-    raise RuntimeError("Protected rear geometry changed unexpectedly: " + ", ".join(changed))
-print("PROTECTED REAR PARTS UNCHANGED:", ", ".join(protected_names))
+    raise RuntimeError("Retained rear badge/exhaust geometry changed unexpectedly: " + ", ".join(changed))
+print("RETAINED REAR BADGE/EXHAUST PARTS UNCHANGED:", ", ".join(protected_names))
 
 # Save exact geometry measurements for the existing workflow summary.
 sys.path.insert(0, os.path.abspath("tools"))
@@ -610,8 +675,15 @@ state_summary = {
     "overall": geometry["overall"],
     "symmetry": geometry["symmetry"],
     "tyre_arch_checks": geometry["tyre_arch_checks"],
-    "protected_rear_unchanged": True,
-    "protected_rear_parts": protected_names,
+    "rear_preview_rebuilt": True,
+    "rear_bumper_cell_count": len(rear_bumper_cells),
+    "rear_diffuser_cell_count": len(rear_diffuser_cells),
+    "rear_taillight_cell_count": len(rear_taillight_cells),
+    "cube_arch_cell_count": len(front_arch_cells) + len(rear_arch_cells),
+    "cube_arch_inner_radius_units": ARCH_INNER_RADIUS,
+    "cube_arch_outer_radius_units": ARCH_OUTER_RADIUS,
+    "retained_rear_badge_exhaust_unchanged": True,
+    "retained_rear_parts": protected_names,
 }
 with open(os.path.join(OUT, "state_summary.json"), "w", encoding="utf-8") as handle:
     json.dump(state_summary, handle, separators=(",", ":"))
@@ -622,4 +694,4 @@ scene.camera = view_cameras["side"]
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "issue-16-blue-purple-voxel-car.blend"))
 print("ISSUE 16 WHOLE-CAR CUBE REBUILD COMPLETE")
 print(f"Grid edge: {EDGE:.2f}; wheel diameter: {TYRE_RADIUS * 2.0:.2f}; wheelbase: {WHEEL_BASE:.2f}")
-print("Named voxel parts: nose, hood, sides, cabin, rear deck and spoiler.")
+print("Named voxel parts: nose, hood, sides, cabin, rear deck, spoiler, wheel arches, rear bumper, diffuser and taillight housings.")
