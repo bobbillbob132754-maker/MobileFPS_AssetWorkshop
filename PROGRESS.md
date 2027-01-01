@@ -738,3 +738,14 @@
 - **Reference use:** Use LEFT SIDE and RIGHT SIDE views for length and height, and FRONT view for width. Do not convert grid squares directly into model blocks. Scale from the wheel centres and the 4.9-unit wheelbase. The antenna/hologram pieces are not part of the roof-height measurement.
 - **Review scope:** The user has approved the cube-block rebuild method for the side outline only. Work stays on a new preview branch from exact base `eb4d01bdf83a2ab5af41e419be4b1c34d403bfd1`. Stop after opening and inspecting the plain side-by-side reference/model picture. No approval or publication is implied.
 - **Protection:** Do not change main, checkpoint, protected GLB, lighting, colours or test tools.
+
+
+## 1 January 2027 — Issue 16 cube-block side outline preview result
+
+- **Preview branch:** `preview/issue-16-blue-purple-blender-car-side-outline-cubes-2027-01-01`, based on `eb4d01bdf83a2ab5af41e419be4b1c34d403bfd1`.
+- **Build:** Blender side-only scene completed in Actions run `53205206874`; artifact `18427372381`. Added a 0.10-unit cube body and cabin, retained existing materials and studio lights, and kept the wheelbase at 4.90 units.
+- **Reference dimensions:** verified uploaded sheet is 2576×1449. The final side-by-side used the LEFT SIDE view, equal wheelbase scale and a level ground datum. File created locally: `/mnt/data/issue16-test-comparison.png`.
+- **Visual finding:** body length and roof height are close to the side reference, and the profile is now stepped/block-built. The 1.35-unit preview tyres look smaller than the sheet; the reference appears closer to about 1.5 units. Front-view width is estimated at about 4.20 units but was not verified with a front render.
+- **Stopped:** no additional Blender/Actions run after two workflow failures. First failure: escaped token expression (HTTP 401). Second failure: composer assumed 2576×1401 rather than the actual 2576×1449. Both are recorded in `MISTAKES.md` on the preview branch.
+- **Not checked:** front render/width, opposite side, full validation tools, hidden clearances and physical phone display. Comparison PNG was not committed to the branch because the automated comparison step failed; the local picture is provided in the task response.
+- **Approval:** unapproved preview only. No main, checkpoint, protected GLB, rear bumper/diffuser/taillights, lighting or colour changes; no merge or publication.
