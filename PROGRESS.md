@@ -403,3 +403,14 @@
 - **Not checked:** New side/front/top renders, reference overlays, GLB export, interactive browser preview, actual Android phone display/touch, underside (no underside reference).
 - **Status:** Diagnostic only. No car geometry, materials, GLB, main/live site, checkpoint or protected GLB changed. Not approved and not published.
 - **Next:** Open and compare the new seven renders once the workflow artifact is available. Do not make another shape edit until that view check is complete.
+
+
+### Level-side render visual check — 1 January 2027
+
+- **Build result:** Run [53127393021](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53127393021) completed the seven-view render, all 2000×1440 image checks, Blender save and GLB export. Artifact [18397152322](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53127393021/artifacts/18397152322) contains the images, .blend, GLB and exact Issue 16 references.
+- **Images opened:** The contact sheet, full side, opposite-side, front, top and full Issue 16 turnaround were opened. The side cameras are now level, and the full car is visible in all seven images.
+- **Finding:** The negative-X and positive-X side-glass panels shade differently (one appears bright violet, the other dark navy), even though the intended panel shape and material are shared. Source inspection found the side-panel face vertices are created in the same winding order on both sides, so both face normals point +X; the negative-X panel therefore faces inward. This is a confirmed normal-direction defect in the helper, not a change in the panel outline.
+- **Shape comparison:** The level side view removes the camera tilt from the comparison. The cabin still does not closely match the reference side profile: the glazing/roof transition is too simplified and the visible side window does not read like the reference's broad dark glazing band. No dimensions were changed because the exact reference alignment and accessory clearances need to be preserved.
+- **Symmetry/regression:** Front and top renders were opened; no obvious missing major component is visible in those views. The full contact sheet also shows rear and both three-quarter views. A quantitative overlay, mesh-contact audit and a physical phone test were not performed.
+- **Next targeted fix:** Correct only the negative-X side-window face winding so both outer faces point outward. Keep the panel corners, roof/canopy, roof accessories, body, wheels, all materials and 32-sample render setting unchanged. Re-render both sides and inspect for matching appearance.
+- **Status:** Diagnostic render settings only; no car geometry dimensions or material values changed. Draft, not approved, not published.
