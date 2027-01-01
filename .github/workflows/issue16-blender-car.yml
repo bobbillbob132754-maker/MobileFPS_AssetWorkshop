@@ -8,7 +8,7 @@ on:
       - ".github/workflows/issue16-blender-car.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -25,21 +25,23 @@ jobs:
           curl -fL "https://github.com/user-attachments/assets/c73e2f8d-3c0e-4cc7-a3ea-37e0f6c8d0f6" -o build-output/reference/issue16-turnaround.jpg
           curl -fL "https://github.com/user-attachments/assets/3aad31ef-1440-4063-8871-e428ef24752b" -o build-output/reference/issue16-exploded-build-steps.jpg
           file build-output/reference/*.jpg
-      - name: Build editable Blender asset and render five views
+      - name: Build editable Blender asset and render seven views
         run: |
           blender --background --factory-startup --python-exit-code 1 --python tools/build_issue16_blender_car.py
           test -s build-output/issue-16-blue-purple-voxel-car.blend
           test -s build-output/front-three-quarter.png
           test -s build-output/side.png
+          test -s build-output/opposite-side.png
           test -s build-output/front.png
           test -s build-output/rear.png
+          test -s build-output/rear-three-quarter.png
           test -s build-output/top.png
-      - name: Verify all five high-resolution renders
+      - name: Verify all seven high-resolution renders
         run: |
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image
-          names = ["front-three-quarter.png", "side.png", "front.png", "rear.png", "top.png"]
+          names = ["front-three-quarter.png", "side.png", "opposite-side.png", "front.png", "rear.png", "rear-three-quarter.png", "top.png"]
           for name in names:
               path = Path("build-output") / name
               with Image.open(path) as image:
@@ -50,6 +52,34 @@ jobs:
                   print(f"Verified {name}: {image.width}x{image.height}, {path.stat().st_size} bytes")
           PY
 
+      - name: Export the exact Blender draft to the interactive preview GLB
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
+          test -s src/issue16-car.glb
+          cp src/issue16-car.glb build-output/issue16-car.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          path = Path("src/issue16-car.glb")
+          data = path.read_bytes()
+          if len(data) < 10000 or data[:4] != b"glTF":
+              raise SystemExit("Exported preview GLB is missing, too small, or has an invalid header.")
+          declared = struct.unpack("<I", data[8:12])[0]
+          if declared != len(data):
+              raise SystemExit(f"GLB length mismatch: header {declared}, actual {len(data)}")
+          print(f"Verified preview GLB: {len(data)} bytes, valid glTF header and length.")
+          PY
+      - name: Save only the preview GLB on this preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/issue16-car.glb
+          if git diff --cached --quiet; then
+            echo "Preview GLB is unchanged."
+          else
+            git commit -m "Update Issue 16 cabin window shape preview"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
       - name: Upload Blender file, reference sheets and renders
         uses: actions/upload-artifact@v4
         with:

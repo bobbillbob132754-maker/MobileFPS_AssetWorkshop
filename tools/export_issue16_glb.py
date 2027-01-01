@@ -1,6 +1,6 @@
 import bpy, os
 
-source = os.path.abspath("build-input/issue-16-blue-purple-voxel-car.blend")
+source = os.path.abspath("build-output/issue-16-blue-purple-voxel-car.blend")
 output = os.path.abspath("src/issue16-car.glb")
 if not os.path.isfile(source):
     raise RuntimeError("The saved Issue 16 Blender file was not downloaded.")

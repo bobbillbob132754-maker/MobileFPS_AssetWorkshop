@@ -153,7 +153,7 @@ rear_glass=cube("Rear glass",(0,-1.24,1.99),(2.32,.78,.10),glass,.03)
 rear_glass.rotation_euler[0]=math.radians(22)
 for side in (-1,1):
     x=side*1.275
-    glass_panel("Side trapezoid glass",side,[(.72,1.78),(.36,2.20),(-.82,2.20),(-1.24,1.77)],glass)
+    glass_panel("Side trapezoid glass",side,[(1.55,1.68),(.42,2.20),(-1.35,2.20),(-1.85,1.68)],glass)
     cube("Window blue centre pillar",(x,-.22,1.99),(.12,.14,.43),blue_hi,.018)
     cube("Door side armour",(side*1.66,-.47,1.43),(.18,1.55,.30),blue,.035)
     cube("Door magenta circuit strip",(side*1.76,-.55,1.58),(.065,1.28,.075),pink,.01)
@@ -233,8 +233,10 @@ scene.collection.objects.link(cam); scene.camera=cam; cam_data.type='ORTHO'; cam
 views=[
  ("front-three-quarter",(-10,11,7),(0,0,1.2)),
  ("side",(-13,0,4.5),(0,0,1.2)),
+ ("opposite-side",(13,0,4.5),(0,0,1.2)),
  ("front",(0,13,4.2),(0,0,1.2)),
  ("rear",(0,-13,4.2),(0,0,1.2)),
+ ("rear-three-quarter",(-10,-11,7),(0,0,1.2)),
  ("top",(0,0,16),(0,0,0)),
 ]
 for name,loc,target in views:
@@ -247,7 +249,7 @@ for name,loc,target in views:
 cam.location=(10,11,7); cam.rotation_euler=(Vector((0,0,1.2))-cam.location).to_track_quat('-Z','Y').to_euler()
 scene.camera=cam
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
-expected = [os.path.join(OUT, f"{v}.png") for v in ("front-three-quarter","side","front","rear","top")]
+expected = [os.path.join(OUT, f"{v}.png") for v in ("front-three-quarter","side","opposite-side","front","rear","rear-three-quarter","top")]
 expected.append(os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
 missing = [p for p in expected if not os.path.isfile(p) or os.path.getsize(p) == 0]
 if missing:
