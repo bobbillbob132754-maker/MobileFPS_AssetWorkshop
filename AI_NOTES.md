@@ -1,6 +1,17 @@
-# AI Notes — Obsidian Circuit Voxel GT
+# AI Notes — Issue 16 blue/purple voxel car (current authority; older entries are historical)
 
-## Current Issue 16 Blender car state — 1 January 2027
+## Current Issue 16 state — 1 January 2027
+
+- Current shape reference: root 1798806197771.jpg; side views control length/height, front controls width; grid squares are not model blocks. Turnaround = colours/lights/details; exploded sheet = assembly; ignore extra floating hood vent.
+- Last confirmed shape baseline: preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01 at 0f00cbc6363c06729d165d209e34eabaf3cf26f1.
+- Newest saved shape preview (not yet approved): preview/issue16-fastback-front-wedge-shape-pass-2027-01-01, head 5a9a8ca42f489adccae9a7735331990a820d9d58.
+- Preserve workflow fixes: safe fetch/rebase-and-retry GLB push and comparison artifact-download fix. Draft workflow auto-starts on push and renders Side, Front, Front 3/4, Rear 3/4 and Top at 1280x922.
+- Verified TOP layout: reference crop rotated 90 degrees CCW; Before/After model renders native/unrotated; all three face down. Older rotation notes below are historical and superseded.
+- Bundled-pass rule: 3–4 related high-impact body-shape edits per pass, then inspect the full five-view comparison PNG. Keep the full reference sheet uncropped.
+- Protection: main, checkpoint, protected GLB, lighting, colours, rear bumper/diffuser/taillights remain untouched unless separately authorised.
+- Latest fastback comparison PNG: https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/preview/issue16-fastback-front-wedge-shape-pass-2027-01-01/comparisons/issue16-cabin-sills-bundled-reference-before-after.png
+
+## Historical Issue 16 Blender notes — 1 January 2027
 
 - **Newest saved visual pass:** `preview/issue-16-blue-purple-blender-car-symmetric-lighting-2027-01-01`, current progress commit `f4669f512f3af70fb833fbb09afafc76306efd32`. It is an unapproved lighting-only draft.
 - **Latest render:** [GitHub Actions run 53129755546](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53129755546), artifact [18397557691](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53129755546/artifacts/18397557691). Seven 2000×1440 views; Eevee 32 samples; level side cameras; all build and export steps passed.
@@ -250,7 +261,7 @@ See `MISTAKES.md` for the detailed record. Key items:
 - **Other references remain active:** `reference/issue16/turnaround.jpg` for colours, lights and close-up details; `reference/issue16/exploded-build-steps.jpg` for how parts fit together. Ignore the extra floating hood vent in the exploded view.
 - **Conflict rule:** If any sheets disagree, stop and ask the user which to follow. Do not silently choose or blend conflicting shapes.
 - **Future branches:** When creating a new Issue 16 preview branch, copy this exact file to the same repository-root path and keep this entry as its location pointer. Do not substitute a different sheet.
-- **Comparison reminder:** Rotate only the TOP SHAPE reference crop 180° so Reference, Before and After face the same way.
+- **Comparison reminder:** TOP orientation: reference TOP crop rotated 90° counter-clockwise; Before/After model TOP renders native/unrotated. All three face down.
 - **Discovery:** The file was found and opened on the orientation-fix preview branch. It was not present on the hood-only preview branch at the time checked. No car files were changed by this reference-location task.
 
 
@@ -258,7 +269,7 @@ See `MISTAKES.md` for the detailed record. Key items:
 
 - **Current isolated draft:** `preview/issue-16-blue-purple-blender-car-front-fenders-angular-2027-01-01`, created from the saved hood-only draft. The hood remains an unapproved draft.
 - **Geometry:** Only the two front fenders were changed to closed angular arch meshes around the unchanged front tyres. Existing rear fender blocks, lighting, colour/material settings, cabin, fascia and all other geometry were retained. A second and final correction changed the front pink marker from a straight line to short stepped pieces following the arch, using the same pink material.
-- **Reference:** `1798806197771.jpg` copied to the root of the new branch. Side views set length/height, front sets width; one printed grid square is not one model block. Old turnaround remains for colours/lights/details; exploded sheet remains for part assembly and its extra floating hood vent is ignored. Ask the user if references disagree. TOP SHAPE reference crop is rotated 180° and model top views are turned to face the same way in comparison images.
+- **Reference:** `1798806197771.jpg` copied to the root of the new branch. Side views set length/height, front sets width; one printed grid square is not one model block. Old turnaround remains for colours/lights/details; exploded sheet remains for part assembly and its extra floating hood vent is ignored. Ask the user if references disagree. TOP orientation: reference crop rotated 90° CCW; Before/After model renders native/unrotated; all three face down.
 - **Latest Blender build:** [Run 53140182982](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53140182982) passed all seven 2000×1440 renders, GLB export and save. Preview GLB blob `65563c1df9df87e210e84e504e98483938b4894c` (824,468 bytes).
 - **Comparison:** [Open saved front-fender reference / before / after PNG](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/preview/issue-16-blue-purple-blender-car-front-fenders-angular-2027-01-01/comparisons/issue16-front-fenders-reference-before-after.png). Final comparison workflow [53141466887](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53141466887) passed; saved image was opened and checked.
 - **Phone-size browser test:** [Final check run 53141635309](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53141635309) passed. At 390×844 / device scale 2, model loaded, front/side/rear/top captures, orbit and zoom checks all passed; no page, console, request or HTTP errors. Matched Before/After phone captures were opened. This is a Chromium/SwiftShader simulation, not a physical Android GPU/touch test.
@@ -293,3 +304,8 @@ See `MISTAKES.md` for the detailed record. Key items:
 - Report contains no page errors, console errors, failed requests or HTTP errors. Opened the after side, rear and top captures and the before side capture. The rear arch appears on both sides in the phone side view; the rear and top views show no obvious missing parts.
 - Screenshot artifact: [18404449797](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149433265/artifacts/18404449797).
 - This is software-rendered Chromium, not a physical Android GPU/touch test. The earlier live log-download 404 was a log-access issue only; the workflow itself passed.
+
+
+## Current rule correction — bundled passes and TOP direction (1 January 2027)
+
+Older one-part-at-a-time and TOP-180-degree notes in this historical file are superseded. Follow the current rules at the top: 3–4 related high-impact shape edits per pass; inspect the full five-view comparison PNG; reference TOP 90 degrees CCW; Before/After renders native/unrotated. Do not use the old 180-degree rotation setup.
