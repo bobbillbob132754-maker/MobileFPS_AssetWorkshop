@@ -12,8 +12,10 @@ on:
       - "preview/issue16-fastback-skirts-splitter-pass-2027-01-01"
       - "preview/issue16-fastback-cpillar-haunch-pass-2027-01-01"
       - "preview/issue16-major-fastback-cabin-rebuild-2027-01-01"
+      - "preview/issue16-roof-glass-fender-cleanup-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
+      - "tools/issue16_geometry_report.py"
       # Harmless trigger check: workflow-file commits also match this paths filter.
       - ".github/workflows/issue16-blender-car.yml"
   workflow_dispatch:
@@ -44,10 +46,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Download the exact bb31ca1 baseline build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_RUN_ID: "53186824566"
+        run: |
+          mkdir -p /tmp/issue16-before
+          gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
+          test -s /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
+          echo "Baseline scene downloaded from build run $BASELINE_RUN_ID (head bb31ca18f4155a8c60129fc8ebc49c4b9a715299)."
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 python3-pil python3-numpy
+      - name: Print BEFORE geometry report from saved bb31ca1 Blender scene
+        run: |
+          blender --background /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend --python tools/issue16_geometry_report.py -- BEFORE /tmp/issue16-before/geometry_report_BEFORE.json
+          test -s /tmp/issue16-before/geometry_report_BEFORE.json
       - name: Download the exact Issue 16 reference sheets
         run: |
           mkdir -p build-output/reference
@@ -87,6 +102,48 @@ jobs:
                       raise SystemExit(f"{name}: expected PNG, got {image.format}")
                   print(f"Verified {name}: {image.width}x{image.height}, {path.stat().st_size} bytes")
           print(f"Verified {len(names)} {mode} view(s) at {expected_size[0]}x{expected_size[1]}.")
+          PY
+      - name: Print full BEFORE vs AFTER geometry measurements
+        run: |
+          cp /tmp/issue16-before/geometry_report_BEFORE.json build-output/geometry_report_BEFORE.json
+          test -s build-output/geometry_report_AFTER.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          before=json.loads(Path("build-output/geometry_report_BEFORE.json").read_text())
+          after=json.loads(Path("build-output/geometry_report_AFTER.json").read_text())
+          print("\n"+"="*72)
+          print("ISSUE 16 — BEFORE vs AFTER GEOMETRY MEASUREMENTS")
+          print("="*72)
+          for key,label in (("length_y","Length Y"),("width_x","Width X"),("height_z","Height Z"),("wheelbase","Wheelbase")):
+              b=before["overall"][key]; a=after["overall"][key]
+              print(f"{label}: BEFORE {b:.4f} | AFTER {a:.4f} | DELTA {a-b:+.4f}")
+          for key,label in (("central_crest_ratio","Central roof crest/base ratio"),("roof_peak_y","Roof peak Y"),("roof_peak_z","Roof peak Z")):
+              b=before["cabin"][key]; a=after["cabin"][key]
+              if "ratio" in key:
+                  print(f"{label}: BEFORE {b*100:.2f}% | AFTER {a*100:.2f}%")
+              else:
+                  print(f"{label}: BEFORE {b:.4f} | AFTER {a:.4f} | DELTA {a-b:+.4f}")
+          for key,label in (("front_z","Hood front Z"),("rear_z","Hood rear Z")):
+              b=before["hood"][key]; a=after["hood"][key]
+              print(f"{label}: BEFORE {b:.4f} | AFTER {a:.4f} | DELTA {a-b:+.4f}")
+          print("\nCABIN Y-STATIONS — base and crest half-widths:")
+          print(" Y       BEFORE base/crest       AFTER base/crest       AFTER ratio")
+          old={round(r["y"],4):r for r in before["cabin"]["stations"]}
+          for row in after["cabin"]["stations"]:
+              prev=old.get(round(row["y"],4))
+              old_text="n/a" if prev is None else f'{prev["base_half_width"]:.4f}/{prev["roof_half_width"]:.4f}'
+              print(f'{row["y"]:7.3f}  {old_text:>20}  {row["base_half_width"]:.4f}/{row["roof_half_width"]:.4f}  {row["ratio"]*100:7.2f}%')
+          print("\nFRONT FENDER INNER-TOP / HOOD EDGE DELTAS (AFTER):")
+          for row in after["fender_alignment"]:
+              print(f'{row["side"]} Y={row["y"]:.3f}: delta={row["absolute_delta"]:.4f} (target <= 0.05)')
+          print("\nTYRE-TO-ARCH CHECKS (AFTER):")
+          for row in after["tyre_arch_checks"]:
+              print(f'{row["wheel"]} {row["side"]}: {row["result"]}; radial gap={row["radial_clearance"]:+.4f}; X overlap={row["x_span_overlap"]:.4f}')
+          print("\nX=0 symmetry (unique source vertices):")
+          print("BEFORE:",before["symmetry"])
+          print("AFTER: ",after["symmetry"])
+          print("="*72)
           PY
       - name: Export the exact Blender draft to the interactive preview GLB
         run: |
