@@ -692,3 +692,13 @@
 - **Presentation:** Five flat/unlit renders and one comparison PNG with the full uncropped reference sheet, four matching orthographic view pairs and an angled model view. Use no validation/scoring tools.
 - **Protection:** Preview branch only. Do not change main, live site, checkpoint or protected GLB. Do not alter test/validation tools. No merge, publication or approval.
 - **Review gate:** Open the complete saved comparison picture, say plainly whether the new method looks better or worse than the prior stacked-blue result, link the branch PNG, and stop. This plan records the requested experiment, not an approval of its result.
+
+
+## 1 January 2027 — Reference pixel/depth experiment run status
+
+- Added `tools/apply_issue16_reference_pixel_mapping.py` to sample the verified side/front/rear/top sheet pixels onto voxel faces, create flat emission colours, and use the TOP silhouette for changing width/depth by Y position.
+- Added `tools/compose_issue16_reference_pixel_comparison.py` to create the full-reference + SIDE/FRONT/REAR/TOP + angled comparison image.
+- Added `.github/workflows/issue16-reference-pixel-colour-depth-map.yml`. New preview branch only: `preview/issue16-reference-pixel-colour-depth-map-2027-01-01`.
+- Run 53212489535 failed before build because the token expression had an extra backslash. Run 53212538338 downloaded the base but failed because the expected reference file was missing from the second checkout. Both failures and fixes are recorded in MISTAKES.md.
+- Corrected run 53212630225: reference download, reference hash/dimensions check, baseline download and baseline Blender rebuild all passed. At last check, the reference colour/depth render step was still in progress; comparison composition and branch save had not started. No output picture is confirmed or linked yet.
+- No scoring/validation tools were added or run. No changes to main, live site, checkpoint or protected GLB. No approval or publication.
