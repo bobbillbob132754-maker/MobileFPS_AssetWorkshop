@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 10 # Hard cap for setup, rebuild, mapping, renders and upload.
     env:
       ISSUE16_RENDER_MODE: draft
       ISSUE16_RENDER_VIEWS: side,front,rear,top
