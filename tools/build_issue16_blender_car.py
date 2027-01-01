@@ -1,4 +1,4 @@
-import bpy, math, os, json
+import bpy, math, os, json, sys
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 
