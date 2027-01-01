@@ -283,3 +283,10 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Added `libegl1` to the Issue 16 workflow's apt install list. This is a dependency change, not a model or script workaround.
 - **Prevention:** Carry forward the proven Blender runner dependencies from the successful project workflow, and confirm Blender starts before attempting renders.
 - **Impact:** The Issue 16 asset has not yet been generated. No existing car, live viewer, checkpoint or protected GLB was changed.
+
+
+### Issue 16 detail patch did not replace side-glass block on first pass — 1 January 2027
+- **What happened:** A script edit added a trapezoid-glass helper, but the replacement of the old side-window loop did not match the exact source text. A first verification check showed the new helper was unused and the old window loop remained.
+- **Cause:** The replacement pattern was based on an assumed block rather than the exact current file contents.
+- **Fix:** Re-read the saved script around the cabin loop, replaced the exact block, and verified that the old block was gone and the new side-glass and stepped side-light code was present before proceeding.
+- **Prevention:** After every scripted text edit, verify the exact old text is absent and the intended new code is present in the saved GitHub file before calling the edit complete.
