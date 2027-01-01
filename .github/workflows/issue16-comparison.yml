@@ -1,8 +1,9 @@
-name: Issue 16 whole-car cube rebuild four-view comparison
+name: Issue 16 whole-car cube rear/arches/windows four-view comparison
 on:
   push:
     branches:
       - "preview/issue-16-blue-purple-blender-car-whole-cube-rebuild-2027-01-01"
+      - "preview/issue16-whole-car-cube-rear-arches-window-pass-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
       - ".github/workflows/issue16-blender-car.yml"
@@ -58,7 +59,7 @@ jobs:
 
           after = Path("/tmp/issue16-after")
           ref_path = Path("car_shape_sheet_fixed.png")
-          out = Path("comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png")
+          out = Path("comparisons/issue16-whole-car-cube-rear-arches-windows-reference-four-view.png")
           reference = Image.open(ref_path).convert("RGB")
           if reference.size != (2576, 1449):
               raise SystemExit(f"Unexpected shape sheet size: {reference.size}")
@@ -167,7 +168,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png
+          git add comparisons/issue16-whole-car-cube-rear-arches-windows-reference-four-view.png
           if git diff --cached --quiet; then
             echo "Comparison PNG is already current."
           else
@@ -187,13 +188,13 @@ jobs:
             test "$pushed" -eq 1
           fi
           git fetch origin "$TARGET_BRANCH"
-          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png"
-          echo "SAVED_COMPARISON=$TARGET_BRANCH/comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png"
+          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-whole-car-cube-rear-arches-windows-reference-four-view.png"
+          echo "SAVED_COMPARISON=$TARGET_BRANCH/comparisons/issue16-whole-car-cube-rear-arches-windows-reference-four-view.png"
       - name: Upload comparison picture
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: issue16-whole-car-cube-four-view-comparison
-          path: comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png
+          path: comparisons/issue16-whole-car-cube-rear-arches-windows-reference-four-view.png
           if-no-files-found: warn
           retention-days: 14
