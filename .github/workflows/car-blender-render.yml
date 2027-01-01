@@ -7,6 +7,7 @@ on:
       - "preview/car-blender-engine-fix-*"
       - "preview/car-blender-egl-fix-*"
       - "preview/car-render-output-folder-fix-*"
+      - "preview/car-material-separation-*"
     paths:
       - "tools/car_blender_render.py"
       - "f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb"
