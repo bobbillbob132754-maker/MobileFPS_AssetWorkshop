@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 0
       - name: Download the exact approved baseline Blender scene
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/issue16-baseline build-output/reference
           gh run download 53194717416 --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-baseline
