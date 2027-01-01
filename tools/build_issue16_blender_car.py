@@ -205,8 +205,10 @@ def canopy_shell(name, sections, material):
     obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
     obj["cabin_report_rows"] = json.dumps([
         {"y": float(y), "base_half_width": float(lower_half),
+         "shoulder_half_width": float(lower_half),
          "roof_half_width": float(roof_half),
          "ratio": float(roof_half / lower_half),
+         "base_z": float(lower_z),
          "shoulder_z": float(shoulder_z), "roof_z": float(roof_z)}
         for y, lower_half, lower_z, shoulder_z, roof_half, roof_z in sections
     ])
