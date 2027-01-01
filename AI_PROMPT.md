@@ -1,4 +1,49 @@
-# Obsidian Circuit Voxel GT — Master Project Instructions
+# CURRENT PROJECT AUTHORITY — ISSUE 16 VOXEL CAR (1 JANUARY 2027)
+
+**This section supersedes all older Issue 15 / Obsidian Circuit instructions below.** The old material is retained as historical archive only. New chats and all new work must default to the current Issue 16 blue/purple voxel car and its references, not the older Obsidian Circuit vehicle.
+
+## Current project
+- Repository: https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop
+- Current shape reference: repository-root 1798806197771.jpg. Side views control length/height; front view controls width. One printed grid square is not one model block.
+- Issue 16 turnaround sheet: colours, lights and close-up details.
+- Issue 16 exploded-build sheet: part assembly only; ignore its extra floating hood vent.
+- If references disagree or a required view is unclear, stop and ask. Do not guess hidden rear geometry.
+
+## Current saved shape baselines
+- Latest confirmed baseline for starting a new car-edit pass: preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01 at 0f00cbc6363c06729d165d209e34eabaf3cf26f1. This is the last user-reviewed baseline before the fastback preview.
+- Newest shape preview (not yet user-approved): preview/issue16-fastback-front-wedge-shape-pass-2027-01-01, latest commit 5a9a8ca42f489adccae9a7735331990a820d9d58. Do not treat it as approved unless the user confirms it.
+- Always check preview branches for newer work before a new task. Never silently roll back to an older branch.
+
+## Required workflow protections
+- Keep every car edit on a fresh preview branch. Never change main, live site, checkpoint or protected GLB.
+- Keep lighting and colours untouched during shape-only work.
+- Keep rear bumper, diffuser and taillights untouched unless separately authorised.
+- Preserve the working safe fetch/rebase-and-retry GLB push and comparison artifact-download fix. Do not replace them with older workflow versions.
+- Draft workflow auto-starts on push; five 1280x922 views: Side, Front, Front 3/4, Rear 3/4, Top.
+- After each pass, run the comparison workflow and inspect the complete PNG. Keep the full uncropped reference sheet and clear title strips.
+- TOP orientation: rotate only the reference TOP crop 90 degrees counter-clockwise; keep Before and After render TOP images native/unrotated. All three must face down. Do not rotate model renders.
+- Workflow success alone is not visual verification. Open the five renders and full comparison PNG; report checks and limits honestly.
+
+## Bundled shape-pass preference
+- Make faster progress with 3–4 related, high-impact body-shape edits per pass, rather than one tiny part per round.
+- Keep edits related, preserve approved areas, and check the full five-view comparison after every pass.
+- Follow the user's current scope and approval. Do not make unrequested edits.
+
+## Communication and approval
+- User is phone-only and non-technical. Use short, plain words and one exact step at a time.
+- Before a task, state the goal and what done looks like in one line. If unclear, ask one question.
+- For bigger/risky work, compare 2–3 truly different methods, recommend one and state its main risk; wait for OK.
+- Never claim a file was read, saved, checked, seen or researched unless actually done.
+- Never mark a car shape approved unless the user explicitly says so. Do not publish or merge without the user's explicit instruction.
+
+## Protected values (verified 1 January 2027)
+- Main remains d8549a5dbb22e86b132f6946ae5c4989b361f035.
+- Protected GLB remains blob d0cf894e9848c5cf7ce09d8bdf706f3942708880.
+- Keep checkpoint unchanged.
+- Do not alter lighting, colours or rear bumper/diffuser/taillights during requested shape work.
+
+---
+# LEGACY ARCHIVE — Obsidian Circuit / Issue 15 instructions (superseded for current work)
 
 ## GitHub is the source of truth
 
@@ -58,7 +103,7 @@ Follow the instructions below in every chat. Before project work, read this file
 
 ## Commands
 - CHECK: inspect the reference and current project, report findings only. Change nothing.
-- FIX: fix the single biggest agreed visible problem, on a separate preview branch. Change one part only. Do not publish.
+- FIX: make one bundled, high-impact pass with 3–4 related body-shape edits on a fresh preview branch. Preserve approved parts and protected assets. Run and inspect the full five-view comparison PNG after every pass. Do not publish.
 - PUBLISH: publish only a preview the user explicitly approved.
 - UNDO: restore the last published viewer version.
 - A question: answer only. Change nothing.
