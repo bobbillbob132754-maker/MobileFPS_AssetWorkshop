@@ -651,3 +651,14 @@
 - User approved one more test run using the corrected workflow. Scope remains test-only: do not change the car, saved GLB, or comparison pass marks.
 - Verified before dispatch: Blender validator command contains only Blender validator arguments; reference-mask output and the unchanged 0.70 IoU / 18.0% aspect / 0.025 flip-margin options are on the Python comparator command. Front/side masks use vertical-only correction; grid filtering remains enabled; front camera +Y and side nose-left/rear-right checks remain enabled.
 - This commit is only a progress log entry to trigger the approved workflow on this branch. No car or pass-mark changes.
+
+## 1 January 2027 — Final approved Issue 16 validation run (workflow failed on summary-size guard)
+
+- Run: https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53199312381
+- Blender/headless asset validation: SUCCESS. The comparison stage generated an overlay but failed its state-summary size guard (>1 KB). The full Actions run therefore concluded FAILURE.
+- Overlay was committed on this test branch. Exact branch file: comparisons/issue16-car-validation-overlay.png (blob 05fed88b6ad19e8cad9254738e13824fd36b76a4). Link: https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/preview/issue16-validation-camera-grid-fix-2027-01-01/comparisons/issue16-car-validation-overlay.png
+- Opened the exact artifact overlay (1536×590). Metrics shown: TOP IoU 0.819 / aspect 7.8% PASS; FRONT 0.648 / 9.1% FAIL; SIDE 0.647 / 8.1% FAIL. Front/side marked upright; side front/rear check passed. Thresholds unchanged: 0.70 IoU, 18.0% aspect, 0.025 flip margin.
+- Final state_summary.json was 312 bytes (Blender-only summary); comparator refused its expanded summary because it exceeded 1 KB. This means the final JSON does not include silhouette metrics, although the overlay does.
+- Not checked: physical phone display. No new run after this one.
+- No car builder, saved GLB, protected GLB, main, checkpoint, lighting or colours changed. Test branch only; no merge/publication.
+- Status: Overlay saved and visible on test branch. Test workflow not fully green; comparison failed both front and side. Do not approve the car from this test.
