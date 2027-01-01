@@ -646,3 +646,12 @@
 - **Required output:** Straight-on orthographic side, front, rear and top renders with the complete car visible; save one comparison PNG beside the corresponding reference views to this new preview branch. Open and inspect all four renders and the final comparison; list remaining differences and stop. Do not start another pass.
 - **Protection:** All edits stay on this new preview branch. The rear bumper/diffuser/taillights are unlocked only for this preview task. Do not change main, live site, checkpoint, or `obsidian-circuit-voxel-gt (1).glb`. Keep lighting and detailed colour/light design unchanged.
 - **Status at plan save:** Branch created from the exact starting head. No model, builder, workflow, or reference files have been changed yet. No build or comparison run started; nothing published.
+
+
+## 1 January 2027 — Whole-car cube pass build attempt 1 stopped at rear checksum filter
+
+- **Run:** Blender build [53209451438](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53209451438) rendered side, front, rear and top at 1280×922. The four PNGs and diagnostic outputs were uploaded in artifact 18428519496.
+- **Failure:** Final rear-preservation check stopped the build before the geometry report, preview GLB export/save and comparison PNG. It reported the three newly generated voxel objects `10_primary_rear_bumper_voxel_grid`, `11_detail_rear_diffuser_voxel_grid`, and `12_detail_rear_taillights_voxel_grid` as unexpected retained rear geometry.
+- **Cause/fix:** The name filter matched spaces but not underscores. Recorded in `MISTAKES.md`; normalize underscores/hyphens before matching. The retained badge and exhaust remain checksum-locked.
+- **Status:** First build attempt failed; no preview GLB or comparison PNG saved. No visual inspection of the four renders yet. No second geometry edit round has occurred; the next build is only the corrected name-filter check, with no geometry changes.
+- **Protection:** Main, live site, checkpoint and protected GLB unchanged. Nothing published.
