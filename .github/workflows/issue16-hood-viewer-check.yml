@@ -101,7 +101,7 @@ jobs:
               status,results,errors,mobileCanvas,
               browser:await page.evaluate(()=>navigator.userAgent),
               viewerHtmlSha:'1ea406c77a91a0dfcb8d2b1e9c1d7ef5056218d7',
-              modelBlobSha:'0a97c04814126e1ae6f56b6db907ebb093ef615b'
+              modelBlobSha:'d1b44fd46c0ed99e78b9f3ee523eafe3f7e2c0f4'
             };
             fs.writeFileSync('diagnostics/report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
