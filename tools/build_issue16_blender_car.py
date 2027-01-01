@@ -109,7 +109,11 @@ def front_angular_fender(name, side, centre_y):
     outer = [
         (-.98,1.12),(-.88,1.34),(-.70,1.53),(-.52,1.67),
         (-.40,1.73),(-.20,1.75),(0.00,1.75),(.20,1.75),
-        (.40,1.73),(.52,1.67),(.70,1.53),(.88,1.34),(.98,1.12)
+        (.40,1.73),(.52,1.67),(.70,1.53),
+        # The front half becomes a long angular shoulder, tapering down to
+        # the existing nose/body top instead of ending as a separate arch hump.
+        (.88,1.36),(1.05,1.25),(1.22,1.15),
+        (1.40,1.05),(1.58,.94),(1.72,.88)
     ]
     inner = [
         (-.78,1.12),(-.68,1.28),(-.54,1.43),(-.34,1.56),
