@@ -1,0 +1,165 @@
+name: Issue 16 comparison PNG
+on:
+  push:
+    branches:
+      - "preview/issue16-bundled-body-shape-pass-2027-01-01"
+    paths:
+      - ".github/workflows/issue16-comparison.yml"
+permissions:
+  actions: read
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the saved before and after render artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/issue16-before /tmp/issue16-after
+          curl -fL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/18404179180/zip" -o /tmp/before.zip
+          curl -fL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/18406337762/zip" -o /tmp/after.zip
+          unzip -q /tmp/before.zip -d /tmp/issue16-before
+          unzip -q /tmp/after.zip -d /tmp/issue16-after
+          test -s 1798806197771.jpg
+          for view in side front front-three-quarter rear-three-quarter top; do
+            test -s "/tmp/issue16-before/$view.png"
+            test -s "/tmp/issue16-after/$view.png"
+          done
+      - name: Build full-reference and five-view comparison PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          from pathlib import Path
+
+          before = Path("/tmp/issue16-before")
+          after = Path("/tmp/issue16-after")
+          reference_path = Path("1798806197771.jpg")
+          out = Path("comparisons/issue16-bundled-body-shape-reference-before-after.png")
+          out.parent.mkdir(parents=True, exist_ok=True)
+
+          def font(size, bold=False):
+              path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+              return ImageFont.truetype(path, size)
+
+          def fit(im, size):
+              return ImageOps.contain(im.convert("RGB"), size, Image.Resampling.LANCZOS)
+
+          def centered_panel(canvas, im, x, y, w, h, bg=(24, 28, 36)):
+              draw = ImageDraw.Draw(canvas)
+              draw.rectangle((x, y, x+w-1, y+h-1), fill=bg, outline=(110, 120, 135), width=2)
+              fitted = fit(im, (w-24, h-24))
+              px = x + (w-fitted.width)//2
+              py = y + (h-fitted.height)//2
+              canvas.paste(fitted, (px, py))
+
+          def header(canvas, text, x, y, w, h=64, size=34):
+              d = ImageDraw.Draw(canvas)
+              d.rectangle((x, y, x+w, y+h), fill=(231, 236, 243))
+              d.text((x+18, y+12), text, font=font(size, True), fill=(22, 31, 44))
+
+          def panel_title(canvas, text, x, y, w, h=48):
+              d = ImageDraw.Draw(canvas)
+              d.rectangle((x, y, x+w, y+h), fill=(208, 218, 230))
+              d.text((x+14, y+9), text, font=font(25, True), fill=(22, 31, 44))
+
+          ref = Image.open(reference_path).convert("RGB")
+          ref_w = 2040
+          ref_h = round(ref.height * ref_w / ref.width)
+          ref_scaled = ref.resize((ref_w, ref_h), Image.Resampling.LANCZOS)
+
+          # The full sheet remains visible, including every reference car and its printed title.
+          # A separate complete top-car panel is rotated below for matched orientation.
+          W = 2160
+          margin = 60
+          gap = 36
+          full_ref_h = ref_h + 64
+          rows = [
+              ("SIDE VIEW", "No crop: compare against LEFT SIDE and RIGHT SIDE on the full reference sheet.", "side"),
+              ("FRONT VIEW", "No crop: compare against FRONT on the full reference sheet.", "front"),
+              ("FRONT THREE-QUARTER", "The shape sheet has no matching three-quarter view; use its full FRONT and SIDE views as context.", "front-three-quarter"),
+              ("REAR THREE-QUARTER", "The shape sheet has no matching rear three-quarter view; use its full REAR and SIDE views as context.", "rear-three-quarter"),
+          ]
+          pair_w = (W - 2*margin - gap)//2
+          image_h = round(pair_w * 922 / 1280)
+          pair_header_h = 48
+          row_header_h = 64
+          note_h = 42
+          row_h = row_header_h + note_h + pair_header_h + image_h + 34
+
+          # Top comparison uses three complete images: full top-car crop from the sheet,
+          # plus the before and after top renders. All three are rotated 180 degrees.
+          top_crop = ref.crop((490, 125, 1160, 435)).rotate(180, expand=True)
+          top_w = (W - 2*margin - 2*gap)//3
+          top_h = round(top_w * 922 / 1280)
+          top_row_h = row_header_h + pair_header_h + top_h + 34
+
+          total_h = 110 + full_ref_h + 40 + sum(row_h for _ in rows) + top_row_h + 70
+          canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
+          d = ImageDraw.Draw(canvas)
+          d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
+          d.text((margin, 26), "ISSUE 16 — BUNDLED BODY-SHAPE PASS", font=font(48, True), fill=(255,255,255))
+          d.text((margin, 78), "Reference sheet • previous saved draft 3c243660 • new draft run 53151882381", font=font(23), fill=(220,228,238))
+
+          y = 110
+          header(canvas, "FULL REFERENCE SHEET — ALL CARS AND PRINTED TITLES KEPT UNCROPPED", margin, y, W-2*margin, 64, 30)
+          y += 64
+          canvas.paste(ref_scaled, ((W-ref_w)//2, y))
+          y += full_ref_h + 40
+
+          for title, note, name in rows:
+              header(canvas, title, margin, y, W-2*margin, row_header_h, 32)
+              y += row_header_h
+              d = ImageDraw.Draw(canvas)
+              d.text((margin+8, y+8), note, font=font(20), fill=(52, 65, 82))
+              y += note_h
+              x1, x2 = margin, margin + pair_w + gap
+              panel_title(canvas, "BEFORE — 3c243660", x1, y, pair_w)
+              panel_title(canvas, "AFTER — run 53151882381", x2, y, pair_w)
+              y += pair_header_h
+              b = Image.open(before / f"{name}.png").convert("RGB")
+              a = Image.open(after / f"{name}.png").convert("RGB")
+              if b.size != (2000,1440) or a.size != (1280,922):
+                  raise SystemExit(f"Unexpected size for {name}: before={b.size}, after={a.size}")
+              centered_panel(canvas, b, x1, y, pair_w, image_h)
+              centered_panel(canvas, a, x2, y, pair_w, image_h)
+              y += image_h + 34
+
+          header(canvas, "TOP SHAPE — REFERENCE, BEFORE AND AFTER ALL ROTATED 180°", margin, y, W-2*margin, row_header_h, 32)
+          y += row_header_h
+          x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
+          titles = ["REFERENCE — TOP SHAPE (180°)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
+          imgs = [
+              top_crop,
+              Image.open(before / "top.png").convert("RGB").rotate(180),
+              Image.open(after / "top.png").convert("RGB").rotate(180),
+          ]
+          for x, title, im in zip(x_positions, titles, imgs):
+              panel_title(canvas, title, x, y, top_w)
+          y += pair_header_h
+          for x, im in zip(x_positions, imgs):
+              centered_panel(canvas, im, x, y, top_w, top_h)
+          y += top_h + 34
+
+          d = ImageDraw.Draw(canvas)
+          d.text((margin, y+6), "Visual review only: this PNG does not prove hidden mesh joins or manifold integrity.", font=font(20), fill=(52,65,82))
+          canvas.save(out, format="PNG", optimize=True)
+          print(f"Saved {out} — {canvas.width}x{canvas.height}, {out.stat().st_size} bytes")
+          PY
+      - name: Commit comparison PNG on this preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparisons/issue16-bundled-body-shape-reference-before-after.png
+          git commit -m "Add Issue 16 bundled body-shape comparison PNG"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Upload comparison PNG
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue16-bundled-body-shape-comparison
+          path: comparisons/issue16-bundled-body-shape-reference-before-after.png
+          if-no-files-found: error
+          retention-days: 14
