@@ -224,6 +224,24 @@ def canopy_sample(sections, y):
     raise ValueError(f"Canopy Y={y} outside section range")
 
 
+def extrude_glass_pane(mesh, offset):
+    # BMesh face-region extrusion gives the recessed pane a small solid edge.
+    import bmesh
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    faces=list(bm.faces)
+    if faces:
+        result=bmesh.ops.extrude_face_region(bm,geom=faces)
+        new_verts=[element for element in result["geom"] if isinstance(element,bmesh.types.BMVert)]
+        delta=Vector(offset)
+        for vertex in new_verts:
+            vertex.co += delta
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+
+
 def canopy_side_glass(name,side,sections,profile,material):
     verts=[]
     for y,z in profile:
@@ -235,6 +253,7 @@ def canopy_side_glass(name,side,sections,profile,material):
     if side<0:verts.reverse()
     mesh=bpy.data.meshes.new(name+" mesh");mesh.from_pydata(verts,[],[tuple(range(len(verts)))])
     mesh.materials.append(material);mesh.update()
+    extrude_glass_pane(mesh,(-side*.015,0.0,0.0))
     obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
     return obj
 
@@ -247,6 +266,7 @@ def canopy_roof_glass(name,sections,front_y,rear_y,front_fraction,rear_fraction,
     verts=[(-fw,front_y,front[4]-recess),(fw,front_y,front[4]-recess),(rw,rear_y,rear[4]-recess),(-rw,rear_y,rear[4]-recess)]
     mesh=bpy.data.meshes.new(name+" mesh");mesh.from_pydata(verts,[],[(0,1,2,3)])
     mesh.materials.append(material);mesh.update()
+    extrude_glass_pane(mesh,(0.0,0.0,-.015))
     obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
     return obj
 
