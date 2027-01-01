@@ -587,3 +587,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Increase only the TOP camera orthographic scale to 13.2, giving about 9.51 units of vertical view so the complete car and crop padding fit. Keep the already corrected front/rear cameras level. Future related builder/workflow updates should be committed atomically to trigger only one comparison job.
 - **Prevention:** Calculate the top-view vertical field from orthographic scale × render height/width and compare it against full model length plus crop padding. Avoid separate sequential commits that each trigger a comparison workflow.
 - **Impact:** No geometry, materials, wheels, rear parts, main, live site, checkpoint or protected GLB changed during this view QA. The first comparison workflow run succeeded and saved a 2160×5044 image; the duplicate run failed while rebasing the same PNG.
+
+
+## Issue 16 validator scripts unavailable on preview branch (1 January 2027)
+
+- **What happened:** The requested final checks `tools/validate_asset.py` and `tools/compare_silhouettes.py` could not be run.
+- **Cause:** GitHub returned 404 for both exact paths on `preview/issue16-whole-car-cube-rear-arches-window-pass-2027-01-01`; neither file is present at those paths on this branch.
+- **Fix:** No substitute validator was invented. The Blender build's geometry report and visual inspection were used; add the missing scripts or supply their correct paths before a later validation pass.
+- **Prevention:** Check that the named validation scripts exist on the selected branch before claiming a full validation.
+- **Impact:** Topology, BVH intersection/clearance and full silhouette IoU checks remain unverified beyond the wheel/arch clearances and symmetry metrics in `state_summary.json`.
