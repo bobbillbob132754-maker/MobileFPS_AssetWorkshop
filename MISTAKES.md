@@ -605,3 +605,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Removed the extra backslash and confirmed the saved YAML now contains the correct GitHub token expression. The corrected run is 53212538338; its result must be checked before claiming success.
 - **Prevention:** Fetch and inspect workflow YAML after writing it. GitHub expressions must not have a preceding backslash.
 - **Impact:** Only the new preview branch workflow was affected. No asset, main, live site, checkpoint or protected GLB was changed by the failed attempt.
+
+
+## Reference sheet checkout path missing in preview workflow — 1 January 2027
+
+- **What happened:** Corrected run 53212538338 downloaded the baseline scene successfully, then stopped before Blender because the expected PNG was missing from the second checkout folder.
+- **Why:** The reference checkout action completed, but the file was not present at the expected working-tree path. The exact reason was not established from the available step log.
+- **Fix:** Replaced the second checkout with a direct download from the ai-notes branch using the exact file path. The workflow now verifies the Git blob hash and 2576x1449 dimensions before starting Blender.
+- **Prevention:** For a single reference file, fetch the raw branch file to an explicit path and verify both the blob hash and image dimensions; do not assume a second checkout produced the expected working-tree file.
+- **Impact:** No car geometry was built or changed in this failed run. Main, live site, checkpoint and protected GLB remain untouched.
