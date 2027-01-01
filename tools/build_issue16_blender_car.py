@@ -66,10 +66,13 @@ def protected_rear_detail(name):
 
 
 def replaceable_rear_detail(name):
-    low = name.lower()
-    return any(token in low for token in (
+    # Semantic object names use underscores; inherited Blender objects use spaces.
+    # Normalize both forms before deciding which unlocked preview parts to replace.
+    normalized = name.lower().replace("_", " ").replace("-", " ")
+    return any(token in normalized for token in (
         "rear light bar", "rear light block", "rear pink pixel tail strip",
-        "rear diffuser", "rear bumper", "rear lower bumper", "rear bumper bridge"
+        "rear diffuser", "rear bumper", "rear lower bumper", "rear bumper bridge",
+        "rear taillight", "rear tail light"
     ))
 
 
