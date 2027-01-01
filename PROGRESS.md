@@ -535,3 +535,15 @@
 - **Preview/deploy:** Artifact is the fresh visual preview link. The separate Vercel staging project is SSO-protected and currently has no Git-linked projects in the team. No Vercel deploy was made; SSO was not changed. No current-branch browser test or physical Android test was run.
 - **Status:** Unapproved draft, not published. Main/live, checkpoint and protected GLB untouched.
 - **Next:** Separate lighting-only review is needed to balance both sides before another geometry decision. Any later cabin shape edit requires a new measured plan and user approval.
+
+
+## 1 January 2027 — Issue 16 side-glass lighting balanced
+
+- **Latest Issue 16 work branch:** `preview/issue-16-blue-purple-blender-car-symmetric-lighting-2027-01-01`, builder commit `439e2bfbece643f9bc043fe718bfe75010d0c7d5`; progress recorded on that branch at `f4669f512f3af70fb833fbb09afafc76306efd32`.
+- **Latest render:** [Actions run 53129755546](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53129755546), artifact [18397557691](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53129755546/artifacts/18397557691). Seven 2000×1440 PNGs; Eevee 32 samples; level side cameras. Build, size checks, Blender save and GLB export passed.
+- **Lighting change:** Mirrored the two neutral side key lights at X=±6 with matching position, size, strength and colour; matched neutral fills at X=±8; moved blue rim, lower fill and magenta accent to the centre line. No geometry or material definitions changed.
+- **Visual result:** Opened contact sheet, both side renders, front-three-quarter, front, rear and top. Both side windows now look consistently dark navy/blue; the previous purple-versus-blue difference is removed. Blue/purple body and pink accents remain visible. The front windscreen is still bluer/brighter than the reference dark graphite glass; this may need separate material/reflection tuning.
+- **Reference gaps still visible:** Front fascia is too flat and the small separated light pixels do not match the reference's large V-shaped stepped lights; side door/armour panels and magenta circuit path are too plain; rear fascia/spoiler is simplified; roof hologram arrangement lacks some reference structure. The cabin/window transition remains simplified. No shape change in this lighting round.
+- **Preview access blocker:** Vercel Git project creation failed because a GitHub Login Connection is missing. No new deployment was made and the existing Vercel SSO/protection settings remain unchanged. The Actions artifact is a render-file preview, not an interactive viewer. No physical Android test.
+- **Status:** Draft only, not approved or published. Main/live, checkpoint and protected GLB are untouched.
+- **Next plan:** Work through one shape group at a time, starting with the front fascia/nose and stepped headlight surround. Use Issue 16 front and three-quarter references, align against the side-view wheelbase, mark measurements exact/estimated, show a table, and wait for user approval before changing geometry.
