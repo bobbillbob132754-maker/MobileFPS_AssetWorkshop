@@ -1,0 +1,41 @@
+name: Issue 16 one-time GLB export
+on:
+  push:
+    branches:
+      - "preview/issue-16-interactive-viewer-*"
+    paths:
+      - ".github/workflows/issue16-export-glb-once.yml"
+      - "tools/export_issue16_glb.py"
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Download the already-built Blender draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 53117880133 --repo "$GITHUB_REPOSITORY" --name issue-16-blue-purple-blender-draft --dir build-input
+          test -s build-input/issue-16-blue-purple-voxel-car.blend
+      - name: Install Blender for one-time GLB export
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1
+      - name: Export the existing model to GLB
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
+          test -s src/issue16-car.glb
+      - name: Save the preview model on this preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/issue16-car.glb
+          git commit -m "Add Issue 16 GLB for interactive preview"
+          git push origin "HEAD:$GITHUB_REF_NAME"
