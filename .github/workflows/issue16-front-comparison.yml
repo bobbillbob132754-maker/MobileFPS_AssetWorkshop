@@ -102,3 +102,5 @@ jobs:
           git add comparisons/issue16-front-reference-before-after.png
           git commit -m "Add Issue 16 front reference comparison"
           git push origin "HEAD:$GITHUB_REF_NAME"
+
+# Trigger comparison workflow from the preview branch.
