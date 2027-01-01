@@ -604,3 +604,13 @@
 - Report contains no page errors, console errors, failed requests or HTTP errors. Opened the after side, rear and top captures and the before side capture. The rear arch appears on both sides in the phone side view; the rear and top views show no obvious missing parts.
 - Screenshot artifact: [18404449797](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149433265/artifacts/18404449797).
 - This is software-rendered Chromium, not a physical Android GPU/touch test. The earlier live log-download 404 was a log-access issue only; the workflow itself passed.
+
+
+## 1 January 2027 — Issue 16 Blender draft-render workflow speed change
+
+- **User-approved scope:** Workflow-only change on a fresh branch. Keep EEVEE at 32 samples; draft renders at 1280×922 and only selected views; final mode renders all seven views at 2000×1440. Blender caching is explicitly deferred to a separate task.
+- **Branch:** `preview/issue16-blender-draft-render-speed-2027-01-01`, created from the latest rear-fender draft head `3c24366023034eb0e934226123108667c64eb3c2`.
+- **Files changed:** `.github/workflows/issue16-blender-car.yml` and `tools/build_issue16_blender_car.py` only. Builder now accepts `ISSUE16_RENDER_MODE=draft|final`; draft uses 1280×922 and `ISSUE16_RENDER_VIEWS`; final ignores the view filter and renders all seven at 2000×1440. Workflow dispatch exposes draft/final and a comma-separated draft view list. Default draft views are side, opposite-side, rear, rear-three-quarter and top (appropriate to the current rear-arch draft); this list can be changed per dispatch.
+- **Preserved:** EEVEE 32 samples; model geometry code and materials; main; checkpoint; protected GLB. Main was checked and remains `d8549a5dbb22e86b132f6946ae5c4989b361f035`. No cache changes were made.
+- **Test status:** Push-triggered GitHub Actions run `53150406544` started on the new branch. At the last check it was still in the Blender installation step; render output, selected-view count, final-mode behaviour and run completion are not yet verified. Do not claim the workflow change passed until this run completes and its artifacts are checked.
+- **Status:** Workflow change saved; not published or merged. No car geometry edit was made. Blender caching remains deferred.
