@@ -430,3 +430,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Cause:** The crop boxes were defined against a 1648x928 display-sized view but applied directly to the 2688x1512 source image. The x/y scale factors were not applied.
 - **Fix:** Scale x and y crop coordinates independently from 1648x928 to the actual source dimensions before cropping. Adjusted the front and front three-quarter boxes so each complete reference car is inside its panel. The car build, model, before/after render crops and labels are unchanged.
 - **Prevention:** Read the source image's native dimensions before applying pixel coordinates; state the coordinate basis and scale crop boxes from that basis to native pixels. Open the final generated comparison image, not only its workflow result, before calling the crop fix visually checked.
+
+
+### Issue 16 hood viewer screenshot timeout — 1 January 2027
+
+- **What happened:** Viewer check run 53134869757 loaded the model and captured phone-view images, but a later Playwright screenshot call failed after its default 30-second timeout.
+- **Cause found:** The failing step was the screenshot stage, not Blender setup, the local file server or model loading. The run log reports `page.screenshot: Timeout 30000ms exceeded` while waiting for the screenshot operation to finish.
+- **Fix attempted:** Kept the existing hood viewer workflow. Increased phone screenshot timeouts to 90 seconds, disabled animations during capture, and removed extra desktop screenshots because the required review output is the phone-sized capture. The repaired workflow was pushed in commit e0fa5b1860df737a9b9e30e24405d8c480dcc454; its fresh run is 53135606590.
+- **Prevention:** Keep the phone-sized screenshots as the required capture set, allow a longer capture window, and avoid adding unnecessary desktop WebGL screenshots to the same job.
+- **Verification status:** The repaired run was still in progress at the time this note was written. Do not call the workflow fixed until that run finishes successfully and the screenshots are opened.
