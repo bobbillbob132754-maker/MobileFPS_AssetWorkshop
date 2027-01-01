@@ -330,3 +330,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Remaining blocker:** The new project's default SSO protection is enabled. The web inspection tool could not open the protected URL, so the page, GLB display, controls and phone experience are not visually verified. Do not create a protection-bypass share link or change SSO settings without the user's explicit permission.
 - **Prevention:** For file-based Vercel uploads, use `target: staging` (not `preview`) to avoid the first-deployment production default. Inspect the returned target and project SSO state, then verify the actual page before calling it a working preview.
 - **Impact:** The existing `new-car-model-preview` project, its domains, SSO settings, main/live site, checkpoint, protected GLB and car geometry remain unchanged. The new isolated project has one initial production-target deployment and the current READY staging deployment; neither is the existing live site.
+
+
+### Issue 16 viewer diagnostics runner — 1 January 2027
+- **What happened:** First browser-test run 53121026719 failed before Chromium installation because GitHub's current `ubuntu-latest` runner resolved to Ubuntu 26.04, which Playwright 1.55 does not support.
+- **Cause:** The runner image moved beyond the OS versions supported by the pinned Playwright browser package.
+- **Fix:** Pinned the isolated diagnostics workflow to `ubuntu-24.04` and Node 24. The second run, 53121075726, passed all automated checks and uploaded the screenshot artifact.
+- **Prevention:** Pin browser-test runners to a Playwright-supported Ubuntu image; do not use a floating `ubuntu-latest` for a pinned browser version without checking compatibility.
+- **Impact:** Only the diagnostics workflow changed. No car geometry, Blender asset, GLB, live site, main branch, checkpoint or protected asset changed.
