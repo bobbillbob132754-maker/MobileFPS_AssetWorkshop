@@ -448,3 +448,9 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Kept the original render artifact (ID 18400277573). Added an isolated save workflow that downloads that exact artifact, validates its GLB header and byte length, and rebases before pushing. Corrected the nested artifact path. Save run 53136382882 passed and committed the GLB as `54b154e`.
 - **Prevention:** Use a dedicated save workflow with the exact artifact/run IDs, inspect the downloaded directory structure, and rebase before pushing when other branch workflows may update notes or workflow files.
 - **Verification status:** The fresh viewer run 53136421344 and comparison workflow run 53136442292/53136450572 were still in progress/pending when this note was appended. Do not claim the fresh phone check or comparison PNG is complete until those runs finish and their images are opened.
+
+
+### Issue 16 hood verification status update — 1 January 2027
+
+- The earlier hood screenshot/GLB entry above was written while the recovery checks were still running. Later results supersede that pending status: fresh viewer run [53136421344](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53136421344) passed against the saved hood GLB; comparison run [53136950367](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53136950367) passed and the generated comparison image was opened. The top-reference orientation run [53138052710](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53138052710) also passed.
+- This resolves the pending workflow status only. The hood remains an unapproved draft; physical Android GPU/touch testing remains untested. No fender edit or publication is implied.
