@@ -103,6 +103,56 @@ def glass_panel(name, side, corners, material):
     obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
     return obj
 
+def front_angular_fender(name, side, centre_y):
+    # Closed, stepped arch shell extruded across the original fender width.
+    # The inner contour clears the unchanged 0.76-radius front tyre.
+    outer = [
+        (-.98,1.12),(-.88,1.34),(-.70,1.53),(-.52,1.67),
+        (-.40,1.73),(-.20,1.75),(0.00,1.75),(.20,1.75),
+        (.40,1.73),(.52,1.67),(.70,1.53),(.88,1.34),(.98,1.12)
+    ]
+    inner = [
+        (-.78,1.12),(-.68,1.28),(-.54,1.43),(-.34,1.56),
+        (-.17,1.63),(0.00,1.66),(.17,1.63),(.34,1.56),
+        (.54,1.43),(.68,1.28),(.78,1.12)
+    ]
+    outline = outer + list(reversed(inner))
+    count = len(outline)
+
+    # Keep the same 0.48-unit width and lateral position as the old crown.
+    x_values = sorted((side*1.507, side*1.987))
+    verts = [(x, centre_y+dy, z) for x in x_values for dy,z in outline]
+    faces = [tuple(range(count)), tuple(reversed(range(count,2*count)))]
+    for i in range(count):
+        j=(i+1)%count
+        faces.append((i,j,count+j,count+i))
+
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],faces)
+    mesh.materials.append(blue)
+    mesh.materials.append(blue_hi)
+    mesh.update()
+
+    # Use the brighter existing blue on the outer wheel-side face only.
+    outer_cap = 1 if side > 0 else 0
+    mesh.polygons[outer_cap].material_index = 1
+
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new("Small voxel arch edge","BEVEL")
+    bevel.width=.018
+    bevel.segments=1
+
+    # Recalculate the closed shell normals without changing its outline.
+    import bmesh
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    return obj
+
 # Chassis and low wide underbody.
 cube("Chassis | central tub",(0,0,0.62),(3.35,7.25,.48),graphite,.12)
 cube("Floor pan",(0,-.05,.42),(3.55,6.7,.18),blue_dark,.04)
@@ -200,10 +250,15 @@ for x in (-1.92,1.92):
       ang=2*math.pi*k/5
       yy=y+math.sin(ang)*.27; zz=.83+math.cos(ang)*.27
       cube("Wheel spoke",(x+side*.31,yy,zz),(.07,.09,.33),blue_hi,.025)
-    # segmented fender crown and front/rear arch shoulders
-    cube("Fender crown",(x*0.91,y,1.68),(.48,1.52,.22),blue_hi,.055)
-    cube("Fender front stair",(x*.91,y+.66,1.48),(.48,.34,.34),blue,.04)
-    cube("Fender rear stair",(x*.91,y-.66,1.48),(.48,.34,.34),blue,.04)
+    if y == wheel_y[0]:
+      # Only the two front fenders use the new angular arch shell.
+      front_angular_fender("Front fender | angular wheel arch",side,y)
+    else:
+      # Rear fenders remain the exact original three-block shape.
+      cube("Fender crown",(x*0.91,y,1.68),(.48,1.52,.22),blue_hi,.055)
+      cube("Fender front stair",(x*.91,y+.66,1.48),(.48,.34,.34),blue,.04)
+      cube("Fender rear stair",(x*.91,y-.66,1.48),(.48,.34,.34),blue,.04)
+    # Existing neon markers and their material/colour are retained unchanged.
     cube("Fender neon marker",(x*1.03,y,1.78),(.08,.75,.045),pink,.01)
 
 # Cabin: angular low canopy with windshield, roof and side windows.
