@@ -2,13 +2,14 @@ name: Issue 16 viewer diagnostics
 
 on:
   push:
-    branches: [preview/issue-16-interactive-viewer-2027-01-01]
+    branches: [preview/issue-16-reference-camera-fix-2027-01-01]
     paths:
       - ".github/workflows/issue16-viewer-diagnostics.yml"
+      - "src/index.html"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   browser-check:
@@ -18,7 +19,54 @@ jobs:
       - name: Check out the exact preview branch
         uses: actions/checkout@v4
         with:
-          ref: preview/issue-16-interactive-viewer-2027-01-01
+          ref: preview/issue-16-reference-camera-fix-2027-01-01
+
+      - name: Keep the exact Issue 16 sheets beside this asset
+        run: |
+          mkdir -p reference/issue16
+          curl --fail --location --silent --show-error \
+            "https://github.com/user-attachments/assets/c73e2f8d-3c0e-4cc7-a3ea-37e0f6c8d0f6" \
+            --output reference/issue16/turnaround.jpg
+          curl --fail --location --silent --show-error \
+            "https://github.com/user-attachments/assets/3aad31ef-1440-4063-8871-e428ef24752b" \
+            --output reference/issue16/exploded-build-steps.jpg
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for name in ["turnaround.jpg", "exploded-build-steps.jpg"]:
+              path = Path("reference/issue16") / name
+              if path.stat().st_size < 10000:
+                  raise SystemExit(f"{name}: download is unexpectedly small")
+              with Image.open(path) as image:
+                  if image.format != "JPEG" or image.size != (2688, 1512):
+                      raise SystemExit(f"{name}: expected 2688x1512 JPEG; got {image.format} {image.size}")
+                  print(f"Verified {name}: {image.format} {image.width}x{image.height}, {path.stat().st_size} bytes")
+          PY
+          cat > reference/issue16/README.md <<'EOF'
+          # Issue 16 — Blue and Purple Voxel Car References
+
+          These are the exact two images attached to GitHub Issue #16:
+          https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/issues/16
+
+          - `turnaround.jpg` is the final appearance target: front, side, rear, front three-quarter and top views, including the shape, proportions, blue/purple palette, lights, wheels, spoiler and roof accessories.
+          - `exploded-build-steps.jpg` is the assembly guide. It shows the construction layers and six build stages.
+
+          Use the two sheets together. The turnaround controls how the finished asset should look; the exploded sheet explains how the voxel parts fit together. The older Issue 15 references in the parent `reference/` folder are for a different car and must not replace these Issue 16 images.
+
+          No underside view was supplied. Keep underside details marked as unverified rather than guessing.
+          EOF
+          sha256sum reference/issue16/*.jpg | tee /tmp/issue16-reference-sha256.txt
+          git add reference/issue16
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "Issue 16 reference sheets were already saved."
+          else
+            git commit -m "Save exact Issue 16 reference sheets"
+            git push origin HEAD:preview/issue-16-reference-camera-fix-2027-01-01
+          fi
 
       - name: Set up Node
         uses: actions/setup-node@v4
