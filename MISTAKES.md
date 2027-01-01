@@ -423,3 +423,10 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Prevention:** When comparing mirrored reflective surfaces, balance the main side keys as well as adding fill. Check both side views directly; do not judge from only the front three-quarter view.
 - **Impact:** Lighting only. Geometry and material definitions were unchanged. The preview is not approved or published.
 
+
+
+### Issue 16 comparison reference crops used display pixels as native pixels — 1 January 2027
+- **What happened:** The comparison PNG's two Issue 16 reference panels showed mostly blank background, clipped heading text and only small fragments of the cars. The label spacing was correct.
+- **Cause:** The crop boxes were defined against a 1648x928 display-sized view but applied directly to the 2688x1512 source image. The x/y scale factors were not applied.
+- **Fix:** Scale x and y crop coordinates independently from 1648x928 to the actual source dimensions before cropping. Adjusted the front and front three-quarter boxes so each complete reference car is inside its panel. The car build, model, before/after render crops and labels are unchanged.
+- **Prevention:** Read the source image's native dimensions before applying pixel coordinates; state the coordinate basis and scale crop boxes from that basis to native pixels. Open the final generated comparison image, not only its workflow result, before calling the crop fix visually checked.
