@@ -718,3 +718,9 @@
 - **Not checked:** No geometry validator or silhouette scorer was run (not requested); no physical phone display/GPU check; no hidden intersection/manifold check.
 - **Protection:** No car builder geometry source, main, live site, checkpoint, lighting, colours or protected GLB was changed. Only the new preview branch's mapping script, capped workflow, comparison image and requested project notes were changed. Nothing merged, published or approved.
 - **Status:** Stop here. Do not run again or attempt a calibration/colour correction until the user gives a new instruction.
+
+### Run-count correction — speed-fix workflow (1 January 2027)
+
+- Final run-list check found two push runs, not one: 53216407068 (head 6ddd4bce2e833002171b088f9eec43677264fdd0) and 53216486919 (head 2b345e5d2dfb5baed90021d753095f61e18390d4). Both completed successfully before their job-level 10-minute limits, and all steps passed.
+- The second run was unintentionally triggered by the separate workflow-comment commit, which matched the same push branch/path filter. The first run was delayed in the run-list response; the second trigger commit was made before that first run appeared. This was a process mistake: the user authorised one run only.
+- No third run or retry was started. The final branch image path and blob SHA remain verified. No car geometry, main, live site, checkpoint or protected GLB changes were made.
