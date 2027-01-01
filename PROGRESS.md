@@ -379,3 +379,14 @@
 - **Next:** Review the new phone preview against Issue 16. After the user chooses one of the visible remaining shape mismatches, handle it as a separate shape-only round using the matching Issue 16 front/side/top references and the SHAPE_CHECK_SKILL.md process.
 
 - **Current staging URL:** After both verification jobs passed, deployed the exact tested viewer and unchanged GLB as READY staging deployment `dpl_sNbAvFWBkd5d9r79taV35FySFegA` at [open the high-resolution Issue 16 preview](https://issue-16-blue-purple-preview-eu0gq3lkr-new-project-d9d8.vercel.app/). The Vercel project reports `live:false`, target `staging`; project SSO remains enabled and unchanged. The URL itself was not opened by the automated browser because the page is SSO-protected. The exact source files were covered by the passing local browser run.
+
+
+## Issue 16 cabin window draft — 1 January 2027
+
+- User approved an isolated cabin-only correction. The current draft changes only the two side-window panel polygons; roof canopy, roof accessories, body, wheels and material definitions were left unchanged.
+- New preview branch: `preview/issue-16-blue-purple-blender-car-cabin-2027-01-01`.
+- Build run `53125770237` passed. Seven PNGs (front three-quarter, side, opposite side, front, rear, rear three-quarter and top) were verified at 2000×1440. The Blender file and exported preview GLB were also produced. Artifact `18395867701` contains the seven renders, editable .blend, GLB and exact Issue 16 reference sheets.
+- Latest branch commit after successful export: `72fc5917fa719432b2108f1b81834ab9ba19577e`.
+- I opened the seven-view contact sheet, both side renders and Issue 16 turnaround reference. The side panels are still visually uneven/too bright in the render and the overall cabin silhouette remains taller and more angular than the reference. This draft is not approved and has not been deployed.
+- User requested fewer than 64 render samples next time because the render took too long. Apply 32 samples on the next render pass unless the user asks otherwise; do not alter this completed run.
+- Next: diagnose the panel appearance and cabin silhouette against the front/side/top reference, make at most one further targeted correction, then rerender and visually inspect. Do not deploy until the visual check passes.
