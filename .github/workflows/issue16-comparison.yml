@@ -2,7 +2,7 @@ name: Issue 16 comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-fastback-front-wedge-shape-pass-2027-01-01"
+      - "preview/issue16-fastback-skirts-splitter-pass-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
       - "tools/build_issue16_blender_car.py"
@@ -21,20 +21,21 @@ jobs:
       - name: Download baseline and matching after-render artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_BRANCH: "preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01"
+          BASELINE_RUN_ID: "53158292955"
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
-          BASELINE_RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$BASELINE_BRANCH" --status success --limit 10 --json databaseId --jq '.[0].databaseId')"
+          # Render source is exactly equivalent to the immediate parent 923e49f:
+          # builder and Blender workflow blobs match the parent tree byte-for-byte.
           test -n "$BASELINE_RUN_ID"
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --limit 1 --json databaseId --jq '.[0].databaseId')"
+            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --commit "$GITHUB_SHA" --limit 10 --json databaseId --jq '.[0].databaseId')"
             if [ -n "$RUN_ID" ]; then
               break
             fi
-            echo "Waiting for the push-triggered Blender build to appear (attempt $attempt)."
+            echo "Waiting for the Blender build for this exact push SHA to appear (attempt $attempt)."
             sleep 5
           done
           test -n "$RUN_ID"
@@ -58,7 +59,7 @@ jobs:
           before = Path("/tmp/issue16-before")
           after = Path("/tmp/issue16-after")
           reference_path = Path("1798806197771.jpg")
-          out = Path("comparisons/issue16-cabin-sills-bundled-reference-before-after.png")
+          out = Path("comparisons/issue16-fastback-skirts-splitter-reference-before-after.png")
           out.parent.mkdir(parents=True, exist_ok=True)
 
           def font(size, bold=False):
@@ -132,8 +133,8 @@ jobs:
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
           d = ImageDraw.Draw(canvas)
           d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
-          d.text((margin, 26), "ISSUE 16 — FASTBACK / WINDOW / FRONT-WEDGE SHAPE PASS", font=font(43, True), fill=(255,255,255))
-          d.text((margin, 78), "Full registered reference • baseline 0f00cbc • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
+          d.text((margin, 26), "ISSUE 16 — FASTBACK / SIDE INTAKE / SPLITTER SHAPE PASS", font=font(43, True), fill=(255,255,255))
+          d.text((margin, 78), "Full registered reference • baseline 923e49f • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
 
           y = 110
           header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
@@ -148,7 +149,7 @@ jobs:
               d.text((margin+8, y+8), note, font=font(20), fill=(52, 65, 82))
               y += note_h
               x1, x2 = margin, margin + pair_w + gap
-              panel_title(canvas, "BEFORE — BASELINE a52bf006", x1, y, pair_w)
+              panel_title(canvas, "BEFORE — BASELINE 923e49f", x1, y, pair_w)
               panel_title(canvas, "AFTER — NEW BUNDLED DRAFT", x2, y, pair_w)
               y += pair_header_h
               b = Image.open(before / f"{name}.png").convert("RGB")
@@ -162,11 +163,11 @@ jobs:
           header(canvas, "TOP SHAPE — ALL THREE IMAGES FACE THE SAME WAY (FRONT POINTS DOWN)", margin, y, W-2*margin, row_header_h, 30)
           y += row_header_h
           x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
+          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (native)", "AFTER — TOP (native)"]
           imgs = [
               top_crop,
-              Image.open(before / "top.png").convert("RGB").rotate(180, expand=True),
-              Image.open(after / "top.png").convert("RGB").rotate(180, expand=True),
+              Image.open(before / "top.png").convert("RGB"),
+              Image.open(after / "top.png").convert("RGB"),
           ]
           for x, title, im in zip(x_positions, titles, imgs):
               panel_title(canvas, title, x, y, top_w)
@@ -198,7 +199,7 @@ jobs:
       - name: Upload comparison PNG
         uses: actions/upload-artifact@v4
         with:
-          name: issue16-cabin-sills-bundled-comparison
+          name: issue16-fastback-skirts-splitter-comparison
           path: comparisons/issue16-cabin-sills-bundled-reference-before-after.png
           if-no-files-found: error
           retention-days: 14

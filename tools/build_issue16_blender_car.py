@@ -71,6 +71,61 @@ def body_shell(name, sections, bottom, material):
     bevel=obj.modifiers.new("Fine voxel edge","BEVEL"); bevel.width=.035; bevel.segments=1
     return obj
 
+def side_prism(name, side, inner_x, outer_x, profile, material, bevel=.018):
+    # Closed side panel extruded across X; profile points are (Y,Z).
+    import bmesh
+    xs=sorted((side*inner_x, side*outer_x))
+    count=len(profile)
+    verts=[(xs[0],y,z) for y,z in profile]+[(xs[1],y,z) for y,z in profile]
+    faces=[tuple(range(count)),tuple(reversed(range(count,2*count)))]
+    for i in range(count):
+        j=(i+1)%count
+        faces.append((i,j,count+j,count+i))
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],faces)
+    mesh.materials.append(material)
+    mesh.update()
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    if bevel:
+        edge=obj.modifiers.new("Fine angled panel edges","BEVEL")
+        edge.width=bevel
+        edge.segments=1
+    return obj
+
+def plan_prism(name, outline, bottom_z, top_z, material, bevel=.02):
+    # Closed splitter/chin slab extruded vertically from an XY outline.
+    import bmesh
+    count=len(outline)
+    verts=[(x,y,bottom_z) for x,y in outline]+[(x,y,top_z) for x,y in outline]
+    faces=[tuple(range(count)),tuple(reversed(range(count,2*count)))]
+    for i in range(count):
+        j=(i+1)%count
+        faces.append((i,j,count+j,count+i))
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],faces)
+    mesh.materials.append(material)
+    mesh.update()
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    if bevel:
+        edge=obj.modifiers.new("Chamfered chin edge","BEVEL")
+        edge.width=bevel
+        edge.segments=1
+    return obj
+
 def hood_shell(name, sections, material):
     # Solid low-profile hood panel. Each section is (Y, half-width, underside-Z, top-Z).
     verts=[]
@@ -264,8 +319,16 @@ def rear_angular_fender(name, side, centre_y):
 # Chassis and low wide underbody.
 cube("Chassis | central tub",(0,0,0.62),(3.35,7.25,.48),graphite,.12)
 cube("Floor pan",(0,-.05,.42),(3.55,6.7,.18),blue_dark,.04)
-cube("Front splitter",(0,3.88,.42),(4.15,.62,.18),graphite,.035)
-cube("Splitter blue lip",(0,4.12,.5),(3.85,.12,.12),blue_hi,.025)
+# Broad swept chin with clipped corners; the front wheels and fascia stay unchanged.
+plan_prism("Front splitter | swept wide chin",[
+    (-1.78,3.43),(1.78,3.43),(1.98,3.63),(2.06,3.98),
+    (1.84,4.27),(1.43,4.43),(.86,4.47),(-.86,4.47),
+    (-1.43,4.43),(-1.84,4.27),(-2.06,3.98),(-1.98,3.63)
+],.32,.445,graphite,.025)
+plan_prism("Splitter blue centre lip",[
+    (-.84,3.66),(.84,3.66),(1.02,3.84),(1.04,4.18),
+    (.78,4.39),(-.78,4.39),(-1.04,4.18),(-1.02,3.84)
+],.445,.495,blue_hi,.018)
 cube("Rear diffuser",(0,-3.85,.45),(3.9,.58,.22),graphite,.04)
 for x in (-1.35,1.35):
     cube("Side sill",(x,0,.68),(.42,5.55,.48),blue_dark,.06)
@@ -275,8 +338,15 @@ for x in (-1.35,1.35):
 # Low connected rocker panels bridge the gap between the front and rear arch feet.
 # Their ends overlap the arch bases slightly, but stop short of each tyre's swept envelope.
 for side in (-1,1):
-    cube("Connected lower side skirt",(side*1.58,-.09,.94),(.22,2.99,.26),blue_dark,.035)
-    cube("Side skirt upper shoulder",(side*1.60,-.09,1.08),(.18,2.91,.10),blue,.022)
+    # A tapered rocker follows the body line and stops clear of both tyre envelopes.
+    side_prism("Angular lower side skirt",side,1.42,1.56,[
+        (1.40,.78),(1.25,1.02),(.94,1.10),(-.90,1.09),
+        (-1.28,.98),(-1.52,.76),(-1.34,.72),(1.18,.72)
+    ],blue_dark,.018)
+    side_prism("Skirt upper shoulder",side,1.50,1.60,[
+        (1.24,1.04),(.94,1.16),(-.82,1.15),(-1.20,1.03),
+        (-1.30,.98),(-.86,1.10),(.91,1.12),(1.30,1.02)
+    ],blue,.012)
 
 # Main body as stepped voxel-like blocks, tapering at nose and tail.
 body_shell("Main tapered voxel body",[
@@ -390,11 +460,28 @@ hood_shell("Roof raised centre",[
     (-1.12,.52,1.88,1.95)],blue_hi)
 rear_glass=cube("Rear glass",(0,-1.68,1.76),(2.12,.70,.075),glass,.025)
 rear_glass.rotation_euler[0]=math.radians(35)
+# Close the remaining rear-cabin step with a shallow fastback ramp into the existing deck.
+hood_shell("Fastback rear-haunch deck transition",[
+    (-1.72,1.06,1.40,1.70),
+    (-1.95,1.20,1.40,1.66),
+    (-2.17,1.36,1.38,1.63),
+    (-2.34,1.48,1.37,1.62)
+],blue)
 for side in (-1,1):
     x=side*1.275
     glass_panel("Side fastback trapezoid glass",side,[(1.52,1.68),(.34,2.08),(-1.18,1.90),(-1.98,1.56)],glass)
     cube("Window blue centre pillar",(x,-.22,1.93),(.12,.14,.40),blue_hi,.018)
-    cube("Door side armour",(side*1.66,-.47,1.43),(.18,1.55,.30),blue,.035)
+    # Tapered side armour with a framed dark intake recess; mirrored on both sides.
+    side_prism("Angled side armour panel",side,1.56,1.72,[
+        (.34,1.31),(.18,1.56),(-.78,1.53),(-1.12,1.42),
+        (-1.23,1.33),(-1.08,1.28),(.18,1.28)
+    ],blue,.022)
+    intake_profile=[(-.08,1.47),(-.20,1.49),(-.78,1.43),(-.94,1.37),(-.80,1.33),(-.12,1.36)]
+    side_prism("Recessed angled side intake",side,1.704,1.731,intake_profile,blue_dark,.004)
+    for i in range(len(intake_profile)):
+        y0,z0=intake_profile[i]
+        y1,z1=intake_profile[(i+1)%len(intake_profile)]
+        beam("Raised blue side-intake surround",(side*1.755,y0,z0),(side*1.755,y1,z1),.022,blue_hi)
     cube("Door magenta circuit strip",(side*1.76,-.55,1.58),(.065,1.28,.075),pink,.01)
     cube("Door cyan short strip",(side*1.78,.25,1.53),(.065,.42,.05),cyan,.01)
     side_steps=[(.98,1.48),(.72,1.53),(.46,1.57),(.20,1.53),(-.06,1.48),(-.32,1.46),(-.58,1.49),(-.84,1.55)]
