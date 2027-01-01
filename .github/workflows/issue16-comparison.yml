@@ -20,8 +20,9 @@ jobs:
           mkdir -p /tmp/issue16-before /tmp/issue16-after
           curl -fL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/18406337762/zip" -o /tmp/before.zip
           unzip -q /tmp/before.zip -d /tmp/issue16-before
-          RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$GITHUB_REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$GITHUB_REF_NAME" --limit 1 --json databaseId --jq '.[0].databaseId')"
           test -n "$RUN_ID"
+          gh run watch "$RUN_ID" --exit-status
           gh run download "$RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-after
           test -s 1798806197771.jpg
           for view in side front front-three-quarter rear-three-quarter top; do
