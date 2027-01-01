@@ -75,6 +75,10 @@ def glass_panel(name, side, corners, material):
     # Flat trapezoid panel on the car's side: corners are (Y, Z) pairs.
     x=side*1.275
     verts=[(x,y,z) for y,z in corners]
+    # Reverse the face winding on the negative-X side so each glass outer face
+    # has an outward-facing normal rather than both sides pointing +X.
+    if side < 0:
+        verts.reverse()
     mesh=bpy.data.meshes.new(name+" mesh")
     mesh.from_pydata(verts,[],[(0,1,2,3)]); mesh.materials.append(material); mesh.update()
     obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
