@@ -390,3 +390,16 @@
 - I opened the seven-view contact sheet, both side renders and Issue 16 turnaround reference. The side panels are still visually uneven/too bright in the render and the overall cabin silhouette remains taller and more angular than the reference. This draft is not approved and has not been deployed.
 - User requested fewer than 64 render samples next time because the render took too long. Apply 32 samples on the next render pass unless the user asks otherwise; do not alter this completed run.
 - Next: diagnose the panel appearance and cabin silhouette against the front/side/top reference, make at most one further targeted correction, then rerender and visually inspect. Do not deploy until the visual check passes.
+
+
+## Issue 16 cabin side-camera diagnostic — 1 January 2027
+
+- **Goal:** Make the two side renders level with the car so the cabin outline can be compared fairly with the Issue 16 side view. No car geometry or materials are changed in this diagnostic.
+- **Branch:** `preview/issue-16-blue-purple-blender-car-cabin-level-side-check-2027-01-01`, based on cabin draft commit `4e4a509daaec6fe7476cc839aeceaba0f33a39bd`.
+- **Source change:** Commit `18802e0a4ebfe553b34d58d516e768f83cb8232e` changes only `tools/build_issue16_blender_car.py`: sets EEVEE render samples to 32 and levels the side and opposite-side camera positions at Z=1.2, matching their look-at height. All seven views remain 2000×1440.
+- **Why:** The previous side cameras were at Z=4.5 looking at Z=1.2 (a downward angle). The new side views are level; this is a camera correction, not a shape correction.
+- **Build:** GitHub Actions run [53127393021](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53127393021) started successfully. Blender and reference downloads completed. At the time of this log the seven-view render step remained in progress; no artifact had appeared yet.
+- **Checks:** Source change and workflow trigger branch filter were inspected. No output image from this diagnostic has been opened, so no visual result is claimed.
+- **Not checked:** New side/front/top renders, reference overlays, GLB export, interactive browser preview, actual Android phone display/touch, underside (no underside reference).
+- **Status:** Diagnostic only. No car geometry, materials, GLB, main/live site, checkpoint or protected GLB changed. Not approved and not published.
+- **Next:** Open and compare the new seven renders once the workflow artifact is available. Do not make another shape edit until that view check is complete.
