@@ -1,8 +1,8 @@
-name: Issue 16 comparison PNG
+name: Issue 16 major upper-body comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-fastback-cpillar-haunch-pass-2027-01-01"
+      - "preview/issue16-major-fastback-cabin-rebuild-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
       - "tools/build_issue16_blender_car.py"
@@ -21,12 +21,11 @@ jobs:
       - name: Download baseline and matching after-render artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53160672710"
+          BASELINE_RUN_ID: "53184378131"
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
-          # Render source is exactly equivalent to the immediate parent 06fda14:
-          # builder and Blender workflow blobs match the parent tree byte-for-byte.
+          # Before images are the saved five-view renders from base commit 77db2d9.
           test -n "$BASELINE_RUN_ID"
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           RUN_ID=""
@@ -60,7 +59,7 @@ jobs:
           before = Path("/tmp/issue16-before")
           after = Path("/tmp/issue16-after")
           reference_path = Path("1798806197771.jpg")
-          out = Path("comparisons/issue16-fastback-cpillar-haunch-reference-before-after.png")
+          out = Path("comparisons/issue16-major-fastback-cabin-rebuild-reference-before-after.png")
           out.parent.mkdir(parents=True, exist_ok=True)
 
           def font(size, bold=False):
@@ -134,8 +133,8 @@ jobs:
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
           d = ImageDraw.Draw(canvas)
           d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
-          d.text((margin, 26), "ISSUE 16 — FASTBACK / C-PILLAR / REAR-HAUNCH SHAPE PASS", font=font(43, True), fill=(255,255,255))
-          d.text((margin, 78), "Full registered reference • baseline 06fda14 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
+          d.text((margin, 26), "ISSUE 16 — MAJOR UPPER-BODY / FASTBACK CABIN REBUILD", font=font(43, True), fill=(255,255,255))
+          d.text((margin, 78), "Full registered reference • baseline 77db2d9 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
 
           y = 110
           header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
@@ -150,8 +149,8 @@ jobs:
               d.text((margin+8, y+8), note, font=font(20), fill=(52, 65, 82))
               y += note_h
               x1, x2 = margin, margin + pair_w + gap
-              panel_title(canvas, "BEFORE — BASELINE 06fda14", x1, y, pair_w)
-              panel_title(canvas, "AFTER — NEW BUNDLED DRAFT", x2, y, pair_w)
+              panel_title(canvas, "BEFORE — BASELINE 77db2d9", x1, y, pair_w)
+              panel_title(canvas, "AFTER — MAJOR CABIN REBUILD", x2, y, pair_w)
               y += pair_header_h
               b = Image.open(before / f"{name}.png").convert("RGB")
               a = Image.open(after / f"{name}.png").convert("RGB")
@@ -161,15 +160,22 @@ jobs:
               centered_panel(canvas, a, x2, y, pair_w, image_h)
               y += image_h + 34
 
-          header(canvas, "TOP SHAPE — ALL THREE IMAGES FACE THE SAME WAY (FRONT POINTS DOWN)", margin, y, W-2*margin, row_header_h, 30)
+          header(canvas, "TOP SHAPE — MODEL PIXELS ROTATED 180°; NOSE POINTS DOWN", margin, y, W-2*margin, row_header_h, 30)
           y += row_header_h
           x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
-          imgs = [
-              top_crop,
-              Image.open(before / "top.png").convert("RGB").rotate(180, expand=True),
-              Image.open(after / "top.png").convert("RGB").rotate(180, expand=True),
-          ]
+          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP PIXELS (180°)", "AFTER — TOP PIXELS (180°)"]
+          def rotate_top_pixels_180(path):
+              original = Image.open(path).convert("RGB")
+              rotated = original.transpose(Image.Transpose.ROTATE_180)
+              w,h=original.size
+              for x0,y0 in ((0,0),(w-1,0),(0,h-1),(w-1,h-1),(w//2,h//2)):
+                  if rotated.getpixel((x0,y0)) != original.getpixel((w-1-x0,h-1-y0)):
+                      raise SystemExit(f"TOP pixel rotation failed: {path} at {(x0,y0)}")
+              print(f"Verified actual 180-degree TOP pixel rotation: {path}")
+              return rotated
+          before_top=rotate_top_pixels_180(before / "top.png")
+          after_top=rotate_top_pixels_180(after / "top.png")
+          imgs=[top_crop,before_top,after_top]
           for x, title, im in zip(x_positions, titles, imgs):
               panel_title(canvas, title, x, y, top_w)
           y += pair_header_h
@@ -192,15 +198,24 @@ jobs:
           if git diff --cached --quiet; then
             echo "Comparison PNG is already current."
           else
-            git commit -m "Add Issue 16 cabin and side-skirt comparison PNG"
-            git fetch origin "$TARGET_BRANCH"
-            git rebase "origin/$TARGET_BRANCH"
-            git push origin "HEAD:$TARGET_BRANCH"
+            git commit -m "Add Issue 16 major fastback cabin comparison PNG"
+            pushed=0
+            for attempt in 1 2 3; do
+              git fetch origin "$TARGET_BRANCH"
+              git rebase "origin/$TARGET_BRANCH"
+              if git push origin "HEAD:$TARGET_BRANCH"; then
+                pushed=1;break
+              fi
+              git rebase --abort || true
+              echo "Comparison push race; retrying after fetch/rebase (attempt $attempt)."
+              sleep $((attempt * 2))
+            done
+            test "$pushed" -eq 1
           fi
       - name: Upload comparison PNG
         uses: actions/upload-artifact@v4
         with:
-          name: issue16-fastback-cpillar-haunch-comparison
-          path: comparisons/issue16-fastback-cpillar-haunch-reference-before-after.png
+          name: issue16-major-fastback-cabin-rebuild-comparison
+          path: comparisons/issue16-major-fastback-cabin-rebuild-reference-before-after.png
           if-no-files-found: error
           retention-days: 14

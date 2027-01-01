@@ -182,17 +182,69 @@ def windshield_panel(name, lower_y, lower_z, lower_half_width, upper_y, upper_z,
     return obj
 
 
+
+
+def canopy_shell(name, sections, material):
+    verts=[]
+    for y, lower_half, lower_z, shoulder_z, roof_half, roof_z in sections:
+        verts.extend([(-lower_half,y,lower_z),(lower_half,y,lower_z),(lower_half,y,shoulder_z),(roof_half,y,roof_z),(-roof_half,y,roof_z),(-lower_half,y,shoulder_z)])
+    faces=[tuple(range(6)),tuple(reversed(range((len(sections)-1)*6,len(sections)*6)))]
+    for i in range(len(sections)-1):
+        a=i*6;b=(i+1)*6
+        for j in range(6):
+            k=(j+1)%6
+            faces.append((a+j,b+j,b+k,a+k))
+    mesh=bpy.data.meshes.new(name+" mesh");mesh.from_pydata(verts,[],faces);mesh.materials.append(material);mesh.update()
+    import bmesh
+    bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(mesh);bm.free();mesh.update()
+    obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new("Fine continuous canopy edge","BEVEL");bevel.width=.018;bevel.segments=1
+    return obj
+
+
+def canopy_sample(sections, y):
+    for a,b in zip(sections,sections[1:]):
+        if a[0]>=y>=b[0]:
+            t=(y-a[0])/(b[0]-a[0])
+            return tuple(a[i]+(b[i]-a[i])*t for i in range(1,6))
+    if abs(y-sections[0][0])<1e-6:return tuple(sections[0][1:])
+    if abs(y-sections[-1][0])<1e-6:return tuple(sections[-1][1:])
+    raise ValueError(f"Canopy Y={y} outside section range")
+
+
+def canopy_side_glass(name,side,sections,profile,material):
+    verts=[]
+    for y,z in profile:
+        lower_half,lower_z,shoulder_z,roof_half,roof_z=canopy_sample(sections,y)
+        t=max(0.0,min(1.0,(z-shoulder_z)/max(.001,roof_z-shoulder_z)))
+        x=lower_half+(roof_half-lower_half)*t
+        verts.append((side*(x+.008),y,z))
+    if side<0:verts.reverse()
+    mesh=bpy.data.meshes.new(name+" mesh");mesh.from_pydata(verts,[],[tuple(range(len(verts)))])
+    mesh.materials.append(material);mesh.update()
+    obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
+    return obj
+
+
+def canopy_roof_glass(name,sections,front_y,rear_y,front_fraction,rear_fraction,material):
+    front=canopy_sample(sections,front_y);rear=canopy_sample(sections,rear_y)
+    fw=front[3]*front_fraction;rw=rear[3]*rear_fraction
+    verts=[(-fw,front_y,front[4]+.012),(fw,front_y,front[4]+.012),(rw,rear_y,rear[4]+.012),(-rw,rear_y,rear[4]+.012)]
+    mesh=bpy.data.meshes.new(name+" mesh");mesh.from_pydata(verts,[],[(0,1,2,3)])
+    mesh.materials.append(material);mesh.update()
+    obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
+    return obj
+
+
 def front_angular_fender(name, side, centre_y):
     # Closed, stepped arch shell extruded across the original fender width.
     # The inner contour clears the unchanged 0.76-radius front tyre.
     outer = [
-        (-.98,1.12),(-.88,1.34),(-.70,1.53),(-.52,1.67),
-        (-.40,1.73),(-.20,1.75),(0.00,1.75),(.20,1.75),
-        (.40,1.73),(.52,1.67),(.70,1.53),
-        # The front half becomes a long angular shoulder, tapering down to
-        # the existing nose/body top instead of ending as a separate arch hump.
-        (.88,1.36),(1.05,1.25),(1.22,1.15),
-        (1.40,1.05),(1.58,.94),(1.72,.88)
+        (-.98,1.08),(-.88,1.26),(-.70,1.44),(-.52,1.58),
+        (-.40,1.64),(-.20,1.66),(0.00,1.66),(.20,1.66),
+        (.40,1.64),(.52,1.58),(.70,1.44),
+        (.88,1.30),(1.05,1.18),(1.22,1.07),
+        (1.40,.98),(1.58,.91),(1.72,.88)
     ]
     inner = [
         (-.78,1.12),(-.68,1.28),(-.54,1.43),(-.34,1.56),
@@ -208,10 +260,10 @@ def front_angular_fender(name, side, centre_y):
     # Only the outer contour on the inboard X layer moves; the outside crown,
     # inner tyre-opening contour, wheel position and fender width stay fixed.
     hood_sections = (
-        (1.48, 1.42),
-        (2.12, 1.38),
-        (2.82, 1.30),
-        (3.42, 1.17),
+        (1.48, 1.34),
+        (2.12, 1.24),
+        (2.82, 1.09),
+        (3.42, .94),
     )
     verts = []
     inner_x = min(x_values, key=abs)
@@ -351,20 +403,20 @@ for side in (-1,1):
 # Main body as stepped voxel-like blocks, tapering at nose and tail.
 body_shell("Main tapered voxel body",[
     (-4.05,1.38,1.08),(-3.45,1.67,1.36),(-2.55,1.74,1.40),
-    (-1.55,1.68,1.36),(1.55,1.62,1.34),(2.75,1.50,1.30),
-    (3.55,1.34,1.14),(4.08,1.14,.88)],.64,blue)
+    (-1.55,1.68,1.36),(1.55,1.62,1.30),(2.75,1.50,1.12),
+    (3.55,1.34,.96),(4.08,1.14,.82)],.64,blue)
 cube("Mid side shoulder",(0,-.12,1.43),(3.42,2.12,.18),blue_hi,.055)
-hood_shell("Long hood | lowered tapered panel",[
-    (1.48,1.50,1.34,1.42),(2.12,1.43,1.30,1.38),
-    (2.82,1.27,1.22,1.30),(3.42,1.10,1.08,1.17)],blue)
+hood_shell("Long hood | sharper descending wedge",[
+    (1.48,1.50,1.28,1.34),(2.12,1.43,1.18,1.24),
+    (2.82,1.27,1.03,1.09),(3.42,1.10,.88,.94)],blue)
 hood_shell("Hood centre raised spine",[
-    (1.72,.24,1.42,1.46),(2.50,.20,1.34,1.38),
-    (3.25,.14,1.20,1.24)],blue_hi)
+    (1.72,.24,1.32,1.36),(2.50,.20,1.14,1.18),
+    (3.25,.14,.92,.96)],blue_hi)
 for x in (-1.0,1.0):
-    cube("Hood dark vent",(x*.88,2.48,1.375),(.25,.82,.035),blue_dark,.012)
+    cube("Hood dark vent",(x*.88,2.48,1.17),(.25,.82,.035),blue_dark,.012)
     for j in range(4):
         yy=2.05+j*.22
-        zz=1.405-j*.025
+        zz=1.265-j*.04
         cube("Hood vent rib",(x*.88,yy,zz),(.27,.04,.025),graphite,.005)
 # Joined front fascia: dark sloped nose, recessed grille, connected lower intakes and swept light bars.
 # Preserve the original 3.18-unit fascia width and 1.35-unit grille width.
@@ -375,16 +427,16 @@ front_white=mat("Front | white light core",(.72,.86,1),.08,.16,(.62,.82,1),5.5)
 front_red=mat("Front | red centre badge",(.5,.004,.018),.15,.2,(1,.005,.025),4.5)
 
 # The upper nose stays inside the existing body width and slopes down toward the grille.
-cube("Nose upper step",(0,3.62,1.08),(2.28,.62,.18),blue_dark,.035)
-cube("Front fascia backing",(0,3.94,.98),(3.18,.28,.48),graphite,.035)
+cube("Nose upper step",(0,3.62,.92),(2.28,.62,.16),blue_dark,.035)
+cube("Front fascia backing",(0,3.94,.90),(3.18,.28,.52),graphite,.035)
 # Dark inset face: same 1.35-unit grille width as the starting build.
-cube("Recessed grille well",(0,4.105,.91),(1.35,.10,.25),blue_dark,.012)
-for z in (.83,.91,.99):
+cube("Recessed grille well",(0,4.105,.82),(1.35,.10,.25),blue_dark,.012)
+for z in (.74,.82,.90):
     cube("Recessed grille horizontal vane",(0,4.17,z),(1.23,.045,.025),rim,.008)
 
 # One continuous V-shaped outer fascia band, with mirrored swept cheeks joined to the centre.
 def joined_front_cheek(name, side):
-    pts=[(side*.46,1.34),(side*1.52,1.12),(side*1.52,.77),(side*.46,.88)]
+    pts=[(side*.46,1.24),(side*1.52,1.02),(side*1.52,.68),(side*.46,.79)]
     if side < 0: pts.reverse()
     yf,yb=4.205,3.985
     verts=[(x,yf,z) for x,z in pts]+[(x,yb,z) for x,z in pts]
@@ -401,14 +453,14 @@ for side in (-1,1):
     beam("Angled dark front intake",(side*.93,4.235,.78),(side*1.43,4.235,.91),.075,blue_dark)
     beam("Angled blue intake edge",(side*1.02,4.255,.70),(side*1.48,4.255,.82),.045,blue_hi)
     # Long swept headlight: violet outer rail, magenta core and bright white inner strip.
-    beam("Swept violet headlight rail",(side*.62,4.245,1.23),(side*1.39,4.245,1.08),.075,front_violet)
-    beam("Swept magenta headlight bar",(side*.66,4.285,1.19),(side*1.35,4.285,1.055),.043,front_pink)
-    beam("Headlight white inner strip",(side*.74,4.31,1.145),(side*1.28,4.31,1.04),.018,front_white)
-    beam("Cyan outer headlight accent",(side*1.18,4.27,1.30),(side*1.48,4.27,1.22),.022,front_cyan)
+    beam("Swept violet headlight rail",(side*.62,4.245,1.15),(side*1.39,4.245,1.00),.075,front_violet)
+    beam("Swept magenta headlight bar",(side*.66,4.285,1.11),(side*1.35,4.285,.975),.043,front_pink)
+    beam("Headlight white inner strip",(side*.74,4.31,1.065),(side*1.28,4.31,.96),.018,front_white)
+    beam("Cyan outer headlight accent",(side*1.18,4.27,1.22),(side*1.48,4.27,1.14),.022,front_cyan)
 # Larger red badge centred on the dark nose, backed by a graphite surround.
-cube("Front badge dark surround",(0,4.225,1.13),(.34,.10,.30),blue_dark,.035)
-cube("Front red centre emblem",(0,4.29,1.13),(.19,.045,.18),front_red,.018)
-cube("Front badge white core",(0,4.32,1.13),(.075,.02,.075),front_white,.008)
+cube("Front badge dark surround",(0,4.225,1.03),(.34,.10,.28),blue_dark,.035)
+cube("Front red centre emblem",(0,4.29,1.03),(.19,.045,.17),front_red,.018)
+cube("Front badge white core",(0,4.32,1.03),(.075,.02,.075),front_white,.008)
 # Keep the original splitter and canard width; connect the corner tips to the fascia.
 for side in (-1,1):
     cube("Front corner bumper join",(side*1.34,4.08,.62),(.48,.34,.18),blue,.025)
@@ -442,44 +494,43 @@ for x in (-1.92,1.92):
       rear_angular_fender("Rear fender | angular wheel arch",side,y)
     # Keep the existing pink material; step only the front marker to follow the arch crown.
     if y == wheel_y[0]:
-      marker_steps=((-0.28125,1.764),(-0.09375,1.7725),(0.09375,1.7725),(0.28125,1.764))
+      marker_steps=((-0.28125,1.67),(-0.09375,1.678),(.09375,1.678),(.28125,1.67))
       for dy,zz in marker_steps:
         cube("Fender neon marker",(x*1.03,y+dy,zz),(.08,.20,.045),pink,.005)
     else:
       # Rear marker remains exactly as before.
       cube("Fender neon marker",(x*1.03,y,1.78),(.08,.75,.045),pink,.01)
 
-# Cabin: angular low canopy with windshield, roof and side windows.
-cube("Cabin lower frame",(0,-.18,1.57),(2.72,2.92,.22),blue_dark,.055)
-windshield_panel("Front windscreen | lower swept rake",1.52,1.68,1.24,.18,2.10,1.02,glass)
-hood_shell("Low swept fastback roof",[
-    (.48,1.16,1.96,2.08),(-.42,1.20,1.97,2.09),
-    (-1.02,1.17,1.80,1.92),(-1.48,1.10,1.64,1.76),
-    (-1.82,1.12,1.52,1.66)],blue)
-hood_shell("Roof raised centre",[
-    (.34,.54,2.06,2.13),(-.48,.56,2.08,2.15),
-    (-1.12,.52,1.88,1.95)],blue_hi)
-rear_glass=cube("Rear glass",(0,-1.68,1.76),(2.12,.70,.075),glass,.025)
-rear_glass.rotation_euler[0]=math.radians(35)
-# Close the remaining rear-cabin step with a shallow fastback ramp into the existing deck.
-hood_shell("Fastback C-pillar to rear-deck sweep",[
-    (-1.82,1.12,1.42,1.66),
-    (-2.02,1.20,1.41,1.65),
-    (-2.22,1.32,1.40,1.63),
-    (-2.42,1.44,1.40,1.62),
-    (-2.58,1.52,1.40,1.61)
-],blue)
+# Major upper-body rebuild: windshield, roof and fastback form one low connected coupe silhouette.
+canopy_sections=[
+    (1.60,1.16,1.36,1.40,1.08,1.43),
+    (1.20,1.18,1.40,1.52,1.03,1.60),
+    (.55,1.18,1.42,1.55,.96,1.87),
+    (-.20,1.16,1.43,1.55,.94,1.90),
+    (-.68,1.15,1.44,1.54,.95,1.82),
+    (-1.28,1.17,1.45,1.54,1.00,1.68),
+    (-1.88,1.22,1.46,1.55,1.08,1.55),
+    (-2.38,1.30,1.47,1.56,1.18,1.59)
+]
+canopy_shell("Continuous low fastback canopy",canopy_sections,blue)
+windshield_panel("One-piece swept front windscreen",1.60,1.42,1.16,.55,1.84,.96,glass)
+side_window_profile=[
+    (1.48,1.47),(.55,1.82),(-.20,1.85),(-.68,1.77),
+    (-1.88,1.56),(-2.28,1.56),(-2.00,1.49),(-.20,1.47)
+]
 for side in (-1,1):
-    x=side*1.275
-    glass_panel("Side fastback trapezoid glass",side,[(1.52,1.68),(.16,2.06),(-1.34,1.82),(-2.12,1.50)],glass)
-    cube("Window blue centre pillar",(x,-.48,1.89),(.12,.14,.36),blue_hi,.018)
-    # Raised rear-haunch shoulder carries the side intake line into the arch crown.
+    canopy_side_glass("Long sloping fastback side glass",side,canopy_sections,side_window_profile,glass)
+    beam("Swept A-pillar",(side*1.16,1.58,1.42),(side*.99,.55,1.84),.035,blue_hi)
+    beam("Low B-pillar",(side*1.17,-.16,1.48),(side*.97,-.28,1.86),.028,blue_hi)
+    beam("Descending C-pillar",(side*.98,-.61,1.79),(side*1.27,-2.34,1.59),.040,blue_hi)
+    beam("Roof neon rail front",(side*.76,.24,1.90),(side*.77,-.20,1.92),.018,pink)
+    beam("Roof neon rail fastback",(side*.77,-.20,1.92),(side*.80,-1.08,1.76),.018,pink)
+    beam("Flush cyan roof edge",(side*.88,.12,1.90),(side*.92,-.68,1.82),.016,cyan)
     side_prism("Rear-haunch shoulder flare",side,1.61,1.77,[
         (-1.18,1.34),(-1.38,1.52),(-1.76,1.68),
         (-2.12,1.80),(-2.38,1.80),(-2.58,1.68),
         (-2.38,1.48),(-1.70,1.36)
     ],blue_hi,.018)
-    # Tapered side armour with a framed dark intake recess; mirrored on both sides.
     side_prism("Angled side armour panel",side,1.56,1.72,[
         (.34,1.31),(.18,1.56),(-.78,1.53),(-1.12,1.42),
         (-1.23,1.33),(-1.08,1.28),(.18,1.28)
@@ -487,20 +538,22 @@ for side in (-1,1):
     intake_profile=[(-.08,1.47),(-.20,1.49),(-.78,1.43),(-.94,1.37),(-.80,1.33),(-.12,1.36)]
     side_prism("Recessed angled side intake",side,1.704,1.731,intake_profile,blue_dark,.004)
     for i in range(len(intake_profile)):
-        y0,z0=intake_profile[i]
-        y1,z1=intake_profile[(i+1)%len(intake_profile)]
+        y0,z0=intake_profile[i];y1,z1=intake_profile[(i+1)%len(intake_profile)]
         beam("Raised blue side-intake surround",(side*1.755,y0,z0),(side*1.755,y1,z1),.022,blue_hi)
     cube("Door magenta circuit strip",(side*1.76,-.55,1.58),(.065,1.28,.075),pink,.01)
     cube("Door cyan short strip",(side*1.78,.25,1.53),(.065,.42,.05),cyan,.01)
     side_steps=[(.98,1.48),(.72,1.53),(.46,1.57),(.20,1.53),(-.06,1.48),(-.32,1.46),(-.58,1.49),(-.84,1.55)]
     for yy,zz in side_steps:
         cube("Magenta side pixel strip",(side*1.79,yy,zz),(.065,.16,.065),pink,.008)
-# Roof and hood circuit accents.
-for x in (-.95,.95):
-    cube("Roof neon rails",(x,-.45,2.39),(.1,1.55,.055),pink,.015)
-for y,z in ((1.78,1.42),(2.02,1.40),(2.26,1.38)):
+canopy_roof_glass("Sloped rear glass",canopy_sections,-.62,-2.28,.76,.80,glass)
+for x in (-.58,.58):
+    beam("Low profile magenta roof trim",(x,.12,1.91),(x,-.60,1.82),.020,pink)
+for x in (-.30,.30):
+    beam("Low profile cyan roof trim",(x,.02,1.91),(x,-.58,1.83),.016,cyan)
+for y,z in ((1.78,1.32),(2.02,1.28),(2.26,1.24)):
     cube("Hood side pulse",(1.22,y,z),(.055,.20,.04),pink,.007)
     cube("Hood side pulse",(-1.22,y,z),(.055,.20,.04),pink,.007)
+
 
 # Rear deck and broad stepped spoiler.
 cube("Rear deck",(0,-2.78,1.47),(3.02,.88,.28),blue_hi,.055)
@@ -515,19 +568,7 @@ cube("Rear spoiler blade",(0,-3.52,1.96),(3.62,.38,.14),blue,.035)
 cube("Spoiler upper step",(0,-3.52,2.06),(3.28,.28,.06),blue_hi,.018)
 cube("Rear diffuser centre",(0,-4.02,.55),(1.7,.18,.22),graphite,.025)
 
-# Roof hologram platform and cyan/magenta polygon-like floating frames.
-cube("Hologram roof plinth",(0,-.30,2.22),(1.72,1.28,.08),blue_dark,.025)
-for x in (-.58,.58):
-    cube("Hologram magenta emitter",(x,-.30,2.30),(.12,.98,.045),pink,.015)
-    # Hexagon-like open frame drawn with short beams, above roof.
-    pts=[]
-    cx=x; cy=-.24; cz=2.68; rad=.34
-    for k in range(6):
-      a=math.radians(60*k+30); pts.append((cx+rad*math.cos(a),cy+rad*math.sin(a),cz))
-    for k in range(6): beam("Cyan hologram hex frame",pts[k],pts[(k+1)%6],.035,cyan)
-    beam("Hologram base stem",(x,-.24,2.30),(x,-.24,2.52),.022,cyan)
-for x in (-.3,.3):
-    cube("Hologram energy bar",(x,-.24,2.40),(.06,.72,.05),cyan,.008)
+# Roof accessories have been replaced by flush low-profile rails above.
 
 # Rear lower exhausts and front/rear detail blocks.
 for x in (-1.05,1.05):
