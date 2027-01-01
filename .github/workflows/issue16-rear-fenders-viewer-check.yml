@@ -1,0 +1,132 @@
+name: Issue 16 rear fender phone viewer comparison check
+on:
+  push:
+    branches:
+      - preview/issue-16-blue-purple-blender-car-rear-fenders-angular-2027-01-01
+    paths:
+      - ".github/workflows/issue16-rear-fenders-viewer-check.yml"
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  viewer-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Check out the exact rear fender preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: preview/issue-16-blue-purple-blender-car-rear-fenders-angular-2027-01-01
+      - name: Download the exact front-nose baseline GLB
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 18403642263
+          run-id: 53144491542
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Chromium and Playwright
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Prepare exact before and after viewer copies
+        run: |
+          mkdir -p viewer-sites/before viewer-sites/after
+          cp src/index.html viewer-sites/before/index.html
+          cp baseline/issue-16-blue-purple-blender-draft/issue16-car.glb viewer-sites/before/issue16-car.glb
+          cp src/index.html viewer-sites/after/index.html
+          cp src/issue16-car.glb viewer-sites/after/issue16-car.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          for p in (Path("viewer-sites/before/issue16-car.glb"),Path("viewer-sites/after/issue16-car.glb")):
+              data=p.read_bytes()
+              if data[:4] != b"glTF" or len(data)<10000:
+                  raise SystemExit(f"Invalid GLB: {p}")
+              print(f"{p}: {len(data)} bytes")
+          PY
+      - name: Serve the exact viewer copies
+        run: |
+          python3 -m http.server 8000 --directory viewer-sites > /tmp/issue16-viewer-http.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/before/ >/dev/null && curl -fsS http://127.0.0.1:8000/after/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/issue16-viewer-http.log
+          exit 1
+      - name: Capture matched phone views and test controls
+        run: |
+          mkdir -p diagnostics
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+          (async () => {
+            const browser = await chromium.launch({
+              headless: true,
+              args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+            });
+            const errors = { page: [], console: [], requests: [], http: [] };
+            const results = [];
+            async function openPage(which) {
+              const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+              page.on('pageerror', e => errors.page.push(which+': '+e.message));
+              page.on('console', m => { if (m.type() === 'error') errors.console.push(which+': '+m.text()); });
+              page.on('requestfailed', r => errors.requests.push({which,url:r.url(),failure:r.failure()?.errorText}));
+              page.on('response', r => { if (r.status() >= 400) errors.http.push({which,url:r.url(),status:r.status()}); });
+              await page.goto('http://127.0.0.1:8000/'+which+'/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+              await page.waitForFunction(() => {
+                const s = document.querySelector('#status')?.textContent || '';
+                return s.includes('Model loaded') || s.includes('Could not load');
+              }, { timeout: 60000 });
+              await page.waitForTimeout(1600);
+              const status = await page.locator('#status').innerText();
+              if (!status.includes('Model loaded')) throw new Error(which+'_MODEL_LOAD_FAILED: '+status);
+              const c=await page.locator('canvas').evaluate(x=>({width:x.width,height:x.height}));
+              if(c.width<780 || c.height<1688) throw new Error(which+'_HIGH_DPI_MOBILE_RENDER_FAILED: '+JSON.stringify(c));
+              return {page,status,canvas:c};
+            }
+            for (const which of ['before','after']) {
+              const {page,status,canvas}=await openPage(which);
+              for (const view of ['front','side','rear','top']) {
+                await page.locator('[data-view="'+view+'"]').click();
+                await page.waitForTimeout(700);
+                const path='diagnostics/'+which+'-mobile-'+view+'.png';
+                await page.screenshot({path,timeout:90000,animations:'disabled'});
+                const bytes=fs.statSync(path).size;
+                if(bytes<10000) throw new Error('SCREENSHOT_TOO_SMALL: '+path);
+                results.push({which,viewport:'390x844',deviceScaleFactor:2,view,path,bytes,canvas});
+              }
+              if(which==='after') {
+                await page.locator('[data-view="side"]').click();
+                await page.mouse.wheel(0,420);
+                await page.waitForTimeout(700);
+                await page.screenshot({path:'diagnostics/after-mobile-side-zoomed-out.png',timeout:90000,animations:'disabled'});
+                await page.locator('[data-view="front"]').click();
+                await page.mouse.move(190,420); await page.mouse.down();
+                await page.mouse.move(265,455,{steps:8}); await page.mouse.up();
+                await page.waitForTimeout(800);
+                await page.screenshot({path:'diagnostics/after-mobile-orbit.png',timeout:90000,animations:'disabled'});
+                await page.mouse.wheel(0,-260); await page.waitForTimeout(700);
+                await page.screenshot({path:'diagnostics/after-mobile-zoom.png',timeout:90000,animations:'disabled'});
+              }
+              await page.close();
+            }
+            const report={results,errors,browser:'Chromium / SwiftShader',note:'390x844 viewport, deviceScaleFactor 2; software rendering, not a physical Android phone.'};
+            fs.writeFileSync('diagnostics/report.json',JSON.stringify(report,null,2));
+            console.log(JSON.stringify(report,null,2));
+            await browser.close();
+            if(errors.page.length||errors.console.length||errors.requests.length||errors.http.length) throw new Error('BROWSER_ERRORS_FOUND');
+          })().catch(e=>{console.error(e);process.exit(1);});
+          NODE
+      - name: Upload phone comparison screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue16-rear-fenders-phone-viewer-check
+          path: diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
