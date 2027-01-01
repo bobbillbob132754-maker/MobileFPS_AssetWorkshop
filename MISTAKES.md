@@ -454,3 +454,19 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 
 - The earlier hood screenshot/GLB entry above was written while the recovery checks were still running. Later results supersede that pending status: fresh viewer run [53136421344](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53136421344) passed against the saved hood GLB; comparison run [53136950367](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53136950367) passed and the generated comparison image was opened. The top-reference orientation run [53138052710](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53138052710) also passed.
 - This resolves the pending workflow status only. The hood remains an unapproved draft; physical Android GPU/touch testing remains untested. No fender edit or publication is implied.
+
+
+### Issue 16 front-fender comparison duplicate-run commit — 1 January 2027
+
+- **What happened:** A queued duplicate comparison workflow run [53141376525](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53141376525) failed in the save step after the identical comparison PNG had already been committed by the first run. The comparison build itself completed successfully.
+- **Cause:** The save script always ran `git commit`; when no new PNG bytes were staged, Git returned a non-zero exit because there was nothing to commit.
+- **Fix:** Added a `git diff --cached --quiet` check to skip commit/push when the generated PNG is already current. Rebuilt the comparison after correcting the title spacing and side crop. Final comparison run [53141466887](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53141466887) passed; final PNG was saved and opened.
+- **Prevention:** Make artifact-save steps idempotent: check for staged changes before committing. Keep a concurrency group for any workflow that can write the same branch path.
+- **Impact:** No car geometry or GLB was changed by the failed comparison save. No main/live/checkpoint/protected asset was changed.
+
+### Issue 16 front-fender phone-check duplicate trigger — 1 January 2027
+
+- **What happened:** Creating and then updating the new read-only viewer-check workflow triggered two equivalent runs, [53141635309](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53141635309) and [53141646421](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53141646421).
+- **Cause:** Both file changes matched the workflow's push path filter; the workflow has no write steps, so this caused duplicate test work but no branch-write race.
+- **Outcome:** Both runs passed. The first run's 390×844 / DSF 2 captures and report were downloaded and inspected; no browser/page/console/request/HTTP errors were recorded. This test used GitHub-hosted Chromium/SwiftShader, not a physical Android device.
+- **Prevention:** Avoid making an unnecessary second workflow-file commit when the initial workflow push has already started a run; check Actions before retriggering a new read-only test.
