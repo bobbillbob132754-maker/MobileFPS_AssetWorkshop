@@ -542,3 +542,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - The earlier entry titled 'Issue 16 bundled pass did not follow the one-part shape-check sequence' is retained only as a historical record. Its prevention instruction to split future work into one-part passes is obsolete and must not be followed. The user's explicit bundled-pass preference now governs.
 - TOP orientation: reference crop 90 degrees counter-clockwise; Before/After model TOP renders native/unrotated; all three face down.
 - Protection: new preview branch for car changes; main, live site, checkpoint, protected GLB, lighting and colours remain protected. Rear bumper/diffuser/taillights remain untouched unless separately authorised.
+
+ 
+## Issue 16 TOP comparison direction was mislabeled — 1 January 2027
+
+- The previous PNG showed the reference nose down and model noses up despite saying all three faced down.
+- Cause: only the reference was rotated 90° CCW; model renders stayed native and point the opposite way.
+- Fix: keep reference 90° CCW, rotate Before and After model TOP renders 180°, label actual rotations, and visually check nose and rear wing positions.
+- Prevention: verify front/rear landmarks in the saved PNG, not labels alone.
+- This correction does not change the car, lighting, colours, main, checkpoint or protected GLB.

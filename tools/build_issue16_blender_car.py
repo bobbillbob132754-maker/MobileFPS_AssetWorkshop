@@ -272,8 +272,8 @@ def rear_angular_fender(name, side, centre_y):
     # Closed, stepped rear arch shell matching the front arch style.
     # The inner contour clears the unchanged 0.76-radius rear tyre.
     outer = [
-        (-1.00,1.12),(-.80,1.38),(-.54,1.60),(-.28,1.73),
-        (.28,1.73),(.54,1.60),(.80,1.38),(1.00,1.12)
+        (-1.06,1.12),(-.86,1.42),(-.58,1.68),(-.30,1.82),
+        (.22,1.84),(.54,1.70),(.84,1.44),(1.06,1.12)
     ]
     inner = [
         (-.78,1.12),(-.68,1.28),(-.54,1.43),(-.34,1.56),
@@ -451,26 +451,34 @@ for x in (-1.92,1.92):
 
 # Cabin: angular low canopy with windshield, roof and side windows.
 cube("Cabin lower frame",(0,-.18,1.57),(2.72,2.92,.22),blue_dark,.055)
-windshield_panel("Front windscreen",1.52,1.68,1.24,.42,2.15,1.02,glass)
-hood_shell("Low tapered fastback roof",[
-    (.48,1.16,1.96,2.08),(-.48,1.20,1.98,2.10),
-    (-1.18,1.16,1.78,1.90),(-1.72,1.04,1.58,1.70)],blue)
+windshield_panel("Front windscreen | lower swept rake",1.52,1.68,1.24,.18,2.10,1.02,glass)
+hood_shell("Low swept fastback roof",[
+    (.48,1.16,1.96,2.08),(-.42,1.20,1.97,2.09),
+    (-1.02,1.17,1.80,1.92),(-1.48,1.10,1.64,1.76),
+    (-1.82,1.12,1.52,1.66)],blue)
 hood_shell("Roof raised centre",[
     (.34,.54,2.06,2.13),(-.48,.56,2.08,2.15),
     (-1.12,.52,1.88,1.95)],blue_hi)
 rear_glass=cube("Rear glass",(0,-1.68,1.76),(2.12,.70,.075),glass,.025)
 rear_glass.rotation_euler[0]=math.radians(35)
 # Close the remaining rear-cabin step with a shallow fastback ramp into the existing deck.
-hood_shell("Fastback rear-haunch deck transition",[
-    (-1.72,1.06,1.40,1.70),
-    (-1.95,1.20,1.40,1.66),
-    (-2.17,1.36,1.38,1.63),
-    (-2.34,1.48,1.37,1.62)
+hood_shell("Fastback C-pillar to rear-deck sweep",[
+    (-1.82,1.12,1.42,1.66),
+    (-2.02,1.20,1.41,1.65),
+    (-2.22,1.32,1.40,1.63),
+    (-2.42,1.44,1.40,1.62),
+    (-2.58,1.52,1.40,1.61)
 ],blue)
 for side in (-1,1):
     x=side*1.275
-    glass_panel("Side fastback trapezoid glass",side,[(1.52,1.68),(.34,2.08),(-1.18,1.90),(-1.98,1.56)],glass)
-    cube("Window blue centre pillar",(x,-.22,1.93),(.12,.14,.40),blue_hi,.018)
+    glass_panel("Side fastback trapezoid glass",side,[(1.52,1.68),(.16,2.06),(-1.34,1.82),(-2.12,1.50)],glass)
+    cube("Window blue centre pillar",(x,-.48,1.89),(.12,.14,.36),blue_hi,.018)
+    # Raised rear-haunch shoulder carries the side intake line into the arch crown.
+    side_prism("Rear-haunch shoulder flare",side,1.61,1.77,[
+        (-1.18,1.34),(-1.38,1.52),(-1.76,1.68),
+        (-2.12,1.80),(-2.38,1.80),(-2.58,1.68),
+        (-2.38,1.48),(-1.70,1.36)
+    ],blue_hi,.018)
     # Tapered side armour with a framed dark intake recess; mirrored on both sides.
     side_prism("Angled side armour panel",side,1.56,1.72,[
         (.34,1.31),(.18,1.56),(-.78,1.53),(-1.12,1.42),

@@ -586,3 +586,22 @@
 - **Preview asset:** The branch GLB blob `845c63bd3f29fb660e55ed5d376c4b8f9456e38d` matches the GLB exported in the successful build artifact.
 - **Protection checks:** `main` remains `d8549a5dbb22e86b132f6946ae5c4989b361f035`; protected GLB remains blob `d0cf894e9848c5cf7ce09d8bdf706f3942708880`. No main, checkpoint, live-site or protected-GLB write occurred. No merge or publication.
 - **Not checked:** Physical Android display; a separate camera render from the opposite side. Side geometry is created by the mirrored loop in the Blender source. User approval not yet given; this preview remains unapproved.
+
+
+## 1 January 2027 — Issue 16 TOP direction correction and bolder fastback/C-pillar/haunch pass
+
+- Previous comparison visually showed the reference nose pointing DOWN and native Before/After noses pointing UP. The old labels were wrong.
+- Fix: keep reference at 90° CCW and rotate both model TOP renders 180°; visually verify front nose and rear wing.
+- Fresh branch: `preview/issue16-fastback-cpillar-haunch-pass-2027-01-01`, from parent `06fda14680a952c7fb2d54963938b14787774975`.
+- Shape scope: stronger fastback/C-pillar descent into the existing rear deck; windshield top moved rearward and side-window rake sharpened; mirrored rear-haunch shoulder raised from the intake line into the arch crown and arch outer crown broadened slightly. Wheels, tyres, wheelbase, splitter, side intake/skirt and protected rear-end parts remain unchanged.
+- Baseline: successful immediate-parent build run `53160672710`, artifact `18410007327`; Before label `06fda14`.
+- Render, comparison, geometry and visual checks pending. No approval or publication.
+
+ 
+## Issue 16 TOP comparison direction was mislabeled — 1 January 2027
+
+- The previous PNG showed the reference nose down and model noses up despite saying all three faced down.
+- Cause: only the reference was rotated 90° CCW; model renders stayed native and point the opposite way.
+- Fix: keep reference 90° CCW, rotate Before and After model TOP renders 180°, label actual rotations, and visually check nose and rear wing positions.
+- Prevention: verify front/rear landmarks in the saved PNG, not labels alone.
+- This correction does not change the car, lighting, colours, main, checkpoint or protected GLB.

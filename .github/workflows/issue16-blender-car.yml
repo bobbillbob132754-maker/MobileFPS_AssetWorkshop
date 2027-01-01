@@ -10,6 +10,7 @@ on:
       - "preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01"
       - "preview/issue16-fastback-front-wedge-shape-pass-2027-01-01"
       - "preview/issue16-fastback-skirts-splitter-pass-2027-01-01"
+      - "preview/issue16-fastback-cpillar-haunch-pass-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
       # Harmless trigger check: workflow-file commits also match this paths filter.

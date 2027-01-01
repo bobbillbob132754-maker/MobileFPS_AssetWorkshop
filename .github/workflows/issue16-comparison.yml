@@ -2,7 +2,7 @@ name: Issue 16 comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-fastback-skirts-splitter-pass-2027-01-01"
+      - "preview/issue16-fastback-cpillar-haunch-pass-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
       - "tools/build_issue16_blender_car.py"
@@ -21,11 +21,11 @@ jobs:
       - name: Download baseline and matching after-render artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53158292955"
+          BASELINE_RUN_ID: "53160672710"
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
-          # Render source is exactly equivalent to the immediate parent 923e49f:
+          # Render source is exactly equivalent to the immediate parent 06fda14:
           # builder and Blender workflow blobs match the parent tree byte-for-byte.
           test -n "$BASELINE_RUN_ID"
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
@@ -60,7 +60,7 @@ jobs:
           before = Path("/tmp/issue16-before")
           after = Path("/tmp/issue16-after")
           reference_path = Path("1798806197771.jpg")
-          out = Path("comparisons/issue16-fastback-skirts-splitter-reference-before-after.png")
+          out = Path("comparisons/issue16-fastback-cpillar-haunch-reference-before-after.png")
           out.parent.mkdir(parents=True, exist_ok=True)
 
           def font(size, bold=False):
@@ -112,7 +112,7 @@ jobs:
           row_h = row_header_h + note_h + pair_header_h + image_h + 34
 
           # The full reference TOP car faces left. Turning that crop 90 degrees CCW
-          # points its front down, matching the native Before and After top renders.
+          # points its front down. The model TOP renders point up natively, so rotate each 180 degrees.
           top_half = ref.crop((0, 0, ref.width, ref.height // 2))
           hsv = top_half.convert("HSV")
           saturation = hsv.getchannel("S").point(lambda p: 255 if p > 48 else 0)
@@ -134,8 +134,8 @@ jobs:
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
           d = ImageDraw.Draw(canvas)
           d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
-          d.text((margin, 26), "ISSUE 16 — FASTBACK / SIDE INTAKE / SPLITTER SHAPE PASS", font=font(43, True), fill=(255,255,255))
-          d.text((margin, 78), "Full registered reference • baseline 923e49f • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
+          d.text((margin, 26), "ISSUE 16 — FASTBACK / C-PILLAR / REAR-HAUNCH SHAPE PASS", font=font(43, True), fill=(255,255,255))
+          d.text((margin, 78), "Full registered reference • baseline 06fda14 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
 
           y = 110
           header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
@@ -150,7 +150,7 @@ jobs:
               d.text((margin+8, y+8), note, font=font(20), fill=(52, 65, 82))
               y += note_h
               x1, x2 = margin, margin + pair_w + gap
-              panel_title(canvas, "BEFORE — BASELINE 923e49f", x1, y, pair_w)
+              panel_title(canvas, "BEFORE — BASELINE 06fda14", x1, y, pair_w)
               panel_title(canvas, "AFTER — NEW BUNDLED DRAFT", x2, y, pair_w)
               y += pair_header_h
               b = Image.open(before / f"{name}.png").convert("RGB")
@@ -164,11 +164,11 @@ jobs:
           header(canvas, "TOP SHAPE — ALL THREE IMAGES FACE THE SAME WAY (FRONT POINTS DOWN)", margin, y, W-2*margin, row_header_h, 30)
           y += row_header_h
           x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (native)", "AFTER — TOP (native)"]
+          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
           imgs = [
               top_crop,
-              Image.open(before / "top.png").convert("RGB"),
-              Image.open(after / "top.png").convert("RGB"),
+              Image.open(before / "top.png").convert("RGB").rotate(180, expand=True),
+              Image.open(after / "top.png").convert("RGB").rotate(180, expand=True),
           ]
           for x, title, im in zip(x_positions, titles, imgs):
               panel_title(canvas, title, x, y, top_w)
@@ -188,7 +188,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-fastback-skirts-splitter-reference-before-after.png
+          git add comparisons/issue16-fastback-cpillar-haunch-reference-before-after.png
           if git diff --cached --quiet; then
             echo "Comparison PNG is already current."
           else
@@ -200,7 +200,7 @@ jobs:
       - name: Upload comparison PNG
         uses: actions/upload-artifact@v4
         with:
-          name: issue16-fastback-skirts-splitter-comparison
-          path: comparisons/issue16-fastback-skirts-splitter-reference-before-after.png
+          name: issue16-fastback-cpillar-haunch-comparison
+          path: comparisons/issue16-fastback-cpillar-haunch-reference-before-after.png
           if-no-files-found: error
           retention-days: 14
