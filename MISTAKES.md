@@ -571,3 +571,13 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - Diagnostic result only, not a successful rerun: Using earlier saved alpha renders with corrected vertical orientation and cleaned reference masks gave TOP IoU 0.8187 / aspect error 7.85% (PASS), FRONT 0.6476 / 9.09% (FAIL IoU), SIDE 0.6475 / 8.12% (FAIL IoU). Front camera direction is +Y; side direction remains nose-left/rear-right. Original 0.70 IoU, 18.0% aspect and 0.025 flip-margin limits were not loosened.
 - Prevention: Inspect each YAML command block after edits and confirm tool-specific flags are under the intended command. Validate vertical and horizontal orientation separately; do not infer upside-down orientation from a 180-degree score alone.
 - Impact: Test-only changes. Car builder, saved Issue 16 GLB, main, checkpoint, protected GLB, lighting and colours were not changed. No approval or publication.
+
+## Final approved Issue 16 validation run — comparator summary size failure — 1 January 2027
+
+- User approved one further run with the corrected workflow and unchanged pass marks.
+- Run: https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53199312381
+- Blender validation step succeeded. The exact saved Issue 16 GLB was loaded; no builder or GLB changes were made.
+- Comparator generated the overlay and reported TOP IoU 0.819 / aspect 7.8% (PASS), FRONT IoU 0.648 / aspect 9.1% (FAIL), SIDE IoU 0.647 / aspect 8.1% (FAIL). Thresholds stayed at IoU 0.70, aspect 18.0%, flip margin 0.025. Front/side orientation is reported upright; side front/rear check passed.
+- Workflow still ended in failure because the comparator's expanded state_summary.json exceeded the required 1 KB cap. The comparator raised "Updated state_summary.json exceeds 1 KB." The workflow then uploaded the artifact and confirmed the overlay was already committed on the test branch.
+- Prevention: keep the comparator's added silhouette fields compact enough to stay under 1 KB before treating the workflow as fully successful. Do not relax comparison thresholds.
+- Stop after this user-approved run. No further rerun or car edits.
