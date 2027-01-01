@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - "preview/issue-16-blue-purple-blender-car-*"
+      - "preview/issue16-whole-car-cube-rear-arches-window-pass-2027-01-01"
       - "preview/issue-16-joined-front-fascia-2027-01-01"
       - "preview/issue16-blender-draft-render-speed-2027-01-01"
       - "preview/issue16-bundled-body-shape-pass-2027-01-01"
@@ -50,17 +51,17 @@ jobs:
       - name: Download the exact parent cleanup baseline build
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53194717416"
+          BASELINE_RUN_ID: "53208165073"
         run: |
           mkdir -p /tmp/issue16-before
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           test -s /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
-          echo "Baseline scene downloaded from full-car baseline build run $BASELINE_RUN_ID (geometry at branch head eb4d01bdf83a2ab5af41e419be4b1c34d403bfd1)."
+          echo "Baseline scene downloaded from the exact previous whole-car cube build run $BASELINE_RUN_ID on preview/issue-16-blue-purple-blender-car-whole-cube-rebuild-2027-01-01."
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y blender libegl1 python3-pil python3-numpy
-      - name: Print BEFORE geometry report from saved bb31ca1 Blender scene
+      - name: Print BEFORE geometry report from previous whole-car cube scene
         run: |
           blender --background /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend --python tools/issue16_geometry_report.py -- BEFORE /tmp/issue16-before/geometry_report_BEFORE.json
           test -s /tmp/issue16-before/geometry_report_BEFORE.json
