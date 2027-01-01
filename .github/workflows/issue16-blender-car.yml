@@ -27,7 +27,13 @@ jobs:
           file build-output/reference/*.jpg
       - name: Build editable Blender asset and render five views
         run: |
-          blender --background --factory-startup --python tools/build_issue16_blender_car.py
+          blender --background --factory-startup --python-exit-code 1 --python tools/build_issue16_blender_car.py
+          test -s build-output/issue-16-blue-purple-voxel-car.blend
+          test -s build-output/front-three-quarter.png
+          test -s build-output/side.png
+          test -s build-output/front.png
+          test -s build-output/rear.png
+          test -s build-output/top.png
       - name: Upload Blender file, reference sheets and renders
         uses: actions/upload-artifact@v4
         with:
