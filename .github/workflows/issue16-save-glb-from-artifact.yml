@@ -1,0 +1,59 @@
+name: Save Issue 16 GLB from verified render artifact
+on:
+  push:
+    branches:
+      - "preview/issue-16-blue-purple-blender-car-cabin-glass-normal-fix-2027-01-01"
+    paths:
+      - ".github/workflows/issue16-save-glb-from-artifact.yml"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: issue16-save-glb-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  save-glb:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the latest preview branch
+        uses: actions/checkout@v4
+
+      - name: Download the exact render artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 18396752428
+          run-id: 53128002185
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: downloaded
+
+      - name: Validate the exported GLB
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          path = Path("downloaded/issue16-car.glb")
+          data = path.read_bytes()
+          if len(data) < 10000 or data[:4] != b"glTF":
+              raise SystemExit("The downloaded GLB is missing or invalid.")
+          declared = struct.unpack("<I", data[8:12])[0]
+          if declared != len(data):
+              raise SystemExit(f"GLB length mismatch: {declared} != {len(data)}")
+          print(f"Validated GLB: {len(data)} bytes")
+          PY
+
+      - name: Save only the verified preview GLB
+        run: |
+          cp downloaded/issue16-car.glb src/issue16-car.glb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/issue16-car.glb
+          if git diff --cached --quiet; then
+            echo "Preview GLB is already current."
+          else
+            git commit -m "Save Issue 16 cabin glass normals preview GLB"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
