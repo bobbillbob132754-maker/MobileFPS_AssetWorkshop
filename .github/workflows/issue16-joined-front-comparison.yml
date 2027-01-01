@@ -1,0 +1,106 @@
+name: Issue 16 joined front comparison PNG
+
+on:
+  push:
+    branches:
+      - preview/issue-16-joined-front-fascia-2027-01-01
+    paths:
+      - .github/workflows/issue16-joined-front-comparison.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: preview/issue-16-joined-front-fascia-2027-01-01
+
+      - name: Download the previous front build
+        uses: actions/download-artifact@v4
+        with:
+          name: issue-16-blue-purple-blender-draft
+          path: before
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 53131291229
+
+      - name: Download the joined fascia build
+        uses: actions/download-artifact@v4
+        with:
+          name: issue-16-blue-purple-blender-draft
+          path: after
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 53132541660
+
+      - name: Build comparison with clear label rows
+        run: |
+          python -m pip install --quiet pillow
+          python - <<'PY'
+          from PIL import Image, ImageOps, ImageDraw, ImageFont
+          from pathlib import Path
+
+          before = Path("before")
+          after = Path("after")
+          ref_path = after / "reference" / "issue16-turnaround.jpg"
+          ref = Image.open(ref_path).convert("RGB")
+          font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+          small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
+
+          # Reference crops follow the matching front and front three-quarter views.
+          ref_front = ref.crop((55, 170, 290, 365))
+          ref_three = ref.crop((870, 155, 1255, 395))
+
+          def load_crop(folder, filename):
+              im = Image.open(folder / filename).convert("RGB")
+              # Keep the central car region while retaining enough context to judge the fascia.
+              w, h = im.size
+              if filename == "front.png":
+                  crop = im.crop((int(w*.20), int(h*.20), int(w*.80), int(h*.82)))
+              else:
+                  crop = im.crop((int(w*.12), int(h*.18), int(w*.88), int(h*.84)))
+              return crop
+
+          cells = [
+              [ref_front, load_crop(before, "front.png"), load_crop(after, "front.png")],
+              [ref_three, load_crop(before, "front-three-quarter.png"), load_crop(after, "front-three-quarter.png")],
+          ]
+          cell_w, cell_h = 680, 430
+          title_h, row_h, gap = 82, 470, 24
+          margin = 36
+          canvas = Image.new("RGB", (margin*2 + cell_w*3 + gap*2, margin*2 + title_h + row_h*2 + gap), (24, 27, 34))
+          draw = ImageDraw.Draw(canvas)
+          labels = ["ISSUE 16 REFERENCE", "BEFORE", "JOINED FASCIA — AFTER"]
+          for c, label in enumerate(labels):
+              x = margin + c*(cell_w+gap)
+              draw.text((x+8, margin+18), label, font=font, fill=(245,245,250))
+          row_names = ["FRONT VIEW", "FRONT THREE-QUARTER"]
+          for r in range(2):
+              y = margin + title_h + r*(row_h+gap)
+              draw.text((margin, y+4), row_names[r], font=small, fill=(190,205,225))
+              y_img = y + 38
+              for c in range(3):
+                  x = margin + c*(cell_w+gap)
+                  im = ImageOps.contain(cells[r][c], (cell_w, cell_h-42))
+                  panel = Image.new("RGB", (cell_w, cell_h-42), (12,15,21))
+                  panel.paste(im, ((cell_w-im.width)//2, (cell_h-42-im.height)//2))
+                  canvas.paste(panel, (x, y_img))
+          out = Path("comparisons/issue16-front-joined-reference-before-after.png")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          canvas.save(out, optimize=True)
+          print(f"Saved {out} ({canvas.size[0]}x{canvas.size[1]})")
+          PY
+
+      - name: Commit the comparison PNG to this preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparisons/issue16-front-joined-reference-before-after.png
+          git commit -m "Add joined front fascia comparison PNG"
+          git push origin HEAD:preview/issue-16-joined-front-fascia-2027-01-01
