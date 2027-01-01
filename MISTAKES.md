@@ -354,3 +354,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Handling:** Treat the newer run 53123483327 as the authoritative build because it also includes the explicit 2000×1440 PNG verification step. The older run is a duplicate attempt, not a separate model candidate. No new render result or visual pass is claimed while both jobs remain in progress.
 - **Prevention:** Batch related builder and workflow changes into one commit before pushing, or set a branch-scoped Actions concurrency group so a newer build replaces an older in-progress build.
 - **Impact:** No model geometry, materials, Issue 16 GLB, existing Obsidian car, main/live site, checkpoint or protected GLB changed. The duplicate work is limited to the two Blender render jobs.
+
+
+### Issue 16 cabin preview GLB export missed NumPy — 1 January 2027
+
+- **What happened:** The cabin-only draft's seven 2000×1440 Blender renders completed and passed image checks, but the GLB export step failed. The workflow stopped before committing a new preview GLB or uploading the render artifact.
+- **Cause:** Debian's Blender 4.0.2 Python could not import the system NumPy package. The workflow installed Blender and Pillow but omitted python3-numpy, and Blender did not automatically include /usr/lib/python3/dist-packages on its module path.
+- **Fix:** Add python3-numpy to the same runner's apt install, run Blender export with PYTHONPATH=/usr/lib/python3/dist-packages, and upload the render artifact even if a later step fails. This matches the working pattern already recorded in the earlier Issue 16 one-time export workflow.
+- **Prevention:** Keep Blender export dependencies in the build workflow and validate the exported GLB header/declared length before saving it to the preview branch.
+- **Impact:** No updated GLB was committed; no Vercel deployment was made. The car edit remains on the isolated cabin preview branch. Main/live, checkpoints and protected GLBs were untouched.
