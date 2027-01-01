@@ -107,19 +107,53 @@ for x in (-1.0,1.0):
     cube("Hood dark vent",(x*.88,2.48,1.49),(.28,.98,.06),blue_dark,.02)
     for j in range(4):
         cube("Hood vent rib",(x*.88,2.05+j*.25,1.53),(.30,.045,.03),graphite,.006)
-# Nose wedge steps and front light panels.
-cube("Nose upper step",(0,3.58,1.17),(2.52,.58,.24),blue_hi,.055)
-cube("Front fascia",(0,3.94,.98),(3.18,.28,.48),blue_dark,.04)
-cube("Front grille",(0,3.99,.92),(1.35,.08,.25),graphite,.02)
-for x in (-1.25,1.25):
-    cube("Front corner bumper",(x*.92,4.0,.76),(.68,.28,.24),blue,.035)
-    side=1 if x>0 else -1
-    for k in range(4):
-        lx=side*(1.18-k*.13); lz=1.10+k*.055
-        cube("Front magenta pixel headlight",(lx,4.105,lz),(.18,.065,.075),pink,.009)
-        cube("Headlight inner pixel",(lx,4.15,lz+.025),(.11,.025,.026),white,.005)
-    cube("Front blue canard",(x*1.42,4.18,.52),(.68,.26,.10),blue_hi,.02)
-cube("Front centre badge",(0,4.18,1.22),(.26,.055,.22),pink,.025)
+# Joined front fascia: dark sloped nose, recessed grille, connected lower intakes and swept light bars.
+# Preserve the original 3.18-unit fascia width and 1.35-unit grille width.
+front_pink=mat("Front | hot magenta light",(.55,.008,.25),.18,.2,(1,.008,.35),6.0)
+front_violet=mat("Front | violet light",(.18,.015,.62),.2,.2,(.48,.02,1),5.0)
+front_cyan=mat("Front | cyan edge light",(.01,.22,.42),.2,.2,(.01,.72,1),4.5)
+front_white=mat("Front | white light core",(.72,.86,1),.08,.16,(.62,.82,1),5.5)
+front_red=mat("Front | red centre badge",(.5,.004,.018),.15,.2,(1,.005,.025),4.5)
+
+# The upper nose stays inside the existing body width and slopes down toward the grille.
+cube("Nose upper step",(0,3.58,1.17),(2.52,.58,.24),blue_dark,.045)
+cube("Front fascia backing",(0,3.94,.98),(3.18,.28,.48),graphite,.035)
+# Dark inset face: same 1.35-unit grille width as the starting build.
+cube("Recessed grille well",(0,4.105,.91),(1.35,.10,.25),blue_dark,.012)
+for z in (.83,.91,.99):
+    cube("Recessed grille horizontal vane",(0,4.17,z),(1.23,.045,.025),rim,.008)
+
+# One continuous V-shaped outer fascia band, with mirrored swept cheeks joined to the centre.
+def joined_front_cheek(name, side):
+    pts=[(side*.46,1.34),(side*1.52,1.12),(side*1.52,.77),(side*.46,.88)]
+    if side < 0: pts.reverse()
+    yf,yb=4.205,3.985
+    verts=[(x,yf,z) for x,z in pts]+[(x,yb,z) for x,z in pts]
+    faces=[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]
+    mesh=bpy.data.meshes.new(name+" mesh"); mesh.from_pydata(verts,[],faces); mesh.materials.append(blue_hi); mesh.update()
+    obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new("Joined fascia edge","BEVEL"); bevel.width=.025; bevel.segments=1
+    return obj
+joined_front_cheek("Joined V fascia cheek left",-1)
+joined_front_cheek("Joined V fascia cheek right",1)
+cube("Continuous lower bumper bridge",(0,4.12,.70),(2.95,.34,.18),blue_dark,.035)
+for side in (-1,1):
+    # Angled intake recess and blue outer lip connect into the lower bumper.
+    beam("Angled dark front intake",(side*.93,4.235,.78),(side*1.43,4.235,.91),.075,blue_dark)
+    beam("Angled blue intake edge",(side*1.02,4.255,.70),(side*1.48,4.255,.82),.045,blue_hi)
+    # Long swept headlight: violet outer rail, magenta core and bright white inner strip.
+    beam("Swept violet headlight rail",(side*.62,4.245,1.23),(side*1.39,4.245,1.08),.075,front_violet)
+    beam("Swept magenta headlight bar",(side*.66,4.285,1.19),(side*1.35,4.285,1.055),.043,front_pink)
+    beam("Headlight white inner strip",(side*.74,4.31,1.145),(side*1.28,4.31,1.04),.018,front_white)
+    beam("Cyan outer headlight accent",(side*1.18,4.27,1.30),(side*1.48,4.27,1.22),.022,front_cyan)
+# Larger red badge centred on the dark nose, backed by a graphite surround.
+cube("Front badge dark surround",(0,4.225,1.13),(.34,.10,.30),blue_dark,.035)
+cube("Front red centre emblem",(0,4.29,1.13),(.19,.045,.18),front_red,.018)
+cube("Front badge white core",(0,4.32,1.13),(.075,.02,.075),front_white,.008)
+# Keep the original splitter and canard width; connect the corner tips to the fascia.
+for side in (-1,1):
+    cube("Front corner bumper join",(side*1.34,4.08,.62),(.48,.34,.18),blue,.025)
+    cube("Front blue canard",(side*1.42,4.18,.52),(.68,.26,.10),blue_hi,.02)
 
 # Wheel arches: stepped fender blocks around four exposed tyres.
 wheel_y=(2.35,-2.55)
