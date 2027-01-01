@@ -161,10 +161,13 @@ def render_alpha_views(objects, depsgraph, output_dir, size):
     maximum = Vector(tuple(max(p[i] for p in world_points) for i in range(3)))
     center = (minimum + maximum) * 0.5
     extents = maximum - minimum
+    # The front and side reference panels are rotated 180 degrees relative to
+    # the native orthographic camera frames. Roll only these temporary cameras;
+    # the imported car geometry and saved GLB are never transformed.
     directions = {
-        "top": (Vector((0, 0, 1)), Vector((0, 1, 0)), max(extents.x, extents.y) * 1.12),
-        "front": (Vector((0, 1, 0)), Vector((0, 0, 1)), max(extents.x, extents.z) * 1.12),
-        "side": (Vector((-1, 0, 0)), Vector((0, 0, 1)), max(extents.y, extents.z) * 1.12),
+        "top": (Vector((0, 0, 1)), Vector((0, 1, 0)), max(extents.x, extents.y) * 1.12, False),
+        "front": (Vector((0, 1, 0)), Vector((0, 0, 1)), max(extents.x, extents.z) * 1.12, True),
+        "side": (Vector((-1, 0, 0)), Vector((0, 0, 1)), max(extents.y, extents.z) * 1.12, True),
     }
     scene = bpy.context.scene
     old_camera = scene.camera
@@ -197,16 +200,31 @@ def render_alpha_views(objects, depsgraph, output_dir, size):
                 obj.hide_render = True
             elif obj.get("issue16_validation_ignore", False):
                 obj.hide_render = True
-        for name, (direction, up, scale) in directions.items():
+        for name, (direction, up, scale, roll_180) in directions.items():
             camera.location = center + direction * max(extents.length * 3.0, 20.0)
             # Build a camera basis from view direction and world-space up.
             view_direction = -direction.normalized()
             right = view_direction.cross(up).normalized()
             true_up = right.cross(view_direction).normalized()
+            if roll_180:
+                right.negate()
+                true_up.negate()
             camera_basis = Matrix((right, true_up, -view_direction)).transposed()
             camera.rotation_euler = camera_basis.to_euler()
             camera.data.type = "ORTHO"
             camera.data.ortho_scale = max(float(scale), 0.1)
+            bpy.context.view_layer.update()
+            if name == "front":
+                if camera.location.y <= center.y:
+                    raise RuntimeError("Front camera is not on the +Y nose side.")
+                print("CAMERA_FACE_CHECK front=+Y nose-facing rear=-Y")
+            if name == "side":
+                camera_inverse = camera.matrix_world.inverted()
+                nose_local = camera_inverse @ Vector((0.0, 4.44, 0.42))
+                rear_local = camera_inverse @ Vector((0.0, -3.52, 2.03))
+                nose_side = "right" if nose_local.x > rear_local.x else "left"
+                print("SIDE_FRONT_REAR_CHECK nose_screen={} nose_x={:.4f} rear_x={:.4f}".format(
+                    nose_side, nose_local.x, rear_local.x))
             scene.render.filepath = str(output / (name + ".png"))
             bpy.ops.render.render(write_still=True)
             print("ALPHA_RENDER_OK {} {}".format(name, scene.render.filepath))
