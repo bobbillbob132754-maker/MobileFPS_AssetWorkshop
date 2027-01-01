@@ -71,6 +71,18 @@ scene.render.image_settings.color_mode = 'RGBA'
 
 # Add only lights and a camera. Do not replace or edit source materials.
 scene.world.color = (0.08, 0.08, 0.08)
+
+# Render-only clay override: keeps imported source materials untouched.
+clay = bpy.data.materials.new('TEMP_RENDER_ONLY_NEUTRAL_GREY')
+clay.diffuse_color = (0.42, 0.44, 0.47, 1.0)
+clay.use_nodes = True
+bsdf = clay.node_tree.nodes.get('Principled BSDF')
+if bsdf:
+    bsdf.inputs['Base Color'].default_value = (0.42, 0.44, 0.47, 1.0)
+    bsdf.inputs['Roughness'].default_value = 0.72
+scene.view_layers[0].material_override = clay
+print('RENDER_ONLY_GREY_OVERRIDE_SOURCE_MATERIALS_UNCHANGED')
+
 def add_area(name, offset, power, area_size):
     data = bpy.data.lights.new(name, 'AREA')
     data.energy = power
