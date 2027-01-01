@@ -413,3 +413,13 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Action:** Did not retry the same request. Did not create a new project, change deployment protection, switch SSO off, or alter any live/project settings. Continue using isolated GitHub Actions render artifacts for this lighting-only check. A later interactive deployment needs the user to add the required GitHub Login Connection or explicitly approve a different access method.
 - **Prevention:** Check Vercel Git deployment context before attempting a Git-linked project. If Login Connection is missing, stop and request the supported account setup rather than retrying.
 - **Impact:** No Vercel project or deployment was created by the failed request. Existing Issue 16 staging project, SSO protection, live site and model assets remain unchanged.
+
+
+### Issue 16 first neutral-fill lighting pass did not fully balance side glass — 1 January 2027
+
+- **What happened:** The first lighting-only pass added equal neutral side fills and lowered the white/magenta and blue key strengths. Both sides became less strongly tinted, but the negative-X panel still looked purple while the positive-X panel remained dark blue.
+- **Cause:** The main lights were still asymmetric: the positive side used a cool-blue key at (6,5,9), while the negative side used a white strip at (-6,-1,7). Equal fill lights did not overcome the different reflected key colours/positions.
+- **Fix:** On a separate preview branch, mirror the main neutral side keys at (+6,-1,7) and (-6,-1,7) with identical power, size and colour; match the side fills at ±8; move the blue rim, lower fill and magenta accent to the centre line. The final seven-view render run 53129755546 passed and both full side images were opened; the glass now reads consistently dark navy/blue on both sides.
+- **Prevention:** When comparing mirrored reflective surfaces, balance the main side keys as well as adding fill. Check both side views directly; do not judge from only the front three-quarter view.
+- **Impact:** Lighting only. Geometry and material definitions were unchanged. The preview is not approved or published.
+
