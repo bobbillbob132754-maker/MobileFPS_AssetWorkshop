@@ -117,12 +117,12 @@ jobs:
           header_h = 110
           reference_title_h = 64
           y_after_ref = header_h + reference_title_h + ref_h + 42
-          total_h = y_after_ref + 4*row_h + 80
+          total_h = y_after_ref + 4*(row_h + 70) + 80
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
           draw = ImageDraw.Draw(canvas)
           draw.rectangle((0,0,W,header_h), fill=(20,29,43))
           draw.text((margin,22), "ISSUE 16 — WHOLE-CAR CUBE REBUILD", font=font(39, True), fill=(255,255,255))
-          draw.text((margin,73), "One 0.10-unit grid • 1.35-unit wheels • protected rear parts retained", font=font(22), fill=(220,228,238))
+          draw.text((margin,73), "One 0.10-unit grid • 1.35-unit wheels • rear bumper, diffuser and taillight shapes rebuilt", font=font(22), fill=(220,228,238))
 
           y = header_h
           draw.rectangle((margin,y,W-margin,y+reference_title_h), fill=(231,236,243))
@@ -155,7 +155,7 @@ jobs:
 
           summary = json.loads((after / "state_summary.json").read_text())
           draw = ImageDraw.Draw(canvas)
-          bottom = f"Grid {summary['grid_edge_units']:.2f} • wheels Ø {summary['wheel_diameter_units']:.2f} • wheelbase {summary['wheelbase_units']:.2f} • protected rear parts unchanged"
+          bottom = f"Grid {summary['grid_edge_units']:.2f} • wheels Ø {summary['wheel_diameter_units']:.2f} • wheelbase {summary['wheelbase_units']:.2f} • rear badge/exhaust unchanged"
           draw.text((margin,y+12), bottom, font=font(20), fill=(45,58,75))
           out.parent.mkdir(parents=True, exist_ok=True)
           canvas.save(out, format="PNG", optimize=True)
