@@ -1,6 +1,6 @@
 name: Issue 16 side outline cube preview
 on:
-  workflow_dispatch:
+  push:
 permissions:
   contents: write
 jobs:
@@ -47,12 +47,13 @@ jobs:
             build-output/camera_projection.json
           test -s build-output/side-outline-reference-before-after.png
           cp build-output/side-outline-reference-before-after.png comparisons/issue16-side-outline-cubes-reference-before-after.png
+          cp build-output/side.png comparisons/issue16-side-outline-cubes-side.png
       - name: Save the comparison picture on this preview branch
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-side-outline-cubes-reference-before-after.png
+          git add comparisons/issue16-side-outline-cubes-reference-before-after.png comparisons/issue16-side-outline-cubes-side.png
           if git diff --cached --quiet; then
             echo "Comparison image is already current."
           else
