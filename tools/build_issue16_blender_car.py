@@ -206,7 +206,7 @@ cube("Ground",(0,0,-.22),(200,200,.2),floor,0)
 
 scene=bpy.context.scene
 scene.render.engine='BLENDER_EEVEE'
-scene.render.resolution_x=1000; scene.render.resolution_y=720; scene.render.resolution_percentage=100
+scene.render.resolution_x=2000; scene.render.resolution_y=1440; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 scene.render.image_settings.color_mode='RGBA'
 scene.render.film_transparent=False
@@ -223,7 +223,9 @@ def area(name,loc,power,size,color):
 area("Large cool key", (6,5,9), 1700,7,(.58,.72,1))
 area("Long white strip",(-6,-1,7),2100,8,(1,1,1))
 area("Blue rim",(1,-7,5),1900,6,(.12,.35,1))
-area("Soft front fill",(0,8,4),800,5,(.8,.9,1))
+area("Soft front fill",(0,8,4),1000,6,(.86,.93,1))
+area("Broad neutral side fill",(8,1,6),1150,9,(.86,.92,1))
+area("Soft lower detail fill",(-1,3,2.6),650,6,(.92,.96,1))
 area("Magenta accent",(-4,0,3),450,4,(1,.08,.4))
 
 cam_data=bpy.data.cameras.new("Issue 16 preview camera"); cam=bpy.data.objects.new("Issue 16 preview camera",cam_data)
