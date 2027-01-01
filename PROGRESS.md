@@ -305,3 +305,13 @@
 - **Next step:** User must connect GitHub in Vercel account Login Connections. After that, create a separate project named `issue-16-blue-purple-preview` linked to this repository and deploy only branch `preview/issue-16-interactive-viewer-2027-01-01`. Do not change existing project domains or SSO protection.
 - **Saved source verified:** `src/index.html` (5,594 bytes), `src/issue16-car.glb` (801,016 bytes), export script (1,209 bytes), corrected workflow (1,544 bytes). An earlier unused export workflow file also remains in the branch; it has not been removed.
 - **Status:** Viewer and GLB are saved, but there is still no working browser preview. No browser, 3D display, touch or phone test has occurred. No car geometry was changed, and no approval or publication is implied.
+
+
+### Issue 16 direct-file Vercel staging deployment — 1 January 2027
+- **Workaround:** GitHub is still not linked to Vercel. Instead of linking Git, created a separate Vercel project `issue-16-blue-purple-preview` and uploaded the exact `src/index.html` and `src/issue16-car.glb` files from branch `preview/issue-16-interactive-viewer-2027-01-01`, commit `4901dce20d63febbb67f55186cee213e63d86508`.
+- **Deployment:** READY staging deployment `dpl_3Ezj8aMRbxz7fxDZd8XC7ECZcRZA`; deployment URL `issue-16-blue-purple-preview-1gumhxhmj-new-project-d9d8.vercel.app`. Build log confirms both files were downloaded and deployment completed.
+- **Target correction:** The first direct upload defaulted to project production despite an unsupported `preview` target value. A second upload used the documented `staging` target and is the current candidate. This is a separate new project; the existing Vercel project and live domains were not changed.
+- **Access/check status:** The new project inherited SSO protection. Web inspection could not open the protected URL. Therefore the browser page, model display, orbit/zoom controls and phone interaction are **not checked**. Do not change protection settings or create a bypass link without permission.
+- **Car/model:** No Blender file, geometry, materials or car source changed. The GLB was uploaded from the already-saved branch; no new model was generated.
+- **Status:** Preview infrastructure is saved and the staging deployment is READY, but the interactive preview is not yet verified or user-approved. No publication to the existing live site.
+- **Next:** Ask the user to open the staging URL while signed into their Vercel account; if it opens, ask them to confirm the viewer appears and responds. Do not make any shape edits until the interactive preview gate is passed and the user approves a single target.
