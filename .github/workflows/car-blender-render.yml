@@ -10,6 +10,7 @@ on:
       - "preview/car-material-separation-*"
       - "preview/car-install-timeout-40m-*"
       - "preview/car-geometry-inspection-*"
+      - "preview/car-neutral-shape-inspection-*"
     paths:
       - "tools/car_blender_render.py"
       - "f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb"
