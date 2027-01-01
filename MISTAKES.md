@@ -363,3 +363,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Add python3-numpy to the same runner's apt install, run Blender export with PYTHONPATH=/usr/lib/python3/dist-packages, and upload the render artifact even if a later step fails. This matches the working pattern already recorded in the earlier Issue 16 one-time export workflow.
 - **Prevention:** Keep Blender export dependencies in the build workflow and validate the exported GLB header/declared length before saving it to the preview branch.
 - **Impact:** No updated GLB was committed; no Vercel deployment was made. The car edit remains on the isolated cabin preview branch. Main/live, checkpoints and protected GLBs were untouched.
+
+
+### Issue 16 cabin draft render duration preference — 1 January 2027
+
+- **What happened:** The seven-view 2000×1440 render used 64 samples and took longer than the user wanted.
+- **Cause:** The render sample count remained at 64 from the earlier high-detail pass.
+- **Fix/prevention:** Use 32 samples for the next render pass as a faster draft setting, unless the user asks otherwise. Keep the completed 64-sample outputs unchanged.
+- **Impact:** No change to the car or current render output; this is a setting for the next render only.
