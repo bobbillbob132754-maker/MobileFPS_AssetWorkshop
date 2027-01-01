@@ -404,3 +404,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** No lighting or material values were changed in this round. The remaining issue is recorded for a separate lighting-only pass; do not alter cabin shape as part of that pass.
 - **Prevention:** Inspect the light positions and colours before diagnosing a mirrored-material colour mismatch. Compare both sides under matched neutral illumination before changing mesh geometry or materials.
 - **Impact:** The updated GLB is saved on the isolated preview branch. The cabin remains an unapproved draft; the side-glass colour and cabin silhouette still do not match the Issue 16 reference closely enough.
+
+
+### Issue 16 Vercel Git preview connection unavailable — 1 January 2027
+
+- **What happened:** Attempted to create a separate Vercel Git-linked preview project for the Issue 16 branch so the exact model could be opened interactively. Vercel rejected the request with: `You need to add a Login Connection to your GitHub account first.`
+- **Cause:** The Vercel team has no Git-linked projects and the active Vercel account has no GitHub Login Connection.
+- **Action:** Did not retry the same request. Did not create a new project, change deployment protection, switch SSO off, or alter any live/project settings. Continue using isolated GitHub Actions render artifacts for this lighting-only check. A later interactive deployment needs the user to add the required GitHub Login Connection or explicitly approve a different access method.
+- **Prevention:** Check Vercel Git deployment context before attempting a Git-linked project. If Login Connection is missing, stop and request the supported account setup rather than retrying.
+- **Impact:** No Vercel project or deployment was created by the failed request. Existing Issue 16 staging project, SSO protection, live site and model assets remain unchanged.
