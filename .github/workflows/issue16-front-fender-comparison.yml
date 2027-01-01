@@ -39,6 +39,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-pil
+          curl -fL "https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/preview/issue16-top-reference-orientation-fix-2027-01-01/1798806197771.jpg" -o 1798806197771.jpg
+          file 1798806197771.jpg
           python3 - <<'PY'
           from pathlib import Path
           from PIL import Image, ImageDraw, ImageFont
