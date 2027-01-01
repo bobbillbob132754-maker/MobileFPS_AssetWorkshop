@@ -2,16 +2,15 @@
 
 ## Current Issue 16 Blender car state — 1 January 2027
 
-- **Latest preview branch:** `preview/issue-16-blue-purple-blender-car-cabin-glass-normal-fix-2027-01-01`, head `f7891245d9cf38a4159a2f4a97d20433035b1be9`. Current work remains an unapproved draft.
-- **Current saved GLB:** commit `8fe9a96695102179356e46a7af9d4606cff7632c` saved `src/issue16-car.glb` on the preview branch after the render artifact save workflow passed.
-- **Last render:** run [53128002185](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185), artifact [18396752428](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185/artifacts/18396752428). Seven 2000×1440 views; Eevee 32 samples; level side cameras. Image checks and GLB export passed.
-- **Latest builder correction:** reverse only the negative-X side-window face vertex order so both outer normals point outward. It does not change window corners, roof, accessories, body, wheels or material values.
-- **Visual findings:** the side and opposite-side glass still shade differently (violet versus dark blue). The lighting rig places a white strip and magenta accent on negative-X, and a cool key/neutral fill on positive-X. The metallic, low-roughness smoked glass reflects the imbalance. The Issue #16 reference has a longer dark-grey glazed band with swept edges; the current cabin/window transition remains too simplified. Two cabin fix passes have been used; do not make another shape change without a new measured plan and user approval.
-- **Save-workflow issues:** the build's GLB push conflicted with a progress-log update while it ran. A separate artifact-save workflow succeeded after its download path was corrected. Both errors and prevention are logged in `MISTAKES.md`.
-- **Preview/deploy:** the render artifact is the fresh visual preview. The Vercel staging project was checked: SSO remains enabled and the team has no Git-linked Vercel projects. No new Vercel deployment was made, and no SSO/protection setting changed. No current-branch browser test or physical Android phone test was done.
-- **Reference:** Issue #16 turnaround is the appearance target; exploded sheet is the assembly guide. No underside reference exists.
-- **Protection:** main/live, checkpoint, older car and protected GLB remain unchanged. Nothing published.
-- **Next:** a separate lighting-only review is needed to balance the side-glass reflections before another geometry decision.
+- **Newest saved visual pass:** `preview/issue-16-blue-purple-blender-car-symmetric-lighting-2027-01-01`, current progress commit `f4669f512f3af70fb833fbb09afafc76306efd32`. It is an unapproved lighting-only draft.
+- **Latest render:** [GitHub Actions run 53129755546](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53129755546), artifact [18397557691](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53129755546/artifacts/18397557691). Seven 2000×1440 views; Eevee 32 samples; level side cameras; all build and export steps passed.
+- **Lighting result:** Matched side key lights and fills on both X sides and centred the blue rim/lower fill/magenta accent. Opened both side images: side glass now reads the same dark navy/blue on both sides. The main body retains its blue/purple colour. The front windscreen still reflects lighter blue than the reference's dark graphite glass; this may require a separate material/reflection task.
+- **Current model quality gaps:** Front fascia/headlight surround remains too flat; Issue 16 has wide V-shaped stepped lights and stronger blue cheek panels, while current render uses small separated light pixels. Side armour and neon circuit path are simplified. Rear fascia/spoiler and roof hologram structures lack some reference layers. Cabin/window silhouette remains simplified.
+- **Next shape target:** Front fascia/nose and stepped headlight surround, as one isolated shape group. Compare front and three-quarter reference views and use side wheelbase as scale. Present exact/estimated values and a small table; do not edit geometry until the user approves the measured plan.
+- **Preview access:** Vercel Git preview creation failed because the account needs a GitHub Login Connection. No new project/deployment was created, and the separate staging project's SSO settings remain unchanged. The GitHub Actions artifact is a render preview, not an interactive viewer. Physical Android touch/display was not tested.
+- **Reference authority:** Issue #16 turnaround is the appearance target; Issue #16 exploded-build sheet is the construction guide. No underside reference was supplied.
+- **Prompt conflict:** Main `AI_PROMPT.md` still describes the older Obsidian/Issue 15 project. Follow the current user's VOXEL CAR rules and Issue 16 `ai-notes` handover for this separate Issue 16 asset; do not substitute Issue 15 references.
+- **Protection:** Main/live, checkpoint, older car and protected GLB remain unchanged. Nothing published.
 
 ## Current authority and saved state — 31 December 2026
 
