@@ -282,7 +282,7 @@ body_stations = [
     (3.15,1.82,1.40),(3.72,1.55,1.25),(4.15,1.05,1.00),
 ]
 body_cells = []
-y_indices = range(math.floor(-4.15 / EDGE), math.ceil(4.15 / EDGE) + 1)
+y_indices = range(math.ceil(-4.15 / EDGE), math.floor(4.15 / EDGE) + 1)
 x_indices = range(-22, 23)
 z_indices = range(math.floor(0.25 / EDGE), math.ceil(1.55 / EDGE) + 1)
 for iy in y_indices:
@@ -332,10 +332,10 @@ cabin_stations = [
     (1.60,1.42,1.57,1.25,1.08),
 ]
 cabin_cells = []
-for iy in range(math.floor(-2.75 / EDGE), math.ceil(1.60 / EDGE) + 1):
+for iy in range(math.ceil(-2.75 / EDGE), math.floor(1.60 / EDGE) + 1):
     y = iy * EDGE
     base_z, roof_z, base_half, roof_half = interpolate_stations(cabin_stations, y)
-    for iz in range(math.floor(base_z / EDGE), math.ceil(roof_z / EDGE) + 1):
+    for iz in range(math.floor(base_z / EDGE), math.floor(roof_z / EDGE) + 1):
         z = iz * EDGE
         if not base_z <= z <= roof_z:
             continue
