@@ -346,3 +346,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Set floor height from the measured model height after recentering: `groundY = -size.y / 2 - 0.08`; place the grid just above that floor. Also set the side camera to the negative-X viewing side used by the Blender side reference. The final run 53122686055 passed and its side screenshot visibly shows both wheels.
 - **Prevention:** Whenever a model is recentered, derive the floor position from its new bounding box rather than keeping a fixed world-space floor height. Inspect the actual side screenshot for visible tyres before considering the camera fixed.
 - **Impact:** Viewer HTML only. No Blender geometry, material, Issue 16 GLB, existing car, main/live site, checkpoint or protected GLB was changed.
+
+
+### Issue 16 high-resolution preview pass started duplicate Blender builds — 1 January 2027
+- **What happened:** The builder-script update triggered run 53123455918. A separate later commit updating the matching build workflow triggered run 53123483327 as well. Both were still in the five-view render step when checked; neither had produced an artifact yet.
+- **Cause:** Two commits were pushed separately, and each touched a path matched by the build workflow's push filter.
+- **Handling:** Treat the newer run 53123483327 as the authoritative build because it also includes the explicit 2000×1440 PNG verification step. The older run is a duplicate attempt, not a separate model candidate. No new render result or visual pass is claimed while both jobs remain in progress.
+- **Prevention:** Batch related builder and workflow changes into one commit before pushing, or set a branch-scoped Actions concurrency group so a newer build replaces an older in-progress build.
+- **Impact:** No model geometry, materials, Issue 16 GLB, existing Obsidian car, main/live site, checkpoint or protected GLB changed. The duplicate work is limited to the two Blender render jobs.
