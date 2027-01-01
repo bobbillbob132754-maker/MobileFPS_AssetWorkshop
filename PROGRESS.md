@@ -414,3 +414,15 @@
 - **Symmetry/regression:** Front and top renders were opened; no obvious missing major component is visible in those views. The full contact sheet also shows rear and both three-quarter views. A quantitative overlay, mesh-contact audit and a physical phone test were not performed.
 - **Next targeted fix:** Correct only the negative-X side-window face winding so both outer faces point outward. Keep the panel corners, roof/canopy, roof accessories, body, wheels, all materials and 32-sample render setting unchanged. Re-render both sides and inspect for matching appearance.
 - **Status:** Diagnostic render settings only; no car geometry dimensions or material values changed. Draft, not approved, not published.
+
+
+## Issue 16 cabin glass face-direction correction — 1 January 2027
+
+- **Starting point:** Level-camera diagnostic branch `preview/issue-16-blue-purple-blender-car-cabin-level-side-check-2027-01-01`, with 32 samples and level side cameras. Its seven-view artifact was opened and compared with the Issue 16 turnaround.
+- **Cause:** `glass_panel()` created the same vertex winding for both X sides. The face normal therefore pointed +X on both panels; the negative-X glass face pointed inward. This explains the visibly different lighting on the two side-window surfaces.
+- **Single change:** In commit `fbf82cc25a3e96126dcc650c3eaa7051cbf298f4`, reverse the vertex list only when `side < 0`, so the glass outer face points outward on both sides. The four side-window corner coordinates, roof/canopy, accessories, body, wheels and material values remain unchanged.
+- **Render settings:** Eevee 32 samples; side and opposite-side cameras remain level; all seven outputs remain 2000×1440.
+- **Build:** Actions run [53128002185](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185) started successfully. At the time of this entry, Blender install and reference downloads had passed, while the seven-view render step was still running. No artifact was available and no post-fix visual result is claimed.
+- **Checks not yet complete:** New side/opposite-side comparison, other five views, image-size validation, GLB export and interactive viewer check. Physical Android display/touch and underside remain untested.
+- **Status:** Unapproved preview draft, not published. Main/live, checkpoints, existing car and protected GLB remain untouched.
+- **Next:** Inspect the post-fix images. Keep the fix only if both side windows shade consistently and no other view regresses.
