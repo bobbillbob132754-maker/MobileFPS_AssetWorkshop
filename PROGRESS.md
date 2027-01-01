@@ -260,3 +260,10 @@
 - A first text replacement did not match the side-window block. This was caught by checking the saved file before claiming success; the exact cabin loop was then replaced and verified. Prevention was added to ai-notes/MISTAKES.md.
 - Current saved source commit: `f136a240b971928a23c617ef9356f011ab4c8d71`. A fresh Actions build is required; no image from this detail pass has been checked yet.
 - Status remains draft, not approved and not published. No existing car, main branch, live site, checkpoint or protected GLB was changed.
+
+
+### Issue 16 second detail build error and correction — 1 January 2027
+- The updated detail-pass run `53117754296` stopped at Python parsing with an IndentationError: the spoiler support remained indented after the rear-light loop had been removed.
+- Corrected the spoiler supports into their own explicit left/right loop. Saved in source commit `ca6325de1920674f3f3029f5288a02556043053b`.
+- The saved source has not yet been rendered after this indentation correction. A fresh Actions run is required. The run from commit `6f0c932...` is an earlier partial detail build and is not the final candidate.
+- Logged cause, fix and prevention in ai-notes/MISTAKES.md. Status remains draft, not approved and not published.
