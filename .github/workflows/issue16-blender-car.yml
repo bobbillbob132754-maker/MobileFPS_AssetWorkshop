@@ -8,6 +8,7 @@ on:
       - "preview/issue16-bundled-body-shape-pass-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
+      # Harmless trigger check: workflow-file commits also match this paths filter.
       - ".github/workflows/issue16-blender-car.yml"
   workflow_dispatch:
     inputs:
