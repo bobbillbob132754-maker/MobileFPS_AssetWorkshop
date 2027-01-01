@@ -512,3 +512,13 @@
 - **Checks not yet completed:** No new render images opened; 2000×1440 output verification, GLB export, browser viewer and physical Android checks are pending. No result or shape approval is claimed.
 - **Preservation:** Main/live, checkpoints, existing car, protected GLB and the cabin draft source branch were not changed. No publication.
 - **Next:** Open the diagnostic artifact if it becomes available, compare level side and opposite-side views with Issue 16, then decide whether any further cabin correction is justified.
+
+
+## 1 January 2027 — Issue 16 side-window face direction
+
+- Opened the seven-view output from level-camera diagnostic run 53127393021. The two side-window panels had different shading, despite sharing the same outline/material.
+- Source diagnosis: the common `glass_panel()` helper used the same vertex winding for both sides, so both face normals pointed +X. The negative-X side panel therefore faced inward.
+- New preview branch: `preview/issue-16-blue-purple-blender-car-cabin-glass-normal-fix-2027-01-01`, source commit `fbf82cc25a3e96126dcc650c3eaa7051cbf298f4`. Reverses only the negative-X glass panel vertex order. Cabin dimensions, four window corners, roof, roof accessories, body, wheels and material values stay unchanged. It retains level side cameras and 32 Eevee samples.
+- Actions run [53128002185](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185) started. At the time of this entry it had completed checkout, Blender installation and reference download; the seven-view render step was in progress. No post-fix artifact was available and no result is claimed.
+- Main/live, checkpoints, protected GLB and the existing Issue 16 cabin baseline remain unchanged. No publication.
+- Next: inspect both side renders first, then check the other five views before deciding whether to keep the normal fix.
