@@ -546,3 +546,14 @@
 - **Checks not performed:** Blender execution; 5 image dimensions; wheel clearance; front/side/top proportions; both-side symmetry; hood-to-arch joins/gaps; uncropped reference framing; comparison PNG; interactive preview; phone/device rendering. No visual approval.
 - **Preservation:** No main, checkpoint, protected GLB, live site, lighting, or colour edits. Not published.
 - **Next:** Obtain a supported way to start the branch's Blender workflow, then inspect the five renders and build/open the comparison PNG before presenting the candidate.
+
+
+## 1 January 2027 — Issue 16 project rules refreshed on fastback preview branch
+
+- Scope: notes/rules only on preview/issue16-fastback-front-wedge-shape-pass-2027-01-01. No Blender builder, geometry, render, GLB, lighting or colour files changed.
+- Bundled passes: added SHAPE_CHECK_SKILL.md and MISTAKES.md to this branch with the user's preference for 3–4 related high-impact shape edits per pass, followed by a full five-view comparison PNG check. The earlier one-part-only prevention note is marked superseded historical information.
+- TOP orientation: updated AI_NOTES.md to the verified setup: reference TOP rotated 90° counter-clockwise; Before/After model TOP renders native/unrotated; all three face down.
+- Issue 15 prompt: prepended a clear Issue 16 authority section to AI_PROMPT.md, marked old Issue 15 content as a historical archive, changed the FIX command to bundled shape passes, and pointed the reference map to current Issue 16 files.
+- Current baseline distinction: last confirmed shape baseline remains preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01 at 0f00cbc6363c06729d165d209e34eabaf3cf26f1. Newer fastback pass 5a9a8ca remains an unapproved preview until the user says otherwise.
+- Workflow protections retained: safe fetch/rebase-and-retry GLB push, comparison artifact download fix, auto-start five-view 1280×922 draft workflow, full uncropped reference sheet.
+- Protection: main remains d8549a5dbb22e86b132f6946ae5c4989b361f035; protected GLB remains blob d0cf894e9848c5cf7ce09d8bdf706f3942708880. Checkpoint, geometry, lighting, colours, rear bumper/diffuser/taillights untouched. No publish/merge.
