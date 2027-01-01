@@ -4,16 +4,34 @@ on:
     branches:
       - "preview/issue-16-blue-purple-blender-car-*"
       - "preview/issue-16-joined-front-fascia-2027-01-01"
+      - "preview/issue16-blender-draft-render-speed-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
       - ".github/workflows/issue16-blender-car.yml"
   workflow_dispatch:
+    inputs:
+      render_mode:
+        description: "Draft = 1280x922; final = all seven views at 2000x1440"
+        type: choice
+        required: true
+        default: draft
+        options:
+          - draft
+          - final
+      render_views:
+        description: "Draft view names, comma-separated. Final mode ignores this and renders all seven."
+        type: string
+        required: false
+        default: "side,opposite-side,rear,rear-three-quarter,top"
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    env:
+      ISSUE16_RENDER_MODE: ${{ inputs.render_mode || 'draft' }}
+      ISSUE16_RENDER_VIEWS: ${{ inputs.render_views || 'side,opposite-side,rear,rear-three-quarter,top' }}
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender
@@ -26,33 +44,40 @@ jobs:
           curl -fL "https://github.com/user-attachments/assets/c73e2f8d-3c0e-4cc7-a3ea-37e0f6c8d0f6" -o build-output/reference/issue16-turnaround.jpg
           curl -fL "https://github.com/user-attachments/assets/3aad31ef-1440-4063-8871-e428ef24752b" -o build-output/reference/issue16-exploded-build-steps.jpg
           file build-output/reference/*.jpg
-      - name: Build editable Blender asset and render seven views
+      - name: Build Blender asset and selected renders
         run: |
           blender --background --factory-startup --python-exit-code 1 --python tools/build_issue16_blender_car.py
           test -s build-output/issue-16-blue-purple-voxel-car.blend
-          test -s build-output/front-three-quarter.png
-          test -s build-output/side.png
-          test -s build-output/opposite-side.png
-          test -s build-output/front.png
-          test -s build-output/rear.png
-          test -s build-output/rear-three-quarter.png
-          test -s build-output/top.png
-      - name: Verify all seven high-resolution renders
-        run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
           from PIL import Image
-          names = ["front-three-quarter.png", "side.png", "opposite-side.png", "front.png", "rear.png", "rear-three-quarter.png", "top.png"]
+
+          all_names = ["front-three-quarter", "side", "opposite-side", "front", "rear", "rear-three-quarter", "top"]
+          mode = os.environ["ISSUE16_RENDER_MODE"]
+          if mode == "final":
+              names = all_names
+              expected_size = (2000, 1440)
+          elif mode == "draft":
+              names = [name.strip() for name in os.environ["ISSUE16_RENDER_VIEWS"].split(",") if name.strip()]
+              expected_size = (1280, 922)
+          else:
+              raise SystemExit(f"Unknown render mode: {mode}")
+
+          if not names or len(names) != len(set(names)) or any(name not in all_names for name in names):
+              raise SystemExit(f"Invalid render view list: {names}")
           for name in names:
-              path = Path("build-output") / name
+              path = Path("build-output") / f"{name}.png"
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing render: {path}")
               with Image.open(path) as image:
-                  if image.size != (2000, 1440):
-                      raise SystemExit(f"{name}: expected 2000x1440, got {image.size}")
+                  if image.size != expected_size:
+                      raise SystemExit(f"{name}: expected {expected_size}, got {image.size}")
                   if image.format != "PNG":
                       raise SystemExit(f"{name}: expected PNG, got {image.format}")
                   print(f"Verified {name}: {image.width}x{image.height}, {path.stat().st_size} bytes")
+          print(f"Verified {len(names)} {mode} view(s) at {expected_size[0]}x{expected_size[1]}.")
           PY
-
       - name: Export the exact Blender draft to the interactive preview GLB
         run: |
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
@@ -78,10 +103,10 @@ jobs:
           if git diff --cached --quiet; then
             echo "Preview GLB is unchanged."
           else
-            git commit -m "Update Issue 16 cabin window shape preview"
+            git commit -m "Update Issue 16 preview GLB"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
-      - name: Upload Blender file, reference sheets and renders
+      - name: Upload Blender file, reference sheets and selected renders
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -89,4 +114,3 @@ jobs:
           path: build-output/
           if-no-files-found: error
           retention-days: 14
-# Trigger the joined front fascia preview build.
