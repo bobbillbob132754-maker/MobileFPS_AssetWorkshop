@@ -298,3 +298,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Moved spoiler supports into their own explicit two-side loop and saved the correction in the Issue 16 preview builder.
 - **Prevention:** When replacing loop blocks, inspect the complete surrounding section and verify that every indented line belongs to an active block before triggering a render.
 - **Impact:** The failed run created no new model or renders. Previously successful draft artifacts remain available; no existing car or protected asset was changed.
+
+
+### Issue 16 GLB export failed because Blender's glTF exporter could not import NumPy — 1 January 2027
+- **What happened:** The one-time export workflow downloaded the existing Blender draft and installed Blender 4.0.2 successfully, but the GLB export stopped before creating the browser model.
+- **Cause:** Blender's bundled Python could not find the NumPy module required by its built-in glTF exporter. This is a missing export-time dependency, not a problem with the saved Blender model.
+- **Fix planned:** Add Ubuntu's `python3-numpy` package and expose `/usr/lib/python3/dist-packages` through `PYTHONPATH` for the export command. Then rerun the export once.
+- **Prevention:** Check the Blender exporter imports, not just whether Blender itself starts. Require the GLB output file to exist and be non-empty before committing it.
+- **Impact:** No Blender source, car geometry, existing viewer, main/live site, checkpoint or protected GLB was changed. The export attempt did not produce or commit a GLB.
