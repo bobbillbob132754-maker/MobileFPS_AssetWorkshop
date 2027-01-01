@@ -494,3 +494,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Cause:** Not established. The log blob was unavailable; this does not prove the browser test failed.
 - **Action:** Did not retry the same log route. Checked GitHub run and job step status instead. The phone screenshot step remained in progress at note time; no success is claimed.
 - **Prevention:** When a job-log blob is missing, use run/job status and uploaded artifacts if they become available; do not repeat the same failed log route without a changed method.
+
+
+### Issue 16 comparison workflow started before the new render finished — 1 January 2027
+
+- **What happened:** The first comparison workflow run on `preview/issue16-front-fender-hood-blend-2027-01-01` failed at the artifact-download step because the new Blender build was still running and there was no successful render artifact on that branch yet.
+- **Cause:** The comparison workflow queried only completed successful build runs instead of waiting for the push-triggered Blender run to finish.
+- **Fix:** Changed the comparison workflow to find the latest Blender build run on the same branch, wait for it with `gh run watch`, then download its artifact. This is a different, wait-for-completion method; the failed run was not retried.
+- **Prevention:** A comparison job that depends on a push-triggered render must wait for that exact branch's build run before downloading its artifact.
+- **Impact:** No car geometry or protected asset was changed by the failed comparison job. The corrected comparison workflow is still awaiting verification.
