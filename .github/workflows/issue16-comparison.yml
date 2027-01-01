@@ -31,7 +31,8 @@ jobs:
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --commit "$GITHUB_SHA" --limit 10 --json databaseId --jq '.[0].databaseId')"
+            BUILD_SHA="$(git log -1 --format=%H -- tools/build_issue16_blender_car.py)"
+            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --commit "$BUILD_SHA" --limit 10 --json databaseId --jq '.[0].databaseId')"
             if [ -n "$RUN_ID" ]; then
               break
             fi
@@ -187,7 +188,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-cabin-sills-bundled-reference-before-after.png
+          git add comparisons/issue16-fastback-skirts-splitter-reference-before-after.png
           if git diff --cached --quiet; then
             echo "Comparison PNG is already current."
           else
@@ -200,6 +201,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: issue16-fastback-skirts-splitter-comparison
-          path: comparisons/issue16-cabin-sills-bundled-reference-before-after.png
+          path: comparisons/issue16-fastback-skirts-splitter-reference-before-after.png
           if-no-files-found: error
           retention-days: 14

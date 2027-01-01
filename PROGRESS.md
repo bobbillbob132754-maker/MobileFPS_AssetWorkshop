@@ -569,3 +569,6 @@
 - **New geometry source:** Added only the rear-haunch transition panel, mirrored angled rocker skirts, mirrored tapered side armour with recessed intake and raised surround, and a clipped-corner wide front chin/splitter. Existing wheels/tyres/arches, body/roof, rear deck, rear bumper, diffuser, taillights, lighting, material values and colours remain unchanged.
 - **Comparison rules:** The Before label points to 923e49f; the reference TOP crop alone rotates 90° counter-clockwise; Before/After TOP model renders remain native/unrotated; full uncropped reference sheet is retained. The comparison job waits for the Blender run from the exact same push SHA.
 - **Status at source commit:** Build and comparison jobs are triggered by push; render output, GLB save, visual inspection, and final geometry audit are pending. Draft only; no approval, merge or publication.
+
+
+- **Comparison workflow correction:** Aligned both the comparison commit path and artifact upload path with the new pass-specific PNG filename. The render lookup now follows the latest commit that changed the builder, so a workflow-only correction can reuse the already-rendered geometry commit.
