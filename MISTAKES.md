@@ -470,3 +470,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Cause:** Both file changes matched the workflow's push path filter; the workflow has no write steps, so this caused duplicate test work but no branch-write race.
 - **Outcome:** Both runs passed. The first run's 390×844 / DSF 2 captures and report were downloaded and inspected; no browser/page/console/request/HTTP errors were recorded. This test used GitHub-hosted Chromium/SwiftShader, not a physical Android device.
 - **Prevention:** Avoid making an unnecessary second workflow-file commit when the initial workflow push has already started a run; check Actions before retriggering a new read-only test.
+
+
+### Issue 16 front-nose Blender job log fetch unavailable — 1 January 2027
+
+- **What happened:** The live job-log download for Blender build run [53144491542](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53144491542) returned HTTP 404 `BlobNotFound` once. The same log route was not retried.
+- **Cause:** Not established. The log blob was unavailable; this does not mean the render step failed.
+- **Fix:** Checked the official run and job-step status, then downloaded and inspected the completed render artifact. The Blender build, seven image checks, GLB export and preview-branch save all passed.
+- **Prevention:** When a live log blob is missing, use run/job status and final uploaded artifacts. Do not infer a build failure from a missing log, and do not repeat the same failed log request without a changed method.
