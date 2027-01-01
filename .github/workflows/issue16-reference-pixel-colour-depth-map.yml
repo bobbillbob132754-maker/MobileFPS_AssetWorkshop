@@ -1,0 +1,106 @@
+name: Issue 16 reference pixel colour and top-depth preview
+on:
+  push:
+    branches:
+      - "preview/issue16-reference-pixel-colour-depth-map-2027-01-01"
+    paths:
+      - ".github/workflows/issue16-reference-pixel-colour-depth-map.yml"
+      - "tools/apply_issue16_reference_pixel_mapping.py"
+      - "tools/compose_issue16_reference_pixel_comparison.py"
+permissions:
+  actions: read
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ISSUE16_RENDER_MODE: draft
+      ISSUE16_RENDER_VIEWS: side,front,rear,top
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check out the exact reference from ai-notes
+        uses: actions/checkout@v4
+        with:
+          ref: ai-notes
+          path: reference-source
+      - name: Download the saved whole-car cube scene
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          mkdir -p /tmp/issue16-before
+          gh run download 53210868154 --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
+          test -s /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
+          echo "Saved whole-car scene downloaded from run 53210868154."
+      - name: Verify the exact reference and install Blender
+        run: |
+          REF="reference-source/reference/car_shape_sheet_fixed (1).png"
+          test -s "$REF"
+          ACTUAL_BLOB="$(git -C reference-source hash-object "$REF")"
+          test "$ACTUAL_BLOB" = "55b887d16dab87c883560f6910ce31bc7a8ffd31"
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 python3-pil
+          python3 - <<'PY'
+          from PIL import Image
+          p="reference-source/reference/car_shape_sheet_fixed (1).png"
+          im=Image.open(p)
+          if im.size != (2576,1449):
+              raise SystemExit(f"Unexpected reference dimensions: {im.size}")
+          print("Verified exact ai-notes reference:", im.size)
+          PY
+      - name: Rebuild the exact whole-car voxel baseline
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python tools/build_issue16_blender_car.py -- --scene /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
+          test -s build-output/issue-16-blue-purple-voxel-car.blend
+          for view in side front rear top; do test -s "build-output/$view.png"; done
+      - name: Project reference pixels and top-view depth onto the voxel faces
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python tools/apply_issue16_reference_pixel_mapping.py -- --reference "reference-source/reference/car_shape_sheet_fixed (1).png"
+          for view in side front rear top angled; do test -s "build-output/$view.png"; done
+          test -s build-output/camera_orientation.json
+          test -s build-output/state_summary.json
+          test "$(wc -c < build-output/state_summary.json)" -lt 1024
+      - name: Compose the reference and five-view comparison picture
+        run: |
+          python3 tools/compose_issue16_reference_pixel_comparison.py
+          test -s comparisons/issue16-reference-pixel-colour-depth-map-five-view.png
+      - name: Save the comparison directly to this preview branch
+        env:
+          TARGET_BRANCH: \${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparisons/issue16-reference-pixel-colour-depth-map-five-view.png
+          if git diff --cached --quiet; then
+            echo "Comparison picture is already current."
+          else
+            git commit -m "Save Issue 16 reference pixel and depth comparison"
+            pushed=0
+            for attempt in 1 2 3; do
+              git fetch origin "$TARGET_BRANCH"
+              git rebase "origin/$TARGET_BRANCH"
+              if git push origin "HEAD:$TARGET_BRANCH"; then
+                pushed=1
+                break
+              fi
+              git rebase --abort || true
+              echo "Branch moved during save; retrying after fetch and rebase."
+              sleep $((attempt * 2))
+            done
+            test "$pushed" -eq 1
+          fi
+          git fetch origin "$TARGET_BRANCH"
+          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-reference-pixel-colour-depth-map-five-view.png"
+          echo "Verified saved comparison on $TARGET_BRANCH."
+      - name: Upload the renders, report and comparison image
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue16-reference-pixel-colour-depth-preview
+          path: |
+            build-output/
+            comparisons/issue16-reference-pixel-colour-depth-map-five-view.png
+          if-no-files-found: warn
+          retention-days: 14
