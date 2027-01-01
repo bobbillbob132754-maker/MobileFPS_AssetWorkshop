@@ -120,3 +120,5 @@ jobs:
           path: diagnostics/
           if-no-files-found: warn
           retention-days: 7
+
+# Trigger the exact saved front-fender preview phone-size check.
