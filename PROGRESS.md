@@ -286,3 +286,14 @@
 - **Result:** Measurement-only check. No Blender script, model geometry, materials or render settings changed. No shape approval inferred.
 - **Preview gate:** `AI_PROMPT.md` requires a separate, working interactive browser preview before any further visual/model change. The current deliverable is a Blender artifact plus screenshots, not an interactive 3D viewer. This must be solved and verified before a cabin edit.
 - **Next:** Ask user to approve a separate isolated interactive preview setup; then present the cabin-only dimensions for approval before changing that one part.
+
+
+### Issue 16 interactive viewer export completed; Vercel preview source lookup failed — 1 January 2027
+- **Separate preview branch:** `preview/issue-16-interactive-viewer-2027-01-01`.
+- **Viewer source:** Saved `src/index.html` with touch orbit controls, pinch zoom, reset and front/side/rear/top view buttons. Saved `tools/export_issue16_glb.py` and `.github/workflows/issue16-export-glb-once.yml`.
+- **GLB export:** Corrected workflow run [53120333994](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53120333994) completed successfully. It downloaded the existing Blender draft, installed Blender and NumPy, exported `src/issue16-car.glb`, and committed it as `4901dce20d63febbb67f55186cee213e63d86508` (commit message: Add Issue 16 GLB for interactive preview).
+- **Deployment attempt:** Created preview-only Vercel deployment `dpl_AUPfeZVHF16CX7viNu3WuySNbrdQ` in existing project `new-car-model-preview`, pinned to the exact preview branch and commit above. Vercel failed with `git_info_fail` before a build; no usable URL is available. The deployment events endpoint returned no build events, so cause remains unconfirmed.
+- **Protection:** Existing Vercel SSO protection was left unchanged. No production deployment, domain alias or live site was changed. No car geometry or Blender source was edited.
+- **Not checked:** Browser load, GLB display, touch controls, mobile rendering and phone access have not been tested.
+- **Next:** Resolve Vercel's Git source lookup using the project's existing Git integration, then create and test a separate preview deployment. Keep the car model unchanged.
+- **Status:** Viewer source and GLB are saved; preview is not deployed, not checked on phone, and not approved.
