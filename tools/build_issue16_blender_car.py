@@ -151,15 +151,16 @@ cube("Roof canopy",(0,-.28,2.28),(2.42,1.82,.20),blue,.055)
 cube("Roof raised centre",(0,-.28,2.40),(1.16,1.62,.08),blue_hi,.02)
 rear_glass=cube("Rear glass",(0,-1.24,1.99),(2.32,.78,.10),glass,.03)
 rear_glass.rotation_euler[0]=math.radians(22)
-for x in (-1.43,1.43):
-    side_front=cube("Side window front",(x,.38,2.03),(.11,1.08,.50),glass,.025)
-    side_front.rotation_euler[0]=math.radians(-28)
-    side_rear=cube("Side window rear",(x,-.91,2.02),(.11,.78,.47),glass,.025)
-    side_rear.rotation_euler[0]=math.radians(24)
-    cube("Window blue pillar",(x,-.20,2.08),(.16,.14,.68),blue_hi,.02)
-    cube("Door side armour",(x*1.02,-.47,1.43),(.18,1.55,.30),blue,.035)
-    cube("Door magenta circuit strip",(x*1.13,-.55,1.58),(.055,1.28,.075),pink,.01)
-    cube("Door cyan short strip",(x*1.14,.25,1.53),(.055,.42,.05),cyan,.01)
+for side in (-1,1):
+    x=side*1.275
+    glass_panel("Side trapezoid glass",side,[(.72,1.78),(.36,2.20),(-.82,2.20),(-1.24,1.77)],glass)
+    cube("Window blue centre pillar",(x,-.22,1.99),(.12,.14,.43),blue_hi,.018)
+    cube("Door side armour",(side*1.66,-.47,1.43),(.18,1.55,.30),blue,.035)
+    cube("Door magenta circuit strip",(side*1.76,-.55,1.58),(.065,1.28,.075),pink,.01)
+    cube("Door cyan short strip",(side*1.78,.25,1.53),(.065,.42,.05),cyan,.01)
+    side_steps=[(.98,1.48),(.72,1.53),(.46,1.57),(.20,1.53),(-.06,1.48),(-.32,1.46),(-.58,1.49),(-.84,1.55)]
+    for yy,zz in side_steps:
+        cube("Magenta side pixel strip",(side*1.79,yy,zz),(.065,.16,.065),pink,.008)
 # Roof and hood circuit accents.
 for x in (-.95,.95):
     cube("Roof neon rails",(x,-.28,2.72),(.1,1.5,.06),pink,.015)
