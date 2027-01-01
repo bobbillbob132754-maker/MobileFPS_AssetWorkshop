@@ -125,7 +125,19 @@ def front_angular_fender(name, side, centre_y):
 
     # Keep the same 0.48-unit width and lateral position as the old crown.
     x_values = sorted((side*1.507, side*1.987))
-    verts = [(x, centre_y+dy, z) for x in x_values for dy,z in outline]
+    # Lower the cabin-facing top edge of the front fender toward the hood.
+    # The outside wheel-arch crown and the inner tyre-clearance contour stay fixed.
+    verts = []
+    inner_x = min(x_values, key=abs)
+    for x in x_values:
+        for index, (dy, z) in enumerate(outline):
+            adjusted_z = z
+            if x == inner_x and index < len(outer):
+                # Match the hood's falling top line across its forward span.
+                hood_target = 1.42 - 0.35 * max(0.0, dy)
+                fade = max(0.0, min(1.0, (1.45 - dy) / 0.38))
+                adjusted_z -= max(0.0, z - hood_target) * fade
+            verts.append((x, centre_y+dy, adjusted_z))
     faces = [tuple(range(count)), tuple(reversed(range(count,2*count)))]
     for i in range(count):
         j=(i+1)%count
