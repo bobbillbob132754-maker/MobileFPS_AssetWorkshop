@@ -1,0 +1,106 @@
+name: Issue 16 hood reference before-after comparison
+on:
+  push:
+    branches:
+      - preview/issue-16-blue-purple-blender-car-hood-low-slope-2027-01-01
+    paths:
+      - ".github/workflows/issue16-hood-comparison.yml"
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: issue16-hood-comparison
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/issue-16-blue-purple-blender-car-hood-low-slope-2027-01-01
+      - name: Download before and after Blender renders
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 18398118404,18400277573
+          run-id: 53135624663
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: artifacts
+      - name: Download baseline render artifact separately
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 18398118404
+          run-id: 53132541660
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: before
+      - name: Download hood after render artifact separately
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 18400277573
+          run-id: 53135624663
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: after
+      - name: Build labelled comparison PNG
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pil
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          from pathlib import Path
+          before=Path("before/issue-16-blue-purple-blender-draft")
+          after=Path("after/issue-16-blue-purple-blender-draft")
+          ref=Path("after/issue-16-blue-purple-blender-draft/reference/issue16-turnaround.jpg")
+          out=Path("comparisons/issue16-hood-reference-before-after.png")
+          out.parent.mkdir(parents=True,exist_ok=True)
+          font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",28)
+          small=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",20)
+          W=1800; cellw=580; gap=20; titleh=58; rowh=430; margin=20
+          H=titleh+3*(rowh+titleh)+margin
+          canvas=Image.new("RGB",(W,H),(24,31,44)); d=ImageDraw.Draw(canvas)
+          cols=["ISSUE 16 REFERENCE","BEFORE HOOD","AFTER HOOD"]
+          xstarts=[margin,margin+cellw+gap,margin+2*(cellw+gap)]
+          def contain(im,box):
+              im=im.copy(); im.thumbnail(box,Image.Resampling.LANCZOS)
+              bg=Image.new("RGB",box,(35,43,58))
+              bg.paste(im,((box[0]-im.width)//2,(box[1]-im.height)//2))
+              return bg
+          for ci,label in enumerate(cols):
+              x=xstarts[ci]
+              d.text((x,14),label,font=font,fill=(240,245,255))
+          specs=[
+            ("SIDE PROFILE","side.png",(286,190,663,345),(130,245,1360,760)),
+            ("FRONT THREE-QUARTER","front-three-quarter.png",(900,175,1235,370),(120,170,1320,1210)),
+            ("TOP SHAPE","top.png",(1255,165,1580,825),(390,0,1610,1440))
+          ]
+          y=titleh
+          for row,(label,filename,refbox,renderbox) in enumerate(specs):
+              d.rectangle((margin,y,W-margin,y+titleh-8),fill=(44,57,78))
+              d.text((margin+12,y+10),label,font=font,fill=(240,245,255))
+              y+=titleh
+              refim=Image.open(ref).convert("RGB").crop(refbox)
+              b=Image.open(before/filename).convert("RGB").crop(renderbox)
+              a=Image.open(after/filename).convert("RGB").crop(renderbox)
+              for ci,im in enumerate((refim,b,a)):
+                  tile=contain(im,(cellw,rowh))
+                  canvas.paste(tile,(xstarts[ci],y))
+                  d.rectangle((xstarts[ci],y,xstarts[ci]+cellw-1,y+rowh-1),outline=(90,110,140),width=2)
+              y+=rowh+12
+          canvas.save(out,optimize=True)
+          print(f"Saved {out} at {canvas.width}x{canvas.height}")
+          PY
+      - name: Save comparison PNG on the preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparisons/issue16-hood-reference-before-after.png
+          git commit -m "Add Issue 16 hood reference before-after comparison"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Upload comparison PNG
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue16-hood-reference-comparison
+          path: comparisons/issue16-hood-reference-before-after.png
+          retention-days: 14
