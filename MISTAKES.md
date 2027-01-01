@@ -478,3 +478,19 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Cause:** Not established. The log blob was unavailable; this does not mean the render step failed.
 - **Fix:** Checked the official run and job-step status, then downloaded and inspected the completed render artifact. The Blender build, seven image checks, GLB export and preview-branch save all passed.
 - **Prevention:** When a live log blob is missing, use run/job status and final uploaded artifacts. Do not infer a build failure from a missing log, and do not repeat the same failed log request without a changed method.
+
+
+### Issue 16 rear fender comparison side crop initially missed the wheel — 1 January 2027
+
+- **What happened:** The first comparison PNG's side-profile row showed only the edge of the after rear arch, so it was not useful for checking the full wheel opening.
+- **Cause:** The crop's horizontal range did not include the rear wheel centre in the 2000×1440 render.
+- **Fix:** Updated only the comparison workflow crop to `(1150,300,1770,1100)` for the side view and `(850,520,1450,1320)` for the rear three-quarter detail. Rebuilt the PNG in run [53149226185](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149226185), opened it, and confirmed the full rear wheel/arch is visible.
+- **Prevention:** Open each comparison crop at native size before sharing it; do not rely only on the complete image layout.
+- **Impact:** Comparison image only. No car geometry or GLB change was made by the crop correction.
+
+### Issue 16 rear-fender phone-check live log unavailable — 1 January 2027
+
+- **What happened:** Fetching live logs for phone viewer check run [53149433265](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149433265) returned HTTP 404 `BlobNotFound` once while its screenshot step was still running.
+- **Cause:** Not established. The log blob was unavailable; this does not prove the browser test failed.
+- **Action:** Did not retry the same log route. Checked GitHub run and job step status instead. The phone screenshot step remained in progress at note time; no success is claimed.
+- **Prevention:** When a job-log blob is missing, use run/job status and uploaded artifacts if they become available; do not repeat the same failed log route without a changed method.
