@@ -1,0 +1,104 @@
+name: Issue 16 front reference comparison
+on:
+  push:
+    branches:
+      - "preview/issue-16-front-fascia-only-2027-01-01"
+    paths:
+      - ".github/workflows/issue16-front-comparison.yml"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download existing before renders
+        uses: actions/download-artifact@v4
+        with:
+          name: issue-16-blue-purple-blender-draft
+          run-id: 53129755546
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: comparison-input/before
+      - name: Download existing after renders
+        uses: actions/download-artifact@v4
+        with:
+          name: issue-16-blue-purple-blender-draft
+          run-id: 53131291229
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: comparison-input/after
+      - name: Build labelled front and three-quarter comparison PNG
+        run: |
+          python3 -m pip install --disable-pip-version-check pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          
+          root = Path("comparison-input")
+          def locate(folder, filename):
+              matches = list((root / folder).rglob(filename))
+              if not matches:
+                  raise SystemExit(f"Missing {filename} in {folder} artifact")
+              return matches[0]
+          
+          before_front = Image.open(locate("before", "front.png")).convert("RGB")
+          after_front = Image.open(locate("after", "front.png")).convert("RGB")
+          before_angle = Image.open(locate("before", "front-three-quarter.png")).convert("RGB")
+          after_angle = Image.open(locate("after", "front-three-quarter.png")).convert("RGB")
+          reference = Image.open(locate("after", "issue16-turnaround.jpg")).convert("RGB")
+          
+          # Crops are the front and front-three-quarter views in the exact Issue 16 turnaround sheet.
+          ref_front = reference.crop((110, 290, 460, 610))
+          ref_angle = reference.crop((1450, 280, 2030, 620))
+          
+          cell_w, cell_h = 640, 470
+          label_h, gap = 54, 18
+          margin = 30
+          row_h = label_h + cell_h + gap
+          canvas = Image.new("RGB", (margin * 2 + cell_w * 3 + gap * 2, margin * 2 + row_h * 2 + 20), "#20242b")
+          draw = ImageDraw.Draw(canvas)
+          try:
+              font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 27)
+              title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
+          except OSError:
+              font = ImageFont.load_default()
+              title_font = font
+          
+          def fit(image, size):
+              image.thumbnail(size, Image.Resampling.LANCZOS)
+              panel = Image.new("RGB", size, "#101318")
+              panel.paste(image, ((size[0]-image.width)//2, (size[1]-image.height)//2))
+              return panel
+          
+          draw.text((margin, 12), "ISSUE 16 — FRONT COMPARISON", font=title_font, fill="white")
+          rows = [
+              ("FRONT", [("REFERENCE", ref_front), ("BEFORE", before_front), ("AFTER", after_front)]),
+              ("FRONT THREE-QUARTER", [("REFERENCE", ref_angle), ("BEFORE", before_angle), ("AFTER", after_angle)])
+          ]
+          y = margin + 52
+          for row_name, items in rows:
+              draw.text((margin, y), row_name, font=font, fill="#9edbff")
+              y += label_h
+              for i, (label, image) in enumerate(items):
+                  x = margin + i * (cell_w + gap)
+                  draw.text((x + 8, y - label_h + 10), label, font=font, fill="white")
+                  canvas.paste(fit(image.copy(), (cell_w, cell_h)), (x, y))
+                  draw.rectangle((x, y, x + cell_w - 1, y + cell_h - 1), outline="#77818e", width=2)
+              y += cell_h + 26
+          
+          out = Path("comparisons/issue16-front-reference-before-after.png")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          canvas.save(out, format="PNG", optimize=True)
+          check = Image.open(out)
+          check.verify()
+          print(f"Saved and verified {out} ({canvas.width}x{canvas.height})")
+          PY
+      - name: Save comparison PNG on this preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparisons/issue16-front-reference-before-after.png
+          git commit -m "Add Issue 16 front reference comparison"
+          git push origin "HEAD:$GITHUB_REF_NAME"
