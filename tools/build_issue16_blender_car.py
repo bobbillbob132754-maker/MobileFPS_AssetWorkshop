@@ -589,9 +589,11 @@ for side in (-1,1):
     beam("Roof neon rail front",(side*.76,.24,1.90),(side*.77,-.20,1.92),.018,pink)
     beam("Roof neon rail fastback",(side*.77,-.20,1.92),(side*.80,-1.08,1.76),.018,pink)
     beam("Flush cyan roof edge",(side*.88,.12,1.90),(side*.92,-.68,1.82),.016,cyan)
+    # The rear shoulder now follows the lower cabin edge. Keep the rear wheel-arch
+    # crown at Y=-2.58 unchanged; only remove the raised cabin-side tip.
     side_prism("Rear-haunch shoulder flare",side,1.61,1.77,[
         (-1.18,1.34),(-1.38,1.52),(-1.76,1.68),
-        (-2.12,1.80),(-2.38,1.80),(-2.58,1.68),
+        (-2.12,1.56),(-2.38,1.50),(-2.58,1.68),
         (-2.38,1.48),(-1.70,1.36)
     ],blue_hi,.018)
     side_prism("Angled side armour panel",side,1.56,1.72,[
