@@ -11,7 +11,7 @@ bpy.ops.wm.open_mainfile(filepath=source)
 # the browser viewer supplies its own phone-friendly lighting and ground.
 for obj in bpy.context.scene.objects:
     obj.select_set(False)
-selected = [obj for obj in bpy.context.scene.objects if obj.type in {"MESH", "CURVE"} and obj.name != "Ground"]
+selected = [obj for obj in bpy.context.scene.objects if obj.type in {"MESH", "CURVE"} and obj.name != "Ground" and not obj.hide_render]
 if not selected:
     raise RuntimeError("No car mesh objects were found in the Blender file.")
 for obj in selected:

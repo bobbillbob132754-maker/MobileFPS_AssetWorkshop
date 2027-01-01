@@ -1,13 +1,14 @@
-name: Issue 16 rear cabin edge flatten comparison PNG
+name: Issue 16 whole-car cube rebuild four-view comparison
 on:
   push:
     branches:
-      - "preview/issue16-rear-cabin-edge-flatten-2027-01-01"
+      - "preview/issue-16-blue-purple-blender-car-whole-cube-rebuild-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
       - ".github/workflows/issue16-blender-car.yml"
       - "tools/build_issue16_blender_car.py"
       - "tools/issue16_geometry_report.py"
+      - "car_shape_sheet_fixed.png"
 permissions:
   actions: read
   contents: write
@@ -20,209 +21,157 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
-      - name: Download exact parent cleanup baseline and matching after-render artifacts
+      - name: Wait for the matching whole-car Blender build and download its four renders
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53192800779"
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
-          mkdir -p /tmp/issue16-before /tmp/issue16-after
-          test -n "$BASELINE_RUN_ID"
-          gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
-          test -s /tmp/issue16-before/side.png
-          test -s /tmp/issue16-before/front.png
-          test -s /tmp/issue16-before/front-three-quarter.png
-          test -s /tmp/issue16-before/rear-three-quarter.png
-          test -s /tmp/issue16-before/top.png
+          mkdir -p /tmp/issue16-after
           RUN_ID=""
           for attempt in $(seq 1 60); do
             RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --limit 10 --json databaseId --jq '.[0].databaseId')"
             if [ -n "$RUN_ID" ]; then
               break
             fi
-            echo "Waiting for the automatic build run on $TARGET_BRANCH (attempt $attempt)."
+            echo "Waiting for the push-triggered build on $TARGET_BRANCH (attempt $attempt)."
             sleep 5
           done
           test -n "$RUN_ID"
-          echo "Using Issue 16 build run $RUN_ID for branch $TARGET_BRANCH."
-          gh run watch "$RUN_ID" || echo "Build finished with a non-zero result; checking the uploaded render artifact."
+          echo "Waiting for build run $RUN_ID."
+          gh run watch "$RUN_ID"
+          CONCLUSION="$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion')"
+          test "$CONCLUSION" = "success"
           gh run download "$RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-after
-          test -s /tmp/issue16-after/camera_orientation.json
-          for view in side front front-three-quarter rear-three-quarter top; do
+          for view in side front rear top; do
             test -s "/tmp/issue16-after/$view.png"
-            test -s "/tmp/issue16-before/$view.png"
           done
-      - name: Build full-reference and five-view comparison PNG
+          test -s /tmp/issue16-after/camera_orientation.json
+          test -s /tmp/issue16-after/state_summary.json
+      - name: Compose the saved reference and four-view comparison picture
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-pil
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageChops
           from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
           import json
 
-          before = Path("/tmp/issue16-before")
           after = Path("/tmp/issue16-after")
-          reference_path = Path("1798806197771.jpg")
-          out = Path("comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png")
-          out.parent.mkdir(parents=True, exist_ok=True)
+          ref_path = Path("car_shape_sheet_fixed.png")
+          out = Path("comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png")
+          reference = Image.open(ref_path).convert("RGB")
+          if reference.size != (2576, 1449):
+              raise SystemExit(f"Unexpected shape sheet size: {reference.size}")
 
           orientation = json.loads((after / "camera_orientation.json").read_text())
-          top_meta = next((entry for entry in orientation if entry["name"] == "top"), None)
-          if not top_meta:
-              raise SystemExit("Missing TOP camera orientation record.")
-          rotation = int(top_meta["comparison_rotation_degrees"])
-          if rotation not in (0, 180) or not top_meta.get("verified_nose_below_wing"):
-              raise SystemExit("TOP nose/rear-wing pixel anchor check did not pass.")
-          h = 922
-          nose_native = float(top_meta["native_nose_pixel_y"])
-          wing_native = float(top_meta["native_rear_wing_pixel_y"])
-          nose_final = (h - 1 - nose_native) if rotation == 180 else nose_native
-          wing_final = (h - 1 - wing_native) if rotation == 180 else wing_native
-          if nose_final <= wing_final:
-              raise SystemExit(f"TOP pixel orientation is wrong: nose y={nose_final}, rear wing y={wing_final}.")
-          print(
-              f"Verified TOP image pixel anchors: nose y={nose_final:.1f}, "
-              f"rear wing y={wing_final:.1f}; model rotation={rotation} degrees; NOSE DOWN."
-          )
-          print("Reference TOP crop is rotated 90 degrees counter-clockwise; nose points down.")
+          top = next((entry for entry in orientation if entry["name"] == "top"), None)
+          if not top or not top.get("verified_nose_below_wing"):
+              raise SystemExit("TOP nose/rear-wing pixel orientation check did not pass.")
+          rotation = int(top["comparison_rotation_degrees"])
+          if rotation not in (0, 180):
+              raise SystemExit(f"Unsupported TOP rotation: {rotation}")
 
           def font(size, bold=False):
-              path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-              return ImageFont.truetype(path, size)
+              file = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+              return ImageFont.truetype(file, size)
 
-          def fit(im, size):
-              return ImageOps.contain(im.convert("RGB"), size, Image.Resampling.LANCZOS)
+          def fit(image, size):
+              return ImageOps.contain(image.convert("RGB"), size, Image.Resampling.LANCZOS)
 
-          def centered_panel(canvas, im, x, y, w, h, bg=(24, 28, 36)):
+          def panel(canvas, image, box, title):
+              x, y, w, h = box
               draw = ImageDraw.Draw(canvas)
-              draw.rectangle((x, y, x+w-1, y+h-1), fill=bg, outline=(110, 120, 135), width=2)
-              fitted = fit(im, (w-24, h-24))
+              draw.rectangle((x, y, x+w-1, y+h-1), fill=(24, 30, 40), outline=(108, 120, 136), width=2)
+              title_h = 48
+              draw.rectangle((x, y, x+w-1, y+title_h), fill=(208, 218, 230))
+              draw.text((x+14, y+8), title, font=font(24, True), fill=(20, 30, 42))
+              fitted = fit(image, (w-24, h-title_h-20))
               px = x + (w-fitted.width)//2
-              py = y + (h-fitted.height)//2
+              py = y + title_h + (h-title_h-fitted.height)//2
               canvas.paste(fitted, (px, py))
 
-          def header(canvas, text, x, y, w, h=64, size=34):
-              d = ImageDraw.Draw(canvas)
-              d.rectangle((x, y, x+w, y+h), fill=(231, 236, 243))
-              d.text((x+18, y+12), text, font=font(size, True), fill=(22, 31, 44))
-
-          def panel_title(canvas, text, x, y, w, h=48):
-              d = ImageDraw.Draw(canvas)
-              d.rectangle((x, y, x+w, y+h), fill=(208, 218, 230))
-              d.text((x+14, y+9), text, font=font(25, True), fill=(22, 31, 44))
-
-          ref = Image.open(reference_path).convert("RGB")
-          ref_w = 2040
-          ref_h = round(ref.height * ref_w / ref.width)
-          ref_scaled = ref.resize((ref_w, ref_h), Image.Resampling.LANCZOS)
+          # The four crops come from the exact uploaded sheet. TOP is labelled
+          # as a guide only; side/front/rear are the shape authorities.
+          ref_crops = {
+              "side": reference.crop((500, 900, 1280, 1195)),
+              "front": reference.crop((55, 900, 455, 1195)),
+              "rear": reference.crop((2110, 900, 2565, 1195)),
+              "top": reference.crop((870, 250, 1700, 650)).transpose(Image.Transpose.ROTATE_90),
+          }
+          labels = [
+              ("SIDE — LENGTH + HEIGHT", "LEFT SIDE REFERENCE", "side"),
+              ("FRONT — WIDTH", "FRONT REFERENCE", "front"),
+              ("REAR — TAIL FIT", "REAR REFERENCE", "rear"),
+              ("TOP — GUIDE ONLY", "TOP REFERENCE — 90° CCW", "top"),
+          ]
 
           W = 2160
           margin = 60
           gap = 36
-          full_ref_h = ref_h + 64
-          rows = [
-              ("SIDE VIEW", "Camera: (-13, 0, 1.2) to (0, 0, 1.2); left-side elevation.", "side"),
-              ("FRONT VIEW", "Camera: (0, 13, 4.2) to (0, 0, 1.2); front axial view.", "front"),
-              ("FRONT THREE-QUARTER", "Camera: (-10, 11, 7) to (0, 0, 1.2); elevated front-left.", "front-three-quarter"),
-              ("REAR THREE-QUARTER", "Camera: (-10, -11, 7) to (0, 0, 1.2); rear regression view.", "rear-three-quarter"),
-          ]
           pair_w = (W - 2*margin - gap)//2
-          image_h = round(pair_w * 922 / 1280)
-          pair_header_h = 48
-          row_header_h = 64
-          note_h = 42
-          row_h = row_header_h + note_h + pair_header_h + image_h + 34
-
-          # Keep the complete original reference sheet visible and uncropped.
-          top_half = ref.crop((0, 0, ref.width, ref.height // 2))
-          hsv = top_half.convert("HSV")
-          saturation = hsv.getchannel("S").point(lambda p: 255 if p > 48 else 0)
-          value = hsv.getchannel("V").point(lambda p: 255 if p > 35 else 0)
-          coloured = ImageChops.multiply(saturation, value)
-          bbox = coloured.getbbox()
-          if bbox is None:
-              raise SystemExit("Could not locate the coloured TOP reference car.")
-          bx1, by1, bx2, by2 = bbox
-          pad_x, pad_y = 55, 42
-          crop_box = (max(0, bx1-pad_x), max(0, by1-pad_y),
-                      min(ref.width, bx2+pad_x), min(ref.height//2, by2+pad_y))
-          top_crop = top_half.crop(crop_box).rotate(90, expand=True)
-          top_w = (W - 2*margin - 2*gap)//3
-          top_h = round(top_w * 922 / 1280)
-          top_row_h = row_header_h + pair_header_h + top_h + 34
-
-          total_h = 110 + full_ref_h + 40 + sum(row_h for _ in rows) + top_row_h + 74
+          panel_h = 750
+          row_h = 830
+          ref_w = 2040
+          ref_h = round(reference.height * ref_w / reference.width)
+          header_h = 110
+          reference_title_h = 64
+          y_after_ref = header_h + reference_title_h + ref_h + 42
+          total_h = y_after_ref + 4*row_h + 80
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
-          d = ImageDraw.Draw(canvas)
-          d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
-          d.text((margin, 26), "ISSUE 16 — FASTBACK ROOF / GLASS / FRONT-FENDER CLEANUP", font=font(39, True), fill=(255,255,255))
-          d.text((margin, 78), "Full registered reference • baseline 3d89dd0 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
+          draw = ImageDraw.Draw(canvas)
+          draw.rectangle((0,0,W,header_h), fill=(20,29,43))
+          draw.text((margin,22), "ISSUE 16 — WHOLE-CAR CUBE REBUILD", font=font(39, True), fill=(255,255,255))
+          draw.text((margin,73), "One 0.10-unit grid • 1.35-unit wheels • protected rear parts retained", font=font(22), fill=(220,228,238))
 
-          y = 110
-          header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
-          y += 64
-          canvas.paste(ref_scaled, ((W-ref_w)//2, y))
-          y += full_ref_h + 40
+          y = header_h
+          draw.rectangle((margin,y,W-margin,y+reference_title_h), fill=(231,236,243))
+          draw.text((margin+18,y+13), "FULL SHAPE REFERENCE — UNCROPPED", font=font(29, True), fill=(22,31,44))
+          y += reference_title_h
+          ref_scaled = reference.resize((ref_w, ref_h), Image.Resampling.LANCZOS)
+          canvas.paste(ref_scaled, ((W-ref_w)//2,y))
+          y += ref_h + 42
 
-          for title, note, name in rows:
-              header(canvas, title, margin, y, W-2*margin, row_header_h, 32)
-              y += row_header_h
-              d = ImageDraw.Draw(canvas)
-              d.text((margin+8, y+8), note, font=font(20), fill=(52, 65, 82))
-              y += note_h
-              x1, x2 = margin, margin + pair_w + gap
-              panel_title(canvas, "BEFORE — BASELINE bb31ca1", x1, y, pair_w)
-              panel_title(canvas, "AFTER — ROOF / GLASS / FENDER PASS", x2, y, pair_w)
-              y += pair_header_h
-              b = Image.open(before / f"{name}.png").convert("RGB")
-              a = Image.open(after / f"{name}.png").convert("RGB")
-              if b.size != (1280,922) or a.size != (1280,922):
-                  raise SystemExit(f"Unexpected size for {name}: before={b.size}, after={a.size}")
-              centered_panel(canvas, b, x1, y, pair_w, image_h)
-              centered_panel(canvas, a, x2, y, pair_w, image_h)
-              y += image_h + 34
+          for section_title, ref_title, name in labels:
+              draw = ImageDraw.Draw(canvas)
+              draw.rectangle((margin,y,W-margin,y+58), fill=(231,236,243))
+              draw.text((margin+18,y+10), section_title, font=font(30, True), fill=(22,31,44))
+              y += 70
+              after_image = Image.open(after / f"{name}.png").convert("RGB")
+              if after_image.size != tuple(top["resolution"]) and name == "top":
+                  raise SystemExit(f"Unexpected top render dimensions: {after_image.size}")
+              if after_image.size != (1280,922) and name != "top":
+                  raise SystemExit(f"Unexpected {name} render dimensions: {after_image.size}")
+              meta = next((entry for entry in orientation if entry["name"] == name), None)
+              if meta is None or "content_crop" not in meta:
+                  raise SystemExit(f"Missing content crop for {name}.")
+              x0,y0,x1,y1 = [int(v) for v in meta["content_crop"]]
+              model_crop = after_image.crop((x0,y0,x1,y1))
+              if name == "top" and rotation == 180:
+                  model_crop = model_crop.transpose(Image.Transpose.ROTATE_180)
+              panel(canvas, ref_crops[name], (margin,y,pair_w,panel_h), ref_title)
+              panel(canvas, model_crop, (margin+pair_w+gap,y,pair_w,panel_h), "MODEL — CUBE GRID")
+              y += row_h
 
-          header(canvas, f"TOP SHAPE — REFERENCE 90° CCW; MODEL PIXELS {rotation}°; ALL THREE NOSE-DOWN", margin, y, W-2*margin, row_header_h, 28)
-          y += row_header_h
-          x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = [
-              "REFERENCE — TOP (90° CCW)",
-              f"BEFORE — TOP ({rotation}° PIXEL TRANSFORM)",
-              f"AFTER — TOP ({rotation}° PIXEL TRANSFORM)",
-          ]
-          def orient_top(path):
-              original = Image.open(path).convert("RGB")
-              if original.size != (1280,922):
-                  raise SystemExit(f"Unexpected TOP image size: {path} {original.size}")
-              return original.transpose(Image.Transpose.ROTATE_180) if rotation == 180 else original.copy()
-
-          before_top = orient_top(before / "top.png")
-          after_top = orient_top(after / "top.png")
-          imgs = [top_crop, before_top, after_top]
-          for x, title, im in zip(x_positions, titles, imgs):
-              panel_title(canvas, title, x, y, top_w)
-          y += pair_header_h
-          for x, im in zip(x_positions, imgs):
-              centered_panel(canvas, im, x, y, top_w, top_h)
-          y += top_h + 34
-
-          d = ImageDraw.Draw(canvas)
-          d.text((margin, y+6), "TOP camera anchors: nose below rear wing. Rear bumper, diffuser, taillights, lighting and colours are out of scope.", font=font(19), fill=(52,65,82))
+          summary = json.loads((after / "state_summary.json").read_text())
+          draw = ImageDraw.Draw(canvas)
+          bottom = f"Grid {summary['grid_edge_units']:.2f} • wheels Ø {summary['wheel_diameter_units']:.2f} • wheelbase {summary['wheelbase_units']:.2f} • protected rear parts unchanged"
+          draw.text((margin,y+12), bottom, font=font(20), fill=(45,58,75))
+          out.parent.mkdir(parents=True, exist_ok=True)
           canvas.save(out, format="PNG", optimize=True)
           print(f"Saved {out} — {canvas.width}x{canvas.height}, {out.stat().st_size} bytes")
+          print("Included full uncropped shape sheet and SIDE / FRONT / REAR / TOP reference-to-model pairs.")
           PY
-      - name: Commit comparison PNG directly to this preview branch
+      - name: Commit the comparison picture directly to the preview branch
         env:
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png
+          git add comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png
           if git diff --cached --quiet; then
             echo "Comparison PNG is already current."
           else
-            git commit -m "Add Issue 16 roof glass fender comparison PNG"
+            git commit -m "Add Issue 16 whole-car cube four-view comparison"
             pushed=0
             for attempt in 1 2 3; do
               git fetch origin "$TARGET_BRANCH"
@@ -232,20 +181,19 @@ jobs:
                 break
               fi
               git rebase --abort || true
-              echo "Comparison push race; retrying after fetch/rebase (attempt $attempt)."
+              echo "Branch moved; retrying comparison save after fetch/rebase."
               sleep $((attempt * 2))
             done
             test "$pushed" -eq 1
           fi
           git fetch origin "$TARGET_BRANCH"
-          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png"
-          PNG_BLOB="$(git rev-parse "origin/$TARGET_BRANCH:comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png")"
-          echo "VERIFIED_COMPARISON_BLOB=$PNG_BLOB"
-          echo "VERIFIED_BRANCH_FILE=https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/$TARGET_BRANCH/comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png"
-      - name: Upload comparison PNG backup artifact
+          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png"
+          echo "SAVED_COMPARISON=$TARGET_BRANCH/comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png"
+      - name: Upload comparison picture
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: issue16-rear-cabin-edge-flatten-comparison
-          path: comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png
-          if-no-files-found: error
+          name: issue16-whole-car-cube-four-view-comparison
+          path: comparisons/issue16-whole-car-cube-rebuild-reference-four-view.png
+          if-no-files-found: warn
           retention-days: 14

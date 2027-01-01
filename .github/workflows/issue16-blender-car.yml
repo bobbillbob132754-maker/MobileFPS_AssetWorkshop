@@ -33,7 +33,7 @@ on:
         description: "Draft view names, comma-separated. Final mode ignores this and renders all seven."
         type: string
         required: false
-        default: "side,front,front-three-quarter,rear-three-quarter,top"
+        default: "side,front,rear,top"
 permissions:
   contents: write
 jobs:
@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 35
     env:
       ISSUE16_RENDER_MODE: ${{ inputs.render_mode || 'draft' }}
-      ISSUE16_RENDER_VIEWS: ${{ inputs.render_views || 'side,front,front-three-quarter,rear-three-quarter,top' }}
+      ISSUE16_RENDER_VIEWS: ${{ inputs.render_views || 'side,front,rear,top' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,12 +50,12 @@ jobs:
       - name: Download the exact parent cleanup baseline build
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53192800779"
+          BASELINE_RUN_ID: "53194717416"
         run: |
           mkdir -p /tmp/issue16-before
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           test -s /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
-          echo "Baseline scene downloaded from parent cleanup build run $BASELINE_RUN_ID (branch head 3d89dd0ddf69c81fca1dbe0f3cf8b3d3047fb05c)."
+          echo "Baseline scene downloaded from full-car baseline build run $BASELINE_RUN_ID (geometry at branch head eb4d01bdf83a2ab5af41e419be4b1c34d403bfd1)."
       - name: Install Blender
         run: |
           sudo apt-get update
@@ -69,10 +69,18 @@ jobs:
           mkdir -p build-output/reference
           curl -fL "https://github.com/user-attachments/assets/c73e2f8d-3c0e-4cc7-a3ea-37e0f6c8d0f6" -o build-output/reference/issue16-turnaround.jpg
           curl -fL "https://github.com/user-attachments/assets/3aad31ef-1440-4063-8871-e428ef24752b" -o build-output/reference/issue16-exploded-build-steps.jpg
-          file build-output/reference/*.jpg
+          curl -fL "https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/preview/issue-16-blue-purple-blender-car-whole-cube-rebuild-2027-01-01/car_shape_sheet_fixed.png" -o build-output/reference/car_shape_sheet_fixed.png
+          file build-output/reference/*
+          python3 - <<'PY'
+          from PIL import Image
+          im=Image.open("build-output/reference/car_shape_sheet_fixed.png")
+          if im.size != (2576,1449):
+              raise SystemExit(f"Shape reference dimensions changed: {im.size}")
+          print("Verified exact new shape sheet: 2576x1449.")
+          PY
       - name: Build Blender asset and selected renders
         run: |
-          blender --background --factory-startup --python-exit-code 1 --python tools/build_issue16_blender_car.py
+          blender --background --factory-startup --python-exit-code 1 --python tools/build_issue16_blender_car.py -- --scene /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
           test -s build-output/issue-16-blue-purple-voxel-car.blend
           python3 - <<'PY'
           import os

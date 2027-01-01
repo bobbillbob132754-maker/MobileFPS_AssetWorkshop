@@ -111,7 +111,7 @@ def report_scene(label, output_path=None):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     mesh_objects = [
         obj for obj in bpy.data.objects
-        if obj.type == "MESH" and obj.name != "Ground"
+        if obj.type == "MESH" and obj.name != "Ground" and not obj.hide_render
     ]
     bounds = [_world_bounds(obj, depsgraph) for obj in mesh_objects]
     bounds = [entry for entry in bounds if entry]
@@ -137,7 +137,9 @@ def report_scene(label, output_path=None):
     wheel_ys = sorted(set(round(item["y"], 4) for item in tyres))
     wheelbase = max(wheel_ys) - min(wheel_ys) if len(wheel_ys) >= 2 else None
 
-    cabin_obj = bpy.data.objects.get("Continuous low fastback canopy")
+    cabin_obj = bpy.data.objects.get("Continuous low fastback canopy") or next(
+        (obj for obj in bpy.data.objects if obj.name.startswith("04_primary_cabin_voxel_grid")), None
+    )
     cabin_rows = _cabin_rows(cabin_obj) if cabin_obj else []
     central_rows = [r for r in cabin_rows if -0.8 <= r["y"] <= 0.7]
     central_ratio = (
@@ -146,7 +148,9 @@ def report_scene(label, output_path=None):
     )
     roof_peak = max(cabin_rows, key=lambda r: r["roof_z"]) if cabin_rows else None
 
-    hood_obj = bpy.data.objects.get("Long hood | sharper descending wedge")
+    hood_obj = bpy.data.objects.get("Long hood | sharper descending wedge") or next(
+        (obj for obj in bpy.data.objects if obj.name.startswith("02_primary_hood_voxel_grid")), None
+    )
     hood_rows = _hood_rows(hood_obj) if hood_obj else []
     hood_front = max(hood_rows, key=lambda r: r["y"]) if hood_rows else None
     hood_rear = min(hood_rows, key=lambda r: r["y"]) if hood_rows else None
