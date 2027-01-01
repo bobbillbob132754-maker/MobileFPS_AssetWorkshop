@@ -371,3 +371,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Cause:** The render sample count remained at 64 from the earlier high-detail pass.
 - **Fix/prevention:** Use 32 samples for the next render pass as a faster draft setting, unless the user asks otherwise. Keep the completed 64-sample outputs unchanged.
 - **Impact:** No change to the car or current render output; this is a setting for the next render only.
+
+
+### Issue 16 level-side diagnostic workflow trigger and live log limitation — 1 January 2027
+
+- **What happened:** The first camera-diagnostic branch was named `preview/issue-16-blue-purple-cabin-level-side-check-2027-01-01`, which did not match the build workflow's branch filter `preview/issue-16-blue-purple-blender-car-*`; no render run started from that branch. The corrected branch did start run 53127393021. During that run, the GitHub job-log download returned `BlobNotFound` twice while the seven-view Blender render step was still running.
+- **Cause:** The first branch name omitted the required `blender-car` segment. The reason GitHub's in-progress job log was unavailable is not established; do not infer a Blender failure from a missing log blob.
+- **Fix:** Created `preview/issue-16-blue-purple-blender-car-cabin-level-side-check-2027-01-01` from the current cabin draft and verified the run appeared for the matching branch. Stopped retrying the job-log download after the second failure; checked run/job/artifact status instead.
+- **Prevention:** Read the exact workflow branch filters before naming a new preview branch. When a job-log endpoint fails twice with BlobNotFound, stop that route and use run/job/artifact status; do not keep repeating the same request.
+- **Impact:** No car geometry or materials changed. Main/live, checkpoint, protected GLB and existing cabin draft were not altered by the failed branch attempt. The valid diagnostic branch changes only render samples and side-camera positions.
