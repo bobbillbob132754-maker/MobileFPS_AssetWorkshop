@@ -551,3 +551,13 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - Fix: keep reference 90° CCW, rotate Before and After model TOP renders 180°, label actual rotations, and visually check nose and rear wing positions.
 - Prevention: verify front/rear landmarks in the saved PNG, not labels alone.
 - This correction does not change the car, lighting, colours, main, checkpoint or protected GLB.
+
+
+## Issue 16 side-outline preview workflow errors — 1 January 2027
+
+- **What happened:** The first Actions run could not download the approved baseline scene. The next run built and rendered the cube-block side preview successfully, but the comparison-image step stopped.
+- **Why:** The first workflow revision had an extra backslash before the `GH_TOKEN` expression, so GitHub passed a literal value and the artifact download returned HTTP 401. After correcting the expression, the comparison script rejected the uploaded PNG because it assumed dimensions 2576×1401; the actual verified sheet is 2576×1449.
+- **Fix:** Corrected the token expression. Downloaded and opened the second run's side render and actual reference sheet, then created and inspected the side-by-side picture locally using the real image dimensions and a wheelbase-based scale.
+- **Prevention:** Check workflow expressions for stray backslashes before the first run. Read image dimensions from the actual PNG before setting crop bounds; do not guess the sheet height.
+- **Stop rule:** No further Actions/Blender run was started after the two failed workflow runs. The comparison picture is available for review, but was not committed by the failed comparison step.
+- **Impact:** Neither failure changed the approved baseline, main, checkpoint, protected GLB, lighting or colours. No test/validation tools were run.
