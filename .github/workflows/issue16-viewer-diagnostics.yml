@@ -2,7 +2,7 @@ name: Issue 16 viewer diagnostics
 
 on:
   push:
-    branches: [preview/issue-16-reference-camera-fix-2027-01-01]
+    branches: [preview/issue-16-blue-purple-blender-car-hires-lighting-2027-01-01]
     paths:
       - ".github/workflows/issue16-viewer-diagnostics.yml"
       - "src/index.html"
@@ -19,7 +19,7 @@ jobs:
       - name: Check out the exact preview branch
         uses: actions/checkout@v4
         with:
-          ref: preview/issue-16-reference-camera-fix-2027-01-01
+          ref: preview/issue-16-blue-purple-blender-car-hires-lighting-2027-01-01
 
       - name: Keep the exact Issue 16 sheets beside this asset
         run: |
@@ -99,7 +99,7 @@ jobs:
             const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
             const errors = { page: [], console: [], requests: [], http: [] };
             const results = [];
-            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
             page.on('pageerror', e => errors.page.push(e.message));
             page.on('console', m => { if (m.type() === 'error') errors.console.push(m.text()); });
             page.on('requestfailed', r => errors.requests.push({url:r.url(),failure:r.failure()?.errorText}));
@@ -119,7 +119,7 @@ jobs:
               const path = 'diagnostics/mobile-' + view + '.png';
               await page.screenshot({path});
               const size = fs.statSync(path).size;
-              results.push({viewport:'390x844',view,screenshot:path,bytes:size});
+              results.push({viewport:'390x844',deviceScaleFactor:2,view,screenshot:path,bytes:size});
               if (size < 10000) throw new Error('SCREENSHOT_TOO_SMALL: ' + path);
             }
             const front = fs.readFileSync('diagnostics/mobile-front.png');
@@ -140,10 +140,15 @@ jobs:
             await page.locator('#reset').click();
             await page.waitForTimeout(700);
             await page.screenshot({path:'diagnostics/mobile-reset.png'});
+            const mobileCanvas = await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height}));
+            if (mobileCanvas.width < 780 || mobileCanvas.height < 1688) {
+              throw new Error('HIGH_DPI_MOBILE_RENDER_FAILED: ' + JSON.stringify(mobileCanvas));
+            }
             await page.setViewportSize({width:1280,height:900});
             await page.waitForTimeout(700);
             await page.screenshot({path:'diagnostics/desktop-front.png'});
-            const report = {status,results,errors,canvas:await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height})),browser:await page.evaluate(()=>navigator.userAgent)};
+            const desktopCanvas = await page.locator('canvas').evaluate(c=>({width:c.width,height:c.height}));
+            const report = {status,results,errors,deviceScaleFactor:2,mobileCanvas,desktopCanvas,browser:await page.evaluate(()=>navigator.userAgent)};
             fs.writeFileSync('diagnostics/report.json',JSON.stringify(report,null,2));
             console.log(JSON.stringify(report,null,2));
             await browser.close();
