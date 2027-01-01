@@ -175,6 +175,7 @@ for x in (-1.18,1.18):
     cube("Rear light block",(x,-3.44,1.47),(.62,.075,.17),red,.015)
     cube("Rear pink pixel tail strip",(x,-3.49,1.48),(.40,.035,.06),pink,.008)
 cube("Rear centre badge",(0,-3.49,1.34),(.24,.055,.18),pink,.015)
+for x in (-1.42,1.42):
     cube("Spoiler support",(x,-3.48,1.70),(.18,.20,.42),blue_dark,.02)
 cube("Rear spoiler blade",(0,-3.52,1.96),(3.62,.38,.14),blue,.035)
 cube("Spoiler upper step",(0,-3.52,2.06),(3.28,.28,.06),blue_hi,.018)
