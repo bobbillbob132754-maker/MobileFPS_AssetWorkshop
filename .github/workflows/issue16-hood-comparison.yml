@@ -19,14 +19,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: preview/issue-16-blue-purple-blender-car-hood-low-slope-2027-01-01
-      - name: Download before and after Blender renders
-        uses: actions/download-artifact@v4
-        with:
-          artifact-ids: 18398118404,18400277573
-          run-id: 53135624663
-          repository: ${{ github.repository }}
-          github-token: ${{ github.token }}
-          path: artifacts
       - name: Download baseline render artifact separately
         uses: actions/download-artifact@v4
         with:
