@@ -2,13 +2,16 @@
 
 ## Current Issue 16 Blender car state — 1 January 2027
 
-- **Latest cabin shape draft:** `preview/issue-16-blue-purple-blender-car-cabin-2027-01-01` at commit `4e4a509daaec6fe7476cc839aeceaba0f33a39bd`. It contains the two side-window polygon edits; it is not approved or published. The seven-view renders from run 53125770237 are saved in artifact `18395867701`.
-- **Latest diagnostic branch:** `preview/issue-16-blue-purple-blender-car-cabin-level-side-check-2027-01-01`; render-only source commit `18802e0a4ebfe553b34d58d516e768f83cb8232e`. This sets Eevee samples to 32 and makes both side cameras level; it does not change car geometry or materials.
-- **Diagnostic run:** [GitHub Actions run 53127393021](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53127393021). At last check it was still rendering seven views and had no artifact. The live job-log endpoint failed twice with `BlobNotFound`, so no new render image has been seen or checked. Do not claim this diagnostic passed.
-- **Reference:** Issue #16 turnaround is the appearance target and the exploded sheet is the assembly guide. No underside reference was supplied.
-- **Next:** Inspect all seven level-camera renders once artifact `53127393021` is available. Only then decide whether a second targeted cabin-only shape edit is warranted. Keep roof accessories, wheels, body and materials unchanged unless separately authorised.
-- **Protection:** No changes to main/live, checkpoint, existing Obsidian car or protected GLB. Nothing published. The separate Vercel staging project still has SSO enabled; do not change protection settings.
-
+- **Latest preview branch:** `preview/issue-16-blue-purple-blender-car-cabin-glass-normal-fix-2027-01-01`, head `f7891245d9cf38a4159a2f4a97d20433035b1be9`. Current work remains an unapproved draft.
+- **Current saved GLB:** commit `8fe9a96695102179356e46a7af9d4606cff7632c` saved `src/issue16-car.glb` on the preview branch after the render artifact save workflow passed.
+- **Last render:** run [53128002185](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185), artifact [18396752428](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185/artifacts/18396752428). Seven 2000×1440 views; Eevee 32 samples; level side cameras. Image checks and GLB export passed.
+- **Latest builder correction:** reverse only the negative-X side-window face vertex order so both outer normals point outward. It does not change window corners, roof, accessories, body, wheels or material values.
+- **Visual findings:** the side and opposite-side glass still shade differently (violet versus dark blue). The lighting rig places a white strip and magenta accent on negative-X, and a cool key/neutral fill on positive-X. The metallic, low-roughness smoked glass reflects the imbalance. The Issue #16 reference has a longer dark-grey glazed band with swept edges; the current cabin/window transition remains too simplified. Two cabin fix passes have been used; do not make another shape change without a new measured plan and user approval.
+- **Save-workflow issues:** the build's GLB push conflicted with a progress-log update while it ran. A separate artifact-save workflow succeeded after its download path was corrected. Both errors and prevention are logged in `MISTAKES.md`.
+- **Preview/deploy:** the render artifact is the fresh visual preview. The Vercel staging project was checked: SSO remains enabled and the team has no Git-linked Vercel projects. No new Vercel deployment was made, and no SSO/protection setting changed. No current-branch browser test or physical Android phone test was done.
+- **Reference:** Issue #16 turnaround is the appearance target; exploded sheet is the assembly guide. No underside reference exists.
+- **Protection:** main/live, checkpoint, older car and protected GLB remain unchanged. Nothing published.
+- **Next:** a separate lighting-only review is needed to balance the side-glass reflections before another geometry decision.
 
 ## Current authority and saved state — 31 December 2026
 
