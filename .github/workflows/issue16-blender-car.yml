@@ -13,6 +13,7 @@ on:
       - "preview/issue16-fastback-cpillar-haunch-pass-2027-01-01"
       - "preview/issue16-major-fastback-cabin-rebuild-2027-01-01"
       - "preview/issue16-roof-glass-fender-cleanup-2027-01-01"
+      - "preview/issue16-rear-cabin-edge-flatten-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
       - "tools/issue16_geometry_report.py"
@@ -46,15 +47,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Download the exact bb31ca1 baseline build
+      - name: Download the exact parent cleanup baseline build
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53186824566"
+          BASELINE_RUN_ID: "53192800779"
         run: |
           mkdir -p /tmp/issue16-before
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           test -s /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
-          echo "Baseline scene downloaded from build run $BASELINE_RUN_ID (head bb31ca18f4155a8c60129fc8ebc49c4b9a715299)."
+          echo "Baseline scene downloaded from parent cleanup build run $BASELINE_RUN_ID (branch head 3d89dd0ddf69c81fca1dbe0f3cf8b3d3047fb05c)."
       - name: Install Blender
         run: |
           sudo apt-get update
@@ -127,13 +128,17 @@ jobs:
           for key,label in (("front_z","Hood front Z"),("rear_z","Hood rear Z")):
               b=before["hood"][key]; a=after["hood"][key]
               print(f"{label}: BEFORE {b:.4f} | AFTER {a:.4f} | DELTA {a-b:+.4f}")
-          print("\nCABIN Y-STATIONS — base and crest half-widths:")
-          print(" Y       BEFORE base/crest       AFTER base/crest       AFTER ratio")
+          print("\nCABIN Y-STATIONS — X HALF-WIDTHS AND Z HEIGHTS (model units):")
+          print(" Y       BEFORE X base/sh/crest     BEFORE Z base/sh/crest     AFTER X base/sh/crest      AFTER Z base/sh/crest")
           old={round(r["y"],4):r for r in before["cabin"]["stations"]}
           for row in after["cabin"]["stations"]:
               prev=old.get(round(row["y"],4))
-              old_text="n/a" if prev is None else f'{prev["base_half_width"]:.4f}/{prev["roof_half_width"]:.4f}'
-              print(f'{row["y"]:7.3f}  {old_text:>20}  {row["base_half_width"]:.4f}/{row["roof_half_width"]:.4f}  {row["ratio"]*100:7.2f}%')
+              before_x="n/a" if prev is None else f'{prev["base_half_width"]:.3f}/{prev["shoulder_half_width"]:.3f}/{prev["roof_half_width"]:.3f}'
+              before_z="n/a" if prev is None else f'{prev["base_z"]:.3f}/{prev["shoulder_z"]:.3f}/{prev["roof_z"]:.3f}'
+              after_x=f'{row["base_half_width"]:.3f}/{row["shoulder_half_width"]:.3f}/{row["roof_half_width"]:.3f}'
+              after_z=f'{row["base_z"]:.3f}/{row["shoulder_z"]:.3f}/{row["roof_z"]:.3f}'
+              print(f'{row["y"]:7.3f}  {before_x:>27}  {before_z:>27}  {after_x:>27}  {after_z:>27}')
+              print(f'          AFTER crest/base ratio: {row["ratio"]*100:.2f}%')
           print("\nFRONT FENDER INNER-TOP / HOOD EDGE DELTAS (AFTER):")
           for row in after["fender_alignment"]:
               print(f'{row["side"]} Y={row["y"]:.3f}: delta={row["absolute_delta"]:.4f} (target <= 0.05)')
