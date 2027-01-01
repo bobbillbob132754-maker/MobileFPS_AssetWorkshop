@@ -6,6 +6,7 @@ on:
       - "preview/issue-16-joined-front-fascia-2027-01-01"
       - "preview/issue16-blender-draft-render-speed-2027-01-01"
       - "preview/issue16-bundled-body-shape-pass-2027-01-01"
+      - "preview/issue16-front-fender-hood-blend-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
       # Harmless trigger check: workflow-file commits also match this paths filter.
