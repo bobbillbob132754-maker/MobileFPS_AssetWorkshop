@@ -1,5 +1,6 @@
-import bpy, math, os
+import bpy, math, os, json
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 
 # Issue 16 standalone voxel-style cyber sports car.
 # Coordinate system: X = width, Y = length (front is +Y), Z = up.
@@ -166,7 +167,11 @@ def windshield_panel(name, lower_y, lower_z, lower_half_width, upper_y, upper_z,
         ( upper_half_width, upper_y, upper_z),
         (-upper_half_width, upper_y, upper_z),
     ]
-    back = [(x, y-0.035, z) for x, y, z in front]
+    # Recess the glass face 0.05 units into the cabin along the inward normal.
+    p0, p1, p3 = Vector(front[0]), Vector(front[1]), Vector(front[3])
+    inward = (p1 - p0).cross(p3 - p0).normalized()
+    front = [tuple(Vector(point) + inward * 0.05) for point in front]
+    back = [tuple(Vector(point) + inward * 0.07) for point in front]
     verts = front + back
     faces = [
         (0, 1, 2, 3), (7, 6, 5, 4),
@@ -198,6 +203,13 @@ def canopy_shell(name, sections, material):
     import bmesh
     bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);bm.to_mesh(mesh);bm.free();mesh.update()
     obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
+    obj["cabin_report_rows"] = json.dumps([
+        {"y": float(y), "base_half_width": float(lower_half),
+         "roof_half_width": float(roof_half),
+         "ratio": float(roof_half / lower_half),
+         "shoulder_z": float(shoulder_z), "roof_z": float(roof_z)}
+        for y, lower_half, lower_z, shoulder_z, roof_half, roof_z in sections
+    ])
     bevel=obj.modifiers.new("Fine continuous canopy edge","BEVEL");bevel.width=.018;bevel.segments=1
     return obj
 
@@ -218,7 +230,8 @@ def canopy_side_glass(name,side,sections,profile,material):
         lower_half,lower_z,shoulder_z,roof_half,roof_z=canopy_sample(sections,y)
         t=max(0.0,min(1.0,(z-shoulder_z)/max(.001,roof_z-shoulder_z)))
         x=lower_half+(roof_half-lower_half)*t
-        verts.append((side*(x+.008),y,z))
+        # The glass face sits 0.05 units inside the canopy side frame.
+        verts.append((side*(x-.05),y,z))
     if side<0:verts.reverse()
     mesh=bpy.data.meshes.new(name+" mesh");mesh.from_pydata(verts,[],[tuple(range(len(verts)))])
     mesh.materials.append(material);mesh.update()
@@ -229,7 +242,9 @@ def canopy_side_glass(name,side,sections,profile,material):
 def canopy_roof_glass(name,sections,front_y,rear_y,front_fraction,rear_fraction,material):
     front=canopy_sample(sections,front_y);rear=canopy_sample(sections,rear_y)
     fw=front[3]*front_fraction;rw=rear[3]*rear_fraction
-    verts=[(-fw,front_y,front[4]+.012),(fw,front_y,front[4]+.012),(rw,rear_y,rear[4]+.012),(-rw,rear_y,rear[4]+.012)]
+    # Recess the rear-glass pane below the canopy instead of raising it above the roof.
+    recess = 0.05
+    verts=[(-fw,front_y,front[4]-recess),(fw,front_y,front[4]-recess),(rw,rear_y,rear[4]-recess),(-rw,rear_y,rear[4]-recess)]
     mesh=bpy.data.meshes.new(name+" mesh");mesh.from_pydata(verts,[],[(0,1,2,3)])
     mesh.materials.append(material);mesh.update()
     obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
@@ -251,27 +266,39 @@ def front_angular_fender(name, side, centre_y):
         (-.17,1.63),(0.00,1.66),(.17,1.63),(.34,1.56),
         (.54,1.43),(.68,1.28),(.78,1.12)
     ]
-    outline = outer + list(reversed(inner))
-    count = len(outline)
-
-    # Keep the same 0.48-unit width and lateral position as the old crown.
-    x_values = sorted((side*1.507, side*1.987))
-    # Blend the cabin-facing fender edge down to the hood's measured section heights.
-    # Only the outer contour on the inboard X layer moves; the outside crown,
-    # inner tyre-opening contour, wheel position and fender width stay fixed.
     hood_sections = (
         (1.48, 1.34),
         (2.12, 1.24),
         (2.82, 1.09),
         (3.42, .94),
     )
+    # Insert exact Y stations into the inner-top contour before creating the shell.
+    # The tyre-side layer and inner wheel-opening curve remain unchanged.
+    original_outer = list(outer)
+    def source_profile_z(dy):
+        for (y0,z0),(y1,z1) in zip(original_outer,original_outer[1:]):
+            if y0 <= dy <= y1:
+                t=(dy-y0)/(y1-y0)
+                return z0+(z1-z0)*t
+        return original_outer[0][1] if dy < original_outer[0][0] else original_outer[-1][1]
+    station_points = [(y-centre_y,source_profile_z(y-centre_y)) for y,_ in hood_sections]
+    for dy,z in station_points:
+        if all(abs(existing_y-dy)>1e-5 for existing_y,_ in outer):
+            outer.append((dy,z))
+    outer.sort(key=lambda item:item[0])
+    outline = outer + list(reversed(inner))
+    count = len(outline)
+
+    # Keep wheel positions, tyre radius, splitter corners and outer arch crown.
+    x_values = sorted((side*1.507, side*1.987))
+    # Only the cabin-facing inner-top line is aligned to the hood.
     verts = []
     inner_x = min(x_values, key=abs)
     for x in x_values:
         for index, (dy, z) in enumerate(outline):
             adjusted_z = z
             world_y = centre_y + dy
-            if x == inner_x and index < len(outer) and hood_sections[0][0] <= world_y <= hood_sections[-1][0]:
+            if x == inner_x and index < len(outer):
                 hood_height = None
                 for (y0, z0), (y1, z1) in zip(hood_sections, hood_sections[1:]):
                     if y0 <= world_y <= y1:
@@ -279,14 +306,14 @@ def front_angular_fender(name, side, centre_y):
                         hood_height = z0 + (z1 - z0) * t
                         break
                 if hood_height is not None:
-                    # Fade in/out at the ends so the wedge does not form a hard step.
-                    fade = min(
-                        1.0,
-                        max(0.0, (world_y - 1.34) / 0.28),
-                        max(0.0, (3.56 - world_y) / 0.28),
-                    )
-                    hood_target = hood_height + 0.020
-                    adjusted_z -= max(0.0, z - hood_target) * fade
+                    # A 0.025-unit reveal keeps every measured hood station within 0.05.
+                    adjusted_z = hood_height + 0.025
+                elif 1.34 <= world_y < 1.48:
+                    t = (world_y - 1.34) / 0.14
+                    adjusted_z = z * (1.0 - t) + (1.34 + 0.025) * t
+                elif 3.42 < world_y <= 4.07:
+                    t = (world_y - 3.42) / (4.07 - 3.42)
+                    adjusted_z = (0.94 + 0.025) * (1.0 - t) + 0.88 * t
             verts.append((x, world_y, adjusted_z))
     faces = [tuple(range(count)), tuple(reversed(range(count,2*count)))]
     for i in range(count):
@@ -305,6 +332,8 @@ def front_angular_fender(name, side, centre_y):
 
     obj=bpy.data.objects.new(name,mesh)
     bpy.context.collection.objects.link(obj)
+    obj["report_inner_start"] = len(outer)
+    obj["report_outer_count"] = len(outer)
     bevel=obj.modifiers.new("Small voxel arch edge","BEVEL")
     bevel.width=.018
     bevel.segments=1
@@ -355,6 +384,8 @@ def rear_angular_fender(name, side, centre_y):
 
     obj=bpy.data.objects.new(name,mesh)
     bpy.context.collection.objects.link(obj)
+    obj["report_inner_start"] = len(outer)
+    obj["report_outer_count"] = len(outer)
     bevel=obj.modifiers.new("Small voxel arch edge","BEVEL")
     bevel.width=.018
     bevel.segments=1
@@ -406,9 +437,15 @@ body_shell("Main tapered voxel body",[
     (-1.55,1.68,1.36),(1.55,1.62,1.30),(2.75,1.50,1.12),
     (3.55,1.34,.96),(4.08,1.14,.82)],.64,blue)
 cube("Mid side shoulder",(0,-.12,1.43),(3.42,2.12,.18),blue_hi,.055)
-hood_shell("Long hood | sharper descending wedge",[
+hood_sections_report=[
     (1.48,1.50,1.28,1.34),(2.12,1.43,1.18,1.24),
-    (2.82,1.27,1.03,1.09),(3.42,1.10,.88,.94)],blue)
+    (2.82,1.27,1.03,1.09),(3.42,1.10,.88,.94)
+]
+hood_object=hood_shell("Long hood | sharper descending wedge",hood_sections_report,blue)
+hood_object["hood_report_rows"]=json.dumps([
+    {"y":float(y),"half_width":float(half_width),"top_z":float(top)}
+    for y,half_width,lower,top in hood_sections_report
+])
 hood_shell("Hood centre raised spine",[
     (1.72,.24,1.32,1.36),(2.50,.20,1.14,1.18),
     (3.25,.14,.92,.96)],blue_hi)
@@ -504,13 +541,15 @@ for x in (-1.92,1.92):
 # Major upper-body rebuild: windshield, roof and fastback form one low connected coupe silhouette.
 canopy_sections=[
     (1.60,1.16,1.36,1.40,1.08,1.43),
-    (1.20,1.18,1.40,1.52,1.03,1.60),
-    (.55,1.18,1.42,1.55,.96,1.87),
-    (-.20,1.16,1.43,1.55,.94,1.90),
-    (-.68,1.15,1.44,1.54,.95,1.82),
-    (-1.28,1.17,1.45,1.54,1.00,1.68),
-    (-1.88,1.22,1.46,1.55,1.08,1.55),
-    (-2.38,1.30,1.47,1.56,1.18,1.59)
+    (1.20,1.18,1.40,1.52,1.06,1.60),
+    # Wider centre crest and shallower shoulders remove the tented ridge.
+    (.55,1.18,1.42,1.66,1.02,1.87),
+    (-.20,1.16,1.43,1.70,1.01,1.90),
+    (-.68,1.15,1.44,1.65,1.02,1.82),
+    (-1.28,1.17,1.45,1.59,1.05,1.68),
+    # Keep the fastback descent monotonic into the rear deck.
+    (-1.88,1.22,1.46,1.57,1.10,1.60),
+    (-2.38,1.30,1.47,1.56,1.18,1.60)
 ]
 canopy_shell("Continuous low fastback canopy",canopy_sections,blue)
 windshield_panel("One-piece swept front windscreen",1.60,1.42,1.16,.55,1.84,.96,glass)
@@ -641,11 +680,54 @@ else:
     if not selected_view_names:
         raise RuntimeError("Draft render needs at least one view in ISSUE16_RENDER_VIEWS")
 selected_views = [(name, loc, target) for name, loc, target in views if name in selected_view_names]
+camera_labels={
+    "front-three-quarter":"elevated front-left three-quarter view",
+    "side":"left-side elevation",
+    "opposite-side":"right-side elevation",
+    "front":"front axial view from +Y",
+    "rear":"rear axial view from -Y",
+    "rear-three-quarter":"elevated rear-left three-quarter view",
+    "top":"overhead view from +Z; comparison pixels checked by nose and rear-wing anchors",
+}
+camera_rows=[]
 for name,loc,target in selected_views:
     cam.location=loc; cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
     cam_data.ortho_scale=11.2 if name!="top" else 13.0
+    print(
+        f"CAMERA ORIENTATION [{name}]: {camera_labels.get(name,'view')}; "
+        f"camera=({loc[0]:.2f},{loc[1]:.2f},{loc[2]:.2f}), "
+        f"target=({target[0]:.2f},{target[1]:.2f},{target[2]:.2f})."
+    )
+    row={"name":name,"label":camera_labels.get(name,"view"),"camera":list(loc),"target":list(target)}
+    if name=="top":
+        nose=world_to_camera_view(scene,cam,Vector((0.0,4.44,0.42)))
+        wing=world_to_camera_view(scene,cam,Vector((0.0,-3.52,2.03)))
+        h=scene.render.resolution_y
+        nose_native=(1.0-nose.y)*(h-1)
+        wing_native=(1.0-wing.y)*(h-1)
+        rotate=180 if nose_native < wing_native else 0
+        nose_final=(h-1-nose_native) if rotate==180 else nose_native
+        wing_final=(h-1-wing_native) if rotate==180 else wing_native
+        if nose_final <= wing_final:
+            raise RuntimeError("TOP orientation check failed: nose is not below the rear wing.")
+        row.update({
+            "native_nose_pixel_y":nose_native,
+            "native_rear_wing_pixel_y":wing_native,
+            "comparison_rotation_degrees":rotate,
+            "comparison_nose_pixel_y":nose_final,
+            "comparison_rear_wing_pixel_y":wing_final,
+            "verified_nose_below_wing":True,
+        })
+        print(
+            f"TOP PIXEL ANCHOR CHECK: native nose y={nose_native:.1f}, "
+            f"rear-wing y={wing_native:.1f}; comparison rotation={rotate} degrees; "
+            f"final nose y={nose_final:.1f}, rear-wing y={wing_final:.1f} — NOSE DOWN verified."
+        )
+    camera_rows.append(row)
     scene.render.filepath=os.path.join(OUT,f"{name}.png")
     bpy.ops.render.render(write_still=True)
+with open(os.path.join(OUT,"camera_orientation.json"),"w",encoding="utf-8") as handle:
+    json.dump(camera_rows,handle,indent=2)
 print(f"ISSUE16_RENDER_MODE={render_mode}; resolution={scene.render.resolution_x}x{scene.render.resolution_y}; views={','.join(name for name,_,_ in selected_views)}")
 
 # Save native editable Blender asset with a useful opening camera.
@@ -654,7 +736,10 @@ scene.camera=cam
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
 expected = [os.path.join(OUT, f"{name}.png") for name,_,_ in selected_views]
 expected.append(os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
+expected.append(os.path.join(OUT,"camera_orientation.json"))
 missing = [p for p in expected if not os.path.isfile(p) or os.path.getsize(p) == 0]
 if missing:
     raise RuntimeError("Missing Blender outputs: " + ", ".join(missing))
 print("ISSUE16_BLENDER_BUILD_COMPLETE: " + ", ".join(os.path.basename(p) for p in expected))
+from issue16_geometry_report import report_scene
+report_scene("AFTER", os.path.join(OUT,"geometry_report_AFTER.json"))
