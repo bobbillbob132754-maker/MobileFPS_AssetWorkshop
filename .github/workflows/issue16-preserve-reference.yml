@@ -1,6 +1,9 @@
 name: Preserve Issue 16 reference sheets
 
 on:
+  push:
+    branches: [preview/issue-16-reference-camera-fix-2027-01-01]
+    paths: [".github/workflows/issue16-preserve-reference.yml"]
   workflow_dispatch:
 
 permissions:
