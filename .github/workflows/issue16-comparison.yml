@@ -22,7 +22,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BASELINE_BRANCH: "preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01"
-          BUILD_SHA: ${{ github.sha }}
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
@@ -31,7 +30,7 @@ jobs:
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha --jq ".[] | select(.headSha == \"$BUILD_SHA\") | .databaseId" | head -n 1)"
+            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --limit 1 --json databaseId --jq '.[0].databaseId')"
             if [ -n "$RUN_ID" ]; then
               break
             fi
@@ -163,11 +162,11 @@ jobs:
           header(canvas, "TOP SHAPE — ALL THREE IMAGES FACE THE SAME WAY (FRONT POINTS DOWN)", margin, y, W-2*margin, row_header_h, 30)
           y += row_header_h
           x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (NATIVE)", "AFTER — TOP (NATIVE)"]
+          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
           imgs = [
               top_crop,
-              Image.open(before / "top.png").convert("RGB"),
-              Image.open(after / "top.png").convert("RGB"),
+              Image.open(before / "top.png").convert("RGB").rotate(180, expand=True),
+              Image.open(after / "top.png").convert("RGB").rotate(180, expand=True),
           ]
           for x, title, im in zip(x_positions, titles, imgs):
               panel_title(canvas, title, x, y, top_w)
