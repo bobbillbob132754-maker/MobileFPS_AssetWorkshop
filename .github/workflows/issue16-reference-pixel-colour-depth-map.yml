@@ -21,11 +21,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check out the exact reference from ai-notes
-        uses: actions/checkout@v4
-        with:
-          ref: ai-notes
-          path: reference-source
+      - name: Download the exact reference from ai-notes
+        run: |
+          mkdir -p "reference-source/reference"
+          curl -fL --retry 3 "https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/ai-notes/reference/car_shape_sheet_fixed%20%281%29.png" -o "reference-source/reference/car_shape_sheet_fixed (1).png"
       - name: Download the saved whole-car cube scene
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,7 +37,7 @@ jobs:
         run: |
           REF="reference-source/reference/car_shape_sheet_fixed (1).png"
           test -s "$REF"
-          ACTUAL_BLOB="$(git -C reference-source hash-object "$REF")"
+          ACTUAL_BLOB="$(git hash-object "$REF")"
           test "$ACTUAL_BLOB" = "55b887d16dab87c883560f6910ce31bc7a8ffd31"
           sudo apt-get update
           sudo apt-get install -y blender libegl1 python3-pil
