@@ -1,8 +1,8 @@
-name: Issue 16 roof, glass and front-fender cleanup comparison PNG
+name: Issue 16 rear cabin edge flatten comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-roof-glass-fender-cleanup-2027-01-01"
+      - "preview/issue16-rear-cabin-edge-flatten-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
       - ".github/workflows/issue16-blender-car.yml"
@@ -20,10 +20,10 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
-      - name: Download exact bb31ca1 baseline and matching after-render artifacts
+      - name: Download exact parent cleanup baseline and matching after-render artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53186824566"
+          BASELINE_RUN_ID: "53192800779"
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
@@ -64,7 +64,7 @@ jobs:
           before = Path("/tmp/issue16-before")
           after = Path("/tmp/issue16-after")
           reference_path = Path("1798806197771.jpg")
-          out = Path("comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png")
+          out = Path("comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png")
           out.parent.mkdir(parents=True, exist_ok=True)
 
           orientation = json.loads((after / "camera_orientation.json").read_text())
@@ -157,7 +157,7 @@ jobs:
           d = ImageDraw.Draw(canvas)
           d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
           d.text((margin, 26), "ISSUE 16 — FASTBACK ROOF / GLASS / FRONT-FENDER CLEANUP", font=font(39, True), fill=(255,255,255))
-          d.text((margin, 78), "Full registered reference • baseline bb31ca1 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
+          d.text((margin, 78), "Full registered reference • baseline 3d89dd0 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
 
           y = 110
           header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
@@ -218,7 +218,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png
+          git add comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png
           if git diff --cached --quiet; then
             echo "Comparison PNG is already current."
           else
@@ -238,14 +238,14 @@ jobs:
             test "$pushed" -eq 1
           fi
           git fetch origin "$TARGET_BRANCH"
-          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png"
-          PNG_BLOB="$(git rev-parse "origin/$TARGET_BRANCH:comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png")"
+          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png"
+          PNG_BLOB="$(git rev-parse "origin/$TARGET_BRANCH:comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png")"
           echo "VERIFIED_COMPARISON_BLOB=$PNG_BLOB"
-          echo "VERIFIED_BRANCH_FILE=https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/$TARGET_BRANCH/comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png"
+          echo "VERIFIED_BRANCH_FILE=https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/$TARGET_BRANCH/comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png"
       - name: Upload comparison PNG backup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: issue16-roof-glass-fender-cleanup-comparison
-          path: comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png
+          name: issue16-rear-cabin-edge-flatten-comparison
+          path: comparisons/issue16-rear-cabin-edge-flatten-reference-before-after.png
           if-no-files-found: error
           retention-days: 14
