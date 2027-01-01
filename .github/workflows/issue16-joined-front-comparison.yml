@@ -53,9 +53,24 @@ jobs:
           font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
           small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
 
-          # Reference crops follow the matching front and front three-quarter views.
-          ref_front = ref.crop((55, 170, 290, 365))
-          ref_three = ref.crop((870, 155, 1255, 395))
+          # Reference crop boxes are defined on a 1648x928 display-sized copy.
+          # The stored Issue 16 sheet is 2688x1512, so scale X and Y separately
+          # before cropping the native-resolution image.
+          layout_w, layout_h = 1648, 928
+          scale_x, scale_y = ref.width / layout_w, ref.height / layout_h
+
+          def reference_crop(box):
+              x0, y0, x1, y1 = box
+              native_box = (
+                  round(x0 * scale_x),
+                  round(y0 * scale_y),
+                  round(x1 * scale_x),
+                  round(y1 * scale_y),
+              )
+              return ref.crop(native_box)
+
+          ref_front = reference_crop((55, 165, 280, 365))
+          ref_three = reference_crop((900, 145, 1230, 400))
 
           def load_crop(folder, filename):
               im = Image.open(folder / filename).convert("RGB")
