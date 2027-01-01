@@ -161,9 +161,9 @@ def render_alpha_views(objects, depsgraph, output_dir, size):
     maximum = Vector(tuple(max(p[i] for p in world_points) for i in range(3)))
     center = (minimum + maximum) * 0.5
     extents = maximum - minimum
-    # The front and side reference panels are rotated 180 degrees relative to
-    # the native orthographic camera frames. Roll only these temporary cameras;
-    # the imported car geometry and saved GLB are never transformed.
+    # The reference panels require a vertical-only image correction. Keep the
+    # camera's screen-left/right axis unchanged so the side nose/rear order is
+    # preserved; no imported geometry or saved GLB is transformed.
     directions = {
         "top": (Vector((0, 0, 1)), Vector((0, 1, 0)), max(extents.x, extents.y) * 1.12, False),
         "front": (Vector((0, 1, 0)), Vector((0, 0, 1)), max(extents.x, extents.z) * 1.12, True),
@@ -206,9 +206,8 @@ def render_alpha_views(objects, depsgraph, output_dir, size):
             view_direction = -direction.normalized()
             right = view_direction.cross(up).normalized()
             true_up = right.cross(view_direction).normalized()
-            if roll_180:
-                right.negate()
-                true_up.negate()
+            # Preserve horizontal orientation. The external comparator flips
+            # the saved alpha image vertically only, so front/rear stay in place.
             camera_basis = Matrix((right, true_up, -view_direction)).transposed()
             camera.rotation_euler = camera_basis.to_euler()
             camera.data.type = "ORTHO"
