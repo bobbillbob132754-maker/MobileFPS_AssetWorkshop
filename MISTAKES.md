@@ -274,3 +274,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Switched the script to Blender 4.0's supported BLENDER_EEVEE engine, removed unsupported/obsolete weighted-normal modifier use, added explicit checks for the saved Blender file and all five PNG renders, and enabled Blender's --python-exit-code 1 option so script errors fail the workflow.
 - **Prevention:** Never trust a green Actions status alone for Blender background scripts. Check the log for tracebacks and require each expected output file to exist and be non-empty before uploading an artifact.
 - **Impact:** No car model, existing viewer, main branch, checkpoint or protected GLB was changed by the failed run. The issue was limited to the new Issue 16 preview build.
+
+
+### Issue 16 Blender could not start because EGL runtime was missing — 1 January 2027
+- **What happened:** Both corrected Issue 16 build runs reached the render step but Blender aborted before running the model script with `Couldn't open libEGL.so.1`.
+- **Cause:** The Ubuntu Blender package was installed without the EGL runtime library in this workflow's dependency list.
+- **Evidence for the fix:** The earlier successful car Blender workflow on preview/car-render-output-folder-fix-2026-12-31 explicitly installs `libegl1`; its GitHub Actions run 53058235976 completed all render and artifact steps successfully.
+- **Fix:** Added `libegl1` to the Issue 16 workflow's apt install list. This is a dependency change, not a model or script workaround.
+- **Prevention:** Carry forward the proven Blender runner dependencies from the successful project workflow, and confirm Blender starts before attempting renders.
+- **Impact:** The Issue 16 asset has not yet been generated. No existing car, live viewer, checkpoint or protected GLB was changed.
