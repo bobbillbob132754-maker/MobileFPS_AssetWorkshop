@@ -62,9 +62,9 @@ jobs:
               x=xstarts[ci]
               d.text((x,14),label,font=font,fill=(240,245,255))
           specs=[
-            ("SIDE PROFILE","side.png",(286,190,663,345),(130,245,1360,760)),
-            ("FRONT THREE-QUARTER","front-three-quarter.png",(900,175,1235,370),(120,170,1320,1210)),
-            ("TOP SHAPE","top.png",(1255,165,1580,825),(390,0,1610,1440))
+            ("SIDE PROFILE","side.png",(467,310,1084,563),(130,245,1360,760)),
+            ("FRONT THREE-QUARTER","front-three-quarter.png",(1468,285,2014,604),(120,170,1320,1210)),
+            ("TOP SHAPE","top.png",(2048,269,2577,1345),(390,0,1610,1440))
           ]
           y=titleh
           for row,(label,filename,refbox,renderbox) in enumerate(specs):
