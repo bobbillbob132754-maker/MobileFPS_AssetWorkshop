@@ -50,11 +50,7 @@ jobs:
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-exit-code 1 \
             --python tools/validate_issue16_car.py -- \
             --input-glb build-input/issue16-car.glb \
-            --reference-mask-output build-output/reference_masks.png \\
-            --summary build-output/state_summary.json \\
-            --min-iou 0.70 \\
-            --max-aspect-error 18.0 \\
-            --flip-margin 0.025 \
+            --summary build-output/state_summary.json \
             --checksums tools/protected_checksums.json \
             --render-dir build-output/alpha \
             --symmetry-tolerance 0.01 \
@@ -73,7 +69,11 @@ jobs:
             --layout tools/issue16_reference_layout.json \
             --render-dir build-output/alpha \
             --overlay build-output/comparison_overlay.png \
-            --summary build-output/state_summary.json
+            --reference-mask-output build-output/reference_masks.png \
+            --summary build-output/state_summary.json \
+            --min-iou 0.70 \
+            --max-aspect-error 18.0 \
+            --flip-margin 0.025
 
       - name: Print final state summary
         if: always()
