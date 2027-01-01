@@ -250,10 +250,21 @@ def sample_face_colour(center, normal):
 face_keys = {}
 view_counts = {"side": 0, "front": 0, "rear": 0, "top": 0}
 for obj in voxel_objects:
+    polygons = obj.data.polygons
+    polygon_count = len(polygons)
+    centers = array("f", [0.0]) * (polygon_count * 3)
+    normals = array("f", [0.0]) * (polygon_count * 3)
+    # Bulk-read face centres and normals instead of fetching two RNA values
+    # separately for every polygon.
+    polygons.foreach_get("center", centers)
+    polygons.foreach_get("normal", normals)
+    world = obj.matrix_world
+    normal_matrix = world.to_3x3()
     rows = []
-    for poly in obj.data.polygons:
-        center = obj.matrix_world @ poly.center
-        normal = (obj.matrix_world.to_3x3() @ poly.normal).normalized()
+    for index in range(polygon_count):
+        offset = index * 3
+        center = world @ Vector((centers[offset], centers[offset + 1], centers[offset + 2]))
+        normal = (normal_matrix @ Vector((normals[offset], normals[offset + 1], normals[offset + 2]))).normalized()
         key, view = sample_face_colour(center, normal)
         rows.append(key)
         view_counts[view] += 1

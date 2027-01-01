@@ -2,7 +2,7 @@ name: Issue 16 reference pixel colour and top-depth preview
 on:
   push:
     branches:
-      - "preview/issue16-reference-pixel-colour-depth-map-2027-01-01"
+      - "preview/issue16-reference-pixel-colour-depth-speed-fix-2027-01-01"
     paths:
       - ".github/workflows/issue16-reference-pixel-colour-depth-map.yml"
       - "tools/apply_issue16_reference_pixel_mapping.py"
