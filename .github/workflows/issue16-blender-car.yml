@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - "preview/issue-16-blue-purple-blender-car-*"
+      - "preview/issue-16-joined-front-fascia-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
       - ".github/workflows/issue16-blender-car.yml"
