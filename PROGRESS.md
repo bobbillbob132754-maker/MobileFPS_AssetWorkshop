@@ -462,3 +462,16 @@
 - **Comparison:** Workflow run [53132899573](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53132899573) passed. It downloaded the earlier front build and successful run 19, then saved `comparisons/issue16-front-joined-reference-before-after.png` on this preview branch. The layout uses a separate top label strip and row labels below it to prevent overlap.
 - **Visual check:** The PNG file exists on the branch and its GitHub file record was verified. The image itself could not be opened in the available viewer, so the label spacing and image crops are not visually confirmed.
 - **Status:** Draft only; not approved or published. Main/live, checkpoint and protected GLB were not changed.
+
+
+## Issue 16 reference crop correction — 1 January 2027
+
+- **Goal:** Repair the two Issue 16 reference panels in the joined-front comparison without changing the car or its renders.
+- **Cause confirmed:** The original reference image is 2688×1512 pixels. The crop boxes had been measured on a 1648×928 display-sized copy but were applied directly to the native image, so they landed in the wrong place.
+- **Workflow-only change:** On `preview/issue-16-joined-front-fascia-2027-01-01`, commit `82b5472a33eb4bf05dd0cbe850249e3964769dc5` scales the x and y crop coordinates independently from the 1648×928 layout to the source image's actual dimensions. The corrected boxes are front (55,165,280,365) and front three-quarter (900,145,1230,400) in that layout. Push trigger remains enabled.
+- **Run:** GitHub Actions run [53133510578](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53133510578) completed successfully. Both source-artifact downloads, PNG rebuild and commit steps passed.
+- **Visual check:** Opened the actual regenerated `comparisons/issue16-front-joined-reference-before-after.png`. The full front reference car and full front three-quarter reference car are visible; neither crop shows the earlier clipped title/antenna-only fragment. The existing title strip and row labels remain clear with no overlap. Before and After are still the same successful Run 19 outputs.
+- **PNG blob:** `3f73ae157b98ac32f78958001e796c739d81ac30`.
+- **Preservation:** Only the comparison workflow and generated comparison PNG changed on this preview branch. No car source, Blender asset, GLB, main, live site, checkpoint or protected GLB was changed. The issue and prevention note was added to `MISTAKES.md` on `ai-notes` in commit `b13142345732db242ae87e0063ab8bf254345a6c`.
+- **Not checked:** Physical Android screen rendering. This is a saved comparison PNG, not a new interactive viewer deployment. The full set of all preview branch head SHAs could not be retrieved because the GitHub tool reached its call limit; the target branch and directly relevant Issue 16 branches were checked.
+- **Status:** Comparison-only draft; not a car approval and not published.
