@@ -71,6 +71,25 @@ def body_shell(name, sections, bottom, material):
     bevel=obj.modifiers.new("Fine voxel edge","BEVEL"); bevel.width=.035; bevel.segments=1
     return obj
 
+def hood_shell(name, sections, material):
+    # Solid low-profile hood panel. Each section is (Y, half-width, underside-Z, top-Z).
+    verts=[]
+    for y,half_width,lower,top in sections:
+        verts.extend([(-half_width,y,lower),(half_width,y,lower),
+                      (-half_width,y,top),(half_width,y,top)])
+    faces=[]
+    for i in range(len(sections)-1):
+        a=i*4; b=(i+1)*4
+        faces.extend([(a,b,b+2,a+2),(a+1,a+3,b+3,b+1),
+                      (a+2,b+2,b+3,a+3),(a+1,b+1,b,a)])
+    last=(len(sections)-1)*4
+    faces.extend([(0,2,3,1),(last,last+1,last+3,last+2)])
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],faces); mesh.materials.append(material); mesh.update()
+    obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new("Fine tapered hood edge","BEVEL"); bevel.width=.025; bevel.segments=1
+    return obj
+
 def glass_panel(name, side, corners, material):
     # Flat trapezoid panel on the car's side: corners are (Y, Z) pairs.
     x=side*1.275
@@ -101,12 +120,18 @@ body_shell("Main tapered voxel body",[
     (-1.55,1.68,1.36),(1.55,1.62,1.34),(2.75,1.50,1.30),
     (3.55,1.34,1.14),(4.08,1.14,.88)],.64,blue)
 cube("Mid side shoulder",(0,-.12,1.43),(3.42,2.12,.18),blue_hi,.055)
-cube("Long hood",(0,2.48,1.39),(3.02,2.05,.16),blue,.055)
-cube("Hood centre raised spine",(0,2.48,1.51),(.58,1.82,.09),blue_hi,.025)
+hood_shell("Long hood | lowered tapered panel",[
+    (1.48,1.60,1.34,1.42),(2.12,1.55,1.31,1.39),
+    (2.82,1.42,1.26,1.34),(3.42,1.27,1.15,1.23)],blue)
+hood_shell("Hood centre raised spine",[
+    (1.72,.26,1.42,1.47),(2.50,.22,1.34,1.39),
+    (3.25,.17,1.23,1.28)],blue_hi)
 for x in (-1.0,1.0):
-    cube("Hood dark vent",(x*.88,2.48,1.49),(.28,.98,.06),blue_dark,.02)
+    cube("Hood dark vent",(x*.88,2.48,1.375),(.25,.82,.035),blue_dark,.012)
     for j in range(4):
-        cube("Hood vent rib",(x*.88,2.05+j*.25,1.53),(.30,.045,.03),graphite,.006)
+        yy=2.05+j*.22
+        zz=1.405-j*.025
+        cube("Hood vent rib",(x*.88,yy,zz),(.27,.04,.025),graphite,.005)
 # Joined front fascia: dark sloped nose, recessed grille, connected lower intakes and swept light bars.
 # Preserve the original 3.18-unit fascia width and 1.35-unit grille width.
 front_pink=mat("Front | hot magenta light",(.55,.008,.25),.18,.2,(1,.008,.35),6.0)
@@ -202,9 +227,9 @@ for side in (-1,1):
 # Roof and hood circuit accents.
 for x in (-.95,.95):
     cube("Roof neon rails",(x,-.28,2.72),(.1,1.5,.06),pink,.015)
-for y in (1.78,2.02,2.26):
-    cube("Hood side pulse",(1.22,y,1.45),(.055,.20,.04),pink,.007)
-    cube("Hood side pulse",(-1.22,y,1.45),(.055,.20,.04),pink,.007)
+for y,z in ((1.78,1.42),(2.02,1.40),(2.26,1.38)):
+    cube("Hood side pulse",(1.22,y,z),(.055,.20,.04),pink,.007)
+    cube("Hood side pulse",(-1.22,y,z),(.055,.20,.04),pink,.007)
 
 # Rear deck and broad stepped spoiler.
 cube("Rear deck",(0,-2.78,1.47),(3.02,.88,.28),blue_hi,.055)
