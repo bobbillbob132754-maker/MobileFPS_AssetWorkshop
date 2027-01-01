@@ -199,10 +199,8 @@ def render_alpha_views(objects, depsgraph, output_dir, size):
                 obj.hide_render = True
         for name, (direction, up, scale) in directions.items():
             camera.location = center + direction * max(extents.length * 3.0, 20.0)
-            camera.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
-            # Explicit roll keeps world +Z upright on front/side and world +Y upright on top.
-            base = camera.rotation_euler.to_quaternion()
-            camera.rotation_euler = (base @ direction.to_track_quat("Z", "Y")).to_euler() if False else camera.rotation_euler
+            # Set the camera's local +Y axis to the required world-space up vector.
+            camera.rotation_euler = (-direction).to_track_quat("-Z", up).to_euler()
             camera.data.type = "ORTHO"
             camera.data.ortho_scale = max(float(scale), 0.1)
             scene.render.filepath = str(output / (name + ".png"))
