@@ -1,0 +1,144 @@
+name: Issue 16 front nose blend comparison
+on:
+  push:
+    branches:
+      - preview/issue-16-blue-purple-blender-car-front-nose-blend-2027-01-01
+    paths:
+      - ".github/workflows/issue16-front-nose-blend-comparison.yml"
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: issue16-front-nose-blend-comparison
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/issue-16-blue-purple-blender-car-front-nose-blend-2027-01-01
+      - name: Download current angular-arch draft (Before)
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 18401428036
+          run-id: 53140182982
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: before
+      - name: Download front-nose blend draft (After)
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 18403642263
+          run-id: 53144491542
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: after
+      - name: Build labelled reference / before / after PNG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+
+          def find_render(folder, filename):
+              matches = list(Path(folder).rglob(filename))
+              if len(matches) != 1:
+                  raise RuntimeError(f"Expected one {filename} in {folder}, found {len(matches)}: {matches}")
+              return Image.open(matches[0]).convert("RGB")
+
+          def crop_scaled(image, box, basis=(1648, 928)):
+              sx = image.width / basis[0]
+              sy = image.height / basis[1]
+              x1, y1, x2, y2 = box
+              return image.crop((round(x1*sx), round(y1*sy), round(x2*sx), round(y2*sy)))
+
+          def contain(image, size):
+              image = image.copy()
+              image.thumbnail(size, Image.Resampling.LANCZOS)
+              tile = Image.new("RGB", size, (30, 39, 53))
+              tile.paste(image, ((size[0]-image.width)//2, (size[1]-image.height)//2))
+              return tile
+
+          shape = Image.open("1798806197771.jpg").convert("RGB")
+          turnaround = Image.open("reference/issue16/turnaround.jpg").convert("RGB")
+
+          before = {name: find_render("before", name + ".png") for name in
+                    ("side", "front", "front-three-quarter", "top")}
+          after = {name: find_render("after", name + ".png") for name in
+                   ("side", "front", "front-three-quarter", "top")}
+
+          font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+          regular_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+          title_font = ImageFont.truetype(font_path, 30)
+          row_font = ImageFont.truetype(font_path, 25)
+          note_font = ImageFont.truetype(regular_path, 17)
+
+          W, cell_w, gap, margin = 1800, 570, 22, 22
+          title_h, rowhead_h, cell_h, row_gap = 96, 42, 330, 14
+          xstarts = [margin, margin+cell_w+gap, margin+2*(cell_w+gap)]
+          H = title_h + 4*(rowhead_h+cell_h+row_gap) + margin
+          canvas = Image.new("RGB", (W, H), (20, 27, 39))
+          draw = ImageDraw.Draw(canvas)
+
+          # The title and column labels sit in their own strip above all image panels.
+          draw.text((margin, 8), "ISSUE 16 · FRONT FENDER-TO-NOSE BLEND", font=title_font, fill=(245,248,255))
+          for i, label in enumerate(("SHAPE / DETAIL REFERENCE", "BEFORE · ANGULAR ARCH DRAFT", "AFTER · NOSE BLEND DRAFT")):
+              draw.text((xstarts[i]+4, 59), label, font=note_font, fill=(205,216,232))
+
+          rows = [
+              ("SIDE PROFILE · SHAPE SHEET SETS LENGTH / HEIGHT",
+               crop_scaled(shape, (325,565,805,770)),
+               before["side"].crop((140,300,1815,1060)),
+               after["side"].crop((140,300,1815,1060))),
+              ("FRONT VIEW · SHAPE SHEET SETS WIDTH",
+               crop_scaled(shape, (32,560,288,770)),
+               before["front"].crop((400,260,1600,1120)),
+               after["front"].crop((400,260,1600,1120))),
+              ("FRONT THREE-QUARTER · TURNAROUND FOR DEPTH / DETAIL",
+               crop_scaled(turnaround, (890,155,1245,390)),
+               before["front-three-quarter"].crop((140,180,1860,1270)),
+               after["front-three-quarter"].crop((140,180,1860,1270))),
+              ("TOP SHAPE · REFERENCE ROTATED 180°; RENDERS TURNED TO MATCH",
+               crop_scaled(shape, (492,120,1150,440)).rotate(180, expand=True),
+               before["top"].crop((380,10,1630,1410)).rotate(90, expand=True),
+               after["top"].crop((380,10,1630,1410)).rotate(90, expand=True))
+          ]
+
+          y = title_h
+          for label, refim, bim, aim in rows:
+              draw.rectangle((margin,y,W-margin,y+rowhead_h-5), fill=(45,59,80))
+              draw.text((margin+10,y+7), label, font=row_font, fill=(244,247,255))
+              y += rowhead_h
+              for i, im in enumerate((refim,bim,aim)):
+                  tile = contain(im, (cell_w,cell_h))
+                  canvas.paste(tile, (xstarts[i], y))
+                  draw.rectangle((xstarts[i],y,xstarts[i]+cell_w-1,y+cell_h-1), outline=(99,118,148), width=2)
+              y += cell_h + row_gap
+
+          output = Path("comparisons/issue16-front-nose-blend-reference-before-after.png")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          canvas.save(output, optimize=True)
+          print(f"Saved {output}: {canvas.width}x{canvas.height}")
+          print(f"Shape sheet: {shape.size}; turnaround: {turnaround.size}")
+          PY
+      - name: Save PNG on the preview branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparisons/issue16-front-nose-blend-reference-before-after.png
+          if git diff --cached --quiet; then
+            echo "Comparison PNG is already up to date."
+          else
+            git commit -m "Add Issue 16 front nose blend comparison PNG"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+      - name: Upload comparison PNG
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue16-front-nose-blend-comparison
+          path: comparisons/issue16-front-nose-blend-reference-before-after.png
+          retention-days: 14
