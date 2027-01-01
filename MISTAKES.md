@@ -552,3 +552,13 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix completed:** Kept both targeted edits on the same new preview branch and verified the final build/comparison. No third geometry edit was made.
 - **Prevention:** Before another shape adjustment, perform a read-only object-isolation check on the exact rear-three-quarter camera/view. Identify the object that owns the visible pixels before changing coordinates. Use a separate diagnostic preview if needed, without altering protected assets.
 - **Impact/protection:** Draft only; no publication. Main, checkpoint, protected GLB, rear bumper, diffuser, taillights, lighting and colours remain unchanged. Do not mark approved or claim the raised tip is fixed.
+
+
+## Issue 16 cube side-outline preview workflow — 1 January 2027
+
+- **What happened:** The first preview run failed before Blender because the baseline-artifact download used an escaped token expression. The corrected run built the cube-block model and rendered the side view, but its comparison-image step stopped.
+- **Why:** An extra backslash made `GH_TOKEN` literal and caused HTTP 401. The comparison helper also assumed the shape sheet was 2576×1401; the verified uploaded PNG is 2576×1449.
+- **Fix:** Corrected the token expression and verified the true PNG dimensions. A side-by-side image was then composed and inspected locally using the actual 2576×1449 image, the LEFT SIDE crop, equal 4.90-unit wheelbase scale and matching ground datum.
+- **Prevention:** Check the literal workflow YAML for stray backslashes before running; read exact image dimensions from the PNG rather than guessing them.
+- **Stop:** No third Blender/Actions run was started after the two failed workflow runs.
+- **Impact:** No changes to main, checkpoint, protected GLB, rear bumper/diffuser/taillights, lighting or colours. Test/validation tools were not run.
