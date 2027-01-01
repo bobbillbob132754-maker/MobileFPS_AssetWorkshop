@@ -314,3 +314,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix planned:** Check the existing project's Git integration and deployment source metadata, then use a supported preview deployment path. Do not change SSO protection or production settings.
 - **Prevention:** Confirm Vercel can resolve the exact repo, branch and commit before creating a deployment. Verify a preview deployment reaches build state before treating the viewer as published.
 - **Impact:** The deployment failed before a usable preview was created. The existing production/live site and SSO settings were not changed. The separate GitHub preview branch and GLB export remain saved.
+
+
+### Issue 16 Vercel Git project creation blocked by missing GitHub Login Connection — 1 January 2027
+- **What happened:** After the existing Vercel project deployment failed with `git_info_fail`, attempted to create a separate Git-linked preview project for `bobbillbob132754-maker/MobileFPS_AssetWorkshop`. Vercel rejected the request before creating a project.
+- **Cause confirmed by Vercel:** The account needs a GitHub **Login Connection** before Vercel can link this repository. Team Git deployment context also returned no linked Git projects.
+- **Fix needed:** User must add/connect GitHub as a Login Connection in Vercel account settings, then retry the Git-linked preview project once. Do not retry before that account connection is in place.
+- **Prevention:** Check Vercel Git deployment context for a linked repository and Login Connection before attempting Git-based deployment. If missing, request the user's account action instead of repeating deployment calls.
+- **Impact:** No new Vercel project was created. Existing project, SSO protection, domains, live site and production deployment remain unchanged. The saved Issue 16 viewer branch and 801,016-byte GLB remain intact.
