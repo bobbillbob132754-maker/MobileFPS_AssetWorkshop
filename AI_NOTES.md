@@ -1,5 +1,15 @@
 # AI Notes — Obsidian Circuit Voxel GT
 
+## Current Issue 16 Blender car state — 1 January 2027
+
+- **Latest cabin shape draft:** `preview/issue-16-blue-purple-blender-car-cabin-2027-01-01` at commit `4e4a509daaec6fe7476cc839aeceaba0f33a39bd`. It contains the two side-window polygon edits; it is not approved or published. The seven-view renders from run 53125770237 are saved in artifact `18395867701`.
+- **Latest diagnostic branch:** `preview/issue-16-blue-purple-blender-car-cabin-level-side-check-2027-01-01`; render-only source commit `18802e0a4ebfe553b34d58d516e768f83cb8232e`. This sets Eevee samples to 32 and makes both side cameras level; it does not change car geometry or materials.
+- **Diagnostic run:** [GitHub Actions run 53127393021](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53127393021). At last check it was still rendering seven views and had no artifact. The live job-log endpoint failed twice with `BlobNotFound`, so no new render image has been seen or checked. Do not claim this diagnostic passed.
+- **Reference:** Issue #16 turnaround is the appearance target and the exploded sheet is the assembly guide. No underside reference was supplied.
+- **Next:** Inspect all seven level-camera renders once artifact `53127393021` is available. Only then decide whether a second targeted cabin-only shape edit is warranted. Keep roof accessories, wheels, body and materials unchanged unless separately authorised.
+- **Protection:** No changes to main/live, checkpoint, existing Obsidian car or protected GLB. Nothing published. The separate Vercel staging project still has SSO enabled; do not change protection settings.
+
+
 ## Current authority and saved state — 31 December 2026
 
 - **Newest saved scoop version:** `1.8-visible-scoop-height-origin-fix` on `preview/hood-scoop-height-origin-fix-2026-12-31`. This corrects the fine-grid Y origin so the replacement scoop sits above the hood.
