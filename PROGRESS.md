@@ -507,3 +507,12 @@
 - **Phone check:** Earlier repaired viewer run [53135606590](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53135606590) passed, but it ran before the updated GLB was saved. Fresh viewer run [53136421344](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53136421344) is checking the saved hood GLB. It was still running at this log update.
 - **Comparison:** Comparison workflow runs [53136442292](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53136442292) and [53136450572](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53136450572) were still running/pending; the final comparison PNG has not yet been inspected.
 - **Not checked:** Real Android device GPU/touch; final fresh phone screenshot appearance; interactive preview link. No main/live/checkpoint/protected GLB changes. Fenders and fascia source unchanged. Not published; hood remains unapproved.
+
+## Issue 16 top-reference direction correction — 1 January 2027
+
+- **User feedback:** The corrected hood comparison labels and three reference crops are clear. In the TOP SHAPE row, the Issue 16 reference points the opposite way to the Before and After renders.
+- **Comparison-only fix:** The hood comparison workflow now rotates only the cropped TOP SHAPE reference image by 180 degrees after cropping. The Before and After model renders, side reference and front three-quarter reference are unchanged. Future PNGs built by this workflow will show all three top views facing the same direction.
+- **Branch:** `preview/issue16-top-reference-orientation-fix-2027-01-01`, based on the latest hood draft/comparison commit `ec8f469569407032f2956380ff217255cb3a2de7`.
+- **Car preservation:** No Blender builder, car geometry, materials, lighting, GLB or viewer files changed. The hood remains an unapproved draft; the front fenders have not been edited. Main, live site, checkpoint and protected GLB remain unchanged.
+- **Verification:** The workflow source was updated. The automatic comparison rebuild is triggered by this workflow change; its generated PNG still needs to be opened and checked before the orientation fix is marked visually verified.
+- **Published:** No.
