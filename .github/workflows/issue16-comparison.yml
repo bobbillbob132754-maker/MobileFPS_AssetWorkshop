@@ -92,7 +92,7 @@ jobs:
 
           # Top comparison uses three complete images: full top-car crop from the sheet,
           # plus the before and after top renders. All three are rotated 180 degrees.
-          top_crop = ref.crop((490, 125, 1160, 435)).rotate(180, expand=True)
+          top_crop = ref.crop((452, 73, 1212, 420)).rotate(180, expand=True)
           top_w = (W - 2*margin - 2*gap)//3
           top_h = round(top_w * 922 / 1280)
           top_row_h = row_header_h + pair_header_h + top_h + 34
