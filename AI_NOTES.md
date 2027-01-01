@@ -285,3 +285,11 @@ See `MISTAKES.md` for the detailed record. Key items:
 - Visual check: both rear arches match side-to-side and cover the wheel openings with visible clearance. No missing parts or obvious front-view regression seen. Arch remains blue per original material; no colour changes.
 - At note time, phone viewer check run 53149433265 was still in progress at the screenshot step. Its GitHub job-log download returned HTTP 404 BlobNotFound once; no phone screenshots from that run were reviewed. Do not claim this viewer test passed.
 - Main/protected GLB unchanged; no publication. Rear arch draft unapproved.
+
+
+### Rear fender phone viewer check — result update (1 January 2027)
+
+- Phone-size browser check [53149433265](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149433265) completed successfully. Before and after GLBs both loaded in Chromium/SwiftShader at 390×844 viewport, device scale factor 2; the canvas was 780×1688. Front, side, rear and top captures were saved for both versions. After-version orbit and zoom captures were also saved.
+- Report contains no page errors, console errors, failed requests or HTTP errors. Opened the after side, rear and top captures and the before side capture. The rear arch appears on both sides in the phone side view; the rear and top views show no obvious missing parts.
+- Screenshot artifact: [18404449797](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149433265/artifacts/18404449797).
+- This is software-rendered Chromium, not a physical Android GPU/touch test. The earlier live log-download 404 was a log-access issue only; the workflow itself passed.
