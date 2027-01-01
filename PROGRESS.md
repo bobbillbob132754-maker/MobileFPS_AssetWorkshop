@@ -522,3 +522,16 @@
 - Actions run [53128002185](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185) started. At the time of this entry it had completed checkout, Blender installation and reference download; the seven-view render step was in progress. No post-fix artifact was available and no result is claimed.
 - Main/live, checkpoints, protected GLB and the existing Issue 16 cabin baseline remain unchanged. No publication.
 - Next: inspect both side renders first, then check the other five views before deciding whether to keep the normal fix.
+
+
+## 1 January 2027 — Issue 16 cabin diagnostic and side-glass result
+
+- **Latest saved Issue 16 preview branch:** `preview/issue-16-blue-purple-blender-car-cabin-glass-normal-fix-2027-01-01`, current preview branch head `f7891245d9cf38a4159a2f4a97d20433035b1be9`.
+- **Car GLB commit:** `8fe9a96695102179356e46a7af9d4606cff7632c` saves only `src/issue16-car.glb`. The preview builder also reverses the negative-X side-window face order so the panel normal points outward. Shape corners and material values are unchanged in this correction.
+- **Render run:** [53128002185](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185) rendered all seven views at 2000×1440 using 32 Eevee samples and level side cameras. The build's image checks and GLB export passed; its automatic GLB push was rejected because a progress-log commit occurred while the build was running. The uploaded render artifact is [18396752428](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128002185/artifacts/18396752428).
+- **GLB save recovery:** Separate artifact-save workflow run [53128574978](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53128574978) passed after correcting the extracted artifact folder path. It committed only the preview GLB; no Blender rerender was needed.
+- **Visual finding:** Opened the 7-view contact sheet, full side, opposite-side, front and top renders, plus the Issue 16 turnaround and a side crop. The window face normals are outward on both sides, but the side glass still looks violet on one side and dark blue on the other. Source inspection shows the studio rig has a white strip and magenta accent on negative-X and a cool key/neutral fill on positive-X. The metallic low-roughness glass reflects that asymmetry.
+- **Remaining mismatch:** The Issue 16 reference has a longer, dark grey glazed band with swept edges. The current canopy/window transition remains too simplified. Two cabin fix passes have been used; no further cabin shape change in this round.
+- **Preview/deploy:** Artifact is the fresh visual preview link. The separate Vercel staging project is SSO-protected and currently has no Git-linked projects in the team. No Vercel deploy was made; SSO was not changed. No current-branch browser test or physical Android test was run.
+- **Status:** Unapproved draft, not published. Main/live, checkpoint and protected GLB untouched.
+- **Next:** Separate lighting-only review is needed to balance both sides before another geometry decision. Any later cabin shape edit requires a new measured plan and user approval.
