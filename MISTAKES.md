@@ -439,3 +439,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix attempted:** Kept the existing hood viewer workflow. Increased phone screenshot timeouts to 90 seconds, disabled animations during capture, and removed extra desktop screenshots because the required review output is the phone-sized capture. The repaired workflow was pushed in commit e0fa5b1860df737a9b9e30e24405d8c480dcc454; its fresh run is 53135606590.
 - **Prevention:** Keep the phone-sized screenshots as the required capture set, allow a longer capture window, and avoid adding unnecessary desktop WebGL screenshots to the same job.
 - **Verification status:** The repaired run was still in progress at the time this note was written. Do not call the workflow fixed until that run finishes successfully and the screenshots are opened.
+
+
+### Issue 16 hood build GLB save race and artifact path — 1 January 2027
+
+- **What happened:** Blender built the hood draft, rendered all seven views and exported a valid 801,560-byte GLB, but build run 53135624663 failed when its automatic GLB push was rejected because the preview branch had advanced during a concurrent workflow commit. A separate save workflow first failed because the downloaded artifact was nested under `issue-16-blue-purple-blender-draft/`, not directly under the download folder.
+- **Cause:** Two workflow commits raced on the same preview branch. The recovery workflow also assumed the wrong artifact folder layout.
+- **Fix:** Kept the original render artifact (ID 18400277573). Added an isolated save workflow that downloads that exact artifact, validates its GLB header and byte length, and rebases before pushing. Corrected the nested artifact path. Save run 53136382882 passed and committed the GLB as `54b154e`.
+- **Prevention:** Use a dedicated save workflow with the exact artifact/run IDs, inspect the downloaded directory structure, and rebase before pushing when other branch workflows may update notes or workflow files.
+- **Verification status:** The fresh viewer run 53136421344 and comparison workflow run 53136442292/53136450572 were still in progress/pending when this note was appended. Do not claim the fresh phone check or comparison PNG is complete until those runs finish and their images are opened.
