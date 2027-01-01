@@ -26,10 +26,25 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender, NumPy and image tools
+      - name: Cache Blender and NumPy
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/bin/blender
+            /usr/lib/blender
+            /usr/lib/python3/dist-packages/numpy
+            /usr/lib/python3/dist-packages/numpy-*.dist-info
+          key: ${{ runner.os }}-blender-numpy-apt-v1
+      - name: Install Blender and NumPy when cache is empty
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy imagemagick libegl1
+          sudo apt-get install -y blender python3-numpy
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick libegl1
       - name: Check NumPy inside Blender
         run: |
           PYTHONPATH="/usr/lib/python3/dist-packages:${PYTHONPATH}" blender --background --factory-startup --python-expr "import numpy; print('NUMPY_OK', numpy.__version__)"
