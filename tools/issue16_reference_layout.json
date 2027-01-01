@@ -9,7 +9,7 @@
     "dark_threshold": 210,
     "colour_delta": 38
   },
-  "notes": "Panel crops are tight around the car silhouettes and exclude the printed view labels. Top reference points nose-left; the model top render is rotated 90 degrees counter-clockwise before comparison. Front and side temporary validation cameras are rolled 180 degrees to match the reference-panel orientation. The side comparison separately scores vertical inversion and left/right nose-rear reversal. Neutral mid-tone full-span grid lines are removed from reference masks before tightening.",
+  "notes": "Panel crops are tight around the car silhouettes and exclude printed labels. Top reference points nose-left; model top render is rotated 90 degrees counter-clockwise. Front and side model alpha images are flipped vertically only before comparison; screen left/right remains unchanged. Front camera is on +Y (nose) and rear is -Y. Side nose/rear order is checked separately. Neutral mid-tone full-span reference grid lines are removed before tightening.",
   "views": {
     "top": {
       "bbox_norm": [
@@ -32,7 +32,7 @@
       "dark_threshold": 210,
       "colour_delta": 38,
       "model_rotate_ccw": 0,
-      "camera_roll_180": true
+      "model_flip_vertical": true
     },
     "side": {
       "bbox_norm": [
@@ -44,7 +44,7 @@
       "dark_threshold": 210,
       "colour_delta": 38,
       "model_rotate_ccw": 0,
-      "camera_roll_180": true
+      "model_flip_vertical": true
     }
   }
 }
