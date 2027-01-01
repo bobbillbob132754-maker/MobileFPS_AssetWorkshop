@@ -297,3 +297,11 @@
 - **Not checked:** Browser load, GLB display, touch controls, mobile rendering and phone access have not been tested.
 - **Next:** Resolve Vercel's Git source lookup using the project's existing Git integration, then create and test a separate preview deployment. Keep the car model unchanged.
 - **Status:** Viewer source and GLB are saved; preview is not deployed, not checked on phone, and not approved.
+
+
+### Issue 16 Vercel GitHub connection requirement found — 1 January 2027
+- **New evidence:** Vercel Git deployment context reported no linked Git projects for the team. Creating a separate Git-linked project failed with the exact message: "You need to add a Login Connection to your GitHub account first."
+- **Cause:** The Vercel account has not granted the required GitHub Login Connection for this project-linking route. This explains why the prior manual Git-source deployment returned `git_info_fail`; the exact first failure's internal cause was not directly exposed.
+- **Next step:** User must connect GitHub in Vercel account Login Connections. After that, create a separate project named `issue-16-blue-purple-preview` linked to this repository and deploy only branch `preview/issue-16-interactive-viewer-2027-01-01`. Do not change existing project domains or SSO protection.
+- **Saved source verified:** `src/index.html` (5,594 bytes), `src/issue16-car.glb` (801,016 bytes), export script (1,209 bytes), corrected workflow (1,544 bytes). An earlier unused export workflow file also remains in the branch; it has not been removed.
+- **Status:** Viewer and GLB are saved, but there is still no working browser preview. No browser, 3D display, touch or phone test has occurred. No car geometry was changed, and no approval or publication is implied.
