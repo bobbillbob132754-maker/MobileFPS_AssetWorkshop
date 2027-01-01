@@ -2,7 +2,7 @@ name: Issue 16 comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01"
+      - "preview/issue16-fastback-front-wedge-shape-pass-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
       - "tools/build_issue16_blender_car.py"
@@ -21,11 +21,13 @@ jobs:
       - name: Download baseline and matching after-render artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53155016090"
+          BASELINE_BRANCH: "preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01"
           BUILD_SHA: ${{ github.sha }}
           TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
+          BASELINE_RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$BASELINE_BRANCH" --status success --limit 10 --json databaseId --jq '.[0].databaseId')"
+          test -n "$BASELINE_RUN_ID"
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
           RUN_ID=""
           for attempt in $(seq 1 60); do
@@ -131,8 +133,8 @@ jobs:
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
           d = ImageDraw.Draw(canvas)
           d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
-          d.text((margin, 26), "ISSUE 16 — CABIN / FENDER / LOWER-BODY SHAPE PASS", font=font(43, True), fill=(255,255,255))
-          d.text((margin, 78), "Full registered reference • baseline a52bf006 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
+          d.text((margin, 26), "ISSUE 16 — FASTBACK / WINDOW / FRONT-WEDGE SHAPE PASS", font=font(43, True), fill=(255,255,255))
+          d.text((margin, 78), "Full registered reference • baseline 0f00cbc • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
 
           y = 110
           header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
