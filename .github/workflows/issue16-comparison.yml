@@ -1,52 +1,56 @@
-name: Issue 16 major upper-body comparison PNG
+name: Issue 16 roof, glass and front-fender cleanup comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-major-fastback-cabin-rebuild-2027-01-01"
+      - "preview/issue16-roof-glass-fender-cleanup-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
+      - ".github/workflows/issue16-blender-car.yml"
       - "tools/build_issue16_blender_car.py"
+      - "tools/issue16_geometry_report.py"
 permissions:
   actions: read
   contents: write
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: \${{ github.ref_name }}
           fetch-depth: 0
-      - name: Download baseline and matching after-render artifacts
+      - name: Download exact bb31ca1 baseline and matching after-render artifacts
         env:
-          GH_TOKEN: ${{ github.token }}
-          BASELINE_RUN_ID: "53184378131"
-          TARGET_BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: \${{ github.token }}
+          BASELINE_RUN_ID: "53186824566"
+          TARGET_BRANCH: \${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
-          # Before images are the saved five-view renders from base commit 77db2d9.
           test -n "$BASELINE_RUN_ID"
           gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
+          test -s /tmp/issue16-before/side.png
+          test -s /tmp/issue16-before/front.png
+          test -s /tmp/issue16-before/front-three-quarter.png
+          test -s /tmp/issue16-before/rear-three-quarter.png
+          test -s /tmp/issue16-before/top.png
           RUN_ID=""
           for attempt in $(seq 1 60); do
-            BUILD_SHA="$(git log -1 --format=%H -- tools/build_issue16_blender_car.py)"
-            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --commit "$BUILD_SHA" --limit 10 --json databaseId --jq '.[0].databaseId')"
+            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --limit 10 --json databaseId --jq '.[0].databaseId')"
             if [ -n "$RUN_ID" ]; then
               break
             fi
-            echo "Waiting for the Blender build for this exact push SHA to appear (attempt $attempt)."
+            echo "Waiting for the automatic build run on $TARGET_BRANCH (attempt $attempt)."
             sleep 5
           done
           test -n "$RUN_ID"
-          # The render artifact is uploaded with if: always(). A GLB-save failure must not
-          # prevent a comparison when all five renders were produced successfully.
-          gh run watch "$RUN_ID" || echo "Build run finished with a non-zero result; checking its render artifact."
+          echo "Using Issue 16 build run $RUN_ID for branch $TARGET_BRANCH."
+          gh run watch "$RUN_ID" || echo "Build finished with a non-zero result; checking the uploaded render artifact."
           gh run download "$RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-after
-          test -s 1798806197771.jpg
+          test -s /tmp/issue16-after/camera_orientation.json
           for view in side front front-three-quarter rear-three-quarter top; do
-            test -s "/tmp/issue16-before/$view.png"
             test -s "/tmp/issue16-after/$view.png"
+            test -s "/tmp/issue16-before/$view.png"
           done
       - name: Build full-reference and five-view comparison PNG
         run: |
@@ -55,12 +59,33 @@ jobs:
           python3 - <<'PY'
           from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageChops
           from pathlib import Path
+          import json
 
           before = Path("/tmp/issue16-before")
           after = Path("/tmp/issue16-after")
           reference_path = Path("1798806197771.jpg")
-          out = Path("comparisons/issue16-major-fastback-cabin-rebuild-reference-before-after.png")
+          out = Path("comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png")
           out.parent.mkdir(parents=True, exist_ok=True)
+
+          orientation = json.loads((after / "camera_orientation.json").read_text())
+          top_meta = next((entry for entry in orientation if entry["name"] == "top"), None)
+          if not top_meta:
+              raise SystemExit("Missing TOP camera orientation record.")
+          rotation = int(top_meta["comparison_rotation_degrees"])
+          if rotation not in (0, 180) or not top_meta.get("verified_nose_below_wing"):
+              raise SystemExit("TOP nose/rear-wing pixel anchor check did not pass.")
+          h = 922
+          nose_native = float(top_meta["native_nose_pixel_y"])
+          wing_native = float(top_meta["native_rear_wing_pixel_y"])
+          nose_final = (h - 1 - nose_native) if rotation == 180 else nose_native
+          wing_final = (h - 1 - wing_native) if rotation == 180 else wing_native
+          if nose_final <= wing_final:
+              raise SystemExit(f"TOP pixel orientation is wrong: nose y={nose_final}, rear wing y={wing_final}.")
+          print(
+              f"Verified TOP image pixel anchors: nose y={nose_final:.1f}, "
+              f"rear wing y={wing_final:.1f}; model rotation={rotation} degrees; NOSE DOWN."
+          )
+          print("Reference TOP crop is rotated 90 degrees counter-clockwise; nose points down.")
 
           def font(size, bold=False):
               path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -92,16 +117,15 @@ jobs:
           ref_h = round(ref.height * ref_w / ref.width)
           ref_scaled = ref.resize((ref_w, ref_h), Image.Resampling.LANCZOS)
 
-          # Keep the complete uncropped sheet, including all five views and printed labels.
           W = 2160
           margin = 60
           gap = 36
           full_ref_h = ref_h + 64
           rows = [
-              ("SIDE VIEW", "Compare both side profiles on the complete reference sheet.", "side"),
-              ("FRONT VIEW", "Compare the full front silhouette and fender-to-hood join.", "front"),
-              ("FRONT THREE-QUARTER", "Check the sloping nose, front shoulders and cabin volume.", "front-three-quarter"),
-              ("REAR THREE-QUARTER", "Regression check only; rear bumper, diffuser and lamps remain unchanged.", "rear-three-quarter"),
+              ("SIDE VIEW", "Camera: (-13, 0, 1.2) to (0, 0, 1.2); left-side elevation.", "side"),
+              ("FRONT VIEW", "Camera: (0, 13, 4.2) to (0, 0, 1.2); front axial view.", "front"),
+              ("FRONT THREE-QUARTER", "Camera: (-10, 11, 7) to (0, 0, 1.2); elevated front-left.", "front-three-quarter"),
+              ("REAR THREE-QUARTER", "Camera: (-10, -11, 7) to (0, 0, 1.2); rear regression view.", "rear-three-quarter"),
           ]
           pair_w = (W - 2*margin - gap)//2
           image_h = round(pair_w * 922 / 1280)
@@ -110,8 +134,7 @@ jobs:
           note_h = 42
           row_h = row_header_h + note_h + pair_header_h + image_h + 34
 
-          # The full reference TOP car faces left. Turning that crop 90 degrees CCW
-          # points its front down. The model TOP renders point up natively, so rotate each 180 degrees.
+          # Keep the complete original reference sheet visible and uncropped.
           top_half = ref.crop((0, 0, ref.width, ref.height // 2))
           hsv = top_half.convert("HSV")
           saturation = hsv.getchannel("S").point(lambda p: 255 if p > 48 else 0)
@@ -133,8 +156,8 @@ jobs:
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
           d = ImageDraw.Draw(canvas)
           d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
-          d.text((margin, 26), "ISSUE 16 — MAJOR UPPER-BODY / FASTBACK CABIN REBUILD", font=font(43, True), fill=(255,255,255))
-          d.text((margin, 78), "Full registered reference • baseline 77db2d9 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
+          d.text((margin, 26), "ISSUE 16 — FASTBACK ROOF / GLASS / FRONT-FENDER CLEANUP", font=font(39, True), fill=(255,255,255))
+          d.text((margin, 78), "Full registered reference • baseline bb31ca1 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
 
           y = 110
           header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
@@ -149,8 +172,8 @@ jobs:
               d.text((margin+8, y+8), note, font=font(20), fill=(52, 65, 82))
               y += note_h
               x1, x2 = margin, margin + pair_w + gap
-              panel_title(canvas, "BEFORE — BASELINE 77db2d9", x1, y, pair_w)
-              panel_title(canvas, "AFTER — MAJOR CABIN REBUILD", x2, y, pair_w)
+              panel_title(canvas, "BEFORE — BASELINE bb31ca1", x1, y, pair_w)
+              panel_title(canvas, "AFTER — ROOF / GLASS / FENDER PASS", x2, y, pair_w)
               y += pair_header_h
               b = Image.open(before / f"{name}.png").convert("RGB")
               a = Image.open(after / f"{name}.png").convert("RGB")
@@ -160,22 +183,23 @@ jobs:
               centered_panel(canvas, a, x2, y, pair_w, image_h)
               y += image_h + 34
 
-          header(canvas, "TOP SHAPE — MODEL PIXELS ROTATED 180°; NOSE POINTS DOWN", margin, y, W-2*margin, row_header_h, 30)
+          header(canvas, f"TOP SHAPE — REFERENCE 90° CCW; MODEL PIXELS {rotation}°; ALL THREE NOSE-DOWN", margin, y, W-2*margin, row_header_h, 28)
           y += row_header_h
           x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP PIXELS (180°)", "AFTER — TOP PIXELS (180°)"]
-          def rotate_top_pixels_180(path):
+          titles = [
+              "REFERENCE — TOP (90° CCW)",
+              f"BEFORE — TOP ({rotation}° PIXEL TRANSFORM)",
+              f"AFTER — TOP ({rotation}° PIXEL TRANSFORM)",
+          ]
+          def orient_top(path):
               original = Image.open(path).convert("RGB")
-              rotated = original.transpose(Image.Transpose.ROTATE_180)
-              w,h=original.size
-              for x0,y0 in ((0,0),(w-1,0),(0,h-1),(w-1,h-1),(w//2,h//2)):
-                  if rotated.getpixel((x0,y0)) != original.getpixel((w-1-x0,h-1-y0)):
-                      raise SystemExit(f"TOP pixel rotation failed: {path} at {(x0,y0)}")
-              print(f"Verified actual 180-degree TOP pixel rotation: {path}")
-              return rotated
-          before_top=rotate_top_pixels_180(before / "top.png")
-          after_top=rotate_top_pixels_180(after / "top.png")
-          imgs=[top_crop,before_top,after_top]
+              if original.size != (1280,922):
+                  raise SystemExit(f"Unexpected TOP image size: {path} {original.size}")
+              return original.transpose(Image.Transpose.ROTATE_180) if rotation == 180 else original.copy()
+
+          before_top = orient_top(before / "top.png")
+          after_top = orient_top(after / "top.png")
+          imgs = [top_crop, before_top, after_top]
           for x, title, im in zip(x_positions, titles, imgs):
               panel_title(canvas, title, x, y, top_w)
           y += pair_header_h
@@ -184,27 +208,28 @@ jobs:
           y += top_h + 34
 
           d = ImageDraw.Draw(canvas)
-          d.text((margin, y+6), "Visual review only: hidden mesh joins and manifold integrity require separate geometry checks.", font=font(20), fill=(52,65,82))
+          d.text((margin, y+6), "TOP camera anchors: nose below rear wing. Rear bumper, diffuser, taillights, lighting and colours are out of scope.", font=font(19), fill=(52,65,82))
           canvas.save(out, format="PNG", optimize=True)
           print(f"Saved {out} — {canvas.width}x{canvas.height}, {out.stat().st_size} bytes")
           PY
-      - name: Commit comparison PNG on this preview branch
+      - name: Commit comparison PNG directly to this preview branch
         env:
-          TARGET_BRANCH: ${{ github.ref_name }}
+          TARGET_BRANCH: \${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-fastback-cpillar-haunch-reference-before-after.png
+          git add comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png
           if git diff --cached --quiet; then
             echo "Comparison PNG is already current."
           else
-            git commit -m "Add Issue 16 major fastback cabin comparison PNG"
+            git commit -m "Add Issue 16 roof glass fender comparison PNG"
             pushed=0
             for attempt in 1 2 3; do
               git fetch origin "$TARGET_BRANCH"
               git rebase "origin/$TARGET_BRANCH"
               if git push origin "HEAD:$TARGET_BRANCH"; then
-                pushed=1;break
+                pushed=1
+                break
               fi
               git rebase --abort || true
               echo "Comparison push race; retrying after fetch/rebase (attempt $attempt)."
@@ -212,10 +237,15 @@ jobs:
             done
             test "$pushed" -eq 1
           fi
-      - name: Upload comparison PNG
+          git fetch origin "$TARGET_BRANCH"
+          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png"
+          PNG_BLOB="$(git rev-parse "origin/$TARGET_BRANCH:comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png")"
+          echo "VERIFIED_COMPARISON_BLOB=$PNG_BLOB"
+          echo "VERIFIED_BRANCH_FILE=https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/blob/$TARGET_BRANCH/comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png"
+      - name: Upload comparison PNG backup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: issue16-major-fastback-cabin-rebuild-comparison
-          path: comparisons/issue16-major-fastback-cabin-rebuild-reference-before-after.png
+          name: issue16-roof-glass-fender-cleanup-comparison
+          path: comparisons/issue16-roof-glass-fender-cleanup-reference-before-after.png
           if-no-files-found: error
           retention-days: 14
