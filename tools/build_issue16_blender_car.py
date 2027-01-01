@@ -206,6 +206,7 @@ cube("Ground",(0,0,-.22),(200,200,.2),floor,0)
 
 scene=bpy.context.scene
 scene.render.engine='BLENDER_EEVEE'
+scene.eevee.taa_render_samples=32
 scene.render.resolution_x=2000; scene.render.resolution_y=1440; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 scene.render.image_settings.color_mode='RGBA'
@@ -232,8 +233,8 @@ cam_data=bpy.data.cameras.new("Issue 16 preview camera"); cam=bpy.data.objects.n
 scene.collection.objects.link(cam); scene.camera=cam; cam_data.type='ORTHO'; cam_data.ortho_scale=11.5
 views=[
  ("front-three-quarter",(-10,11,7),(0,0,1.2)),
- ("side",(-13,0,4.5),(0,0,1.2)),
- ("opposite-side",(13,0,4.5),(0,0,1.2)),
+ ("side",(-13,0,1.2),(0,0,1.2)),
+ ("opposite-side",(13,0,1.2),(0,0,1.2)),
  ("front",(0,13,4.2),(0,0,1.2)),
  ("rear",(0,-13,4.2),(0,0,1.2)),
  ("rear-three-quarter",(-10,-11,7),(0,0,1.2)),
