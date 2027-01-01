@@ -551,3 +551,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - Fix: keep reference 90° CCW, rotate Before and After model TOP renders 180°, label actual rotations, and visually check nose and rear wing positions.
 - Prevention: verify front/rear landmarks in the saved PNG, not labels alone.
 - This correction does not change the car, lighting, colours, main, checkpoint or protected GLB.
+
+
+## Issue 16 car-only validation blueprint — 1 January 2027
+
+- **What happened:** The first comparison runs reported front/side 180-degree flip flags and failed the silhouette thresholds. Concurrent workflow runs also attempted to commit different binary overlays to the same path and one rebase hit an add/add conflict.
+- **Cause:** Orthographic camera orientation and simultaneous overlay commits needed stricter handling. The reference silhouette thresholds also exposed front/side differences that must not be hidden by relaxing thresholds.
+- **Fix:** Switched the renderer to an explicit camera basis from view direction and world-space up. Changed the overlay commit step to fetch/reset to the latest remote branch before copying and committing the current run's PNG, with bounded push retries.
+- **Prevention:** Keep one final validation run as the authoritative report; use an explicit camera basis for each view; never rebase competing binary overlay additions. Preserve failing IoU/aspect/flip results instead of changing thresholds just to force PASS.
+- **Impact:** No car builder, GLB, geometry, lighting, colours, main or checkpoint files were edited. The final front and side silhouette checks remain FAIL and require separate review.
