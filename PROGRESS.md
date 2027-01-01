@@ -242,3 +242,12 @@
 - **Current test:** GitHub Actions run [53116683976](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53116683976) was queued and then started. At this log update it was still installing Blender; no build or render result is claimed yet.
 - **Not checked:** Actual Blender execution, generated file, render images, geometry fit against the sheets, underside, phone viewing and any interactive preview.
 - **Status:** Draft only, not approved, not published. Next step is to inspect the run result and open the actual rendered pictures before sharing a review preview.
+
+
+### Issue 16 first Blender draft visually inspected; shape rebuild round 1 — 1 January 2027
+- **Successful first build:** GitHub Actions run 53116942213 passed. The downloaded artifact contains the editable 2.1 MB Blender file and five PNG views (front-three-quarter, side, front, rear, top), plus both original Issue 16 reference sheets. All six required output files passed non-empty checks.
+- **Actual visual inspection:** Opened the five first-draft renders and both original 2688×1512 sheets. The render colours and studio lighting are present, but the model does not yet match the reference silhouette closely enough. It is too boxy and tall through the cabin; the hood/nose is too blunt; the rear wing is oversized; the front/side details read as broad bars rather than the reference's sharp stepped body and pixel-like panels. The top camera also clipped part of the car. The side camera faced the wrong direction relative to the reference side view.
+- **Shape-only correction started:** Replaced the long rectangular body belt with a tapered stepped hull, lowered/shortened the cabin, sloped the front/rear glass, lowered and reduced the spoiler and roof hologram assembly, corrected side-view direction and widened the top camera framing. Materials and lighting were intentionally left unchanged in this round.
+- **New source commit:** `3cca481aac1c6db24c78c0ca5031a260fc4c135a` on this same isolated preview branch. This automatically starts a second Blender build; its render images must be opened before this shape round is considered checked.
+- **Reference limits:** Turnaround has front/side/rear/three-quarter/top views. No underside view is supplied, so underside shape remains unverified.
+- **Status:** Draft, not approved and not published. Existing car, live site, main, checkpoints and protected GLB remain untouched.
