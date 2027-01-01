@@ -1,0 +1,82 @@
+name: Issue 16 side outline cube preview
+on:
+  push:
+    branches:
+      - "preview/issue-16-blue-purple-blender-car-side-outline-cubes-2027-01-01"
+    paths:
+      - "tools/issue16_side_outline_cubes.py"
+      - "tools/make_issue16_side_outline_comparison.py"
+      - ".github/workflows/issue16-side-outline-preview.yml"
+permissions:
+  contents: write
+jobs:
+  build-side-outline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the isolated preview branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download the exact approved baseline Blender scene
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          mkdir -p /tmp/issue16-baseline build-output/reference
+          gh run download 53194717416 --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-baseline
+          test -s /tmp/issue16-baseline/issue-16-blue-purple-voxel-car.blend
+          echo "Downloaded baseline scene from the approved ebd01b branch build."
+      - name: Download the user's saved shape sheet
+        run: |
+          curl -fL "https://raw.githubusercontent.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/ai-notes/reference/car_shape_sheet_fixed%20(1).png" -o build-output/reference/car_shape_sheet_fixed.png
+          file build-output/reference/car_shape_sheet_fixed.png
+          test -s build-output/reference/car_shape_sheet_fixed.png
+      - name: Install Blender and image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 python3-pil python3-numpy
+      - name: Build only the cube-block side outline and render one side view
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python tools/issue16_side_outline_cubes.py -- --scene /tmp/issue16-baseline/issue-16-blue-purple-voxel-car.blend
+          test -s build-output/side.png
+          test -s build-output/camera_projection.json
+      - name: Create the equal-scale side-by-side picture
+        env:
+          PYTHONPATH: /usr/lib/python3/dist-packages
+        run: |
+          python3 tools/make_issue16_side_outline_comparison.py \
+            build-output/reference/car_shape_sheet_fixed.png \
+            build-output/side.png \
+            build-output/camera_projection.json
+          test -s build-output/side-outline-reference-before-after.png
+          cp build-output/side-outline-reference-before-after.png comparisons/issue16-side-outline-cubes-reference-before-after.png
+      - name: Save the comparison picture on this preview branch
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparisons/issue16-side-outline-cubes-reference-before-after.png
+          if git diff --cached --quiet; then
+            echo "Comparison image is already current."
+          else
+            git commit -m "Add Issue 16 cube side outline comparison"
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+      - name: Upload the side render and comparison image
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue16-side-outline-cubes-preview
+          path: |
+            build-output/side.png
+            build-output/side-outline-reference-before-after.png
+            build-output/camera_projection.json
+            build-output/side-outline-preview.blend
+            build-output/reference/car_shape_sheet_fixed.png
+          if-no-files-found: warn
+          retention-days: 14
