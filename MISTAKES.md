@@ -524,3 +524,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Additional correction:** Opened the actual five renders and found the native TOP model renders pointed up, while the reference TOP turned 90° CCW pointed down. Updated the comparison to rotate both Before and After TOP renders 180°, so all three panels point down. The corrected PNG was opened and visually checked.
 - **Prevention:** Compare workflow dependencies by branch and exact build-run identity rather than assuming a comparison-file commit SHA is also the Blender build SHA. Verify the visible front direction in each TOP image, not just the rotation labels.
 - **Impact:** No geometry, GLB, main, checkpoint, protected asset, lighting or colour changes resulted from the comparison correction. The first comparison run was still in progress when this entry was written; the corrected comparison run is successful.
+
+
+### Issue 16 bundled pass did not follow the one-part shape-check sequence — 1 January 2027
+
+- **What happened:** The approved pass changed the fastback roof, both side-window outlines and the front fender/nose together. `SHAPE_CHECK_SKILL.md` says to check one part at a time, show exact/estimated measurements, and stop if an edge cannot be aligned clearly.
+- **Cause:** I treated the user's bundled silhouette request as one shape-only round and did not flag the stricter one-part check instruction before editing.
+- **Fix:** No further geometry edits were made after this pass. The current branch is kept as an unapproved preview for review; its comparison and limitations are recorded in `PROGRESS.md`.
+- **Prevention:** Before the next shape task, explicitly resolve any conflict between a bundled user request and the one-part shape-check sequence before editing. Measure and label the target dimensions first, and ask one clear question if the scope needs splitting.
+- **Impact:** This is a process miss, not a build failure. Main, checkpoint, protected GLB, lighting and colours remain untouched.
