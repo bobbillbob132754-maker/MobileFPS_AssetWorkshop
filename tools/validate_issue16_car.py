@@ -18,7 +18,7 @@ from pathlib import Path
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
@@ -162,9 +162,9 @@ def render_alpha_views(objects, depsgraph, output_dir, size):
     center = (minimum + maximum) * 0.5
     extents = maximum - minimum
     directions = {
-        "top": (Vector((0, 0, 1)), "Y", max(extents.x, extents.y) * 1.12),
-        "front": (Vector((0, 1, 0)), "Z", max(extents.x, extents.z) * 1.12),
-        "side": (Vector((-1, 0, 0)), "Z", max(extents.y, extents.z) * 1.12),
+        "top": (Vector((0, 0, 1)), Vector((0, 1, 0)), max(extents.x, extents.y) * 1.12),
+        "front": (Vector((0, 1, 0)), Vector((0, 0, 1)), max(extents.x, extents.z) * 1.12),
+        "side": (Vector((-1, 0, 0)), Vector((0, 0, 1)), max(extents.y, extents.z) * 1.12),
     }
     scene = bpy.context.scene
     old_camera = scene.camera
@@ -199,8 +199,12 @@ def render_alpha_views(objects, depsgraph, output_dir, size):
                 obj.hide_render = True
         for name, (direction, up, scale) in directions.items():
             camera.location = center + direction * max(extents.length * 3.0, 20.0)
-            # Use the correct camera-up axis for each orthographic view.
-            camera.rotation_euler = (-direction).to_track_quat("-Z", up).to_euler()
+            # Build a camera basis from view direction and world-space up.
+            view_direction = -direction.normalized()
+            right = view_direction.cross(up).normalized()
+            true_up = right.cross(view_direction).normalized()
+            camera_basis = Matrix((right, true_up, -view_direction)).transposed()
+            camera.rotation_euler = camera_basis.to_euler()
             camera.data.type = "ORTHO"
             camera.data.ortho_scale = max(float(scale), 0.1)
             scene.render.filepath = str(output / (name + ".png"))
