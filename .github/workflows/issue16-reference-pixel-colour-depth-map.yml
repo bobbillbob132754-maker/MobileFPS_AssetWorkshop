@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 10
     env:
       ISSUE16_RENDER_MODE: draft
       ISSUE16_RENDER_VIEWS: side,front,rear,top

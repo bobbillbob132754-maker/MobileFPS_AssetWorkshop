@@ -11,6 +11,8 @@ import json
 import math
 import os
 import sys
+import time
+from array import array
 from mathutils import Vector
 
 EDGE = 0.10
@@ -21,6 +23,10 @@ REAR_WHEEL_Y = -2.55
 Y_FRONT = 4.46
 Y_REAR = -4.46
 REF_SHA = "55b887d16dab87c883560f6910ce31bc7a8ffd31"
+RUN_STARTED = time.perf_counter()
+
+def phase(label):
+    print("TIMING %s %.2fs" % (label, time.perf_counter() - RUN_STARTED), flush=True)
 
 def parse_args():
     values = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -50,7 +56,11 @@ ref = bpy.data.images.load(os.path.abspath(REF_PATH), check_existing=False)
 if tuple(ref.size) != (2576, 1449):
     raise RuntimeError("Unexpected reference size: " + str(tuple(ref.size)))
 width, height = int(ref.size[0]), int(ref.size[1])
-pixels = ref.pixels
+# Copy Blender's RNA pixel buffer once. Repeated per-pixel RNA reads were the
+# main avoidable cost in the previous run.
+pixels = array("f", [0.0]) * (width * height * 4)
+ref.pixels.foreach_get(pixels)
+phase("reference pixels copied to memory")
 
 def rgb_at(x, y):
     x = max(0, min(width - 1, int(round(x))))
@@ -145,6 +155,7 @@ for i, value in enumerate(raw_values):
     smoothed.append(window[len(window) // 2])
 PROFILE = [[row[0], smoothed[i]] for i, row in enumerate(PROFILE)]
 max_top_half = max(smoothed)
+phase("top depth profile measured")
 
 def top_half_width_at(y):
     pos = max(0.0, min(len(PROFILE) - 1.0, (y - Y_REAR) / 0.10))
@@ -247,10 +258,17 @@ for obj in voxel_objects:
         rows.append(key)
         view_counts[view] += 1
     face_keys[obj.name] = rows
+phase("face colours sampled")
+
+# Cache reference materials by palette key once for the entire scene.
+material_cache = {
+    mat.name: mat for mat in bpy.data.materials
+    if mat.name.startswith("REF_PIXEL_")
+}
 
 def get_reference_material(key):
     name = "REF_PIXEL_" + "".join("%02X" % int(v * 255 / 31) for v in key)
-    mat = bpy.data.materials.get(name)
+    mat = material_cache.get(name)
     if mat is not None:
         return mat
     mat = bpy.data.materials.new(name)
@@ -263,6 +281,7 @@ def get_reference_material(key):
     emission.inputs["Color"].default_value = (key[0] / 31.0, key[1] / 31.0, key[2] / 31.0, 1.0)
     emission.inputs["Strength"].default_value = 1.0
     mat.node_tree.links.new(emission.outputs["Emission"], out.inputs["Surface"])
+    material_cache[name] = mat
     return mat
 
 palette_count = 0
@@ -274,10 +293,13 @@ for obj in voxel_objects:
     for key in unique_keys:
         obj.data.materials.append(get_reference_material(key))
     local = {key: index for index, key in enumerate(unique_keys)}
-    for poly, key in zip(obj.data.polygons, keys):
-        poly.material_index = local[key]
-        poly.use_smooth = False
+    # Bulk-write face attributes instead of crossing the Blender Python API
+    # once per polygon.
+    indices = array("i", (local[key] for key in keys))
+    obj.data.polygons.foreach_set("material_index", indices)
+    obj.data.polygons.foreach_set("use_smooth", array("b", [0]) * len(keys))
     palette_count = max(palette_count, len(unique_keys))
+phase("shared materials assigned")
 
 # Flatten every remaining vehicle material too. Their existing colour is
 # retained; all surfaces now use emission rather than studio-light shading.
@@ -335,6 +357,7 @@ for name, camera in cameras.items():
     scene.camera = camera
     scene.render.filepath = os.path.join(OUT, name + ".png")
     bpy.ops.render.render(write_still=True)
+    phase("rendered " + name)
 
 # Preserve the prior orientation check and record the angled camera as context.
 orientation_path = os.path.join(OUT, "camera_orientation.json")
