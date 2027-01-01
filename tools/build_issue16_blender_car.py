@@ -567,21 +567,23 @@ canopy_sections=[
     (-.20,1.16,1.43,1.70,1.01,1.90),
     (-.68,1.15,1.44,1.65,1.02,1.82),
     (-1.28,1.17,1.45,1.59,1.05,1.68),
-    # Keep the fastback descent monotonic into the rear deck.
-    (-1.88,1.22,1.46,1.57,1.10,1.60),
-    (-2.38,1.30,1.47,1.56,1.18,1.60)
+    # The rear cabin edge now drops continuously under the rear-deck lip.
+    (-1.88,1.22,1.46,1.55,1.10,1.58),
+    (-2.10,1.26,1.45,1.51,1.16,1.53),
+    (-2.38,1.30,1.44,1.46,1.18,1.48)
 ]
 canopy_shell("Continuous low fastback canopy",canopy_sections,blue)
 windshield_panel("One-piece swept front windscreen",1.60,1.42,1.16,.55,1.84,.96,glass)
 side_window_profile=[
     (1.48,1.47),(.55,1.82),(-.20,1.85),(-.68,1.77),
-    (-1.88,1.56),(-2.28,1.56),(-2.00,1.49),(-.20,1.47)
+    (-1.88,1.56),(-2.28,1.48),(-2.00,1.43),(-.20,1.47)
 ]
 for side in (-1,1):
     canopy_side_glass("Long sloping fastback side glass",side,canopy_sections,side_window_profile,glass)
     beam("Swept A-pillar",(side*1.16,1.58,1.42),(side*.99,.55,1.84),.035,blue_hi)
     beam("Low B-pillar",(side*1.17,-.16,1.48),(side*.97,-.28,1.86),.028,blue_hi)
-    beam("Descending C-pillar",(side*.98,-.61,1.79),(side*1.27,-2.34,1.59),.040,blue_hi)
+    # Lower the C-pillar foot to meet the descending rear cabin edge.
+    beam("Descending C-pillar",(side*.98,-.61,1.79),(side*1.27,-2.34,1.50),.040,blue_hi)
     beam("Roof neon rail front",(side*.76,.24,1.90),(side*.77,-.20,1.92),.018,pink)
     beam("Roof neon rail fastback",(side*.77,-.20,1.92),(side*.80,-1.08,1.76),.018,pink)
     beam("Flush cyan roof edge",(side*.88,.12,1.90),(side*.92,-.68,1.82),.016,cyan)
