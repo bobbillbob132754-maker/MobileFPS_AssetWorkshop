@@ -8,6 +8,7 @@ on:
       - "preview/car-blender-egl-fix-*"
       - "preview/car-render-output-folder-fix-*"
       - "preview/car-material-separation-*"
+      - "preview/car-install-timeout-40m-*"
     paths:
       - "tools/car_blender_render.py"
       - "f2fe6126-ab0f-4373-a9e3-ed0a7c429f6e.glb"
@@ -20,7 +21,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender, NumPy and image tools
