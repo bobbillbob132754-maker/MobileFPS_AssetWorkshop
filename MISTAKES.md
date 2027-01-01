@@ -338,3 +338,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Pinned the isolated diagnostics workflow to `ubuntu-24.04` and Node 24. The second run, 53121075726, passed all automated checks and uploaded the screenshot artifact.
 - **Prevention:** Pin browser-test runners to a Playwright-supported Ubuntu image; do not use a floating `ubuntu-latest` for a pinned browser version without checking compatibility.
 - **Impact:** Only the diagnostics workflow changed. No car geometry, Blender asset, GLB, live site, main branch, checkpoint or protected asset changed.
+
+
+### Issue 16 viewer floor hid the wheels after recentering — 1 January 2027
+- **What happened:** The first phone-size camera adjustment made the side view fit the screen, but the visible model looked like a flat band and the wheel faces were hidden by the studio floor.
+- **Cause:** The viewer translated the model so its bounding-box centre became (0,0,0), but left the floor/grid at fixed Y values near zero. That placed the floor through the recentered car instead of below its tyres.
+- **Fix:** Set floor height from the measured model height after recentering: `groundY = -size.y / 2 - 0.08`; place the grid just above that floor. Also set the side camera to the negative-X viewing side used by the Blender side reference. The final run 53122686055 passed and its side screenshot visibly shows both wheels.
+- **Prevention:** Whenever a model is recentered, derive the floor position from its new bounding box rather than keeping a fixed world-space floor height. Inspect the actual side screenshot for visible tyres before considering the camera fixed.
+- **Impact:** Viewer HTML only. No Blender geometry, material, Issue 16 GLB, existing car, main/live site, checkpoint or protected GLB was changed.
