@@ -41,22 +41,35 @@ def _polyline_clearance(points, centre_y, centre_z, radius):
 
 def _cabin_rows(obj):
     stored = obj.get("cabin_report_rows")
-    if stored:
-        return json.loads(stored)
     verts = [obj.matrix_world @ v.co for v in obj.data.vertices]
+    if stored:
+        rows = json.loads(stored)
+        # Older saved scenes stored X widths and upper Z levels only. Enrich
+        # those rows from their actual six-vertex loft stations for comparison.
+        for index, row in enumerate(rows):
+            group = verts[index * 6:index * 6 + 6]
+            if len(group) == 6:
+                row.setdefault("base_z", (group[0].z + group[1].z) / 2.0)
+                row.setdefault("shoulder_z", (group[2].z + group[5].z) / 2.0)
+                row.setdefault("roof_z", (group[3].z + group[4].z) / 2.0)
+                row.setdefault("shoulder_half_width", row["base_half_width"])
+        return sorted(rows, key=lambda row: row["y"], reverse=True)
     rows = []
     for start in range(0, len(verts) - 5, 6):
         group = verts[start:start + 6]
         y = sum(p.y for p in group) / 6.0
         base_half = (abs(group[0].x) + abs(group[1].x)) / 2.0
         roof_half = (abs(group[3].x) + abs(group[4].x)) / 2.0
+        base_z = (group[0].z + group[1].z) / 2.0
         shoulder_z = (group[2].z + group[5].z) / 2.0
         roof_z = (group[3].z + group[4].z) / 2.0
         rows.append({
             "y": y,
             "base_half_width": base_half,
+            "shoulder_half_width": base_half,
             "roof_half_width": roof_half,
             "ratio": roof_half / base_half if base_half else 0.0,
+            "base_z": base_z,
             "shoulder_z": shoulder_z,
             "roof_z": roof_z,
         })
@@ -278,13 +291,15 @@ def report_scene(label, output_path=None):
             f"Hood front edge: Y={hood_front['y']:.4f}, Z={hood_front['top_z']:.4f}; "
             f"rear edge: Y={hood_rear['y']:.4f}, Z={hood_rear['top_z']:.4f}"
         )
-    print("Cabin stations (model-unit half-widths):")
-    print("  Y        base-half   crest-half   crest/base   shoulder-Z   roof-Z")
+    print("Cabin Y-stations: X half-widths and Z heights (model units):")
+    print("  Y       base-X   shoulder-X  crest-X    base-Z   shoulder-Z  crest-Z   ratio")
     for row in cabin_rows:
+        shoulder_half = row.get("shoulder_half_width", row["base_half_width"])
         print(
-            f"  {row['y']:7.3f}  {row['base_half_width']:10.4f}"
-            f"  {row['roof_half_width']:10.4f}  {row['ratio'] * 100:9.2f}%"
-            f"  {row['shoulder_z']:11.4f}  {row['roof_z']:7.4f}"
+            f"  {row['y']:7.3f}  {row['base_half_width']:7.4f}"
+            f"  {shoulder_half:10.4f}  {row['roof_half_width']:7.4f}"
+            f"  {row.get('base_z', 0.0):8.4f}  {row['shoulder_z']:10.4f}"
+            f"  {row['roof_z']:8.4f}  {row['ratio'] * 100:6.2f}%"
         )
     print("Front-fender inner-top vs hood edge (target delta <= 0.05):")
     for row in fender_alignment:
