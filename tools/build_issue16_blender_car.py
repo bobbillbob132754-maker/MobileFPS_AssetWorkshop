@@ -42,7 +42,7 @@ def cube(name, loc, scale, material, bevel=.045):
     if bevel:
         mod=o.modifiers.new("Small stepped edge", "BEVEL"); mod.width=bevel; mod.segments=1
         mod.profile=.5
-        o.modifiers.new("Weighted corner normals","WEIGHTED_NORMAL")
+        # Avoid legacy weighted-normal warnings on Blender 4.0.
     return o
 
 def beam(name, a, b, radius, material):
@@ -163,7 +163,7 @@ floor=mat("Studio floor",(0.018,.025,.04),.22,.48)
 cube("Ground",(0,0,-.22),(200,200,.2),floor,0)
 
 scene=bpy.context.scene
-scene.render.engine='BLENDER_EEVEE_NEXT'
+scene.render.engine='BLENDER_EEVEE'
 scene.render.resolution_x=1000; scene.render.resolution_y=720; scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 scene.render.image_settings.color_mode='RGBA'
@@ -203,4 +203,9 @@ for name,loc,target in views:
 cam.location=(10,11,7); cam.rotation_euler=(Vector((0,0,1.2))-cam.location).to_track_quat('-Z','Y').to_euler()
 scene.camera=cam
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
-print("ISSUE16_BLENDER_BUILD_COMPLETE")
+expected = [os.path.join(OUT, f"{v}.png") for v in ("front-three-quarter","side","front","rear","top")]
+expected.append(os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
+missing = [p for p in expected if not os.path.isfile(p) or os.path.getsize(p) == 0]
+if missing:
+    raise RuntimeError("Missing Blender outputs: " + ", ".join(missing))
+print("ISSUE16_BLENDER_BUILD_COMPLETE: " + ", ".join(os.path.basename(p) for p in expected))
