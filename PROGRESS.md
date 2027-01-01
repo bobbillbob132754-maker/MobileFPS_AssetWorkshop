@@ -475,3 +475,13 @@
 - **Preservation:** Only the comparison workflow and generated comparison PNG changed on this preview branch. No car source, Blender asset, GLB, main, live site, checkpoint or protected GLB was changed. The issue and prevention note was added to `MISTAKES.md` on `ai-notes` in commit `b13142345732db242ae87e0063ab8bf254345a6c`.
 - **Not checked:** Physical Android screen rendering. This is a saved comparison PNG, not a new interactive viewer deployment. The full set of all preview branch head SHAs could not be retrieved because the GitHub tool reached its call limit; the target branch and directly relevant Issue 16 branches were checked.
 - **Status:** Comparison-only draft; not a car approval and not published.
+
+
+## User confirmation — Issue 16 comparison PNG — 1 January 2027
+
+- **User feedback:** The updated comparison PNG is fixed; the labels have no overlap and both Issue 16 reference crops are fully visible.
+- **Accepted:** The comparison layout and corrected reference crops are accepted by the user.
+- **Scope:** This confirms the comparison PNG only. It does not approve the joined front fascia, the car geometry, or any model/render changes.
+- **Preservation:** No car files or images were changed in response to this confirmation. No main, live site, checkpoint or protected GLB changes.
+- **Published:** No.
+- **Next:** Wait for the user's next specific task or approval before changing the car.
