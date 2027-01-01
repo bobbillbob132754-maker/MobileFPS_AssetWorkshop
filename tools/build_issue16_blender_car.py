@@ -103,6 +103,30 @@ def glass_panel(name, side, corners, material):
     obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
     return obj
 
+def windshield_panel(name, lower_y, lower_z, lower_half_width, upper_y, upper_z, upper_half_width, material):
+    # Tapered front glass: wider at the cowl and narrower where it meets the roof.
+    front = [
+        (-lower_half_width, lower_y, lower_z),
+        ( lower_half_width, lower_y, lower_z),
+        ( upper_half_width, upper_y, upper_z),
+        (-upper_half_width, upper_y, upper_z),
+    ]
+    back = [(x, y-0.035, z) for x, y, z in front]
+    verts = front + back
+    faces = [
+        (0, 1, 2, 3), (7, 6, 5, 4),
+        (0, 4, 5, 1), (1, 5, 6, 2),
+        (2, 6, 7, 3), (3, 7, 4, 0),
+    ]
+    mesh = bpy.data.meshes.new(name + " mesh")
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(material)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+
 def front_angular_fender(name, side, centre_y):
     # Closed, stepped arch shell extruded across the original fender width.
     # The inner contour clears the unchanged 0.76-radius front tyre.
@@ -125,19 +149,38 @@ def front_angular_fender(name, side, centre_y):
 
     # Keep the same 0.48-unit width and lateral position as the old crown.
     x_values = sorted((side*1.507, side*1.987))
-    # Lower the cabin-facing top edge of the front fender toward the hood.
-    # The outside wheel-arch crown and the inner tyre-clearance contour stay fixed.
+    # Blend the cabin-facing fender edge down to the hood's measured section heights.
+    # Only the outer contour on the inboard X layer moves; the outside crown,
+    # inner tyre-opening contour, wheel position and fender width stay fixed.
+    hood_sections = (
+        (1.48, 1.42),
+        (2.12, 1.38),
+        (2.82, 1.30),
+        (3.42, 1.17),
+    )
     verts = []
     inner_x = min(x_values, key=abs)
     for x in x_values:
         for index, (dy, z) in enumerate(outline):
             adjusted_z = z
-            if x == inner_x and index < len(outer):
-                # Match the hood's falling top line across its forward span.
-                hood_target = 1.42 - 0.35 * max(0.0, dy)
-                fade = max(0.0, min(1.0, (1.45 - dy) / 0.38))
-                adjusted_z -= max(0.0, z - hood_target) * fade
-            verts.append((x, centre_y+dy, adjusted_z))
+            world_y = centre_y + dy
+            if x == inner_x and index < len(outer) and hood_sections[0][0] <= world_y <= hood_sections[-1][0]:
+                hood_height = None
+                for (y0, z0), (y1, z1) in zip(hood_sections, hood_sections[1:]):
+                    if y0 <= world_y <= y1:
+                        t = (world_y - y0) / (y1 - y0)
+                        hood_height = z0 + (z1 - z0) * t
+                        break
+                if hood_height is not None:
+                    # Fade in/out at the ends so the wedge does not form a hard step.
+                    fade = min(
+                        1.0,
+                        max(0.0, (world_y - 1.34) / 0.28),
+                        max(0.0, (3.56 - world_y) / 0.28),
+                    )
+                    hood_target = hood_height + 0.045
+                    adjusted_z -= max(0.0, z - hood_target) * fade
+            verts.append((x, world_y, adjusted_z))
     faces = [tuple(range(count)), tuple(reversed(range(count,2*count)))]
     for i in range(count):
         j=(i+1)%count
@@ -228,6 +271,12 @@ for x in (-1.35,1.35):
     cube("Side sill",(x,0,.68),(.42,5.55,.48),blue_dark,.06)
     cube("Blue sill upper step",(x*1.02,-.1,.94),(.36,5.2,.16),blue,.035)
     cube("Magenta sill light",(x*1.15,-.15,.83),(.035,3.35,.07),pink,.012)
+
+# Low connected rocker panels bridge the gap between the front and rear arch feet.
+# Their ends overlap the arch bases slightly, but stop short of each tyre's swept envelope.
+for side in (-1,1):
+    cube("Connected lower side skirt",(side*1.58,-.09,.94),(.22,2.99,.26),blue_dark,.035)
+    cube("Side skirt upper shoulder",(side*1.60,-.09,1.08),(.18,2.91,.10),blue,.022)
 
 # Main body as stepped voxel-like blocks, tapering at nose and tail.
 body_shell("Main tapered voxel body",[
@@ -332,16 +381,15 @@ for x in (-1.92,1.92):
 
 # Cabin: angular low canopy with windshield, roof and side windows.
 cube("Cabin lower frame",(0,-.18,1.57),(2.72,2.92,.22),blue_dark,.055)
-wind=cube("Front windscreen",(0,.95,1.98),(2.48,1.0,.10),glass,.035)
-wind.rotation_euler[0]=math.radians(-30)
-cube("Roof canopy",(0,-.28,2.28),(2.42,1.82,.20),blue,.055)
-cube("Roof raised centre",(0,-.28,2.40),(1.16,1.62,.08),blue_hi,.02)
-rear_glass=cube("Rear glass",(0,-1.24,1.99),(2.32,.78,.10),glass,.03)
+windshield_panel("Front windscreen",1.52,1.68,1.24,.42,2.15,1.02,glass)
+cube("Roof canopy",(0,-.28,2.20),(2.42,1.78,.16),blue,.055)
+cube("Roof raised centre",(0,-.28,2.30),(1.16,1.62,.08),blue_hi,.02)
+rear_glass=cube("Rear glass",(0,-1.24,1.95),(2.32,.78,.10),glass,.03)
 rear_glass.rotation_euler[0]=math.radians(22)
 for side in (-1,1):
     x=side*1.275
-    glass_panel("Side trapezoid glass",side,[(1.55,1.68),(.42,2.20),(-1.35,2.20),(-1.85,1.68)],glass)
-    cube("Window blue centre pillar",(x,-.22,1.99),(.12,.14,.43),blue_hi,.018)
+    glass_panel("Side trapezoid glass",side,[(1.52,1.68),(.42,2.15),(-1.30,2.15),(-1.80,1.68)],glass)
+    cube("Window blue centre pillar",(x,-.22,1.93),(.12,.14,.40),blue_hi,.018)
     cube("Door side armour",(side*1.66,-.47,1.43),(.18,1.55,.30),blue,.035)
     cube("Door magenta circuit strip",(side*1.76,-.55,1.58),(.065,1.28,.075),pink,.01)
     cube("Door cyan short strip",(side*1.78,.25,1.53),(.065,.42,.05),cyan,.01)
@@ -350,7 +398,7 @@ for side in (-1,1):
         cube("Magenta side pixel strip",(side*1.79,yy,zz),(.065,.16,.065),pink,.008)
 # Roof and hood circuit accents.
 for x in (-.95,.95):
-    cube("Roof neon rails",(x,-.28,2.72),(.1,1.5,.06),pink,.015)
+    cube("Roof neon rails",(x,-.28,2.64),(.1,1.5,.06),pink,.015)
 for y,z in ((1.78,1.42),(2.02,1.40),(2.26,1.38)):
     cube("Hood side pulse",(1.22,y,z),(.055,.20,.04),pink,.007)
     cube("Hood side pulse",(-1.22,y,z),(.055,.20,.04),pink,.007)
@@ -369,18 +417,18 @@ cube("Spoiler upper step",(0,-3.52,2.06),(3.28,.28,.06),blue_hi,.018)
 cube("Rear diffuser centre",(0,-4.02,.55),(1.7,.18,.22),graphite,.025)
 
 # Roof hologram platform and cyan/magenta polygon-like floating frames.
-cube("Hologram roof plinth",(0,-.22,2.55),(1.72,1.28,.09),blue_dark,.025)
+cube("Hologram roof plinth",(0,-.22,2.47),(1.72,1.28,.09),blue_dark,.025)
 for x in (-.58,.58):
-    cube("Hologram magenta emitter",(x,-.22,2.63),(.12,.98,.05),pink,.015)
+    cube("Hologram magenta emitter",(x,-.22,2.55),(.12,.98,.05),pink,.015)
     # Hexagon-like open frame drawn with short beams, above roof.
     pts=[]
-    cx=x; cy=-.18; cz=3.03; rad=.34
+    cx=x; cy=-.18; cz=2.95; rad=.34
     for k in range(6):
       a=math.radians(60*k+30); pts.append((cx+rad*math.cos(a),cy+rad*math.sin(a),cz))
     for k in range(6): beam("Cyan hologram hex frame",pts[k],pts[(k+1)%6],.035,cyan)
-    beam("Hologram base stem",(x,-.18,2.63),(x,-.18,2.86),.022,cyan)
+    beam("Hologram base stem",(x,-.18,2.55),(x,-.18,2.78),.022,cyan)
 for x in (-.3,.3):
-    cube("Hologram energy bar",(x,-.2,2.73),(.06,.72,.05),cyan,.008)
+    cube("Hologram energy bar",(x,-.2,2.65),(.06,.72,.05),cyan,.008)
 
 # Rear lower exhausts and front/rear detail blocks.
 for x in (-1.05,1.05):

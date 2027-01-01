@@ -2,27 +2,44 @@ name: Issue 16 comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-front-fender-hood-blend-2027-01-01"
+      - "preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
+      - "tools/build_issue16_blender_car.py"
 permissions:
   actions: read
   contents: write
 jobs:
   compare:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Download the saved before and after render artifacts
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - name: Download baseline and matching after-render artifacts
         env:
           GH_TOKEN: ${{ github.token }}
+          BASELINE_RUN_ID: "53155016090"
+          BUILD_SHA: ${{ github.sha }}
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
-          curl -fL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/18406337762/zip" -o /tmp/before.zip
-          unzip -q /tmp/before.zip -d /tmp/issue16-before
-          RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$GITHUB_REF_NAME" --limit 1 --json databaseId --jq '.[0].databaseId')"
+          gh run download "$BASELINE_RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
+          RUN_ID=""
+          for attempt in $(seq 1 60); do
+            RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$TARGET_BRANCH" --limit 20 --json databaseId,headSha --jq ".[] | select(.headSha == \"$BUILD_SHA\") | .databaseId" | head -n 1)"
+            if [ -n "$RUN_ID" ]; then
+              break
+            fi
+            echo "Waiting for the push-triggered Blender build to appear (attempt $attempt)."
+            sleep 5
+          done
           test -n "$RUN_ID"
-          gh run watch "$RUN_ID" --exit-status
+          # The render artifact is uploaded with if: always(). A GLB-save failure must not
+          # prevent a comparison when all five renders were produced successfully.
+          gh run watch "$RUN_ID" || echo "Build run finished with a non-zero result; checking its render artifact."
           gh run download "$RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-after
           test -s 1798806197771.jpg
           for view in side front front-three-quarter rear-three-quarter top; do
@@ -34,13 +51,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y python3-pil
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageChops
           from pathlib import Path
 
           before = Path("/tmp/issue16-before")
           after = Path("/tmp/issue16-after")
           reference_path = Path("1798806197771.jpg")
-          out = Path("comparisons/issue16-bundled-body-shape-reference-before-after.png")
+          out = Path("comparisons/issue16-cabin-sills-bundled-reference-before-after.png")
           out.parent.mkdir(parents=True, exist_ok=True)
 
           def font(size, bold=False):
@@ -73,17 +90,16 @@ jobs:
           ref_h = round(ref.height * ref_w / ref.width)
           ref_scaled = ref.resize((ref_w, ref_h), Image.Resampling.LANCZOS)
 
-          # The full sheet remains visible, including every reference car and its printed title.
-          # A separate complete top-car panel is rotated below for matched orientation.
+          # Keep the complete uncropped sheet, including all five views and printed labels.
           W = 2160
           margin = 60
           gap = 36
           full_ref_h = ref_h + 64
           rows = [
-              ("SIDE VIEW", "No crop: compare against LEFT SIDE and RIGHT SIDE on the full reference sheet.", "side"),
-              ("FRONT VIEW", "No crop: compare against FRONT on the full reference sheet.", "front"),
-              ("FRONT THREE-QUARTER", "The shape sheet has no matching three-quarter view; use its full FRONT and SIDE views as context.", "front-three-quarter"),
-              ("REAR THREE-QUARTER", "The shape sheet has no matching rear three-quarter view; use its full REAR and SIDE views as context.", "rear-three-quarter"),
+              ("SIDE VIEW", "Compare both side profiles on the complete reference sheet.", "side"),
+              ("FRONT VIEW", "Compare the full front silhouette and fender-to-hood join.", "front"),
+              ("FRONT THREE-QUARTER", "Check the sloping nose, front shoulders and cabin volume.", "front-three-quarter"),
+              ("REAR THREE-QUARTER", "Regression check only; rear bumper, diffuser and lamps remain unchanged.", "rear-three-quarter"),
           ]
           pair_w = (W - 2*margin - gap)//2
           image_h = round(pair_w * 922 / 1280)
@@ -92,11 +108,8 @@ jobs:
           note_h = 42
           row_h = row_header_h + note_h + pair_header_h + image_h + 34
 
-          # Top comparison uses three complete images: full top-car crop from the sheet,
-          # plus the before and after top renders. Reference is rotated 90° CCW; renders are rotated 180° so all point front-first in the same direction.
-          # Find the coloured TOP car automatically inside the upper half of the sheet.
-          # This avoids guessed pixel crops that could cut the car off.
-          from PIL import ImageChops
+          # The full reference TOP car faces left. Turning that crop 90 degrees CCW
+          # points its front down, matching the native Before and After top renders.
           top_half = ref.crop((0, 0, ref.width, ref.height // 2))
           hsv = top_half.convert("HSV")
           saturation = hsv.getchannel("S").point(lambda p: 255 if p > 48 else 0)
@@ -110,20 +123,19 @@ jobs:
           crop_box = (max(0, bx1-pad_x), max(0, by1-pad_y),
                       min(ref.width, bx2+pad_x), min(ref.height//2, by2+pad_y))
           top_crop = top_half.crop(crop_box).rotate(90, expand=True)
-          print(f"TOP reference crop bounds: {crop_box}; full car must remain inside.")
           top_w = (W - 2*margin - 2*gap)//3
           top_h = round(top_w * 922 / 1280)
           top_row_h = row_header_h + pair_header_h + top_h + 34
 
-          total_h = 110 + full_ref_h + 40 + sum(row_h for _ in rows) + top_row_h + 70
+          total_h = 110 + full_ref_h + 40 + sum(row_h for _ in rows) + top_row_h + 74
           canvas = Image.new("RGB", (W, total_h), (245, 247, 250))
           d = ImageDraw.Draw(canvas)
           d.rectangle((0, 0, W, 110), fill=(20, 29, 43))
-          d.text((margin, 26), "ISSUE 16 — BUNDLED BODY-SHAPE PASS", font=font(48, True), fill=(255,255,255))
-          d.text((margin, 78), "Reference sheet • previous saved draft 3c243660 • new draft run 53151882381", font=font(23), fill=(220,228,238))
+          d.text((margin, 26), "ISSUE 16 — CABIN / FENDER / LOWER-BODY SHAPE PASS", font=font(43, True), fill=(255,255,255))
+          d.text((margin, 78), "Full registered reference • baseline a52bf006 • five-view 1280×922 draft", font=font(23), fill=(220,228,238))
 
           y = 110
-          header(canvas, "FULL REFERENCE SHEET — ALL CARS AND PRINTED TITLES KEPT UNCROPPED", margin, y, W-2*margin, 64, 30)
+          header(canvas, "FULL REFERENCE SHEET — UNCROPPED, WITH ALL VIEWS AND PRINTED TITLES", margin, y, W-2*margin, 64, 30)
           y += 64
           canvas.paste(ref_scaled, ((W-ref_w)//2, y))
           y += full_ref_h + 40
@@ -135,25 +147,25 @@ jobs:
               d.text((margin+8, y+8), note, font=font(20), fill=(52, 65, 82))
               y += note_h
               x1, x2 = margin, margin + pair_w + gap
-              panel_title(canvas, "BEFORE — 3c243660", x1, y, pair_w)
-              panel_title(canvas, "AFTER — run 53151882381", x2, y, pair_w)
+              panel_title(canvas, "BEFORE — BASELINE a52bf006", x1, y, pair_w)
+              panel_title(canvas, "AFTER — NEW BUNDLED DRAFT", x2, y, pair_w)
               y += pair_header_h
               b = Image.open(before / f"{name}.png").convert("RGB")
               a = Image.open(after / f"{name}.png").convert("RGB")
-              if b.size != (2000,1440) or a.size != (1280,922):
+              if b.size != (1280,922) or a.size != (1280,922):
                   raise SystemExit(f"Unexpected size for {name}: before={b.size}, after={a.size}")
               centered_panel(canvas, b, x1, y, pair_w, image_h)
               centered_panel(canvas, a, x2, y, pair_w, image_h)
               y += image_h + 34
 
-          header(canvas, "TOP SHAPE — REFERENCE ROTATED 90° CCW; BEFORE AND AFTER ROTATED 180°", margin, y, W-2*margin, row_header_h, 32)
+          header(canvas, "TOP SHAPE — ALL THREE IMAGES FACE THE SAME WAY (FRONT POINTS DOWN)", margin, y, W-2*margin, row_header_h, 30)
           y += row_header_h
           x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
+          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (NATIVE)", "AFTER — TOP (NATIVE)"]
           imgs = [
               top_crop,
-              Image.open(before / "top.png").convert("RGB").rotate(180),
-              Image.open(after / "top.png").convert("RGB").rotate(180),
+              Image.open(before / "top.png").convert("RGB"),
+              Image.open(after / "top.png").convert("RGB"),
           ]
           for x, title, im in zip(x_positions, titles, imgs):
               panel_title(canvas, title, x, y, top_w)
@@ -163,21 +175,29 @@ jobs:
           y += top_h + 34
 
           d = ImageDraw.Draw(canvas)
-          d.text((margin, y+6), "Visual review only: this PNG does not prove hidden mesh joins or manifold integrity.", font=font(20), fill=(52,65,82))
+          d.text((margin, y+6), "Visual review only: hidden mesh joins and manifold integrity require separate geometry checks.", font=font(20), fill=(52,65,82))
           canvas.save(out, format="PNG", optimize=True)
           print(f"Saved {out} — {canvas.width}x{canvas.height}, {out.stat().st_size} bytes")
           PY
       - name: Commit comparison PNG on this preview branch
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add comparisons/issue16-bundled-body-shape-reference-before-after.png
-          git commit -m "Add Issue 16 bundled body-shape comparison PNG"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          git add comparisons/issue16-cabin-sills-bundled-reference-before-after.png
+          if git diff --cached --quiet; then
+            echo "Comparison PNG is already current."
+          else
+            git commit -m "Add Issue 16 cabin and side-skirt comparison PNG"
+            git fetch origin "$TARGET_BRANCH"
+            git rebase "origin/$TARGET_BRANCH"
+            git push origin "HEAD:$TARGET_BRANCH"
+          fi
       - name: Upload comparison PNG
         uses: actions/upload-artifact@v4
         with:
-          name: issue16-bundled-body-shape-comparison
-          path: comparisons/issue16-bundled-body-shape-reference-before-after.png
+          name: issue16-cabin-sills-bundled-comparison
+          path: comparisons/issue16-cabin-sills-bundled-reference-before-after.png
           if-no-files-found: error
           retention-days: 14

@@ -7,6 +7,7 @@ on:
       - "preview/issue16-blender-draft-render-speed-2027-01-01"
       - "preview/issue16-bundled-body-shape-pass-2027-01-01"
       - "preview/issue16-front-fender-hood-blend-2027-01-01"
+      - "preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
       # Harmless trigger check: workflow-file commits also match this paths filter.
@@ -37,6 +38,8 @@ jobs:
       ISSUE16_RENDER_VIEWS: ${{ inputs.render_views || 'side,front,front-three-quarter,rear-three-quarter,top' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install Blender
         run: |
           sudo apt-get update
@@ -107,7 +110,19 @@ jobs:
             echo "Preview GLB is unchanged."
           else
             git commit -m "Update Issue 16 preview GLB"
-            git push origin "HEAD:$GITHUB_REF_NAME"
+            pushed=0
+            for attempt in 1 2 3; do
+              git fetch origin "$GITHUB_REF_NAME"
+              git rebase "origin/$GITHUB_REF_NAME"
+              if git push origin "HEAD:$GITHUB_REF_NAME"; then
+                pushed=1
+                break
+              fi
+              echo "Preview branch moved during push; retrying after a fresh fetch/rebase (attempt $attempt)."
+              git rebase --abort || true
+              sleep $((attempt * 2))
+            done
+            test "$pushed" -eq 1
           fi
       - name: Upload Blender file, reference sheets and selected renders
         if: always()
