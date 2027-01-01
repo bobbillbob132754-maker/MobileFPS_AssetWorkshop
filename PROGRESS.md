@@ -644,3 +644,10 @@
 - Protected files verified unchanged: Builder blob 23f677944e25c4a8cafd5be239277d3720e54d44; protected GLB blob d0cf894e9848c5cf7ce09d8bdf706f3942708880; main d8549a5dbb22e86b132f6946ae5c4989b361f035. No car source or GLB changes. No checkpoint, lighting, colour, main or live-site changes.
 - Not checked: A successful fresh Blender render with the final corrected source; a new CI overlay; physical Android display. The previous 0.70 IoU mark is still not met by front/side.
 - Status: Test-only draft; not approved and not published. Do not claim the one Actions rerun passed.
+
+
+## 1 January 2027 — User-approved final validation rerun
+
+- User approved one more test run using the corrected workflow. Scope remains test-only: do not change the car, saved GLB, or comparison pass marks.
+- Verified before dispatch: Blender validator command contains only Blender validator arguments; reference-mask output and the unchanged 0.70 IoU / 18.0% aspect / 0.025 flip-margin options are on the Python comparator command. Front/side masks use vertical-only correction; grid filtering remains enabled; front camera +Y and side nose-left/rear-right checks remain enabled.
+- This commit is only a progress log entry to trigger the approved workflow on this branch. No car or pass-mark changes.
