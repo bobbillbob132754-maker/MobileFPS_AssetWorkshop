@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>Issue 16 · Blue and Purple Voxel Car</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;color:#edf4ff;font:14px system-ui,-apple-system,sans-serif}
+#view{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+h1{margin:0;padding:10px 12px;border:1px solid #263b59;border-radius:12px;background:#0c1728dc;font-size:13px;letter-spacing:.04em;line-height:1.25}
+.controls{position:fixed;left:10px;right:10px;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+button{border:1px solid #3c5272;border-radius:10px;background:#14243aee;color:#f3f7ff;padding:10px 12px;font:600 13px system-ui;min-height:40px;touch-action:manipulation}
+button:active{background:#29476b}
+#reset{pointer-events:auto}
+#status{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:10px 12px;border:1px solid #263b59;border-radius:10px;background:#0c1728e8;color:#c7d7ed;text-align:center;font-size:12px}
+@media(max-width:390px){button{padding:9px 10px;font-size:12px}.controls{gap:5px}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<header><h1>ISSUE 16 · BLUE / PURPLE VOXEL CAR</h1><button id="reset">Reset</button></header>
+<div class="controls">
+<button data-view="front">Front</button>
+<button data-view="side">Side</button>
+<button data-view="rear">Rear</button>
+<button data-view="top">Top</button>
+</div>
+<div id="status">Loading the separate Issue 16 model…</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const host=document.querySelector('#view');
+const status=document.querySelector('#status');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080d18);
+scene.fog=new THREE.Fog(0x080d18,24,90);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xb9d9ff,0x172034,1.8));
+const key=new THREE.DirectionalLight(0xfff4e8,3.0);key.position.set(7,11,8);scene.add(key);
+const fill=new THREE.DirectionalLight(0x477dff,1.7);fill.position.set(-8,5,-7);scene.add(fill);
+const magenta=new THREE.PointLight(0xff2a9a,65,18);magenta.position.set(-4,2,2);scene.add(magenta);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x111a28,roughness:.82,metalness:.12}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
+const grid=new THREE.GridHelper(60,60,0x2a4160,0x17263a);grid.position.y=-.06;scene.add(grid);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.07;controls.enablePan=false;controls.screenSpacePanning=true;
+let model=null,span=8,center=new THREE.Vector3(),initialPosition=null,initialTarget=null;
+function frame(which){
+ if(!model)return;
+ const d=span*1.9, h=span*.42;
+ const positions={
+  front:new THREE.Vector3(0,h,-d),
+  rear:new THREE.Vector3(0,h,d),
+  side:new THREE.Vector3(d,h,0),
+  top:new THREE.Vector3(0,d,.001)
+ };
+ camera.position.copy(center).add(positions[which]||positions.front);
+ controls.target.copy(center);camera.up.set(0,1,0);camera.lookAt(center);controls.update();
+}
+new GLTFLoader().load('./issue16-car.glb',gltf=>{
+ model=gltf.scene;scene.add(model);
+ const bounds=new THREE.Box3().setFromObject(model);
+ const size=bounds.getSize(new THREE.Vector3());
+ center.copy(bounds.getCenter(new THREE.Vector3()));
+ model.position.sub(center);
+ center.set(0,0,0);
+ span=Math.max(size.x,size.y,size.z);
+ controls.minDistance=span*.55;controls.maxDistance=span*5;
+ frame('front');
+ initialPosition=camera.position.clone();initialTarget=controls.target.clone();
+ status.textContent='Model loaded · Drag to rotate · Pinch to zoom · Use the view buttons';
+},undefined,error=>{
+ console.error(error);status.textContent='Could not load the Issue 16 model: '+error.message;
+});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>frame(b.dataset.view)));
+document.querySelector('#reset').addEventListener('click',()=>{
+ if(initialPosition){camera.position.copy(initialPosition);controls.target.copy(initialTarget);controls.update();}
+});
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
+addEventListener('resize',resize);
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+animate();
+</script>
+</body>
+</html>
