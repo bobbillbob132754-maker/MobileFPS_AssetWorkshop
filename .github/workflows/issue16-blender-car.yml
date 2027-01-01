@@ -18,7 +18,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender libegl1 python3-pil
+          sudo apt-get install -y blender libegl1 python3-pil python3-numpy
       - name: Download the exact Issue 16 reference sheets
         run: |
           mkdir -p build-output/reference
@@ -54,7 +54,7 @@ jobs:
 
       - name: Export the exact Blender draft to the interactive preview GLB
         run: |
-          blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
           test -s src/issue16-car.glb
           cp src/issue16-car.glb build-output/issue16-car.glb
           python3 - <<'PY'
@@ -81,6 +81,7 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
       - name: Upload Blender file, reference sheets and renders
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: issue-16-blue-purple-blender-draft
