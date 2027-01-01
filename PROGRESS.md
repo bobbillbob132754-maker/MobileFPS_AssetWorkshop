@@ -276,3 +276,13 @@
 - **Reference limits:** No underside reference was supplied, so underside geometry remains unverified. No interactive 3D preview or physical phone touch/GPU test has been created/performed. The image contact sheet was made separately for phone review.
 - **Deliverables:** Native file is `build-output/issue-16-blue-purple-voxel-car.blend` inside the run artifact; renders are in the same artifact. Artifact retention is until 15 January 2027.
 - **Status:** Draft only, not approved, not published. Two visual fix rounds are complete; stop further shape edits until the user reviews and gives direction. Existing Obsidian Circuit car, main, live site, checkpoint and protected GLB remain unchanged.
+
+
+### Issue 16 cabin measurement-only check — 1 January 2027
+- **Goal:** Identify the next single shape target without changing the model. Checked the reference side profile against the current round-two side render using wheelbase as the visual ruler.
+- **Layers checked:** (1) main roof/canopy outline, (2) front and rear sloping glass boundaries, (3) roof hologram supports treated as separate accessory geometry, not cabin height.
+- **Reference estimates:** The wheelbase is the ruler (estimated from wheel centres). Cabin roof span is about 0.68 of wheelbase; cabin roof-to-window-sill height is about 0.18 of wheelbase. These are pixel estimates, not exact dimensions. The side sheet is clear enough to trace the upper roof and front/rear glass edges; no underside view exists.
+- **Current render estimate:** The cabin glazing/roof block reads taller and more rectangular than the reference; the roof edge and glass transitions do not follow the same long, low stepped slope. Exact 3D dimensions cannot be recovered from the 2D sheet alone, so no guessed dimensions were applied.
+- **Result:** Measurement-only check. No Blender script, model geometry, materials or render settings changed. No shape approval inferred.
+- **Preview gate:** `AI_PROMPT.md` requires a separate, working interactive browser preview before any further visual/model change. The current deliverable is a Blender artifact plus screenshots, not an interactive 3D viewer. This must be solved and verified before a cabin edit.
+- **Next:** Ask user to approve a separate isolated interactive preview setup; then present the cabin-only dimensions for approval before changing that one part.
