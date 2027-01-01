@@ -71,9 +71,14 @@ def reference_mask(sheet, spec):
     return tight(cleaned), stats
 
 
-def rendered_mask(path):
+def rendered_mask(path, flip_vertical=False):
     with Image.open(path) as image:
         rgba = np.asarray(image.convert("RGBA"), dtype=np.uint8)
+    if flip_vertical:
+        # Correct the vertical axis only; do not swap screen left/right.
+        rgba = np.flipud(rgba).copy()
+        upright_path = Path(path).with_name(Path(path).stem + "_upright.png")
+        Image.fromarray(rgba, mode="RGBA").save(upright_path, format="PNG")
     return tight(rgba[:,:,3] >= 8)
 
 
@@ -158,7 +163,10 @@ def main():
     for view in ("top","front","side"):
         spec = layout["views"][view]
         ref, grid_stats = reference_mask(sheet,spec)
-        model = rendered_mask(Path(args.render_dir)/(view+".png"))
+        model = rendered_mask(
+            Path(args.render_dir)/(view+".png"),
+            flip_vertical=bool(spec.get("model_flip_vertical", False))
+        )
         results.append(compare(view,ref,model,spec,args,grid_stats))
 
     output = Image.new("RGB",(CANVAS*3,CANVAS+78),(22,25,30))
