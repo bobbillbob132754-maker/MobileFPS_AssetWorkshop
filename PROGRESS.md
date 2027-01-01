@@ -596,3 +596,11 @@
 - **Not checked:** Physical Android screen/GPU/touch; hidden underside contact and full mesh/manifold validation; final phone-view screenshots from the 390×844 Chromium/SwiftShader run; live interactive preview URL. The Vercel Git-linked preview setup remains unavailable due to the missing GitHub Login Connection; SSO was not changed.
 - **Protection/status:** Main remains `d8549a5dbb22e86b132f6946ae5c4989b361f035`; protected `obsidian-circuit-voxel-gt (1).glb` remains blob `d0cf894e9848c5cf7ce09d8bdf706f3942708880`. No merge, publication or live-site change. Rear arches are a draft only; not approved.
 - **Next:** Ask the user to review the comparison PNG. Do not change this car further until the user gives the next instruction.
+
+
+### Rear fender phone viewer check — result update (1 January 2027)
+
+- Phone-size browser check [53149433265](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149433265) completed successfully. Before and after GLBs both loaded in Chromium/SwiftShader at 390×844 viewport, device scale factor 2; the canvas was 780×1688. Front, side, rear and top captures were saved for both versions. After-version orbit and zoom captures were also saved.
+- Report contains no page errors, console errors, failed requests or HTTP errors. Opened the after side, rear and top captures and the before side capture. The rear arch appears on both sides in the phone side view; the rear and top views show no obvious missing parts.
+- Screenshot artifact: [18404449797](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53149433265/artifacts/18404449797).
+- This is software-rendered Chromium, not a physical Android GPU/touch test. The earlier live log-download 404 was a log-access issue only; the workflow itself passed.
