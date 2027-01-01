@@ -569,3 +569,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Normalize underscores and hyphens to spaces before matching the rear-part names. Keep the badge and exhaust names in the retained checksum set. Rerun only after this code change; do not alter the geometry to work around a name-filter bug.
 - **Prevention:** Normalize object names consistently before matching, and test the filter against both inherited object names and all newly generated semantic object names. Verify the retained set contains only the badge/exhaust objects before rendering.
 - **Impact:** The four renders were produced and uploaded as artifact 18428519496, but the build failed before the geometry summary, preview GLB export/save and comparison PNG. No new model file was committed. Main, live site, checkpoint and protected GLB were not changed.
+
+
+## Issue 16 four-view output QA — front/rear angle and clipped comparison panel (1 January 2027)
+
+- **What happened:** The first successful geometry build (run 53209796023) rendered all four views and saved a comparison image, but visual inspection found that the front/rear orthographic cameras were tilted down (camera Z 4.3, target Z 1.25), so they were not straight-on. The comparison canvas also clipped the bottom of the TOP reference/model row.
+- **Cause:** Front/rear camera positions were inherited from an angled preview camera rather than level with the car. The comparison canvas height used four `row_h` values but omitted the extra 70-pixel section title added before each row.
+- **Fix:** Set front and rear camera Z to the target Z (1.25) for level orthographic views. Set the comparison canvas height to include each section title: `y_after_ref + 4 * (row_h + 70) + 80`. Correct the comparison labels to say the rear bumper/diffuser/taillight forms were rebuilt while the rear badge/exhaust remain unchanged.
+- **Prevention:** Verify camera and target heights match for straight-on views, and calculate the comparison canvas from the exact per-row cursor increments. Open the entire saved PNG and inspect the bottom TOP panel before sharing.
+- **Impact:** The first comparison image was committed but is superseded by the corrected view-only output. The cube geometry, 1.35-unit wheels, rear voxel parts, and retained badge/exhaust are not changed by this correction. Main, live site, checkpoint and protected GLB remain untouched.
