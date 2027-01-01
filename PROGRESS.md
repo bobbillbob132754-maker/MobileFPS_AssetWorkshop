@@ -452,3 +452,13 @@
 - **Interactive preview:** No Vercel deployment was made. The Vercel team has no GitHub Login Connection, so a Git-linked preview project could not be created. Existing staging SSO settings were not changed. The GitHub Actions artifact is a render-file preview, not an interactive browser viewer. Physical Android display/touch was not tested.
 - **Status:** Lighting pass saved as an unapproved draft; not published. Main/live, checkpoint, older car and protected GLB remain untouched.
 - **Next:** Start the shape-quality work with one front-fascia-only reference check. Trace the front nose, grille and stepped headlight edges from the Issue 16 front and three-quarter references, use the side wheelbase as scale, present exact/estimated dimensions and wait for the user's OK before editing geometry.
+
+
+## Issue 16 joined front fascia comparison — 1 January 2027
+
+- **Goal:** Build the joined front-fascia preview from the approved Issue 16 reference and provide a clean reference/before/after comparison.
+- **Preview branch:** `preview/issue-16-joined-front-fascia-2027-01-01`.
+- **Build:** Run 19 [53132541660](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53132541660) passed and produced the joined-fascia build artifact. Run 18 [53132529223](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53132529223) failed and was not used.
+- **Comparison:** Workflow run [53132899573](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53132899573) passed. It downloaded the earlier front build and successful run 19, then saved `comparisons/issue16-front-joined-reference-before-after.png` on this preview branch. The layout uses a separate top label strip and row labels below it to prevent overlap.
+- **Visual check:** The PNG file exists on the branch and its GitHub file record was verified. The image itself could not be opened in the available viewer, so the label spacing and image crops are not visually confirmed.
+- **Status:** Draft only; not approved or published. Main/live, checkpoint and protected GLB were not changed.
