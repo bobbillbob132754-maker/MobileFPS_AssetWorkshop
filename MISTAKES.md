@@ -290,3 +290,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Cause:** The replacement pattern was based on an assumed block rather than the exact current file contents.
 - **Fix:** Re-read the saved script around the cabin loop, replaced the exact block, and verified that the old block was gone and the new side-glass and stepped side-light code was present before proceeding.
 - **Prevention:** After every scripted text edit, verify the exact old text is absent and the intended new code is present in the saved GitHub file before calling the edit complete.
+
+
+### Issue 16 detail build stopped on an orphaned indentation line — 1 January 2027
+- **What happened:** The detail-pass Blender build failed immediately with an IndentationError at the spoiler-support line.
+- **Cause:** The rear light loop was replaced, but the spoiler-support line retained indentation from the old loop and was left without a parent block.
+- **Fix:** Moved spoiler supports into their own explicit two-side loop and saved the correction in the Issue 16 preview builder.
+- **Prevention:** When replacing loop blocks, inspect the complete surrounding section and verify that every indented line belongs to an active block before triggering a render.
+- **Impact:** The failed run created no new model or renders. Previously successful draft artifacts remain available; no existing car or protected asset was changed.
