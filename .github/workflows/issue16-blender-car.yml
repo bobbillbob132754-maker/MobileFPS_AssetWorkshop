@@ -5,6 +5,7 @@ on:
       - "preview/issue-16-blue-purple-blender-car-*"
       - "preview/issue-16-joined-front-fascia-2027-01-01"
       - "preview/issue16-blender-draft-render-speed-2027-01-01"
+      - "preview/issue16-bundled-body-shape-pass-2027-01-01"
     paths:
       - "tools/build_issue16_blender_car.py"
       - ".github/workflows/issue16-blender-car.yml"
@@ -22,7 +23,7 @@ on:
         description: "Draft view names, comma-separated. Final mode ignores this and renders all seven."
         type: string
         required: false
-        default: "side,opposite-side,rear,rear-three-quarter,top"
+        default: "side,front,front-three-quarter,rear-three-quarter,top"
 permissions:
   contents: write
 jobs:
@@ -31,7 +32,7 @@ jobs:
     timeout-minutes: 35
     env:
       ISSUE16_RENDER_MODE: ${{ inputs.render_mode || 'draft' }}
-      ISSUE16_RENDER_VIEWS: ${{ inputs.render_views || 'side,opposite-side,rear,rear-three-quarter,top' }}
+      ISSUE16_RENDER_VIEWS: ${{ inputs.render_views || 'side,front,front-three-quarter,rear-three-quarter,top' }}
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender
