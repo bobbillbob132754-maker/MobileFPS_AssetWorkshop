@@ -306,3 +306,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix planned:** Add Ubuntu's `python3-numpy` package and expose `/usr/lib/python3/dist-packages` through `PYTHONPATH` for the export command. Then rerun the export once.
 - **Prevention:** Check the Blender exporter imports, not just whether Blender itself starts. Require the GLB output file to exist and be non-empty before committing it.
 - **Impact:** No Blender source, car geometry, existing viewer, main/live site, checkpoint or protected GLB was changed. The export attempt did not produce or commit a GLB.
+
+
+### Issue 16 Vercel preview deployment failed at Git source lookup — 1 January 2027
+- **What happened:** A preview-only deployment was created in the existing `new-car-model-preview` project using the Issue 16 viewer branch and exact commit `4901dce20d63febbb67f55186cee213e63d86508`. Vercel returned `ERROR` with `git_info_fail` before build logs appeared.
+- **Cause:** Vercel could not resolve the Git source information for this manually requested deployment. The deployment event endpoint returned no build events, so the exact underlying Git lookup cause is not confirmed.
+- **Fix planned:** Check the existing project's Git integration and deployment source metadata, then use a supported preview deployment path. Do not change SSO protection or production settings.
+- **Prevention:** Confirm Vercel can resolve the exact repo, branch and commit before creating a deployment. Verify a preview deployment reaches build state before treating the viewer as published.
+- **Impact:** The deployment failed before a usable preview was created. The existing production/live site and SSO settings were not changed. The separate GitHub preview branch and GLB export remain saved.
