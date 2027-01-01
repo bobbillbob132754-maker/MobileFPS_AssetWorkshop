@@ -266,3 +266,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Fix:** Replaced it with the verified v4.6.2 commit `ea165f8d65b6e75b540449e92b4886f43607fa02`. The workflow now uploads the three debug PNGs and `debug-check.json` as a run artifact and no longer pushes screenshot files back into the preview branch.
 - **Prevention:** Verify the exact action version and full commit SHA from the official action release before editing the workflow. Keep screenshot outputs in immutable run artifacts rather than committing generated PNGs over shared branch files.
 - **Impact:** No voxel model, normal-view materials, main/live site, checkpoint or protected GLB was changed.
+
+
+### Issue 16 Blender build falsely passed while producing no model — 1 January 2027
+- **What happened:** The first Issue 16 workflow run was marked successful and uploaded an artifact, but the artifact contained only the two reference sheets; no Blender file or render images were produced.
+- **Cause found from the actual GitHub Actions log:** Ubuntu installed Blender 4.0.2. The script selected BLENDER_EEVEE_NEXT, which is not a valid engine in Blender 4.0.2. Blender printed a Python traceback but returned exit code 0, so the shell and artifact upload continued.
+- **Fix:** Switched the script to Blender 4.0's supported BLENDER_EEVEE engine, removed unsupported/obsolete weighted-normal modifier use, added explicit checks for the saved Blender file and all five PNG renders, and enabled Blender's --python-exit-code 1 option so script errors fail the workflow.
+- **Prevention:** Never trust a green Actions status alone for Blender background scripts. Check the log for tracebacks and require each expected output file to exist and be non-empty before uploading an artifact.
+- **Impact:** No car model, existing viewer, main branch, checkpoint or protected GLB was changed by the failed run. The issue was limited to the new Issue 16 preview build.
