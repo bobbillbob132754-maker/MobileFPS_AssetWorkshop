@@ -557,3 +557,5 @@
 - Current baseline distinction: last confirmed shape baseline remains preview/issue16-bundled-cabin-sills-workflow-fix-2027-01-01 at 0f00cbc6363c06729d165d209e34eabaf3cf26f1. Newer fastback pass 5a9a8ca remains an unapproved preview until the user says otherwise.
 - Workflow protections retained: safe fetch/rebase-and-retry GLB push, comparison artifact download fix, auto-start five-view 1280×922 draft workflow, full uncropped reference sheet.
 - Protection: main remains d8549a5dbb22e86b132f6946ae5c4989b361f035; protected GLB remains blob d0cf894e9848c5cf7ce09d8bdf706f3942708880. Checkpoint, geometry, lighting, colours, rear bumper/diffuser/taillights untouched. No publish/merge.
+
+- **Comparison image note:** The latest saved PNG is `comparisons/issue16-cabin-sills-bundled-reference-before-after.png` from the fastback pass. This notes-only update did not rebuild it. Future comparison workflows must follow the corrected native/unrotated Before/After TOP rule.
