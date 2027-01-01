@@ -155,6 +155,56 @@ def front_angular_fender(name, side, centre_y):
     bm.to_mesh(mesh)
     bm.free()
     mesh.update()
+
+    return obj
+
+def rear_angular_fender(name, side, centre_y):
+    # Closed, stepped rear arch shell matching the front arch style.
+    # The inner contour clears the unchanged 0.76-radius rear tyre.
+    outer = [
+        (-1.00,1.12),(-.88,1.34),(-.70,1.53),(-.52,1.67),
+        (-.40,1.73),(-.20,1.75),(0.00,1.75),(.20,1.75),
+        (.40,1.73),(.52,1.67),(.70,1.53),(.88,1.34),(1.00,1.12)
+    ]
+    inner = [
+        (-.78,1.12),(-.68,1.28),(-.54,1.43),(-.34,1.56),
+        (-.17,1.63),(0.00,1.66),(.17,1.63),(.34,1.56),
+        (.54,1.43),(.68,1.28),(.78,1.12)
+    ]
+    outline = outer + list(reversed(inner))
+    count = len(outline)
+
+    # Keep the exact original 0.48-unit fender width and side position.
+    x_values = sorted((side*1.507, side*1.987))
+    verts = [(x, centre_y+dy, z) for x in x_values for dy,z in outline]
+    faces = [tuple(range(count)), tuple(reversed(range(count,2*count)))]
+    for i in range(count):
+        j=(i+1)%count
+        faces.append((i,j,count+j,count+i))
+
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],faces)
+    mesh.materials.append(blue)
+    mesh.materials.append(blue_hi)
+    mesh.update()
+
+    # Use the same brighter blue on the outer wheel-side face as the front arches.
+    outer_cap = 1 if side > 0 else 0
+    mesh.polygons[outer_cap].material_index = 1
+
+    obj=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new("Small voxel arch edge","BEVEL")
+    bevel.width=.018
+    bevel.segments=1
+
+    import bmesh
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
     return obj
 
 # Chassis and low wide underbody.
@@ -258,10 +308,8 @@ for x in (-1.92,1.92):
       # Only the two front fenders use the new angular arch shell.
       front_angular_fender("Front fender | angular wheel arch",side,y)
     else:
-      # Rear fenders remain the exact original three-block shape.
-      cube("Fender crown",(x*0.91,y,1.68),(.48,1.52,.22),blue_hi,.055)
-      cube("Fender front stair",(x*.91,y+.66,1.48),(.48,.34,.34),blue,.04)
-      cube("Fender rear stair",(x*.91,y-.66,1.48),(.48,.34,.34),blue,.04)
+      # Replace only the two rear three-block fenders with matching angular shells.
+      rear_angular_fender("Rear fender | angular wheel arch",side,y)
     # Keep the existing pink material; step only the front marker to follow the arch crown.
     if y == wheel_y[0]:
       marker_steps=((-0.28125,1.764),(-0.09375,1.7725),(0.09375,1.7725),(0.28125,1.764))
