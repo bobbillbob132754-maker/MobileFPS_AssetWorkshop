@@ -532,3 +532,17 @@
 - **Result:** The viewer loaded the saved GLB at a 390×844 viewport with device scale factor 2; canvas was 780×1688. Front, side, rear and top view captures succeeded. Orbit and zoom captures also succeeded. Reported page errors, console errors, failed requests and HTTP errors were all empty. Opened matching Before and After phone captures for side, front and top. The front arches are visible on both sides; rear view and top view show no obvious unintended change.
 - **Important limit:** This is a GitHub-hosted Chromium/SwiftShader phone-size simulation, not a physical Android GPU, display or touch test.
 - **Status:** Browser/model check passed. The front-fender geometry remains an unapproved draft, not published.
+
+
+## 1 January 2027 — Bundled Issue 16 body-shape draft (build pending)
+
+- **User approval:** User approved the combined rear-arch and hood/front-nose preview pass on a fresh branch. This remains an unapproved draft and must not be published.
+- **Branch/base:** `preview/issue16-bundled-body-shape-pass-2027-01-01`, created from `preview/issue16-blender-draft-render-speed-2027-01-01`. The root reference `1798806197771.jpg` was carried forward unchanged (blob `3042bf2b18c07c372ed838627cbb30baf1cbe5f1`).
+- **Rear arch source edit:** In `tools/build_issue16_blender_car.py`, the rear fender outer contour was changed from a 13-point rounded contour to an 8-point angular stepped contour. The inner contour and shell width/position were retained. This affects both rear arches through the existing mirrored-side loop. Rear wheels and tyres were not edited. No rear bumper, diffuser or taillight source was edited. Rear reference constraints: use only side/top for arch judgement; do not infer hidden rear-end shapes.
+- **Hood/front-nose source edit:** Hood panel half-widths changed 1.60/1.55/1.42/1.27 to 1.50/1.43/1.27/1.10; hood top heights taper 1.42/1.39/1.34/1.23 to 1.42/1.38/1.30/1.17. The raised centre spine was narrowed and lowered toward the nose. Nose upper step changed from width 2.52, Y 3.58, Z 1.17, height 0.24 to width 2.28, Y 3.62, Z 1.12, height 0.20. Existing front arch helper and geometry were not edited. Lighting/material definitions and colours were not edited.
+- **Render workflow edit:** Added this exact preview branch to the Blender workflow's push trigger and changed the default draft list to `side,front,front-three-quarter,rear-three-quarter,top`. EEVEE remains at 32 samples; draft dimensions remain 1280×922.
+- **Commits:** Builder `cab9b4ff42fbb342a611393e27ee3f39c74d3e6e`; workflow `1253290519d4edb9282c99a290c68955c129c3a9`.
+- **Build status:** Not yet run. The available GitHub Actions connector does not expose a workflow-dispatch action. Push-triggered run lookup returned no runs for either source commit, so no render, GLB, or comparison PNG is claimed. Do not start a second run or assume success.
+- **Checks not performed:** Blender execution; 5 image dimensions; wheel clearance; front/side/top proportions; both-side symmetry; hood-to-arch joins/gaps; uncropped reference framing; comparison PNG; interactive preview; phone/device rendering. No visual approval.
+- **Preservation:** No main, checkpoint, protected GLB, live site, lighting, or colour edits. Not published.
+- **Next:** Obtain a supported way to start the branch's Blender workflow, then inspect the five renders and build/open the comparison PNG before presenting the candidate.
