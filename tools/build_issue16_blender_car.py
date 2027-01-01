@@ -383,7 +383,16 @@ cube("Ground",(0,0,-.22),(200,200,.2),floor,0)
 scene=bpy.context.scene
 scene.render.engine='BLENDER_EEVEE'
 scene.eevee.taa_render_samples=32
-scene.render.resolution_x=2000; scene.render.resolution_y=1440; scene.render.resolution_percentage=100
+# Drafts render fewer pixels; final checks retain the original full resolution.
+render_mode = os.environ.get("ISSUE16_RENDER_MODE", "draft").strip().lower()
+if render_mode not in {"draft", "final"}:
+    raise RuntimeError("ISSUE16_RENDER_MODE must be 'draft' or 'final'")
+if render_mode == "final":
+    scene.render.resolution_x, scene.render.resolution_y = 2000, 1440
+else:
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 922
+scene.render.resolution_percentage = 100
+
 scene.render.image_settings.file_format='PNG'
 scene.render.image_settings.color_mode='RGBA'
 scene.render.film_transparent=False
@@ -417,17 +426,34 @@ views=[
  ("rear-three-quarter",(-10,-11,7),(0,0,1.2)),
  ("top",(0,0,16),(0,0,0)),
 ]
-for name,loc,target in views:
+# Select only the views requested for this draft. Final checks always render all seven.
+all_view_names = [entry[0] for entry in views]
+if render_mode == "final":
+    selected_view_names = set(all_view_names)
+else:
+    requested = os.environ.get(
+        "ISSUE16_RENDER_VIEWS",
+        "side,opposite-side,rear,rear-three-quarter,top"
+    )
+    selected_view_names = {name.strip() for name in requested.split(",") if name.strip()}
+    unknown = selected_view_names - set(all_view_names)
+    if unknown:
+        raise RuntimeError("Unknown Issue 16 render view(s): " + ", ".join(sorted(unknown)))
+    if not selected_view_names:
+        raise RuntimeError("Draft render needs at least one view in ISSUE16_RENDER_VIEWS")
+selected_views = [(name, loc, target) for name, loc, target in views if name in selected_view_names]
+for name,loc,target in selected_views:
     cam.location=loc; cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
     cam_data.ortho_scale=11.2 if name!="top" else 13.0
     scene.render.filepath=os.path.join(OUT,f"{name}.png")
     bpy.ops.render.render(write_still=True)
+print(f"ISSUE16_RENDER_MODE={render_mode}; resolution={scene.render.resolution_x}x{scene.render.resolution_y}; views={','.join(name for name,_,_ in selected_views)}")
 
 # Save native editable Blender asset with a useful opening camera.
 cam.location=(10,11,7); cam.rotation_euler=(Vector((0,0,1.2))-cam.location).to_track_quat('-Z','Y').to_euler()
 scene.camera=cam
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
-expected = [os.path.join(OUT, f"{v}.png") for v in ("front-three-quarter","side","opposite-side","front","rear","rear-three-quarter","top")]
+expected = [os.path.join(OUT, f"{name}.png") for name,_,_ in selected_views]
 expected.append(os.path.join(OUT,"issue-16-blue-purple-voxel-car.blend"))
 missing = [p for p in expected if not os.path.isfile(p) or os.path.getsize(p) == 0]
 if missing:
