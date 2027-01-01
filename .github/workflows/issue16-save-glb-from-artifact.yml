@@ -35,7 +35,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import struct
-          path = Path("downloaded/issue16-car.glb")
+          path = Path("downloaded/issue-16-blue-purple-blender-draft/issue16-car.glb")
           data = path.read_bytes()
           if len(data) < 10000 or data[:4] != b"glTF":
               raise SystemExit("The downloaded GLB is missing or invalid.")
@@ -47,7 +47,7 @@ jobs:
 
       - name: Save only the verified preview GLB
         run: |
-          cp downloaded/issue16-car.glb src/issue16-car.glb
+          cp downloaded/issue-16-blue-purple-blender-draft/issue16-car.glb src/issue16-car.glb
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/issue16-car.glb
