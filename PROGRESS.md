@@ -485,3 +485,15 @@
 - **Preservation:** No car files or images were changed in response to this confirmation. No main, live site, checkpoint or protected GLB changes.
 - **Published:** No.
 - **Next:** Wait for the user's next specific task or approval before changing the car.
+
+
+## Issue 16 hood-only shape pass — 1 January 2027
+
+- **Goal:** Lower and taper the hood only. Keep fenders, fascia, lighting and colours unchanged.
+- **Preview branch:** `preview/issue-16-blue-purple-blender-car-hood-low-slope-2027-01-01`, based on the joined-front-fascia draft. No main, live site, checkpoint or protected GLB changes.
+- **Shape change:** Replaced the flat rectangular hood with a solid four-section panel that slopes down towards the nose and narrows towards the front. Lowered and tapered the centre spine; lowered the dark vents, ribs and side pulse details to follow the new hood surface. No fender source lines or fascia source lines were changed.
+- **Source commit:** `be828b180a0f65e3b86c2b50271d1872048941ba`; source blob `00606e791e922c253f661fa8a50f4d5ee5b49c92`.
+- **Viewer workflow diagnosis:** Run [53134869757](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53134869757) loaded the model but failed at a Playwright screenshot with `Timeout 30000ms exceeded`. The setup, Chromium install and local server steps completed. The saved workflow was amended (not recreated): phone screenshot timeout increased to 90 seconds, animations disabled for captures, and extra desktop screenshots removed. Workflow fix commit: `e0fa5b1860df737a9b9e30e24405d8c480dcc454`.
+- **Build/test runs:** Blender build [53135624663](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53135624663) and repaired viewer check [53135606590](https://github.com/bobbillbob132754-maker/MobileFPS_AssetWorkshop/actions/runs/53135606590) were started automatically. Both were still in progress at this log update; no successful render or visual comparison is claimed yet.
+- **Not checked yet:** Opened hood after-render images, matching Issue 16 front/side/top reference overlays, full model regression, phone-sized screenshot appearance, orbit/zoom result, real Android device. The fresh GLB and viewer check depend on the running workflows.
+- **Status:** Hood edit is an unapproved draft; not published. Fenders untouched. Wait for build and viewer workflow results before presenting it as a completed preview.
