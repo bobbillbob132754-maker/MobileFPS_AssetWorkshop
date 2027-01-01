@@ -761,5 +761,6 @@ missing = [p for p in expected if not os.path.isfile(p) or os.path.getsize(p) ==
 if missing:
     raise RuntimeError("Missing Blender outputs: " + ", ".join(missing))
 print("ISSUE16_BLENDER_BUILD_COMPLETE: " + ", ".join(os.path.basename(p) for p in expected))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from issue16_geometry_report import report_scene
 report_scene("AFTER", os.path.join(OUT,"geometry_report_AFTER.json"))
