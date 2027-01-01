@@ -2,7 +2,7 @@ name: Issue 16 comparison PNG
 on:
   push:
     branches:
-      - "preview/issue16-bundled-body-shape-pass-2027-01-01"
+      - "preview/issue16-front-fender-hood-blend-2027-01-01"
     paths:
       - ".github/workflows/issue16-comparison.yml"
 permissions:
@@ -18,10 +18,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/issue16-before /tmp/issue16-after
-          curl -fL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/18404179180/zip" -o /tmp/before.zip
-          curl -fL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/18406337762/zip" -o /tmp/after.zip
+          curl -fL --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/18406337762/zip" -o /tmp/before.zip
           unzip -q /tmp/before.zip -d /tmp/issue16-before
-          unzip -q /tmp/after.zip -d /tmp/issue16-after
+          RUN_ID="$(gh run list --workflow "Issue 16 Blender car build" --branch "$GITHUB_REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          test -n "$RUN_ID"
+          gh run download "$RUN_ID" --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-after
           test -s 1798806197771.jpg
           for view in side front front-three-quarter rear-three-quarter top; do
             test -s "/tmp/issue16-before/$view.png"
@@ -91,7 +92,7 @@ jobs:
           row_h = row_header_h + note_h + pair_header_h + image_h + 34
 
           # Top comparison uses three complete images: full top-car crop from the sheet,
-          # plus the before and after top renders. All three are rotated 180 degrees.
+          # plus the before and after top renders. Reference is rotated 90° CCW; renders are rotated 180° so all point front-first in the same direction.
           # Find the coloured TOP car automatically inside the upper half of the sheet.
           # This avoids guessed pixel crops that could cut the car off.
           from PIL import ImageChops
@@ -107,7 +108,7 @@ jobs:
           pad_x, pad_y = 55, 42
           crop_box = (max(0, bx1-pad_x), max(0, by1-pad_y),
                       min(ref.width, bx2+pad_x), min(ref.height//2, by2+pad_y))
-          top_crop = top_half.crop(crop_box).rotate(180, expand=True)
+          top_crop = top_half.crop(crop_box).rotate(90, expand=True)
           print(f"TOP reference crop bounds: {crop_box}; full car must remain inside.")
           top_w = (W - 2*margin - 2*gap)//3
           top_h = round(top_w * 922 / 1280)
@@ -144,10 +145,10 @@ jobs:
               centered_panel(canvas, a, x2, y, pair_w, image_h)
               y += image_h + 34
 
-          header(canvas, "TOP SHAPE — REFERENCE, BEFORE AND AFTER ALL ROTATED 180°", margin, y, W-2*margin, row_header_h, 32)
+          header(canvas, "TOP SHAPE — REFERENCE ROTATED 90° CCW; BEFORE AND AFTER ROTATED 180°", margin, y, W-2*margin, row_header_h, 32)
           y += row_header_h
           x_positions = [margin, margin+top_w+gap, margin+2*(top_w+gap)]
-          titles = ["REFERENCE — TOP SHAPE (180°)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
+          titles = ["REFERENCE — TOP SHAPE (90° CCW)", "BEFORE — TOP (180°)", "AFTER — TOP (180°)"]
           imgs = [
               top_crop,
               Image.open(before / "top.png").convert("RGB").rotate(180),
