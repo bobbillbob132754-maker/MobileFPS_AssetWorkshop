@@ -107,17 +107,37 @@ for x in (-1.0,1.0):
     cube("Hood dark vent",(x*.88,2.48,1.49),(.28,.98,.06),blue_dark,.02)
     for j in range(4):
         cube("Hood vent rib",(x*.88,2.05+j*.25,1.53),(.30,.045,.03),graphite,.006)
-# Nose wedge steps and front light panels.
+# Nose wedge steps and front light panels. Front width and grille width stay fixed.
 cube("Nose upper step",(0,3.58,1.17),(2.52,.58,.24),blue_hi,.055)
 cube("Front fascia",(0,3.94,.98),(3.18,.28,.48),blue_dark,.04)
 cube("Front grille",(0,3.99,.92),(1.35,.08,.25),graphite,.02)
+
+# Broad, mirrored blue cheek plates create the reference's V-shaped front.
+def front_cheek(name, side):
+    points=[(side*.42,1.36),(side*1.48,1.12),(side*1.48,.91),(side*.42,1.04)]
+    if side < 0:
+        points.reverse()
+    y_front=4.17
+    y_back=4.00
+    verts=[(x,y_front,z) for x,z in points]+[(x,y_back,z) for x,z in points]
+    faces=[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]
+    mesh=bpy.data.meshes.new(name+" mesh")
+    mesh.from_pydata(verts,[],faces); mesh.materials.append(blue_hi); mesh.update()
+    obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
+    bevel=obj.modifiers.new("Soft voxel plate edges","BEVEL"); bevel.width=.025; bevel.segments=1
+    return obj
+
+front_cheek("Front V cheek plate left", -1)
+front_cheek("Front V cheek plate right", 1)
+
 for x in (-1.25,1.25):
     cube("Front corner bumper",(x*.92,4.0,.76),(.68,.28,.24),blue,.035)
     side=1 if x>0 else -1
-    for k in range(4):
-        lx=side*(1.18-k*.13); lz=1.10+k*.055
-        cube("Front magenta pixel headlight",(lx,4.105,lz),(.18,.065,.075),pink,.009)
-        cube("Headlight inner pixel",(lx,4.15,lz+.025),(.11,.025,.026),white,.005)
+    # Five overlapping light blocks form a longer stepped pink-white bar.
+    for k in range(5):
+        lx=side*(.68+k*.16); lz=.88-k*.018
+        cube("Front magenta stepped headlight",(lx,4.205,lz),(.23,.07,.095),pink,.012)
+        cube("Headlight inner pixel",(lx,4.255,lz+.018),(.145,.025,.038),white,.006)
     cube("Front blue canard",(x*1.42,4.18,.52),(.68,.26,.10),blue_hi,.02)
 cube("Front centre badge",(0,4.18,1.22),(.26,.055,.22),pink,.025)
 
