@@ -22,6 +22,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
+      - name: Prepare build output directory
+        run: mkdir -p build-output
       - name: Build and export tower GLB
         run: |
           blender --background --factory-startup --python-exit-code 1 --python tools/build_guard_tower.py
