@@ -998,3 +998,6 @@ v14 knight: SubD quad cages + bmesh panel details (inset/recess) + procedural No
 v14 knight box 2: SubD 2-level smooth dome helmet with curved crest and soft brow/cheeks/ear discs; SubD 2-level torso + ab bands + bmesh recessed pec/rib panels + diamond core; procedural grunge PBR.
 
 v14 knight box 3: SubD curved pauldron shells + bmesh panelled layers, SubD forearm/upper arm, convex grid kite shield with rim/border/wood, SubD legs/knees/boots, SubD waist + shaped tabard and tassets.
+
+
+v14 knight box 4: SubD wavy cape + slim hem, SubD pack/flap/straps, SubD rune sword with curved blade, wide guard/gems/pommel; v14 build script imports v14_* modules; cached Blender 4.2.0 workflow, 32 samples 600x750, 5 views.

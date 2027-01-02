@@ -1,0 +1,92 @@
+name: Hero knight v14 Blender build
+
+on:
+  push:
+    branches:
+      - "preview/hero-knight-v14-2027-01-02"
+    paths:
+      - "tools/build_hero_knight_v14.py"
+      - "tools/v14_*.py"
+      - ".github/workflows/hero-knight-v14-blender.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: hero-knight-v14-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-4.2.0-linux-x64
+
+      - name: Download Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
+          mkdir -p blender
+          tar -xf blender.tar.xz -C blender --strip-components=1
+          rm blender.tar.xz
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libice6 libegl1 libgomp1
+
+      - name: Show Blender version
+        run: blender/blender --version
+
+      - name: Build export and render hero knight v14
+        run: |
+          mkdir -p build-output
+          blender/blender --background --factory-startup --python-exit-code 1 --python tools/build_hero_knight_v14.py
+          test -s build-output/hero_knight_v14.glb
+
+      - name: Save build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hero-knight-v14-build
+          path: |
+            build-output/hero_knight_v14.glb
+            build-output/preview_front.png
+            build-output/preview_back.png
+            build-output/preview_side.png
+            build-output/preview_threeq.png
+            build-output/preview_closeup.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Save previews to branch
+        if: always()
+        run: |
+          if ls build-output/preview_*.png >/dev/null 2>&1; then
+            mkdir -p previews/hero-knight-v14
+            cp build-output/preview_*.png previews/hero-knight-v14/
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add previews/hero-knight-v14
+            if ! git diff --cached --quiet; then
+              git commit -m "Save hero knight v14 previews [skip ci]"
+              for i in 1 2 3; do
+                git fetch origin preview/hero-knight-v14-2027-01-02
+                git rebase FETCH_HEAD || git rebase --abort
+                if git push origin HEAD:refs/heads/preview/hero-knight-v14-2027-01-02; then
+                  break
+                fi
+                sleep 5
+              done
+            fi
+          fi
