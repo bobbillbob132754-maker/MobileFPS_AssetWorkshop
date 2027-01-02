@@ -15,10 +15,15 @@
     "file": "assets/knight_walk_game_lowpoly.glb.gz",
     "spawn": [-10, 0, -7],
     "walkAnimation": "walk",
+    "triangles": 5083,
+    "vertices": 2798,
     "simplifiedFrom": "knight_walk.glb",
     "originalSourceEdited": false
   },
   "performanceTargetFPS": 30,
+  "playerTriangleCount": 5083,
+  "playerFileBytes": 198696,
+  "playerGzipBytes": 95289,
   "renderSettings": {
     "pixelRatioCap": 1.25,
     "antialias": true,
