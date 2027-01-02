@@ -951,3 +951,14 @@
 v11 gear import fix: added prism; previous run failed NameError prism
 
 v11 workflow switched to cached official Blender 4.2.0 tarball; apt Blender install was too slow/hung; avoids python3-numpy issue.
+
+
+## 2 January 2027 — Hero knight V11 Blender build result
+
+- **Branch:** `preview/hero-knight-v11-2027-01-02`; GitHub Actions run #3 (`53318884647`) completed successfully on source commit `577d9054fb2ed8912e3e08552509537ea917ee14`.
+- **Build result:** `OBJECT_COUNT=238`; `FINAL_TRIANGLE_COUNT=44808`; `GLB_BYTES=1904332`; `RENDER_RESULT=OK`.
+- **Workflow checks:** Cached official Blender setup, build/export/render, artifact upload, and preview-save steps all completed successfully.
+- **Artifact:** `hero-knight-v11-build`, artifact ID `18474061902`; uploaded archive size 4,185,923 bytes.
+- **Preview files:** Confirmed all five PNGs exist on this branch under `previews/hero-knight-v11/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
+- **Visual review:** Renders were generated and saved, but have not yet been opened and visually inspected against the supplied reference. V11 remains an unapproved preview.
+- **Protection:** Only this progress record was updated after the successful run. No changes to main, car, guard tower, or V1–V10 branches.
