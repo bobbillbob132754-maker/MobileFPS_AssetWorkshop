@@ -992,3 +992,5 @@ v12 knight workflow: cached Blender 4.2.0, reuses build_hero_knight_v11.py; 32 s
 v13 knight smooth rebuild: SubSurf curved shells (no Weighted Normal on curves), soft_box rounded plates, curved grid shield_mesh; helmet/chest/legs/arms rebuilt smooth.
 
 v13 knight box 2: smooth SubSurf dome helmet, rounded soft_box brow/cheeks/chin/back, single clean crest; smooth SubSurf torso and chest, rounded pec/rib/collar plates, removed bolt-on core studs, rounder core frame.
+
+v14 knight: SubD quad cages + bmesh panel details (inset/recess) + procedural Noise roughness/bump PBR materials; curved shells; free Blender/GitHub workflow.
