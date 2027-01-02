@@ -811,3 +811,15 @@
 - **Artifact:** hero-knight-build was not uploaded because the artifact step was skipped. No preview images were saved to the branch.
 - **Visual review:** Not possible; there are no renders to inspect, and the original knight reference sheet is still only attached to its earlier conversation, not present on this branch. No visual match is claimed.
 - **Next:** Stop here. No script or workflow edits were made after the failed run; wait for a separately authorised fix.
+
+
+## 2 January 2027 — Hero knight preview render fix and build result
+
+- **Code change:** In tools/build_hero_knight.py, changed only scene.cycles.use_denoising from True to False. No other script line or workflow file was changed for this fix.
+- **Commit:** 9fa272b13b21d1ff1181828a75ab20bdf83d9c60.
+- **Actions:** Hero knight Blender build run #2 (53231723090) passed. Blender install, build/export/render, artifact upload and preview-save steps all completed successfully.
+- **Build output:** OBJECT_COUNT=112; FINAL_TRIANGLE_COUNT=5542; GLB_BYTES=466584; RENDER_RESULT=OK.
+- **Artifact:** hero-knight-build exists (3,942,476 bytes uploaded artifact archive).
+- **Preview files:** Confirmed all four files are saved on this branch under previews/hero-knight/: preview_front.png, preview_back.png, preview_side.png and preview_threeq.png.
+- **Protection:** No changes to main, the guard tower branch, the car project or approved assets. The one-line render fix is the only source change in this task.
+- **Status:** Unapproved preview; no merge or publication.
