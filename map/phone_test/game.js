@@ -10,7 +10,7 @@ const movePad = $('movePad'), stick = $('stick'), lookZone = $('lookZone');
 
 let CHUNK_SIZE = 48, LOAD_RADIUS = 1;
 const CHUNK_FILES = new Map();
-const SPAWN = new THREE.Vector3(-10, 0, -7);
+const SPAWN = new THREE.Vector3(-5.7, 0, -18);
 
 function showError(message) {
   errorEl.textContent = message;
@@ -116,8 +116,9 @@ async function addChunk(key, url, x, z) {
     if (!object.isMesh) return;
     object.frustumCulled = true;
     const hasColors = !!object.geometry.attributes.color;
+    const sourceColor = object.material?.color ? object.material.color.clone() : new THREE.Color(0x858c88);
     object.material = new THREE.MeshToonMaterial({
-      color: hasColors ? 0xffffff : 0x858c88,
+      color: hasColors ? 0xffffff : sourceColor,
       vertexColors: hasColors,
       gradientMap: toonGradient,
       side: THREE.DoubleSide,
