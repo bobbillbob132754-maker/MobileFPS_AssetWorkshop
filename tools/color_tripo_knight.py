@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 
 GLB = "knight warrior 3d model.glb"
 OUT = "build-output"
-DEC_GLB = os.path.join(OUT, "tripo_knight_v17_color.glb")
+DEC_GLB = os.path.join(OUT, "tripo_knight_v18_color.glb")
 os.makedirs(OUT, exist_ok=True)
 if not os.path.isfile(GLB):
     raise RuntimeError("GLB missing")
@@ -104,38 +104,67 @@ GLC= mat_pbr("V16 glow core",   (0.35, 0.80, 1.0),     0.0, 0.15, 0.25, use_nois
 ALL = [S, SB, SD, C, TC, TN, L, LD, BR, WD, BK, GL, GLC]
 NAME_TO_IDX = {m.name: i for i, m in enumerate(ALL)}
 
-def assign_name(x, y, z):
+def assign_name(x, y, z, nx, ny, nz):
+    # Base / plinth
     if z < 0.10:
         return "V16 dark"
+
+    # Back cape (MUST run before z < 0.72 so lower flared hem stays cloth)
+    cape_w = 0.46 - 0.12 * max(0.0, (z - 0.48) / 0.86)
+    if y > 0.10 and 0.36 < z < 1.34 and abs(x) < cape_w and ny > -0.15:
+        return "V16 cloth"
+
+    # Boots / ankles
     if z < 0.28:
         return "V16 steel" if (y < -0.15 and z > 0.13) else "V16 leather"
+
+    # Front tabard & waist belt (continuous banner + clean round buckle)
+    if 0.48 < z < 1.13 and y < -0.02 and ny < 0.15:
+        if 0.96 < z < 1.12 and abs(x) < 0.28:
+            bd = math.sqrt(x * x + (z - 1.04) ** 2)
+            if bd < 0.085 and y < -0.12:
+                return "V16 bright"
+            return "V16 leather"
+        if abs(x) < 0.19 and z <= 0.96:
+            return "V16 tan" if (abs(x) > 0.135 and z > 0.62) else "V16 tabard"
+
+    # Greaves / legs
     if z < 0.72:
         if abs(x) > 0.16:
             return "V16 leather" if z < 0.38 else "V16 steel"
         return "V16 cloth"
-    if y > 0.12 and z < 1.38 and abs(x) < 0.48:
-        return "V16 tan" if z < 0.30 else "V16 cloth"
-    if 0.62 < z < 1.16 and y < -0.02 and abs(x) < 0.20:
-        if z > 1.06:
-            return "V16 bright" if (abs(x) < 0.06 and y < -0.14) else "V16 leather"
-        return "V16 tan" if (abs(x) > 0.13 or z < 0.76) else "V16 tabard"
-    if y > 0.08 and -0.34 < x < -0.08 and 1.28 < z < 1.72:
+
+    # Sword on back (shifted past helmet x < -0.31 so helmet back stays steel)
+    if y > 0.12 and 1.28 < z < 1.72 and -0.40 < x < -0.08:
         return "V16 bright"
-    if y > 0.14 and -0.38 < x < -0.14 and 1.72 <= z < 2.12:
+    if y > 0.12 and 1.72 <= z < 2.02 and -0.52 < x < -0.31:
         return "V16 leather"
-    if x > 0.42 and 0.62 < z < 1.48 and y < 0.18:
+    if y > 0.12 and z >= 2.02 and -0.60 < x < -0.34:
+        return "V16 bright"
+
+    # Shield on left side (x > 0.52 keeps upper arm steel; ny < -0.10 keeps wood back clean)
+    if x > 0.52 and 0.62 < z < 1.48 and y < 0.20:
         d = math.sqrt((x - 0.62) ** 2 + (z - 1.02) ** 2)
-        return "V16 bright" if d < 0.13 else "V16 wood"
-    if abs(x) > 0.32 and 0.72 < z < 1.02:
+        if d < 0.13 and ny < -0.10:
+            return "V16 bright"
+        return "V16 wood"
+
+    # Forearms / gloves & steel upper arms
+    if abs(x) > 0.32 and 0.72 < z < 1.00:
         return "V16 leather"
-    if abs(x) > 0.24 and 1.02 <= z < 1.82:
+    if abs(x) > 0.24 and 1.00 <= z < 1.82:
         return "V16 steel"
-    if abs(x) < 0.34 and 1.16 < z < 1.76:
+
+    # Torso / chest plate
+    if abs(x) < 0.34 and 1.13 < z < 1.76:
         return "V16 steel"
-    if z >= 1.76 and abs(x) < 0.28:
-        if y < -0.10 and 1.82 < z < 1.90 and abs(x) < 0.13:
+
+    # Helmet & raised eye cavity
+    if z >= 1.76 and abs(x) < 0.32:
+        if y < -0.12 and ny < -0.15 and 1.88 < z < 1.96 and abs(x) < 0.14:
             return "V16 black"
         return "V16 steel"
+
     return "V16 steel"
 
 for o in meshes:
@@ -167,42 +196,88 @@ for o in meshes:
     dec_total += len(o.data.loop_triangles)
 print(f"DEC_TRIS={dec_total}")
 
-for o in meshes:
+for idx_m, o in enumerate(meshes):
+    bmin = Vector((1e9, 1e9, 1e9))
+    bmax = Vector((-1e9, -1e9, -1e9))
+    for c in o.bound_box:
+        w = o.matrix_world @ Vector(c)
+        for i in range(3):
+            bmin[i] = min(bmin[i], w[i])
+            bmax[i] = max(bmax[i], w[i])
+    print(f"PART_{idx_m}={o.name} MIN=({bmin.x:.3f},{bmin.y:.3f},{bmin.z:.3f}) MAX=({bmax.x:.3f},{bmax.y:.3f},{bmax.z:.3f})")
     o.data.materials.clear()
     for m in ALL:
         o.data.materials.append(m)
     mw = o.matrix_world
+    rot_m = mw.to_3x3()
     for p in o.data.polygons:
         wc = mw @ p.center
-        p.material_index = NAME_TO_IDX[assign_name(wc.x, wc.y, wc.z)]
+        wn = (rot_m @ p.normal).normalized()
+        p.material_index = NAME_TO_IDX[assign_name(wc.x, wc.y, wc.z, wn.x, wn.y, wn.z)]
 
 def add_glow_inserts():
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=0.048, location=(0.0, -0.22, 1.46))
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+
+    def ray_front(x, z, fallback_y, label):
+        hit, loc, norm, idx, obj, mat = bpy.context.scene.ray_cast(
+            depsgraph, Vector((x, -2.5, z)), Vector((0.0, 1.0, 0.0))
+        )
+        if hit:
+            print(f"RAY_{label}=({loc.x:.4f},{loc.y:.4f},{loc.z:.4f}) N=({norm.x:.3f},{norm.y:.3f},{norm.z:.3f})")
+            return loc
+        print(f"RAY_{label}=MISS fallback_y={fallback_y}")
+        return Vector((x, fallback_y, z))
+
+    inserts = []
+
+    # 1. Chest core (tall crystal oval snapped onto hex chest bezel)
+    core_loc = ray_front(0.0, 1.46, -0.32, "CORE")
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=24, ring_count=16, radius=0.050,
+        location=(0.0, core_loc.y - 0.008, 1.46)
+    )
     core = bpy.context.object
-    core.name = "v17_glow_chest_core"
-    core.scale = (1.0, 0.38, 1.0)
+    core.name = "v18_glow_chest_core"
+    core.scale = (0.95, 0.35, 1.15)
     core.data.materials.append(GLC)
+    for p in core.data.polygons:
+        p.use_smooth = True
+    inserts.append(core)
 
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=0.062, location=(0.62, -0.10, 1.02))
+    # 2. Shield boss (pulled slightly proud so surrounding mesh doesn't clip)
+    boss_loc = ray_front(0.62, 1.02, -0.14, "BOSS")
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=24, ring_count=16, radius=0.056,
+        location=(0.62, boss_loc.y - 0.018, 1.02)
+    )
     boss = bpy.context.object
-    boss.name = "v17_glow_shield_boss"
-    boss.scale = (1.0, 0.35, 1.0)
+    boss.name = "v18_glow_shield_boss"
+    boss.scale = (1.0, 0.36, 1.0)
     boss.data.materials.append(GL)
+    for p in boss.data.polygons:
+        p.use_smooth = True
+    inserts.append(boss)
 
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -0.20, 1.86))
-    visor = bpy.context.object
-    visor.name = "v17_glow_visor"
-    visor.scale = (0.16, 0.03, 0.032)
-    visor.data.materials.append(GLC)
+    # 3. Twin slanted glowing eyes inside sculpted helmet eye cavities
+    for side, sgn in (("L", -1.0), ("R", 1.0)):
+        eloc = ray_front(sgn * 0.075, 1.915, -0.22, f"EYE_{side}")
+        bpy.ops.mesh.primitive_cube_add(
+            size=1.0,
+            location=(sgn * 0.075, eloc.y - 0.012, 1.915)
+        )
+        eye = bpy.context.object
+        eye.name = f"v18_glow_eye_{side}"
+        eye.scale = (0.078, 0.024, 0.022)
+        eye.rotation_euler = (0.0, sgn * -0.18, 0.0)
+        eye.data.materials.append(GLC)
+        inserts.append(eye)
 
-    inserts = [core, boss, visor]
     for o in inserts:
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
-        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-        for p in o.data.polygons:
-            p.use_smooth = True
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     return inserts
 
 glow_inserts = add_glow_inserts()
