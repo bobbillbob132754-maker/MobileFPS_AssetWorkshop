@@ -898,3 +898,8 @@
 - Added exact `tools/v8_arms.py` and `tools/v8_gear.py` as the two missing Box 6 files. No build or render run yet.
 
 - v8 knight big rebuild: lofted shaped torso/legs/waist, sculpted rounded helmet with crest/brow/T-visor, layered dome pauldrons, curved kite shield with thick rim, wavy cape + hem, detailed sword; fast review render 24 samples 600x750, 5 views incl. closeup.
+
+
+## 2 January 2027 — Hero knight v10 rebuild start
+
+- Created `preview/hero-knight-v10-2027-01-02` from the latest V8 branch head. Added the exact supplied `tools/v10_lib.py` and `tools/v10_mesh.py` modules. V10 is an unapproved rebuild preview; no build or render has been run yet.
