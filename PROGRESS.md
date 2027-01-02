@@ -876,3 +876,8 @@
 - Applied the exact E1–E5 edits to the V5 modules and build script; every old block matched exactly once.
 - Committed all source edits and this progress entry together in one commit. No workflow created; build and render checks remain pending.
 - Status: Unapproved v6 preview. All other branches remain unchanged.
+
+
+## 2 January 2027 — Hero knight v6 build
+
+- v6 knight fast review build: darker leather/wood/steel, cyan glow, shaped tabard border, fixed lower shield rivets, cape lining hem, flatter pauldron domes; render 24 samples 600x750 for speed.
