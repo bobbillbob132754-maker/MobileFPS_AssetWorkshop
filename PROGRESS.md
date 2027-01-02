@@ -1034,3 +1034,4 @@ v15 box 2: smooth dome helmet + proud curved crest + V-brow + narrow cyan eye sl
 Tripo knight experiment: branch + inspect script + cached workflow ready; GLB to be uploaded by user via GitHub web (12,128,448 bytes, SHA256 716fe6f980ec49a359a648d4a55fa3b5065c6cd396105f3f8da101053aa53cd9) at experiment/tripo-knight/knight_warrior.glb; upload commit triggers workflow.
 Tripo knight inspect: GLB is at branch root knight warrior 3d model.glb; script path fixed; rerun triggered.
 Tripo knight inspect: GLB at branch root; script path fixed; rerun triggered.
+v16 Tripo colour pass upgraded: procedural PBR (noise roughness + bump + edge wear via Layer Weight), compositor Fog Glow bloom, tinted studio lights, glow zones (chest core, eyes, shield boss, sword, buckle) per-face + inserts, decimate ~45k with cleared custom normals + smooth shading, Standard view + exposure -0.4, denoise ON.
