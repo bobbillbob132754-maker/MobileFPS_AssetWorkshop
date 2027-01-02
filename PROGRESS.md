@@ -930,3 +930,10 @@
 - Created `preview/hero-knight-v11-2027-01-02` from V10 commit `eb5b4a08cac1664b6ae6ae91e19beda207e408c4`.
 - Added exact `tools/v11_lib.py` in Box 1 and exact `tools/v11_mesh.py`, `tools/v11_helmet.py`, and `tools/v11_waist.py` in Box 2. All four V11 source files are committed together with this progress update. Build and render checks remain pending.
 - V11 is an unapproved preview. Main, car, guard tower and V1–V10 branches remain unchanged.
+
+## 2 January 2027 — Hero knight V11 rebuild progress
+
+- Added exact `tools/v11_torso.py`, `tools/v11_legs.py`, and `tools/v11_arms.py` as Box 3 of the V11 rebuild.
+- Updated this progress record in the same commit as the three source files.
+- Build and render checks remain pending; V11 is still an unapproved preview.
+- No changes to main, car, guard tower, or V1–V10 branches.
