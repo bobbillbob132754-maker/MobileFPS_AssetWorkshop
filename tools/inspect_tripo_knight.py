@@ -3,7 +3,7 @@ import os
 import traceback
 from mathutils import Vector
 
-GLB = "experiment/tripo-knight/knight_warrior.glb"
+GLB = "knight warrior 3d model.glb"
 OUT_DIR = "build-output"
 DEC_OUT = os.path.join(OUT_DIR, "tripo_knight_decimated.glb")
 os.makedirs(OUT_DIR, exist_ok=True)

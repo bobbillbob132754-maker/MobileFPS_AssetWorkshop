@@ -7,7 +7,7 @@ on:
     paths:
       - "tools/inspect_tripo_knight.py"
       - ".github/workflows/tripo-knight-inspect.yml"
-      - "experiment/tripo-knight/**"
+      - "*.glb"
   workflow_dispatch:
 
 concurrency:

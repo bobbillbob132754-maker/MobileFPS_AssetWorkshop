@@ -1032,3 +1032,4 @@ v15 knight: dark satin steel grunge roughness only; crisp plates shade-smooth + 
 v15 box 2: smooth dome helmet + proud curved crest + V-brow + narrow cyan eye slits; smooth torso + crisp V-pec plates with rims + V ridge + diamond core frame, cleaned studs.
 
 Tripo knight experiment: branch + inspect script + cached workflow ready; GLB to be uploaded by user via GitHub web (12,128,448 bytes, SHA256 716fe6f980ec49a359a648d4a55fa3b5065c6cd396105f3f8da101053aa53cd9) at experiment/tripo-knight/knight_warrior.glb; upload commit triggers workflow.
+Tripo knight inspect: GLB is at branch root knight warrior 3d model.glb; script path fixed; rerun triggered.
