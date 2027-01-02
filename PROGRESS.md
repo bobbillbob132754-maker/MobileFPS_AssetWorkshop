@@ -923,3 +923,10 @@
 - Confirmed all five PNG previews exist on this branch under `previews/hero-knight-v10/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
 - Build artifact: `hero-knight-v10-build` (artifact ID 18471697017).
 - V10 remains an unapproved preview; visual review against the supplied reference is still outstanding.
+
+
+## 2 January 2027 — Hero knight v11 rebuild start
+
+- Created `preview/hero-knight-v11-2027-01-02` from V10 commit `eb5b4a08cac1664b6ae6ae91e19beda207e408c4`.
+- Added exact `tools/v11_lib.py` as Step 1A. No other V11 source file has been added yet; build and render checks remain pending.
+- V11 is an unapproved preview. Main, car, guard tower and V1–V10 branches remain unchanged.
