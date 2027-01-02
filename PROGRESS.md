@@ -996,3 +996,5 @@ v13 knight box 2: smooth SubSurf dome helmet, rounded soft_box brow/cheeks/chin/
 v14 knight: SubD quad cages + bmesh panel details (inset/recess) + procedural Noise roughness/bump PBR materials; curved shells; free Blender/GitHub workflow.
 
 v14 knight box 2: SubD 2-level smooth dome helmet with curved crest and soft brow/cheeks/ear discs; SubD 2-level torso + ab bands + bmesh recessed pec/rib panels + diamond core; procedural grunge PBR.
+
+v14 knight box 3: SubD curved pauldron shells + bmesh panelled layers, SubD forearm/upper arm, convex grid kite shield with rim/border/wood, SubD legs/knees/boots, SubD waist + shaped tabard and tassets.
