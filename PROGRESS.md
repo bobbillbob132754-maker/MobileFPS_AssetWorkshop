@@ -801,3 +801,13 @@
 - **Build target:** Export build-output/hero_knight.glb; report object and triangle counts; render front, back, side and three-quarter PNG previews; save artifact hero-knight-build and copy previews into previews/hero-knight/.
 - **Checks:** Source/workflow have been committed and pushed. GitHub Actions build, export, render, artifact upload and visual comparison are pending; no pass or visual match is claimed yet.
 - **Approval:** This is an unapproved preview. Do not merge, publish or change the knight further without user review.
+
+
+### Hero knight build result — 2 January 2027
+
+- **Actions:** Run #1 (53231440021) failed in the build/export/render step after the GLB export, during the first Cycles preview render.
+- **Successful output:** 112 mesh objects; 5,542 triangles (below the 8,000 limit); exported GLB 466,584 bytes.
+- **Failure:** Blender reported "Build without OpenImageDenoiser". RENDER_RESULT=FAILED; no preview PNGs were produced.
+- **Artifact:** hero-knight-build was not uploaded because the artifact step was skipped. No preview images were saved to the branch.
+- **Visual review:** Not possible; there are no renders to inspect, and the original knight reference sheet is still only attached to its earlier conversation, not present on this branch. No visual match is claimed.
+- **Next:** Stop here. No script or workflow edits were made after the failed run; wait for a separately authorised fix.
