@@ -50,6 +50,8 @@ jobs:
             git add previews/hero-knight-v2
             if ! git diff --cached --quiet; then
               git commit -m "Save hero knight v2 previews [skip ci]"
+              git fetch origin preview/hero-knight-v2-2027-01-02
+              git rebase origin/preview/hero-knight-v2-2027-01-02
               git push origin HEAD:refs/heads/preview/hero-knight-v2-2027-01-02
             fi
           fi
