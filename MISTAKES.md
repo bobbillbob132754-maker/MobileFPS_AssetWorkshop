@@ -584,3 +584,12 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Action:** Stopped using the VTK render window. A separate software preview renderer was used for the comparison image. VTK remains used only for mesh decimation in the character simplifier.
 - **Limit:** The software preview is not a real Three.js/WebGL or Android render. The browser and phone render still need to be checked.
 - **Prevention:** Do not repeat the failed VTK render-window route; use a separate validated rendering path for preview work.
+
+
+## 2 January 2027 — First grid chunk preview cannot yet be deployed
+
+- **What happened:** The playable phone page source and performance HUD were committed to the new preview branch, but its two required GLB assets (the chunk and simplified knight) remained only in the working container. No online preview URL could be created from the committed source alone.
+- **Cause:** The available GitHub text-file action accepts UTF-8 text only. A binary blob can be created through a base64 path, but the full binary transfer was not completed in this session.
+- **Action:** Kept the binary assets locally and recorded their exact sizes and hashes. Did not deploy an incomplete page or claim that it runs. No source was copied to main or the live site.
+- **Prevention:** Before the next deployment attempt, establish a verified way to upload the two binary files (or a supported binary-artifact workflow), then fetch them back and verify their hashes before creating a preview deployment.
+- **Not a phone/render failure:** No browser or physical phone performance run was started; the missing online model files are the blocker.
