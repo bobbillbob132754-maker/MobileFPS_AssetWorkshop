@@ -903,3 +903,6 @@
 ## 2 January 2027 — Hero knight v10 rebuild start
 
 - Created `preview/hero-knight-v10-2027-01-02` from the latest V8 branch head. Added the exact supplied `tools/v10_lib.py` and `tools/v10_mesh.py` modules. V10 is an unapproved rebuild preview; no build or render has been run yet.
+
+
+- Added exact `tools/v10_helmet.py` and `tools/v10_waist.py` as Box 2 of the V10 rebuild. No build or render has been run yet.
