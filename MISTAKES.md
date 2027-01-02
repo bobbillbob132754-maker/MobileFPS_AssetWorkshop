@@ -593,3 +593,13 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Action:** Kept the binary assets locally and recorded their exact sizes and hashes. Did not deploy an incomplete page or claim that it runs. No source was copied to main or the live site.
 - **Prevention:** Before the next deployment attempt, establish a verified way to upload the two binary files (or a supported binary-artifact workflow), then fetch them back and verify their hashes before creating a preview deployment.
 - **Not a phone/render failure:** No browser or physical phone performance run was started; the missing online model files are the blocker.
+
+
+## Hero knight preview render failure — 2 January 2027
+
+- **What happened:** GitHub Actions run 53231440021 (run #1 on preview/hero-knight-blender-2027-01-02) built and exported the hero knight GLB, then failed during the first Cycles preview render. Blender reported: "Build without OpenImageDenoiser". The workflow's build step exited with code 1.
+- **What passed:** Blender installation completed; the script created 112 mesh objects, counted 5,542 triangles (below the 8,000 limit), and exported a non-empty GLB of 466,584 bytes.
+- **What failed:** Rendering stopped before any of the four PNG previews were saved. The artifact upload step was skipped; no hero-knight-build artifact exists. No preview PNGs were committed.
+- **Cause:** The Ubuntu Blender package used by this workflow was built without OpenImageDenoiser, while the supplied script enables Cycles denoising. This is an environment/build capability mismatch, not a NumPy/export failure.
+- **Action:** No script or workflow changes were made after the failure. Do not claim a successful preview or visual comparison. Any future repair must be separately authorised and should use a render path supported by the installed Blender build.
+- **Prevention:** Check renderer feature availability before enabling a denoiser in headless CI; verify both GLB export and all four image outputs before treating the run as passed.
