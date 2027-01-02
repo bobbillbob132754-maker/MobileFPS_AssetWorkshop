@@ -823,3 +823,13 @@
 - **Preview files:** Confirmed all four files are saved on this branch under previews/hero-knight/: preview_front.png, preview_back.png, preview_side.png and preview_threeq.png.
 - **Protection:** No changes to main, the guard tower branch, the car project or approved assets. The one-line render fix is the only source change in this task.
 - **Status:** Unapproved preview; no merge or publication.
+
+
+## 2 January 2027 — Hero knight v2 build setup
+
+- **New branch:** `preview/hero-knight-v2-2027-01-02`, created from `preview/hero-knight-blender-2027-01-02`. The v1 knight branch remains unchanged.
+- **Added exactly as supplied:** `tools/build_hero_knight_v2.py` and `.github/workflows/hero-knight-v2-blender.yml`. No edits were made to either file after adding them.
+- **Workflow:** Push-triggered Blender build, GLB export, four preview renders, artifact upload and preview-save step. Artifact name: `hero-knight-v2-build`.
+- **Checks:** The workflow has been pushed and its Actions run is pending/being monitored. Build counts, render result, artifact and preview files are not yet verified.
+- **Protection:** No changes to main, the v1 knight branch, forest guard tower branch, old car project or approved assets.
+- **Status:** Unapproved v2 preview. No second fix or script/workflow edit is authorised.
