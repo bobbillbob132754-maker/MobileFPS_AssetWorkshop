@@ -749,3 +749,17 @@
 - **Stopped:** no additional Blender/Actions run after two workflow failures. First failure: escaped token expression (HTTP 401). Second failure: composer assumed 2576×1401 rather than the actual 2576×1449. Both are recorded in `MISTAKES.md` on the preview branch.
 - **Not checked:** front render/width, opposite side, full validation tools, hidden clearances and physical phone display. Comparison PNG was not committed to the branch because the automated comparison step failed; the local picture is provided in the task response.
 - **Approval:** unapproved preview only. No main, checkpoint, protected GLB, rear bumper/diffuser/taillights, lighting or colour changes; no merge or publication.
+
+
+## 2 January 2027 — Forest military base stage-one layout and blockout
+
+- **User approval:** Medium-to-large forest military base; hybrid build method. Show top-down layout and plain blockout with the unchanged knight_walk.glb for scale, then stop. Later show one finished building and one forest patch before expanding the rest. Phone performance matters; report triangle count and file size at each stage. Use a new preview branch and leave main, live site, checkpoint, protected GLB and car branch untouched.
+- **New branch:** preview/forest-military-base-layout-blockout-2027-01-02, created from ai-notes at base commit 54db411b4949f1d590c137ce1c183e4191565acb. The car preview branch was not changed.
+- **Draft footprint:** 160 × 140 units. Inner security area about 92 × 84 units. Command building central; barracks south; garage west; support building east; landing area north-east; main gate south; woodland around the outer edge.
+- **Character scale:** Loaded the user's supplied knight_walk.glb as a scene reference without editing its source file. Measured height is 1.7998 units (about 1.8). The scene copy is placed at the south entrance for scale.
+- **Stage-one blockout measurements:** 7,320 map triangles including repeated tree instances; 127,085 character triangles; 134,405 total. Exported GLB size 2,371,312 bytes (about 2.37 MB). Three reusable low-poly tree shapes are instanced around the forest edge.
+- **Preview outputs created locally:** forest_military_base_topdown_stage1.png (142,587 bytes) and forest_military_base_blockout_stage1.png (233,236 bytes). The GLB is forest_military_base_stage1_blockout.glb (2,371,312 bytes). These local outputs were inspected, but the binary GLB and PNGs have not been uploaded to the Git branch because the available GitHub file-write action accepts UTF-8 text only. Do not claim they are stored in the branch.
+- **Checked:** Reopened the exported GLB with Trimesh; confirmed 389 scene instances, 134,405 triangles, 127,085 triangles in the character, and the exported file size. Opened both preview images. Corrected the gate-side fence gap, road approach, tree crown orientation/height, and character placement before final local export.
+- **Not checked:** Blender headless build/validation, game-engine import, collisions, player navigation, full terrain intersections, phone FPS, and real device memory use. No state_summary.json exists for this map stage.
+- **Approval:** Layout and blockout are unapproved. No finished building or finished forest patch has been started. Stop for user review.
+- **Protection:** No changes to main, live site, checkpoint, protected GLB, or car preview branch. The original character file was not edited.
