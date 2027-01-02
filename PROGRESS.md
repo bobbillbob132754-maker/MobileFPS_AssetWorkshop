@@ -973,3 +973,6 @@ v11 workflow switched to cached official Blender 4.2.0 tarball; apt Blender inst
 
 
 v12 knight box 2: stronger V chest + diamond corner trim, raised gorget, 4-layer sloped angular pauldrons with top plate and 3 rivets, elbow points, forearm ridge, shield thicker rim + dark inner border + 6 rivets, cape to mid-calf, bigger pack, bigger rune sword with pommel cap.
+
+
+v12 knight workflow: cached Blender 4.2.0, reuses build_hero_knight_v11.py; 32 samples 600x750; previews saved to previews/hero-knight-v12/
