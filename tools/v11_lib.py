@@ -3,8 +3,8 @@ import math
 import os
 from mathutils import Vector, Matrix
 
-OUT = "build-output/hero_knight_v12.glb"
-COL = "08_characters_hero_knight_v12"
+OUT = "build-output/hero_knight_v13.glb"
+COL = "08_characters_hero_knight_v13"
 os.makedirs("build-output", exist_ok=True)
 
 for n in ("Cube", "Camera", "Light"):
@@ -38,9 +38,9 @@ def mat(name, c, m=0.0, r=0.6, e=0.0):
         b.inputs["Emission Strength"].default_value = e
     return x
 
-S = mat("V11 steel", (0.15, 0.18, 0.22), 0.85, 0.58)
-SB = mat("V11 bright", (0.27, 0.31, 0.36), 0.88, 0.44)
-SD = mat("V11 dark", (0.028, 0.036, 0.05), 0.7, 0.6)
+S = mat("V11 steel", (0.15, 0.18, 0.22), 0.88, 0.48)
+SB = mat("V11 bright", (0.27, 0.31, 0.36), 0.90, 0.38)
+SD = mat("V11 dark", (0.028, 0.036, 0.05), 0.75, 0.55)
 C = mat("V11 cloth", (0.03, 0.033, 0.04), 0.0, 0.96)
 TC = mat("V11 tabard", (0.06, 0.065, 0.075), 0.0, 0.93)
 L = mat("V11 leather", (0.065, 0.032, 0.014), 0.0, 0.82)

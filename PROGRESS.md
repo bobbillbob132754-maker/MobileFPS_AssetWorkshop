@@ -987,3 +987,6 @@ v12 knight workflow: cached Blender 4.2.0, reuses build_hero_knight_v11.py; 32 s
 - **Preview files:** Confirmed all five PNGs exist on this branch under `previews/hero-knight-v12/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
 - **Visual review:** Previews were generated and saved but have not yet been opened and visually inspected against the supplied reference. V12 remains an unapproved preview.
 - **Protection:** No changes to main, car, guard tower, or V1–V11 branches.
+
+
+v13 knight smooth rebuild: SubSurf curved shells (no Weighted Normal on curves), soft_box rounded plates, curved grid shield_mesh; helmet/chest/legs/arms rebuilt smooth.
