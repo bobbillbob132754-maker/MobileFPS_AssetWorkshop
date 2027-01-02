@@ -949,3 +949,5 @@
 - Confirmed `previews/hero-knight-v11/` does not exist on the branch; none of the five PNG previews were saved.
 - V11 remains an unapproved preview. The build failure is recorded; no source files were changed as part of this check.
 v11 gear import fix: added prism; previous run failed NameError prism
+
+v11 workflow switched to cached official Blender 4.2.0 tarball; apt Blender install was too slow/hung; avoids python3-numpy issue.
