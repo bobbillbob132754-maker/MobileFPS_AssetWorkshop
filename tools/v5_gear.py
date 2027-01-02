@@ -5,8 +5,7 @@ from v5_helpers import box, cyl, sph, cape_mesh, prism
 
 # Wavy cloth cape + tan lining + shoulder clasps
 cape_mesh("cape_outer", 0.62, 0.78, 0.98, (0, 0.265, 0.52), C, folds=5, amp=0.032, thick=0.022, rot=(0.10, 0, 0))
-cape_mesh("cape_inner", 0.54, 0.70, 0.86, (0, 0.235, 0.56), TN, folds=5, amp=0.025, thick=0.018, rot=(0.09, 0, 0))
-box("cape_trim", (0, 0.335, 0.505), (0.78, 0.04, 0.065), TN, 0.015, 3, (0.10, 0, 0))
+cape_mesh("cape_inner", 0.56, 0.80, 0.92, (0, 0.245, 0.50), TN, folds=5, amp=0.025, thick=0.018, rot=(0.10, 0, 0))
 for s in (-1, 1):
     box("cape_clasp", (s * 0.305, -0.14, 1.73), (0.085, 0.11, 0.06), LD, 0.018, 3)
     box("cape_stud", (s * 0.305, -0.20, 1.73), (0.038, 0.022, 0.038), BR, 0.008, 2)

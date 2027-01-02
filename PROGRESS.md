@@ -868,3 +868,11 @@
 ## 2 January 2027 — Hero knight v5
 
 - v5 knight: 8k cap removed; split into small modules (v5_lib, v5_helpers, v5_body1-3, v5_gear); smooth 3-seg bevels, dome helmet/pauldrons, wavy cape, curved kite shield, fingers, detailed sword.
+
+
+## 2 January 2027 — Hero knight v6 edits
+
+- Created `preview/hero-knight-v6-2027-01-02` from the latest `preview/hero-knight-v5-2027-01-02` head.
+- Applied the exact E1–E5 edits to the V5 modules and build script; every old block matched exactly once.
+- Committed all source edits and this progress entry together in one commit. No workflow created; build and render checks remain pending.
+- Status: Unapproved v6 preview. All other branches remain unchanged.

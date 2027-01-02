@@ -48,12 +48,12 @@ def render():
     scn = bpy.context.scene
     scn.render.engine = "CYCLES"
     scn.cycles.device = "CPU"
-    scn.cycles.samples = 96
+    scn.cycles.samples = 24
     scn.cycles.use_adaptive_sampling = True
-    scn.cycles.adaptive_threshold = 0.015
+    scn.cycles.adaptive_threshold = 0.03
     scn.cycles.use_denoising = False
-    scn.render.resolution_x = 720
-    scn.render.resolution_y = 900
+    scn.render.resolution_x = 600
+    scn.render.resolution_y = 750
     scn.render.image_settings.file_format = "PNG"
 
     w = bpy.data.worlds.get("V5World") or bpy.data.worlds.new("V5World")
