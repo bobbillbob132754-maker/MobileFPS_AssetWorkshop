@@ -105,5 +105,18 @@
     "vehicles",
     "extra buildings",
     "additional chunks"
-  ]
+  ],
+  "game_knight": {
+    "file": "knight_walk_game_mobile.glb.gz",
+    "vertices": 2798,
+    "triangles": 5083,
+    "file_bytes": 198696,
+    "gzip_bytes": 95289,
+    "animation": "walk",
+    "skin_count": 1,
+    "node_count": 15,
+    "source_original_unchanged": true
+  },
+  "combined_map_and_character_triangles": 13761,
+  "compressed_model_assets_bytes": 144065
 }
