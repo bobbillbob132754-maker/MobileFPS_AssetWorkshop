@@ -779,3 +779,15 @@
 - **Visual comparison:** Created and inspected `map/previews/forest_grid_chunk_01_reference_comparison.webp`, putting the supplied reference beside the current chunk preview. The current chunk is a functional style blockout with toon palette/ink outlines, but it is visibly much simpler than the painted target image. Do not describe it as matching the target's finished visual quality.
 - **Not checked:** Actual phone FPS, physical Android GPU/touch behaviour, in-browser WebGL load, animation playback on the phone, collision accuracy and memory use. The comparison screenshot is a software-rendered preview, not a screenshot from the phone app. The 30 FPS goal is not yet proven.
 - **Review gate:** Stop at this one chunk. The user must open the phone test and check the rolling 30-second low FPS. Do not create more chunks until the one-chunk result meets at least 30 FPS on the user's phone and the user approves the visual result.
+
+
+## 2 January 2027 — Forest guard tower Blender build
+
+- **User approval:** Method B, Blender with a Python script. New isolated branch based on `preview/forest-grid-chunk-01-playable-2027-01-02`. No changes to main, existing assets or the older car project.
+- **Branch:** `preview/forest-guard-tower-blender-2027-01-02`.
+- **Files added:** `tools/build_guard_tower.py` and `.github/workflows/forest-guard-tower-blender.yml`.
+- **Approved code fixes:** Front and rear cabin lower walls use Z=4.62; every bevel sets `use_clamp_overlap = True`; the script reuses the named collection if it already exists.
+- **Build workflow:** Runs Blender headless, applies modifiers by converting selected tower objects to mesh, exports `build-output/forest_guard_tower.glb`, calculates and prints the final triangle count, and uploads the GLB as a 14-day Actions artifact.
+- **Testing:** Not yet run. Triangle count, GLB file size and export success remain unverified until the GitHub Actions job completes.
+- **Approval:** Script and workflow were approved by the user for this isolated test. The resulting model has not yet been visually reviewed or approved.
+- **Protection:** No changes to main, the previous grid chunk, existing assets or the older car project. No merge or publication.
