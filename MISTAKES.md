@@ -634,3 +634,11 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Correction:** No more runs were started. The comparison PNG already saved on the branch was opened and visually checked. The run-count mistake is recorded here and in PROGRESS.md.
 - **Prevention:** When using a branch/path-triggered workflow, make all trigger and script edits in one commit. After updating the branch, check the exact commit's workflow runs and allow the event list to settle before any further workflow-file commit. Never add a second trigger commit just because the first run is not immediately visible.
 - **Impact:** Both jobs used the same speed-fix script and 10-minute job cap. No further geometry or asset edits were made. The duplicate execution was unintended and is not to be repeated.
+
+
+## 2 January 2027 — Five-reference shape workflow did not start
+
+- **What happened:** The new isolated workflow `.github/workflows/issue16-five-reference-shape-build.yml` was added to `preview/issue16-five-view-shape-rebuild-2027-01-01`. The workflow endpoint reported it as active, but two checks for runs returned no workflow runs. No Blender job started.
+- **Why:** The exact cause is not established. The available GitHub connector exposes workflow reads and run inspection, but no workflow-dispatch action. The repository default branch is `main`; changing it to register/enable another workflow would violate the user's explicit instruction not to touch main.
+- **Fix/status:** Stopped without retrying or changing main. No render, GLB export or comparison was produced. Ask for an approved way to start the workflow before continuing.
+- **Prevention:** Before preparing another build workflow, confirm that its trigger can run from the permitted preview branch without requiring edits to main. Do not treat an active workflow file as proof that a run started.
