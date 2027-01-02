@@ -854,3 +854,12 @@
 - **Commit plan:** Script, workflow and this progress entry are being committed together so the branch push starts one build run.
 - **Checks:** Exact text replacements were verified before writing. Blender build, triangle count, render result, artifact and four preview PNGs remain pending the Actions run.
 - **Status:** Unapproved v3 preview. No merge or publication.
+
+### Hero knight v3 Blender build result — 2 January 2027
+
+- **Branch:** `preview/hero-knight-v3-2027-01-02`.
+- **Actions:** Hero knight v3 Blender build run #1 (`53235224214`) completed successfully. Blender install, build/export/render, artifact upload and preview-save steps all passed.
+- **Build output:** OBJECT_COUNT=117; FINAL_TRIANGLE_COUNT=5504; GLB_BYTES=477980; RENDER_RESULT=OK.
+- **Preview files:** Confirmed all four PNGs exist on this branch under `previews/hero-knight-v3/`: `preview_front.png`, `preview_back.png`, `preview_side.png` and `preview_threeq.png`.
+- **Artifact:** `hero-knight-v3-build` (ID `18440435895`).
+- **Status:** Successful, unapproved v3 preview. Visual review against the supplied reference remains outstanding; no merge or publication.
