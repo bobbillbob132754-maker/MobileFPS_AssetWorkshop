@@ -7,18 +7,28 @@
     {
       "id": "0,0",
       "file": "assets/chunk_00_00.glb.gz",
-      "boundsXZ": [-24, 24, -24, 24],
+      "boundsXZ": [
+        -24,
+        24,
+        -24,
+        24
+      ],
       "description": "Gate, wall modules, watch tower, road, hangar shell, yard props, reusable trees and rocks"
     }
   ],
   "player": {
-    "file": "assets/knight_walk_game_lowpoly.glb.gz",
-    "spawn": [-10, 0, -7],
+    "file": "assets/knight_walk_game_mobile.glb.gz",
+    "spawn": [
+      -5.7,
+      0,
+      -18
+    ],
     "walkAnimation": "walk",
     "triangles": 5083,
     "vertices": 2798,
     "simplifiedFrom": "knight_walk.glb",
-    "originalSourceEdited": false
+    "originalSourceEdited": false,
+    "spawnHeadingRadians": 0
   },
   "performanceTargetFPS": 30,
   "playerTriangleCount": 5083,
