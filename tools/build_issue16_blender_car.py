@@ -708,6 +708,8 @@ state_summary = {
     "retained_rear_badge_exhaust_unchanged": True,
     "retained_rear_parts": protected_names,
     "excluded_roof_addons": sorted(excluded_roof_addons),
+    "reference_shape_inputs": ["car_left.png", "car_right.png", "car_front.png", "car_rear.png", "car_top.png"],
+    "reference_roles": {"side_views": "length_and_height", "front_rear": "body_width", "top": "plan_shape_cross_check"},
 }
 with open(os.path.join(OUT, "state_summary.json"), "w", encoding="utf-8") as handle:
     json.dump(state_summary, handle, separators=(",", ":"))
