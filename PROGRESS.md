@@ -792,3 +792,12 @@
 - **Deployment blocker:** The chunk GLB and compact knight GLB exist locally but have not been uploaded to the GitHub preview branch. The GitHub text-file action cannot upload binary files; the alternative blob route needs the full base64 content and was not completed. A working online page therefore has **not** been deployed and no phone URL exists yet. Do not give the user a made-up URL or describe the page as working.
 - **Phone test status:** No physical phone test has taken place. Actual FPS, touch behaviour, browser WebGL load, animation playback, collisions and memory use remain unverified. The 30 FPS goal is not proven.
 - **Review gate:** Do not create more chunks. The next technical step is to solve binary asset hosting/upload, then deploy the phone test and verify the live page can load both models. The user must test the rolling 30-second low FPS and approve the visual result before any expansion.
+
+
+## 2 January 2027 — Hero knight Blender build preview
+
+- **New branch:** preview/hero-knight-blender-2027-01-02, created directly from preview/forest-grid-chunk-01-playable-2027-01-02 at f4a374ec713302ff6e325c4cb507dea75d4ee056.
+- **Added:** tools/build_hero_knight.py and .github/workflows/hero-knight-blender.yml, using the exact contents supplied by the user. No existing script, workflow, car asset, guard tower branch or main-branch file was changed.
+- **Build target:** Export build-output/hero_knight.glb; report object and triangle counts; render front, back, side and three-quarter PNG previews; save artifact hero-knight-build and copy previews into previews/hero-knight/.
+- **Checks:** Source/workflow have been committed and pushed. GitHub Actions build, export, render, artifact upload and visual comparison are pending; no pass or visual match is claimed yet.
+- **Approval:** This is an unapproved preview. Do not merge, publish or change the knight further without user review.
