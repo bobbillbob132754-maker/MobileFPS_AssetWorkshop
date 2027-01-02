@@ -793,3 +793,12 @@
 - **Protection:** No changes to main, the previous grid chunk, existing assets or the older car project. No merge or publication.
 
 - **Workflow adjustment:** Added a separate `Prepare build output directory` step running `mkdir -p build-output` before the Blender build. The workflow has not been run; this change does not establish export success.
+
+
+## 2 January 2027 — Guard tower NumPy dependency verification
+
+- **Workflow state:** The requested python3-numpy package was already present in .github/workflows/forest-guard-tower-blender.yml on this branch (commit ae25060cbf78cf0b2a4583b8f228d1e89bf376dc); no workflow edit was needed or made in this task.
+- **Latest completed run:** Forest guard tower Blender build run #3 (53229393199) passed. Blender install, build/export and artifact upload steps all completed successfully.
+- **Output:** FINAL_TRIANGLE_COUNT=1408; GLB_BYTES=122104.
+- **Artifact:** forest-guard-tower-glb exists, uploaded size 10,237 bytes (artifact ZIP).
+- **Task handling:** No changes to the tower build script, main, car project or approved assets. Awaiting the hero knight run separately.
