@@ -38,7 +38,7 @@ def shx(u, d, z):
     return (0.69 + math.cos(YZ) * u + math.sin(YZ) * d, -0.23 + math.sin(YZ) * u - math.cos(YZ) * d, z)
 rim_pts = [(-0.29, 0.38), (0.0, 0.42), (0.29, 0.38), (0.30, 0.16), (0.25, -0.10), (0.14, -0.32), (0.0, -0.47), (-0.14, -0.32), (-0.25, -0.10), (-0.30, 0.16)]
 prism("sh_rim", rim_pts, 0.065, shp(0.0, 1.08), SB, 0.02, 3, (0, 0, YZ))
-wood_local = [(x * 0.90, (z - 1.08) * 0.90) for x, z in rim_pts]
+wood_local = [(x * 0.90, z * 0.90) for x, z in rim_pts]
 prism("sh_wood", wood_local, 0.05, shp(0.03, 1.08), WD, 0.015, 2, (0, 0, YZ))
 for su in (-1, 1):
     box("sh_plank_sd", shx(su * 0.11, 0.055, 1.10), (0.018, 0.012, 0.28), SD, 0, 1, (0, 0, YZ))
