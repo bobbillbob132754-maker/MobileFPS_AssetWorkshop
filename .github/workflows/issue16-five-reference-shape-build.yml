@@ -1,0 +1,136 @@
+name: Issue 16 five-reference plain shape build
+on:
+  push:
+    branches:
+      - "preview/issue16-five-view-shape-rebuild-2027-01-01"
+    paths:
+      - "tools/build_issue16_blender_car.py"
+      - "tools/compose_issue16_five_reference_comparison.py"
+      - ".github/workflows/issue16-five-reference-shape-build.yml"
+permissions:
+  actions: read
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ISSUE16_RENDER_MODE: draft
+      ISSUE16_RENDER_VIEWS: side,opposite-side,front,rear,top
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download the exact saved whole-car cube scene
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/issue16-before
+          gh run download 53210868154 --name issue-16-blue-purple-blender-draft --dir /tmp/issue16-before
+          test -s /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
+          echo "Loaded the saved whole-car scene as the starting scene; it is not edited in place."
+      - name: Verify the five uploaded shape references
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          expected = {
+              "car_front.png": ("620a150d274d87adaadf3a9c2c6605891150776c", (1652, 1280)),
+              "car_left.png": ("84927861b8be23a7399e40adb7837f80f3b42561", (1920, 1024)),
+              "car_right.png": ("7c15f1e7a6e4a9f0e7dde1d76eb0d1925412e701", (1920, 1024)),
+              "car_rear.png": ("0491ce9d1629994e4eb63033a6f651d222307af8", (1652, 1280)),
+              "car_top.png": ("e01b4bbb0691ad81c864aa5be1694563ec0f9725", (1652, 1024)),
+          }
+          import subprocess
+          for name, (blob, size) in expected.items():
+              path = Path(name)
+              if not path.is_file():
+                  raise SystemExit(f"Missing reference: {name}")
+              actual = subprocess.check_output(["git", "hash-object", str(path)], text=True).strip()
+              if actual != blob:
+                  raise SystemExit(f"{name}: Git blob mismatch {actual}")
+              with Image.open(path) as im:
+                  if im.size != size:
+                      raise SystemExit(f"{name}: expected {size}, got {im.size}")
+              print(f"Verified {name}: {size[0]}x{size[1]}, blob {blob}")
+          PY
+      - name: Install Blender and image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender libegl1 python3-pil python3-numpy
+      - name: Build the plain voxel shape and render all five views
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python tools/build_issue16_blender_car.py -- --scene /tmp/issue16-before/issue-16-blue-purple-voxel-car.blend
+          test -s build-output/issue-16-blue-purple-voxel-car.blend
+          for view in side opposite-side front rear top; do
+            test -s "build-output/$view.png"
+          done
+          test -s build-output/camera_orientation.json
+          test -s build-output/state_summary.json
+          test "$(wc -c < build-output/state_summary.json)" -lt 1024
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          for name in ("side", "opposite-side", "front", "rear", "top"):
+              path = Path("build-output") / f"{name}.png"
+              with Image.open(path) as im:
+                  if im.size != (1280, 922) or im.format != "PNG":
+                      raise SystemExit(f"{name}: bad render {im.size} {im.format}")
+              print(f"Verified {name}: 1280x922")
+          PY
+      - name: Export preview GLB on this isolated branch only
+        run: |
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-exit-code 1 --python tools/export_issue16_glb.py
+          test -s src/issue16-car.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          p=Path("src/issue16-car.glb")
+          data=p.read_bytes()
+          if len(data)<10000 or data[:4]!=b"glTF" or struct.unpack("<I",data[8:12])[0]!=len(data):
+              raise SystemExit("Preview GLB header/length check failed.")
+          print(f"Preview GLB valid: {len(data)} bytes.")
+          PY
+      - name: Compose the five reference-to-model pairs
+        run: |
+          python3 tools/compose_issue16_five_reference_comparison.py
+          test -s comparisons/issue16-five-view-shape-reference-comparison.png
+      - name: Save preview GLB and comparison directly to this branch
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/issue16-car.glb comparisons/issue16-five-view-shape-reference-comparison.png
+          if git diff --cached --quiet; then
+            echo "Preview outputs are already current."
+          else
+            git commit -m "Save Issue 16 five-view plain shape preview"
+            pushed=0
+            for attempt in 1 2 3; do
+              git fetch origin "$TARGET_BRANCH"
+              git rebase "origin/$TARGET_BRANCH"
+              if git push origin "HEAD:$TARGET_BRANCH"; then
+                pushed=1
+                break
+              fi
+              git rebase --abort || true
+              echo "Branch moved during save; retrying after fetch/rebase."
+              sleep $((attempt * 2))
+            done
+            test "$pushed" -eq 1
+          fi
+          git fetch origin "$TARGET_BRANCH"
+          git cat-file -e "origin/$TARGET_BRANCH:src/issue16-car.glb"
+          git cat-file -e "origin/$TARGET_BRANCH:comparisons/issue16-five-view-shape-reference-comparison.png"
+          echo "Verified both outputs on $TARGET_BRANCH."
+      - name: Upload renders, summary and comparison even if a later step fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: issue16-five-view-plain-shape-preview
+          path: |
+            build-output/
+            comparisons/issue16-five-view-shape-reference-comparison.png
+          if-no-files-found: warn
+          retention-days: 14
