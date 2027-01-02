@@ -939,3 +939,12 @@
 - No changes to main, car, guard tower, or V1–V10 branches.
 
 - v11 knight rebuild: satin steel, lower sloped pauldrons so head/neck show, sculpted multi-ridge helmet with brow/nasal/cheeks and narrow T-visor, V-shaped chest plates, longer shaped tabard, curved kite shield, cape outer + slim hem, pack and rune sword; fast 32-sample 600x750 render.
+
+
+## 2 January 2027 — Hero knight V11 build result
+
+- GitHub Actions run #1 (53316337888) completed with failure during the Blender build step.
+- Cause: `tools/v11_gear.py` calls `prism(...)` for the blade, but `prism` is not imported in that file. Blender stopped with `NameError: name 'prism' is not defined`.
+- No `OBJECT_COUNT=`, `FINAL_TRIANGLE_COUNT=`, `GLB_BYTES=`, or `RENDER_RESULT=` output was produced. GLB export and renders did not complete.
+- Confirmed `previews/hero-knight-v11/` does not exist on the branch; none of the five PNG previews were saved.
+- V11 remains an unapproved preview. The build failure is recorded; no source files were changed as part of this check.
