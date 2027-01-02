@@ -1,0 +1,35 @@
+name: Forest guard tower Blender build
+
+on:
+  push:
+    branches:
+      - "preview/forest-guard-tower-blender-2027-01-02"
+    paths:
+      - "tools/build_guard_tower.py"
+      - ".github/workflows/forest-guard-tower-blender.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Build and export tower GLB
+        run: |
+          blender --background --factory-startup --python-exit-code 1 --python tools/build_guard_tower.py
+          test -s build-output/forest_guard_tower.glb
+      - name: Save GLB build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: forest-guard-tower-glb
+          path: build-output/forest_guard_tower.glb
+          if-no-files-found: error
+          retention-days: 14
