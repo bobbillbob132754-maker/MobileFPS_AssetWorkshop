@@ -915,3 +915,11 @@
 
 
 - Added exact tools/build_hero_knight_v10.py and .github/workflows/hero-knight-v10-blender.yml as Box 6 of the V10 rebuild. v10 knight full rebuild: rounded lofted helmet with crest/brow/T-visor, rounded lofted torso/legs/forearms, sculpted layered dome pauldrons, curved kite shield with thick rim and boss gem, wavy cape with separate hem, detailed sword; workflow adds concurrency + fetch-depth 0 + push retry to prevent preview-save race; render 32 samples 600x750, 5 views. Build and render checks are pending the Actions run; V10 remains an unapproved preview.
+
+## 2 January 2027 — Hero knight v10 build result
+
+- GitHub Actions run #1 (53313332010) completed successfully. Blender build/export, five renders, artifact upload, and preview save to the V10 branch all passed.
+- Verified build output: OBJECT_COUNT=239; FINAL_TRIANGLE_COUNT=44692; GLB_BYTES=2374124; RENDER_RESULT=OK.
+- Confirmed all five PNG previews exist on this branch under `previews/hero-knight-v10/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
+- Build artifact: `hero-knight-v10-build` (artifact ID 18471697017).
+- V10 remains an unapproved preview; visual review against the supplied reference is still outstanding.
