@@ -562,3 +562,25 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Prevention:** Check the literal workflow YAML for stray backslashes before running; read exact image dimensions from the PNG rather than guessing them.
 - **Stop:** No third Blender/Actions run was started after the two failed workflow runs.
 - **Impact:** No changes to main, checkpoint, protected GLB, rear bumper/diffuser/taillights, lighting or colours. Test/validation tools were not run.
+
+
+## 2 January 2027 — Forest map preview and first grid-chunk test notes
+
+### Earlier stage-two camera render was not usable
+- **What happened:** The first toon-camera blockout render framed the base too far away, and a broad ground slab hid much of the building view.
+- **Cause:** The first camera framing and floor treatment were not suitable for the supplied over-the-shoulder reference angle.
+- **Action:** Discarded that image, tightened the view and rebuilt the first grid chunk separately. Do not use the earlier stage-two image as the style comparison.
+- **Prevention:** Check a close player-height camera facing the gate/tower/hangar before adding detail, and keep the ground surface from covering the important silhouettes.
+
+### Static GLB export removed the knight's walk animation
+- **What happened:** An earlier static scene export path retained visible geometry but did not retain the source knight's skeleton animation.
+- **Cause:** Exporting a static Trimesh scene is not equivalent to preserving a skinned glTF character.
+- **Fix:** The game copy was simplified by changing mesh data while retaining the original GLB document's skin, joint, weight, inverse-bind and animation structures. The separate output was checked for a skin and the `walk` clip. The original GLB was not changed.
+- **Prevention:** Keep character simplification separate from static map export; verify the exported GLB still has a skin, joints, weights and the named animation before using it.
+
+### VTK render window failed twice
+- **What happened:** Two attempts to use a VTK render window ended with exit status 11, including the alternate EGL attempt.
+- **Cause:** Not established. This was a render-window/tool failure; it does not prove the geometry is faulty.
+- **Action:** Stopped using the VTK render window. A separate software preview renderer was used for the comparison image. VTK remains used only for mesh decimation in the character simplifier.
+- **Limit:** The software preview is not a real Three.js/WebGL or Android render. The browser and phone render still need to be checked.
+- **Prevention:** Do not repeat the failed VTK render-window route; use a separate validated rendering path for preview work.
