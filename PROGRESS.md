@@ -1025,3 +1025,6 @@ download.blender.org returned 403 on hosted runner; fixed by fallback loop acros
 - **Preview files:** Confirmed all five PNGs exist on this branch under `previews/hero-knight-v14/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
 - **Visual review:** Previews were generated and saved but have not yet been opened and visually inspected against the supplied reference. V14 remains an unapproved preview.
 - **Protection:** Only this progress record was updated after the successful run. No changes to main, car, guard tower, or V1–V13.
+
+
+v15 knight: dark satin steel grunge roughness only; crisp plates shade-smooth + bevel harden normals + weighted normal; SubD only on curved shells; curved fan shield helper; 70/20/10 cleanup.
