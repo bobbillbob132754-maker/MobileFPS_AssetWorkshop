@@ -896,3 +896,5 @@
 - Added exact `tools/v8_helmet.py` as Box 6 of the V8 rebuild. No build or render run yet.
 
 - Added exact `tools/v8_arms.py` and `tools/v8_gear.py` as the two missing Box 6 files. No build or render run yet.
+
+- v8 knight big rebuild: lofted shaped torso/legs/waist, sculpted rounded helmet with crest/brow/T-visor, layered dome pauldrons, curved kite shield with thick rim, wavy cape + hem, detailed sword; fast review render 24 samples 600x750, 5 views incl. closeup.

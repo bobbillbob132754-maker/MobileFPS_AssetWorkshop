@@ -1,0 +1,59 @@
+name: Hero knight v8 Blender build
+
+on:
+  push:
+    branches:
+      - "preview/hero-knight-v8-2027-01-02"
+    paths:
+      - "tools/build_hero_knight_v8.py"
+      - "tools/v8_*.py"
+      - ".github/workflows/hero-knight-v8-blender.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+      - name: Build export and render hero knight v8
+        run: |
+          mkdir -p build-output
+          blender --background --factory-startup --python-exit-code 1 --python tools/build_hero_knight_v8.py
+          test -s build-output/hero_knight_v8.glb
+      - name: Save build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hero-knight-v8-build
+          path: |
+            build-output/hero_knight_v8.glb
+            build-output/preview_front.png
+            build-output/preview_back.png
+            build-output/preview_side.png
+            build-output/preview_threeq.png
+            build-output/preview_closeup.png
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save previews to branch
+        if: always()
+        run: |
+          if ls build-output/preview_*.png >/dev/null 2>&1; then
+            mkdir -p previews/hero-knight-v8
+            cp build-output/preview_*.png previews/hero-knight-v8/
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add previews/hero-knight-v8
+            if ! git diff --cached --quiet; then
+              git commit -m "Save hero knight v8 previews [skip ci]"
+              git fetch origin preview/hero-knight-v8-2027-01-02
+              git rebase origin/preview/hero-knight-v8-2027-01-02
+              git push origin HEAD:refs/heads/preview/hero-knight-v8-2027-01-02
+            fi
+          fi
