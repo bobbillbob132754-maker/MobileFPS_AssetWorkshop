@@ -844,3 +844,13 @@
 - **Preview files:** Confirmed all four PNGs exist on this branch under `previews/hero-knight-v2/`: `preview_front.png`, `preview_back.png`, `preview_side.png` and `preview_threeq.png`.
 - **Protection:** The v2 workflow preview-save race fix was the only authorised change for this run; the v2 build script was not changed. No changes to main, v1 knight, guard tower, car project or approved assets.
 - **Status:** Successful, unapproved v2 preview. No merge or publication; visual review against the supplied reference remains outstanding.
+
+
+## 2 January 2027 — Hero knight v3 build setup
+
+- **New branch:** `preview/hero-knight-v3-2027-01-02`, created from the completed v2 branch at `bb64cf8584b3feaac69f298a26987068b67fc170`. The v2, v1, guard tower and car branches remain separate and unchanged.
+- **Script:** Copied `tools/build_hero_knight_v2.py` to `tools/build_hero_knight_v3.py`. Applied only the four requested edits: output GLB name, collection name, exact shield block replacement and exact cape block replacement. All four old blocks were found exactly once before replacement.
+- **Workflow:** Added `.github/workflows/hero-knight-v3-blender.yml` with the supplied workflow content, including NumPy installation and fetch/rebase before the preview push.
+- **Commit plan:** Script, workflow and this progress entry are being committed together so the branch push starts one build run.
+- **Checks:** Exact text replacements were verified before writing. Blender build, triangle count, render result, artifact and four preview PNGs remain pending the Actions run.
+- **Status:** Unapproved v3 preview. No merge or publication.
