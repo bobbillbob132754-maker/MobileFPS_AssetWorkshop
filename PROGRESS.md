@@ -833,3 +833,14 @@
 - **Checks:** The workflow has been pushed and its Actions run is pending/being monitored. Build counts, render result, artifact and preview files are not yet verified.
 - **Protection:** No changes to main, the v1 knight branch, forest guard tower branch, old car project or approved assets.
 - **Status:** Unapproved v2 preview. No second fix or script/workflow edit is authorised.
+
+
+## 2 January 2027 — Hero knight v2 Blender build result
+
+- **Branch:** `preview/hero-knight-v2-2027-01-02`.
+- **Actions:** Hero knight v2 Blender build run #2 (`53234362150`) completed successfully. Blender build/export/render, artifact upload and preview-save steps all passed.
+- **Build output:** `OBJECT_COUNT=118`; `FINAL_TRIANGLE_COUNT=5548`; `GLB_BYTES=481944`; `RENDER_RESULT=OK`.
+- **Artifact:** `hero-knight-v2-build` uploaded successfully (artifact ID `18440346104`).
+- **Preview files:** Confirmed all four PNGs exist on this branch under `previews/hero-knight-v2/`: `preview_front.png`, `preview_back.png`, `preview_side.png` and `preview_threeq.png`.
+- **Protection:** The v2 workflow preview-save race fix was the only authorised change for this run; the v2 build script was not changed. No changes to main, v1 knight, guard tower, car project or approved assets.
+- **Status:** Successful, unapproved v2 preview. No merge or publication; visual review against the supplied reference remains outstanding.
