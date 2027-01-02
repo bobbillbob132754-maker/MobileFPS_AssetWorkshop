@@ -11,3 +11,6 @@ Open the deployed test on an Android phone in Chrome.
 This is only chunk 0,0 (48 × 48 units). The one-chunk load radius is enabled, but no neighbouring chunk assets exist yet. Movement is clamped at the tile boundary. Do not add more chunks until the user confirms that the first chunk performs at 30 FPS or better and approves the visuals.
 
 The app loads Three.js 0.160.0 from jsDelivr, so an internet connection is required. The original knight_walk.glb remains unchanged. The game copy is simplified and retains its skeleton and walk animation.
+
+
+Mobile player copy: 5,083 triangles, 198,696 bytes raw and 95,289 bytes gzip. The copy retains the 15-node skeleton and the `walk` clip. The original file remains unchanged.
