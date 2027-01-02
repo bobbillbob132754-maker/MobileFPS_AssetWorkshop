@@ -1030,3 +1030,5 @@ download.blender.org returned 403 on hosted runner; fixed by fallback loop acros
 v15 knight: dark satin steel grunge roughness only; crisp plates shade-smooth + bevel harden normals + weighted normal; SubD only on curved shells; curved fan shield helper; 70/20/10 cleanup.
 
 v15 box 2: smooth dome helmet + proud curved crest + V-brow + narrow cyan eye slits; smooth torso + crisp V-pec plates with rims + V ridge + diamond core frame, cleaned studs.
+
+Tripo knight experiment: branch + inspect script + cached workflow ready; GLB to be uploaded by user via GitHub web (12,128,448 bytes, SHA256 716fe6f980ec49a359a648d4a55fa3b5065c6cd396105f3f8da101053aa53cd9) at experiment/tripo-knight/knight_warrior.glb; upload commit triggers workflow.

@@ -1,0 +1,109 @@
+name: Tripo knight inspect
+
+on:
+  push:
+    branches:
+      - "experiment/tripo-knight-inspect-2027-01-02"
+    paths:
+      - "tools/inspect_tripo_knight.py"
+      - ".github/workflows/tripo-knight-inspect.yml"
+      - "experiment/tripo-knight/**"
+  workflow_dispatch:
+
+concurrency:
+  group: tripo-knight-inspect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-4.2.0-linux-x64
+
+      - name: Download Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          urls=(
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+            "https://mirrors.dotsrc.org/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+            "https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+          )
+          ok=0
+          for u in "${urls[@]}"; do
+            echo "Trying $u"
+            if curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 600 -o blender.tar.xz "$u"; then
+              size=$(stat -c%s blender.tar.xz 2>/dev/null || echo 0)
+              if [ "$size" -gt 300000000 ]; then ok=1; break; fi
+              echo "Downloaded file too small: $size"
+            fi
+            rm -f blender.tar.xz
+            sleep 5
+          done
+          if [ "$ok" -ne 1 ]; then echo "All Blender mirrors failed"; exit 1; fi
+          rm -rf blender
+          mkdir -p blender
+          tar -xf blender.tar.xz -C blender --strip-components=1
+          rm blender.tar.xz
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libice6 libegl1 libgomp1
+
+      - name: Show Blender version
+        run: blender/blender --version
+
+      - name: Inspect and render Tripo knight
+        run: |
+          mkdir -p build-output
+          blender/blender --background --factory-startup --python-exit-code 1 --python tools/inspect_tripo_knight.py
+          test -s build-output/tripo_knight_decimated.glb
+
+      - name: Save build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tripo-knight-inspect-build
+          path: |
+            build-output/tripo_knight_decimated.glb
+            build-output/raw_*.png
+            build-output/dec_*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Save previews to branch
+        if: always()
+        run: |
+          if ls build-output/raw_*.png build-output/dec_*.png >/dev/null 2>&1; then
+            mkdir -p previews/tripo-knight
+            cp build-output/raw_*.png build-output/dec_*.png previews/tripo-knight/ 2>/dev/null || true
+            cp build-output/tripo_knight_decimated.glb previews/tripo-knight/ 2>/dev/null || true
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add previews/tripo-knight
+            if ! git diff --cached --quiet; then
+              git commit -m "Save tripo knight inspect previews [skip ci]"
+              for i in 1 2 3; do
+                git fetch origin experiment/tripo-knight-inspect-2027-01-02
+                git rebase FETCH_HEAD || git rebase --abort
+                if git push origin HEAD:refs/heads/experiment/tripo-knight-inspect-2027-01-02; then
+                  break
+                fi
+                sleep 5
+              done
+            fi
+          fi
