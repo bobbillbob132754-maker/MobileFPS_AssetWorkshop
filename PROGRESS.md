@@ -881,3 +881,10 @@
 ## 2 January 2027 — Hero knight v6 build
 
 - v6 knight fast review build: darker leather/wood/steel, cyan glow, shaped tabard border, fixed lower shield rivets, cape lining hem, flatter pauldron domes; render 24 samples 600x750 for speed.
+
+## 2 January 2027 — Hero knight v8 rebuild start
+
+- Created `preview/hero-knight-v8-2027-01-02` from `preview/hero-knight-v6-2027-01-02`.
+- Added the exact supplied `tools/v8_lib.py` and `tools/v8_mesh.py` starter modules.
+- No build workflow or render has been run yet; V8 remains an unapproved work-in-progress preview.
+- No changes to main, car, guard tower, or hero knight v1–v6 branches.
