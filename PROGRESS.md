@@ -937,3 +937,5 @@
 - Updated this progress record in the same commit as the three source files.
 - Build and render checks remain pending; V11 is still an unapproved preview.
 - No changes to main, car, guard tower, or V1–V10 branches.
+
+- v11 knight rebuild: satin steel, lower sloped pauldrons so head/neck show, sculpted multi-ridge helmet with brow/nasal/cheeks and narrow T-visor, V-shaped chest plates, longer shaped tabard, curved kite shield, cape outer + slim hem, pack and rune sword; fast 32-sample 600x750 render.
