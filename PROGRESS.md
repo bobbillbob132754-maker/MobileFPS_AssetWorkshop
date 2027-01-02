@@ -976,3 +976,14 @@ v12 knight box 2: stronger V chest + diamond corner trim, raised gorget, 4-layer
 
 
 v12 knight workflow: cached Blender 4.2.0, reuses build_hero_knight_v11.py; 32 samples 600x750; previews saved to previews/hero-knight-v12/
+
+
+## 2 January 2027 — Hero knight V12 Blender build result
+
+- **Branch:** `preview/hero-knight-v12-2027-01-02`; GitHub Actions run #1 (`53324582701`) completed successfully on source commit `76afa8e197d442228f67fcfb5ee2008e239bfc66`.
+- **Build result:** `OBJECT_COUNT=268`; `FINAL_TRIANGLE_COUNT=47560`; `GLB_BYTES=2062836`; `RENDER_RESULT=OK`.
+- **Workflow checks:** Blender setup, build/export/render, artifact upload, and preview-save steps all completed successfully.
+- **Artifact:** `hero-knight-v12-build`, artifact ID `18477025453` (archive size 4,250,250 bytes).
+- **Preview files:** Confirmed all five PNGs exist on this branch under `previews/hero-knight-v12/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
+- **Visual review:** Previews were generated and saved but have not yet been opened and visually inspected against the supplied reference. V12 remains an unapproved preview.
+- **Protection:** No changes to main, car, guard tower, or V1–V11 branches.
