@@ -970,3 +970,6 @@ v11 workflow switched to cached official Blender 4.2.0 tarball; apt Blender inst
 - Applied the exact requested material/output/collection replacements in `tools/v11_lib.py` and overwrote `tools/v11_helmet.py` and `tools/v11_waist.py` with the exact supplied contents.
 - v12 knight: darker weathered steel/wood/leather, deeper cyan glow, higher neck/head, narrow slanted visor slits + nasal ridge, angular layered pauldrons, stronger V chest + diamond trim, longer pointed tabard + bigger tassets, calf-length cape, larger pack, bigger rune sword, thicker shield rim + dark inner border.
 - This is an unapproved V12 preview. Build/render checks have not yet been run. No changes to main, car, guard tower, or V1–V11 branches.
+
+
+v12 knight box 2: stronger V chest + diamond corner trim, raised gorget, 4-layer sloped angular pauldrons with top plate and 3 rivets, elbow points, forearm ridge, shield thicker rim + dark inner border + 6 rivets, cape to mid-calf, bigger pack, bigger rune sword with pommel cap.
