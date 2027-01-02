@@ -1028,3 +1028,5 @@ download.blender.org returned 403 on hosted runner; fixed by fallback loop acros
 
 
 v15 knight: dark satin steel grunge roughness only; crisp plates shade-smooth + bevel harden normals + weighted normal; SubD only on curved shells; curved fan shield helper; 70/20/10 cleanup.
+
+v15 box 2: smooth dome helmet + proud curved crest + V-brow + narrow cyan eye slits; smooth torso + crisp V-pec plates with rims + V ridge + diamond core frame, cleaned studs.
