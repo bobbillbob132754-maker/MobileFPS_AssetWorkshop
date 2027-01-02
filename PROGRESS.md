@@ -1014,3 +1014,14 @@ v14 knight box 4: SubD wavy cape + slim hem, SubD pack/flap/straps, SubD rune sw
 
 
 download.blender.org returned 403 on hosted runner; fixed by fallback loop across official Blender mirrors (OCF, dotsrc, NLUUG, download.blender.org).
+
+
+## 2 January 2027 — Hero knight V14 Blender build result
+
+- **Branch:** `preview/hero-knight-v14-2027-01-02`.
+- **Actions:** Hero knight V14 Blender build run #2 (`53327788067`) completed successfully. Blender download/setup, build/export/render, artifact upload and preview-save steps all passed.
+- **Build result:** `OBJECT_COUNT=244`; `FINAL_TRIANGLE_COUNT=160680`; `GLB_BYTES=2438660`; `RENDER_RESULT=OK`.
+- **Artifact:** `hero-knight-v14-build`, artifact ID `18478495185` (archive size 4,782,234 bytes).
+- **Preview files:** Confirmed all five PNGs exist on this branch under `previews/hero-knight-v14/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
+- **Visual review:** Previews were generated and saved but have not yet been opened and visually inspected against the supplied reference. V14 remains an unapproved preview.
+- **Protection:** Only this progress record was updated after the successful run. No changes to main, car, guard tower, or V1–V13.
