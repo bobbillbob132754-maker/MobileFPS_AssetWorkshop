@@ -154,6 +154,24 @@ for obj in scene.objects:
         obj.hide_render = True
         obj.hide_set(True)
 
+# The new five-view references show roof antennas and the blue hexagon motifs
+# as separate add-ons. Exclude those from this first body-shape build.
+excluded_roof_addons = []
+for obj in scene.objects:
+    if obj.type != "MESH":
+        continue
+    normalized = obj.name.lower().replace("_", " ").replace("-", " ")
+    name_match = any(token in normalized for token in (
+        "antenna", "hexagon", "hexagonal", "roof hex", "roof antenna",
+    ))
+    world_z = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box]
+    fully_above_roof = bool(world_z) and min(v.z for v in world_z) >= 2.52 and max(v.z for v in world_z) > 2.60
+    if name_match or fully_above_roof:
+        obj.hide_render = True
+        obj.hide_set(True)
+        excluded_roof_addons.append(obj.name)
+print("EXCLUDED ROOF ADD-ONS:", json.dumps(sorted(excluded_roof_addons)))
+
 # Wheel assemblies are inherited from the previous cube preview unchanged.
 # Wheel diameter remains 1.35 units; wheel centres and ground datum are preserved.
 
@@ -576,6 +594,7 @@ def make_view_camera(name, location, target, scale):
 
 views = [
     ("side", (-13.0, 0.0, 1.25), (0.0, 0.0, 1.25), 10.8),
+    ("opposite-side", (13.0, 0.0, 1.25), (0.0, 0.0, 1.25), 10.8),
     ("front", (0.0, 13.0, 1.25), (0.0, 0.0, 1.25), 6.7),
     ("rear", (0.0, -13.0, 1.25), (0.0, 0.0, 1.25), 6.7),
     ("top", (0.0, 0.0, 13.0), (0.0, 0.0, 0.0), 13.2),
@@ -600,6 +619,7 @@ def projected_crop(cam, bounds):
 
 crop_bounds = {
     "side": {"x": [-2.3, 2.3], "y": [-4.65, 4.65], "z": [0.0, 2.55]},
+    "opposite-side": {"x": [-2.3, 2.3], "y": [-4.65, 4.65], "z": [0.0, 2.55]},
     "front": {"x": [-2.35, 2.35], "y": [3.25, 4.65], "z": [0.0, 2.55]},
     "rear": {"x": [-2.35, 2.35], "y": [-4.65, -3.05], "z": [0.0, 2.25]},
     "top": {"x": [-2.35, 2.35], "y": [-4.65, 4.65], "z": [0.0, 2.35]},
@@ -687,6 +707,7 @@ state_summary = {
     "cube_arch_outer_radius_units": ARCH_OUTER_RADIUS,
     "retained_rear_badge_exhaust_unchanged": True,
     "retained_rear_parts": protected_names,
+    "excluded_roof_addons": sorted(excluded_roof_addons),
 }
 with open(os.path.join(OUT, "state_summary.json"), "w", encoding="utf-8") as handle:
     json.dump(state_summary, handle, separators=(",", ":"))
