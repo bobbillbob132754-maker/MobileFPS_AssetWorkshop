@@ -863,3 +863,8 @@
 - **Preview files:** Confirmed all four PNGs exist on this branch under `previews/hero-knight-v3/`: `preview_front.png`, `preview_back.png`, `preview_side.png` and `preview_threeq.png`.
 - **Artifact:** `hero-knight-v3-build` (ID `18440435895`).
 - **Status:** Successful, unapproved v3 preview. Visual review against the supplied reference remains outstanding; no merge or publication.
+
+
+## 2 January 2027 — Hero knight v5
+
+- v5 knight: 8k cap removed; split into small modules (v5_lib, v5_helpers, v5_body1-3, v5_gear); smooth 3-seg bevels, dome helmet/pauldrons, wavy cape, curved kite shield, fingers, detailed sword.

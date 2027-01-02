@@ -603,3 +603,8 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Cause:** The Ubuntu Blender package used by this workflow was built without OpenImageDenoiser, while the supplied script enables Cycles denoising. This is an environment/build capability mismatch, not a NumPy/export failure.
 - **Action:** No script or workflow changes were made after the failure. Do not claim a successful preview or visual comparison. Any future repair must be separately authorised and should use a render path supported by the installed Blender build.
 - **Prevention:** Check renderer feature availability before enabling a denoiser in headless CI; verify both GLB export and all four image outputs before treating the run as passed.
+
+
+## Hero knight v5 — large script commit tool error
+
+- Large single-file commit failed with tool JS error 'ReferenceError: base is not defined'; fixed by splitting the script into small module files committed separately.
