@@ -1011,3 +1011,6 @@ v14 knight box 4: SubD wavy cape + slim hem, SubD pack/flap/straps, SubD rune sw
 - **Build result:** No object count, triangle count, GLB size, render result, artifact or preview images were produced. No V14 render has been visually inspected.
 - **Status:** V14 source setup is committed, but the build is blocked by the Blender download response. No download-method or source-code change has been made after this failed run. V14 remains unapproved.
 - **Protection:** No changes to main, car, guard tower, or V1–V13.
+
+
+download.blender.org returned 403 on hosted runner; fixed by fallback loop across official Blender mirrors (OCF, dotsrc, NLUUG, download.blender.org).

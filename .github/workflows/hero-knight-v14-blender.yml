@@ -36,7 +36,26 @@ jobs:
       - name: Download Blender
         if: steps.cache-blender.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
+          set -e
+          urls=(
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+            "https://mirrors.dotsrc.org/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+            "https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz"
+          )
+          ok=0
+          for u in "${urls[@]}"; do
+            echo "Trying $u"
+            if curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 600 -o blender.tar.xz "$u"; then
+              size=$(stat -c%s blender.tar.xz 2>/dev/null || echo 0)
+              if [ "$size" -gt 300000000 ]; then ok=1; break; fi
+              echo "Downloaded file too small: $size"
+            fi
+            rm -f blender.tar.xz
+            sleep 5
+          done
+          if [ "$ok" -ne 1 ]; then echo "All Blender mirrors failed"; exit 1; fi
+          rm -rf blender
           mkdir -p blender
           tar -xf blender.tar.xz -C blender --strip-components=1
           rm blender.tar.xz

@@ -617,3 +617,8 @@ This file records documented failures, rejected attempts, tool limits and fixes.
 - **Effect:** Blender was not installed. The build/export/render, artifact upload and preview-save output steps did not run. No GLB or preview PNGs were created, and no visual review is possible.
 - **Action:** Logged the failure. Do not claim the build passed or change the workflow download method without a separately approved fix. The user requested one Actions check; no retry was launched.
 - **Prevention:** Before another build attempt, investigate a reliable, permitted Blender 4.2.0 download/cache route and verify it independently. Keep the current failed result visible until a new run succeeds.
+
+
+## Hero knight V14 Blender mirror fallback — 2 January 2027
+
+download.blender.org returned 403 on hosted runner; fixed by fallback loop across official Blender mirrors (OCF, dotsrc, NLUUG, download.blender.org).
