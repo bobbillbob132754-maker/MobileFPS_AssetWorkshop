@@ -888,3 +888,5 @@
 - Added the exact supplied `tools/v8_lib.py` and `tools/v8_mesh.py` starter modules.
 - No build workflow or render has been run yet; V8 remains an unapproved work-in-progress preview.
 - No changes to main, car, guard tower, or hero knight v1–v6 branches.
+
+- Added exact `tools/v8_shape.py` as Box 2 of the V8 rebuild. No build or render run yet.
