@@ -994,3 +994,5 @@ v13 knight smooth rebuild: SubSurf curved shells (no Weighted Normal on curves),
 v13 knight box 2: smooth SubSurf dome helmet, rounded soft_box brow/cheeks/chin/back, single clean crest; smooth SubSurf torso and chest, rounded pec/rib/collar plates, removed bolt-on core studs, rounder core frame.
 
 v14 knight: SubD quad cages + bmesh panel details (inset/recess) + procedural Noise roughness/bump PBR materials; curved shells; free Blender/GitHub workflow.
+
+v14 knight box 2: SubD 2-level smooth dome helmet with curved crest and soft brow/cheeks/ear discs; SubD 2-level torso + ab bands + bmesh recessed pec/rib panels + diamond core; procedural grunge PBR.
