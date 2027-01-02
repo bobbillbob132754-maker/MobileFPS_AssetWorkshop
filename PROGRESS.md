@@ -791,3 +791,5 @@
 - **Testing:** Not yet run. Triangle count, GLB file size and export success remain unverified until the GitHub Actions job completes.
 - **Approval:** Script and workflow were approved by the user for this isolated test. The resulting model has not yet been visually reviewed or approved.
 - **Protection:** No changes to main, the previous grid chunk, existing assets or the older car project. No merge or publication.
+
+- **Workflow adjustment:** Added a separate `Prepare build output directory` step running `mkdir -p build-output` before the Blender build. The workflow has not been run; this change does not establish export success.
