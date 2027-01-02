@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#26302e">
+  <title>Forest Base — Chunk 01 Phone Test</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #b8d0d0; overscroll-behavior: none; }
+    body { touch-action: none; user-select: none; -webkit-user-select: none; }
+    #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #hud { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 10px; z-index: 20; display: grid; gap: 5px; min-width: 170px; padding: 10px 12px; border: 1px solid #ffffff44; border-radius: 11px; background: #1d2929d9; color: #f2f0e8; box-shadow: 0 4px 16px #101a1a55; font-size: 12px; line-height: 1.25; pointer-events: none; }
+    #hud strong { font-size: 15px; letter-spacing: .2px; }
+    #status { color: #b9d4c2; }
+    #hint { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; z-index: 20; padding: 8px 10px; border-radius: 9px; background: #1d2929b8; color: #f2f0e8; font-size: 11px; pointer-events: none; }
+    #movePad { position: fixed; z-index: 25; left: max(14px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 142px; height: 142px; border-radius: 50%; border: 2px solid #e8eee477; background: #1f2a2a66; box-shadow: inset 0 0 0 18px #ffffff0b; touch-action: none; }
+    #stick { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; border: 2px solid #f4f2e6bb; background: #b6c0b6bc; box-shadow: 0 3px 12px #0007; pointer-events: none; }
+    #lookZone { position: fixed; z-index: 8; right: 0; bottom: 0; width: 58%; height: 66%; touch-action: none; }
+    #lookLabel { position: fixed; z-index: 9; right: 18px; bottom: max(20px, env(safe-area-inset-bottom)); color: #edf0e5cc; font-size: 11px; pointer-events: none; text-shadow: 0 1px 3px #000; }
+    #error { display: none; position: fixed; z-index: 50; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); padding: 15px; border-radius: 12px; background: #302323ed; color: #fff; font-size: 14px; }
+    #loading { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: #26302e; color: #f1f0e7; font-size: 14px; }
+    #loading small { display:block; margin-top:8px; color:#c4d1ca; text-align:center; }
+    @media (min-width: 850px) {
+      #movePad { width: 124px; height: 124px; }
+      #lookZone { width: 50%; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="hud">
+    <strong>FOREST BASE — CHUNK 01</strong>
+    <div>FPS: <b id="fps">--</b> <span id="fpsState">checking</span></div>
+    <div>30s low: <b id="fpsLow">--</b></div>
+    <div>Triangles: <b id="triangles">--</b></div>
+    <div>Draw calls: <b id="calls">--</b></div>
+    <div>Loaded chunks: <b id="chunks">0</b></div>
+    <div id="status">Loading test area…</div>
+  </div>
+  <div id="hint">Left stick: walk · Drag right: look</div>
+  <div id="lookZone" aria-label="Drag to look around"></div>
+  <div id="lookLabel">DRAG TO LOOK</div>
+  <div id="movePad" aria-label="Virtual movement stick"><div id="stick"></div></div>
+  <div id="loading">Loading the first test chunk…<small>Uses mobile-friendly detail and the knight's walk animation.</small></div>
+  <div id="error"></div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
