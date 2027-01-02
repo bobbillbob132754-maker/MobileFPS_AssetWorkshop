@@ -962,3 +962,11 @@ v11 workflow switched to cached official Blender 4.2.0 tarball; apt Blender inst
 - **Preview files:** Confirmed all five PNGs exist on this branch under `previews/hero-knight-v11/`: `preview_front.png`, `preview_back.png`, `preview_side.png`, `preview_threeq.png`, and `preview_closeup.png`.
 - **Visual review:** Renders were generated and saved, but have not yet been opened and visually inspected against the supplied reference. V11 remains an unapproved preview.
 - **Protection:** Only this progress record was updated after the successful run. No changes to main, car, guard tower, or V1–V10 branches.
+
+
+## 2 January 2027 — Hero knight V12 rebuild start
+
+- Created `preview/hero-knight-v12-2027-01-02` from `preview/hero-knight-v11-2027-01-02` at commit `cc84352d67e14d7ad508639bd934530f2e189c8c`.
+- Applied the exact requested material/output/collection replacements in `tools/v11_lib.py` and overwrote `tools/v11_helmet.py` and `tools/v11_waist.py` with the exact supplied contents.
+- v12 knight: darker weathered steel/wood/leather, deeper cyan glow, higher neck/head, narrow slanted visor slits + nasal ridge, angular layered pauldrons, stronger V chest + diamond trim, longer pointed tabard + bigger tassets, calf-length cape, larger pack, bigger rune sword, thicker shield rim + dark inner border.
+- This is an unapproved V12 preview. Build/render checks have not yet been run. No changes to main, car, guard tower, or V1–V11 branches.
