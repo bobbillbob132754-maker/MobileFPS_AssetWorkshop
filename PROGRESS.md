@@ -1001,3 +1001,13 @@ v14 knight box 3: SubD curved pauldron shells + bmesh panelled layers, SubD fore
 
 
 v14 knight box 4: SubD wavy cape + slim hem, SubD pack/flap/straps, SubD rune sword with curved blade, wide guard/gems/pommel; v14 build script imports v14_* modules; cached Blender 4.2.0 workflow, 32 samples 600x750, 5 views.
+
+
+## 2 January 2027 — Hero knight V14 Box 4 and first build result
+
+- **Branch:** `preview/hero-knight-v14-2027-01-02`.
+- **Commit:** `6c2a904ece34370f77b9b0ad632693b4ba479afe` added the exact supplied `tools/v14_gear.py`, `tools/build_hero_knight_v14.py`, and `.github/workflows/hero-knight-v14-blender.yml`, plus the requested Box 4 progress line, in one commit.
+- **Actions:** Hero knight v14 Blender build run #1 (`53327521598`) completed with failure. The workflow reached the Blender download step, but the download URL returned HTTP 403. Blender setup stopped; the build/export/render, artifact upload and preview creation steps were skipped.
+- **Build result:** No object count, triangle count, GLB size, render result, artifact or preview images were produced. No V14 render has been visually inspected.
+- **Status:** V14 source setup is committed, but the build is blocked by the Blender download response. No download-method or source-code change has been made after this failed run. V14 remains unapproved.
+- **Protection:** No changes to main, car, guard tower, or V1–V13.
