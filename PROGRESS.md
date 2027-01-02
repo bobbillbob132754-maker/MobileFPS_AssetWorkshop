@@ -891,3 +891,4 @@
 
 - Added exact `tools/v8_shape.py` as Box 2 of the V8 rebuild. No build or render run yet.
 - Added exact `tools/v8_legs.py` as Box 3 of the V8 rebuild. No build or render run yet.
+- Added exact `tools/v8_waist.py` as Box 4 of the V8 rebuild. No build or render run yet.
