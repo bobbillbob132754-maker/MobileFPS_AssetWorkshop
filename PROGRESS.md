@@ -948,3 +948,4 @@
 - No `OBJECT_COUNT=`, `FINAL_TRIANGLE_COUNT=`, `GLB_BYTES=`, or `RENDER_RESULT=` output was produced. GLB export and renders did not complete.
 - Confirmed `previews/hero-knight-v11/` does not exist on the branch; none of the five PNG previews were saved.
 - V11 remains an unapproved preview. The build failure is recorded; no source files were changed as part of this check.
+v11 gear import fix: added prism; previous run failed NameError prism

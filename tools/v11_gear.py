@@ -1,7 +1,7 @@
 import math
 from mathutils import Vector, Matrix
 from v11_lib import S, SB, SD, C, TN, L, LD, BR, GL
-from v11_mesh import box, cyl, sph, cape_mesh
+from v11_mesh import box, cyl, sph, prism, cape_mesh
 
 cape_mesh("cape_outer", 0.64, 0.84, 1.02, (0, 0.265, 0.48), C, folds=6, amp=0.040, thick=0.022, rot=(0.10, 0, 0))
 box("cape_hem", (0, 0.30, 0.495), (0.72, 0.028, 0.036), TN, 0.01, 2, (0.10, 0, 0))
