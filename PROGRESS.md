@@ -906,3 +906,5 @@
 
 
 - Added exact `tools/v10_helmet.py` and `tools/v10_waist.py` as Box 2 of the V10 rebuild. No build or render has been run yet.
+
+- Added exact `tools/v10_torso.py` and `tools/v10_legs.py` as Box 3 of the V10 rebuild. No build or render has been run yet.
