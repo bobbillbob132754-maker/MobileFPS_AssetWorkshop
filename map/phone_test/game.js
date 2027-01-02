@@ -161,6 +161,7 @@ const playerRoot = new THREE.Group();
 playerRoot.position.copy(SPAWN);
 scene.add(playerRoot);
 let mixer = null, walkAction = null;
+let walkIsActive = false;
 let moving = false;
 
 function styleKnight(root) {
@@ -264,8 +265,15 @@ function updateMovement(dt) {
     playerRoot.rotation.y = Math.atan2(move.x, move.z);
   }
   if (walkAction) {
-    if (moving && !walkAction.isRunning()) walkAction.reset().fadeIn(0.18).play();
-    if (!moving && walkAction.isRunning()) walkAction.fadeOut(0.18);
+    if (moving && !walkIsActive) {
+      walkAction.enabled = true;
+      walkAction.paused = false;
+      walkAction.reset().fadeIn(0.16).play();
+      walkIsActive = true;
+    } else if (!moving && walkIsActive) {
+      walkAction.fadeOut(0.16);
+      walkIsActive = false;
+    }
   }
 }
 
@@ -349,8 +357,11 @@ async function start() {
     if (walkClip) {
       walkAction = mixer.clipAction(walkClip);
       walkAction.setLoop(THREE.LoopRepeat, Infinity);
+      // Keep the knight in its bind/idle pose until the user moves.
       walkAction.play();
       walkAction.paused = true;
+      walkAction.enabled = false;
+      walkIsActive = false;
     }
     statusEl.textContent = 'Walk: ' + (walkClip ? walkClip.name : 'not found') + ' · ' + CHUNK_SIZE + '×' + CHUNK_SIZE + ' unit tile';
     loadingEl.style.display = 'none';
