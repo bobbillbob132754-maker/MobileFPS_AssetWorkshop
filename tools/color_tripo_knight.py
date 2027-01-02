@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix
 
 GLB = "knight warrior 3d model.glb"
 OUT = "build-output"
-DEC_GLB = os.path.join(OUT, "tripo_knight_v16_color.glb")
+DEC_GLB = os.path.join(OUT, "tripo_knight_v17_color.glb")
 os.makedirs(OUT, exist_ok=True)
 if not os.path.isfile(GLB):
     raise RuntimeError("GLB missing")
@@ -109,47 +109,32 @@ def assign_name(x, y, z):
         return "V16 dark"
     if z < 0.28:
         return "V16 steel" if (y < -0.15 and z > 0.13) else "V16 leather"
-    if z < 0.75:
-        if abs(x) > 0.14:
-            return "V16 leather" if z < 0.42 else "V16 steel"
+    if z < 0.72:
+        if abs(x) > 0.16:
+            return "V16 leather" if z < 0.38 else "V16 steel"
         return "V16 cloth"
-    if 0.65 < z < 1.18 and y < 0.05 and abs(x) < 0.22:
-        return "V16 tan" if (abs(x) > 0.14 or z < 0.78) else "V16 tabard"
-    if 1.10 < z < 1.22 and abs(x) < 0.35:
-        return "V16 bright" if (abs(x) < 0.08 and y < -0.15) else "V16 leather"
-    if y > 0.08 and -0.32 < x < -0.05 and 1.30 < z < 2.10:
-        return "V16 leather" if z > 1.70 else "V16 bright"
-    if y > 0.08 and z < 1.35 and abs(x) < 0.55:
-        return "V16 tan" if z < 0.36 else "V16 cloth"
-    if x > 0.30 and 0.60 < z < 1.60 and y < 0.15:
-        d = math.sqrt((x - 0.62) ** 2 + (z - 1.02) ** 2)
-        if d < 0.08:
-            return "V16 glow"
-        if d < 0.15:
-            return "V16 bright"
-        return "V16 wood"
-    if abs(x) > 0.35 and 0.75 < z < 1.40:
-        if z < 0.95:
-            return "V16 leather"
-        if z > 1.15:
-            return "V16 steel"
+    if y > 0.12 and z < 1.38 and abs(x) < 0.48:
+        return "V16 tan" if z < 0.30 else "V16 cloth"
+    if 0.62 < z < 1.16 and y < -0.02 and abs(x) < 0.20:
+        if z > 1.06:
+            return "V16 bright" if (abs(x) < 0.06 and y < -0.14) else "V16 leather"
+        return "V16 tan" if (abs(x) > 0.13 or z < 0.76) else "V16 tabard"
+    if y > 0.08 and -0.34 < x < -0.08 and 1.28 < z < 1.72:
+        return "V16 bright"
+    if y > 0.14 and -0.38 < x < -0.14 and 1.72 <= z < 2.12:
         return "V16 leather"
-    if abs(x) > 0.25 and 1.40 < z < 1.80:
+    if x > 0.42 and 0.62 < z < 1.48 and y < 0.18:
+        d = math.sqrt((x - 0.62) ** 2 + (z - 1.02) ** 2)
+        return "V16 bright" if d < 0.13 else "V16 wood"
+    if abs(x) > 0.32 and 0.72 < z < 1.02:
+        return "V16 leather"
+    if abs(x) > 0.24 and 1.02 <= z < 1.82:
         return "V16 steel"
-    if abs(x) < 0.15 and y < -0.10 and 1.32 < z < 1.60:
-        d = math.sqrt(x * x + (z - 1.45) ** 2)
-        if d < 0.05:
-            return "V16 glow core"
-        if d < 0.10:
-            return "V16 glow"
+    if abs(x) < 0.34 and 1.16 < z < 1.76:
         return "V16 steel"
-    if abs(x) < 0.35 and 1.20 < z < 1.75 and y < 0.15:
-        return "V16 steel"
-    if z > 1.75 and abs(x) < 0.28:
-        if y < -0.10 and 1.80 < z < 1.92 and abs(x) < 0.14:
-            return "V16 glow core"
-        if y < -0.05 and abs(x) < 0.15 and 1.70 < z < 1.88:
-            return "V16 dark"
+    if z >= 1.76 and abs(x) < 0.28:
+        if y < -0.10 and 1.82 < z < 1.90 and abs(x) < 0.13:
+            return "V16 black"
         return "V16 steel"
     return "V16 steel"
 
@@ -191,8 +176,39 @@ for o in meshes:
         wc = mw @ p.center
         p.material_index = NAME_TO_IDX[assign_name(wc.x, wc.y, wc.z)]
 
+def add_glow_inserts():
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=0.048, location=(0.0, -0.22, 1.46))
+    core = bpy.context.object
+    core.name = "v17_glow_chest_core"
+    core.scale = (1.0, 0.38, 1.0)
+    core.data.materials.append(GLC)
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=0.062, location=(0.62, -0.10, 1.02))
+    boss = bpy.context.object
+    boss.name = "v17_glow_shield_boss"
+    boss.scale = (1.0, 0.35, 1.0)
+    boss.data.materials.append(GL)
+
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -0.20, 1.86))
+    visor = bpy.context.object
+    visor.name = "v17_glow_visor"
+    visor.scale = (0.16, 0.03, 0.032)
+    visor.data.materials.append(GLC)
+
+    inserts = [core, boss, visor]
+    for o in inserts:
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        for p in o.data.polygons:
+            p.use_smooth = True
+    return inserts
+
+glow_inserts = add_glow_inserts()
+
 bpy.ops.object.select_all(action="DESELECT")
-for o in meshes:
+for o in meshes + glow_inserts:
     o.select_set(True)
 bpy.context.view_layer.objects.active = meshes[0]
 bpy.ops.export_scene.gltf(filepath=DEC_GLB, export_format="GLB", use_selection=True)

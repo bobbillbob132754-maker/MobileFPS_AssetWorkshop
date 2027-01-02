@@ -1035,3 +1035,4 @@ Tripo knight experiment: branch + inspect script + cached workflow ready; GLB to
 Tripo knight inspect: GLB is at branch root knight warrior 3d model.glb; script path fixed; rerun triggered.
 Tripo knight inspect: GLB at branch root; script path fixed; rerun triggered.
 v16 Tripo colour pass upgraded: procedural PBR (noise roughness + bump + edge wear via Layer Weight), compositor Fog Glow bloom, tinted studio lights, glow zones (chest core, eyes, shield boss, sword, buckle) per-face + inserts, decimate ~45k with cleared custom normals + smooth shading, Standard view + exposure -0.4, denoise ON.
+v17 Tripo colour cleanup: tighter per-face colour bounds for helmet, arms, shield and cape; smooth emissive chest-core, shield-boss and visor inserts; V16 procedural PBR, lighting and Fog Glow retained.
